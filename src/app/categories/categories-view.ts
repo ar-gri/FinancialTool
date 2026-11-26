@@ -47,6 +47,7 @@ export class CategoriesView {
   });
 
   protected startNew(): void {
+    this.moveTarget.set(null);
     this.draft.set({
       id: null,
       name: '',
@@ -76,6 +77,7 @@ export class CategoriesView {
     } else {
       this.store.addCategory(fields);
     }
+    this.moveTarget.set(null);
     this.draft.set(null);
   }
 

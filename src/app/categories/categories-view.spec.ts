@@ -190,6 +190,28 @@ describe('CategoriesView', () => {
       expect(store.categories().length).toBe(7);
     });
 
+    it('closes the move prompt when starting a new category', async () => {
+      const { fixture, root } = await render(seedData());
+      await open(fixture, root, 6);
+      q(root, 'delete').click();
+      await fixture.whenStable();
+      q(root, 'new-category').click();
+      await fixture.whenStable();
+      expect(root.querySelector('[data-testid=move-prompt]')).toBeNull();
+    });
+
+    it('closes the move prompt when the form is submitted', async () => {
+      const { fixture, root } = await render(seedData());
+      await open(fixture, root, 6);
+      q(root, 'delete').click();
+      await fixture.whenStable();
+      q(root, 'save').click();
+      await fixture.whenStable();
+      q(root, 'new-category').click();
+      await fixture.whenStable();
+      expect(root.querySelector('[data-testid=move-prompt]')).toBeNull();
+    });
+
     it('disables delete for the last category', async () => {
       const { store, fixture, root } = await render(seedData());
       store.update((d) => ({ ...d, categories: d.categories.slice(0, 1) }));
