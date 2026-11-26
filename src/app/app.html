@@ -17,7 +17,7 @@
   </nav>
 
   <div class="mascot-slot" data-testid="mascot-slot">
-    <p class="bubble" data-testid="mascot-bubble">{{ bubble().text }}</p>
+    <p class="bubble" data-testid="mascot-bubble" aria-live="polite">{{ bubble().text }}</p>
     <app-mochi
       [size]="110"
       [mood]="bubble().mood"
