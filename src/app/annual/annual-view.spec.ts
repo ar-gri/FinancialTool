@@ -127,4 +127,29 @@ describe('AnnualView', () => {
     const without = await render(data([], [cat('food', null)]));
     expect(without.root.querySelector('[data-testid=budget-line]')).toBeNull();
   });
+
+  it('lists categories with share and amount and groups small ones as Other', async () => {
+    const cats = ['big', 'a', 'b'].map((id) => cat(id, null));
+    const { root } = await render(
+      data(
+        [
+          tx('1', 'big', `${year}-01-10`, 96000),
+          tx('2', 'a', `${year}-01-11`, 2000),
+          tx('3', 'b', `${year}-01-12`, 2000),
+        ],
+        cats,
+      ),
+    );
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-testid=category-row]')];
+    expect(rows.map((r) => r.querySelector('.row-name')!.textContent)).toEqual(['big', 'Other']);
+    expect(rows[0].querySelector('[data-testid=row-share]')!.textContent).toBe('96%');
+    expect(rows[1].querySelector('[data-testid=row-share]')!.textContent).toBe('4%');
+    expect(rows[1].querySelector('.row-amount')!.textContent).toContain('40');
+  });
+
+  it('shows an empty note instead of the category list for a year without spend', async () => {
+    const { root } = await render(data([], categories));
+    expect(root.querySelectorAll('[data-testid=category-row]')).toHaveLength(0);
+    expect(root.querySelector('[data-testid=empty]')).not.toBeNull();
+  });
 });

@@ -1,6 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MoneyPipe } from '../data/money.pipe';
-import { monthlyAverage, totalBudget, yearMonthTotals } from '../data/selectors';
+import {
+  monthlyAverage,
+  totalBudget,
+  yearCategoryShares,
+  yearMonthTotals,
+} from '../data/selectors';
 import { Store } from '../data/store';
 
 const MONTH_LABELS = [
@@ -74,6 +79,20 @@ export class AnnualView {
       };
     });
   });
+
+  /** Category rows with the display fields resolved; Other has no category. */
+  protected readonly categoryRows = computed(() =>
+    yearCategoryShares(this.store.categories(), this.store.transactions(), this.year()).map(
+      (s) => ({
+        key: s.category?.id ?? 'other',
+        name: s.category?.name ?? 'Other',
+        icon: s.category?.icon ?? '…',
+        color: s.category?.color ?? 'var(--color-surface-deep)',
+        spentCents: s.spentCents,
+        percent: Math.round(s.share * 100),
+      }),
+    ),
+  );
 
   protected changeYear(delta: number): void {
     this.year.update((y) => y + delta);
