@@ -1,0 +1,150 @@
+<div class="top">
+  <div class="summary" data-testid="fixed-total">
+    <span class="label">FIXED COSTS / MONTH</span>
+    <b class="summary-amount">{{ total() | money }}</b>
+  </div>
+  <button type="button" class="button" data-testid="new-recurring" (click)="startNew()">
+    ＋ New recurring cost
+  </button>
+</div>
+
+@if (draft(); as d) {
+  <form class="editor" data-testid="editor" (submit)="$event.preventDefault(); save()">
+    <label class="field">
+      <span class="label">NAME</span>
+      <input
+        data-testid="field-name"
+        type="text"
+        maxlength="40"
+        [value]="d.name"
+        (input)="patch({ name: $any($event.target).value })"
+      />
+    </label>
+    <label class="field">
+      <span class="label">AMOUNT (€)</span>
+      <input
+        data-testid="field-amount"
+        type="text"
+        inputmode="decimal"
+        [value]="d.amount"
+        (input)="patch({ amount: $any($event.target).value })"
+      />
+    </label>
+    <label class="field">
+      <span class="label">CATEGORY</span>
+      <select
+        data-testid="field-category"
+        [value]="d.categoryId"
+        (change)="patch({ categoryId: $any($event.target).value })"
+      >
+        @for (c of categories(); track c.id) {
+          <option [value]="c.id" [selected]="c.id === d.categoryId">{{ c.name }}</option>
+        }
+      </select>
+    </label>
+    <label class="field">
+      <span class="label">REPEATS</span>
+      <select
+        data-testid="field-repeat"
+        [value]="d.repeat"
+        (change)="patch({ repeat: $any($event.target).value })"
+      >
+        <option value="monthly" [selected]="d.repeat === 'monthly'">Every month</option>
+        <option value="months" [selected]="d.repeat === 'months'">Every N months</option>
+        <option value="yearly" [selected]="d.repeat === 'yearly'">Every year</option>
+      </select>
+    </label>
+    @if (d.repeat === 'months') {
+      <label class="field">
+        <span class="label">EVERY (MONTHS)</span>
+        <input
+          data-testid="field-every"
+          type="number"
+          min="2"
+          [max]="maxEveryMonths"
+          [value]="d.everyMonths"
+          (input)="patch({ everyMonths: $any($event.target).value })"
+        />
+      </label>
+    }
+    <label class="field">
+      <span class="label">NEXT DUE</span>
+      <input
+        data-testid="field-date"
+        type="date"
+        [value]="d.nextDue"
+        (input)="patch({ nextDue: $any($event.target).value })"
+      />
+    </label>
+    @if (error(); as message) {
+      <p class="error" data-testid="editor-error" role="alert">{{ message }}</p>
+    }
+    <div class="actions">
+      <button type="submit" class="button" data-testid="save-recurring">Save</button>
+      <button type="button" class="button ghost" data-testid="cancel-recurring" (click)="cancel()">
+        Cancel
+      </button>
+    </div>
+  </form>
+}
+
+<ul class="list">
+  @for (row of rows(); track row.item.id) {
+    <li class="row" data-testid="recurring-row" [class.paused]="row.item.paused">
+      <span class="tile" [style.background]="row.category?.color">{{ row.category?.icon }}</span>
+      <span class="text">
+        <b class="name" data-testid="recurring-name">{{ row.item.name }}</b>
+        <span class="schedule" data-testid="recurring-schedule">{{ row.schedule }}</span>
+      </span>
+      @if (row.item.paused) {
+        <span class="tag" data-testid="recurring-tag">paused</span>
+      } @else {
+        <span class="tag" data-testid="recurring-tag">auto</span>
+      }
+      <b class="amount" data-testid="recurring-amount">{{ row.item.amountCents | money }}</b>
+      <span class="row-actions">
+        @if (confirmingId() === row.item.id) {
+          <button
+            type="button"
+            class="button danger"
+            data-testid="confirm-delete"
+            (click)="confirmDelete(row.item.id)"
+          >
+            Delete?
+          </button>
+          <button type="button" class="button ghost" (click)="confirmingId.set(null)">Keep</button>
+        } @else {
+          <button
+            type="button"
+            class="button ghost"
+            data-testid="edit-recurring"
+            [attr.aria-label]="'Edit ' + row.item.name"
+            (click)="edit(row.item)"
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            class="button ghost"
+            data-testid="pause-recurring"
+            [attr.aria-label]="(row.item.paused ? 'Resume ' : 'Pause ') + row.item.name"
+            (click)="togglePause(row.item)"
+          >
+            {{ row.item.paused ? 'Resume' : 'Pause' }}
+          </button>
+          <button
+            type="button"
+            class="button ghost"
+            data-testid="delete-recurring"
+            [attr.aria-label]="'Delete ' + row.item.name"
+            (click)="askDelete(row.item.id)"
+          >
+            Delete
+          </button>
+        }
+      </span>
+    </li>
+  } @empty {
+    <li class="empty" data-testid="recurring-empty">No recurring costs yet.</li>
+  }
+</ul>

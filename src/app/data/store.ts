@@ -3,12 +3,22 @@ import {
   Category,
   Cents,
   GameState,
+  IsoDate,
   MonthKey,
+  RecurringItem,
   STORE_VERSION,
   StoreData,
   Transaction,
 } from './model';
 import { addMonths, monthKeyOf } from './month';
+import {
+  dueDates,
+  firstDueFrom,
+  isValidDueDate,
+  MAX_EVERY_MONTHS,
+  nextOccurrence,
+  parseIsoDate,
+} from './recurrence';
 import { defaultCategories, SEED_ENABLED, seedData } from './seed';
 import { STORAGE } from './storage';
 
@@ -34,6 +44,11 @@ export interface ImportRow {
 export function normalizePayee(payee: string): string {
   return payee.trim().replace(/\s+/g, ' ').toLowerCase();
 }
+
+export type RecurringFields = Pick<
+  RecurringItem,
+  'name' | 'amountCents' | 'categoryId' | 'interval' | 'everyMonths' | 'nextDue'
+>;
 
 export function emptyGameState(): GameState {
   return {
@@ -230,5 +245,110 @@ export class Store {
       importRules: { ...d.importRules, ...learned },
     }));
     return added.length;
+  }
+
+  /** Valid fields with trimmed name and derived day and month, or `null` when anything is invalid. */
+  private recurringFrom(fields: RecurringFields): Omit<RecurringItem, 'id' | 'paused'> | null {
+    const name = fields.name.trim();
+    const { amountCents, categoryId, interval, everyMonths, nextDue } = fields;
+    if (!name || !Number.isSafeInteger(amountCents) || amountCents <= 0) return null;
+    if (!this.state().categories.some((c) => c.id === categoryId)) return null;
+    if (!isValidDueDate(nextDue)) return null;
+    if (interval === 'months') {
+      if (!everyMonths || !Number.isInteger(everyMonths)) return null;
+      if (everyMonths < 2 || everyMonths > MAX_EVERY_MONTHS) return null;
+    }
+    const { month, day } = parseIsoDate(nextDue);
+    return {
+      name,
+      amountCents,
+      categoryId,
+      interval,
+      ...(interval === 'months' ? { everyMonths } : {}),
+      dayOfMonth: day,
+      ...(interval === 'yearly' ? { month } : {}),
+      nextDue,
+    };
+  }
+
+  /** Appends an active recurring item and returns its id; `null` when a field is invalid. */
+  addRecurring(fields: RecurringFields): string | null {
+    const item = this.recurringFrom(fields);
+    if (!item) return null;
+    const id = crypto.randomUUID();
+    this.update((d) => ({ ...d, recurring: [...d.recurring, { ...item, id, paused: false }] }));
+    return id;
+  }
+
+  /**
+   * Replaces the item's fields; id and paused state stay. When `nextDue` is unchanged the booking
+   * day stays too, so a 31st item shown as 28 Feb keeps booking on the 31st. Returns false when
+   * invalid or unknown.
+   */
+  updateRecurring(id: string, fields: RecurringFields): boolean {
+    const item = this.recurringFrom(fields);
+    const old = this.state().recurring.find((r) => r.id === id);
+    if (!item || !old) return false;
+    const dayOfMonth = item.nextDue === old.nextDue ? old.dayOfMonth : item.dayOfMonth;
+    this.update((d) => ({
+      ...d,
+      recurring: d.recurring.map((r) =>
+        r.id === id ? { ...item, dayOfMonth, id, paused: r.paused } : r,
+      ),
+    }));
+    return true;
+  }
+
+  /**
+   * Pauses or resumes an item. Resuming moves `nextDue` to the first date on or after `today`,
+   * so the paused period is not booked afterwards.
+   */
+  setRecurringPaused(id: string, paused: boolean, today: IsoDate): boolean {
+    if (!this.state().recurring.some((r) => r.id === id)) return false;
+    this.update((d) => ({
+      ...d,
+      recurring: d.recurring.map((r) =>
+        r.id !== id ? r : { ...r, paused, nextDue: paused ? r.nextDue : firstDueFrom(r, today) },
+      ),
+    }));
+    return true;
+  }
+
+  deleteRecurring(id: string): boolean {
+    if (!this.state().recurring.some((r) => r.id === id)) return false;
+    this.update((d) => ({ ...d, recurring: d.recurring.filter((r) => r.id !== id) }));
+    return true;
+  }
+
+  /**
+   * Books every due date up to and including `today` of each active item as a transaction and
+   * advances `nextDue` past `today`, in one update. Returns the number of bookings. Safe to call
+   * repeatedly: a booked date is never due again, and a transaction id built from item and date
+   * guards against a second booking. Does nothing when loading failed.
+   */
+  bookDueRecurring(today: IsoDate): number {
+    if (!this.loaded) return 0;
+    const existing = new Set(this.state().transactions.map((t) => t.id));
+    const booked: Transaction[] = [];
+    const recurring = this.state().recurring.map((item) => {
+      const dates = dueDates(item, today);
+      if (dates.length === 0) return item;
+      for (const date of dates) {
+        const id = `recurring:${item.id}:${date}`;
+        if (existing.has(id)) continue;
+        booked.push({
+          id,
+          amountCents: item.amountCents,
+          categoryId: item.categoryId,
+          date,
+          note: item.name,
+          source: 'recurring',
+        });
+      }
+      return { ...item, nextDue: nextOccurrence(item, dates[dates.length - 1]) };
+    });
+    if (recurring.every((r, i) => r === this.state().recurring[i])) return 0;
+    this.update((d) => ({ ...d, transactions: [...d.transactions, ...booked], recurring }));
+    return booked.length;
   }
 }
