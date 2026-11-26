@@ -147,6 +147,14 @@ describe('App', () => {
       expect(q(fixture, 'level-chip').textContent).toContain('Lv 9');
     });
 
+    it('uses the singular for a one-day streak', async () => {
+      const fixture = await render();
+      TestBed.inject(Store).update((d) => ({ ...d, game: { ...d.game, streakDays: 1 } }));
+      await fixture.whenStable();
+      expect(q(fixture, 'streak-chip').textContent).toContain('1 day');
+      expect(q(fixture, 'streak-chip').textContent).not.toContain('1 days');
+    });
+
     it('raises an add-expense request on every click', async () => {
       const fixture = await render();
       const events = TestBed.inject(HeaderEvents);

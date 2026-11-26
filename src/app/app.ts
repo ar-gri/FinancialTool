@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { NAV_ENTRIES } from './nav';
+import { parseMonthKey } from './data/month';
 import { Store } from './data/store';
 import { HeaderEvents } from './header-events';
 import { ThemeService } from './theme';
@@ -43,7 +44,7 @@ export class App {
   protected readonly store = inject(Store);
   protected readonly headerEvents = inject(HeaderEvents);
   protected readonly monthLabel = computed(() => {
-    const [year, month] = this.store.selectedMonth().split('-').map(Number);
+    const { year, month } = parseMonthKey(this.store.selectedMonth());
     return new Date(year, month - 1, 1).toLocaleDateString('en-US', {
       month: 'long',
       year: 'numeric',

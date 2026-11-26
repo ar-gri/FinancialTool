@@ -1,6 +1,6 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
-import { monthKeyOf } from '../categories/category-options';
 import { Category, GameState, MonthKey, STORE_VERSION, StoreData } from './model';
+import { addMonths, monthKeyOf } from './month';
 import { defaultCategories, SEED_ENABLED, seedData } from './seed';
 import { STORAGE } from './storage';
 
@@ -83,11 +83,7 @@ export class Store {
 
   /** Moves the selected month by `delta` months; years roll over (2026-12 + 1 = 2027-01). */
   stepMonth(delta: number): void {
-    this.month.update((key) => {
-      const [year, month] = key.split('-').map(Number);
-      const index = year * 12 + (month - 1) + delta;
-      return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`;
-    });
+    this.month.update((key) => addMonths(key, delta));
   }
 
   update(recipe: (data: StoreData) => StoreData): void {
