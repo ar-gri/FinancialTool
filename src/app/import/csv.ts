@@ -129,8 +129,8 @@ export function parseCsvAmount(text: string): Cents | null {
   if (decimalAt >= 0) {
     const after = t.length - decimalAt - 1;
     const other = lastComma > lastDot ? '.' : ',';
-    const sole = !t.slice(0, decimalAt).includes(t[decimalAt]) && !t.includes(other);
-    // "1.234" or "1,234" alone is a thousands separator; "12,5" and "12.50" are decimals.
+    const sole = !t.includes(other);
+    // "1.234" and "1.234.567" (one kind of separator, last group of three) are thousands separators; "12,5" and "12.50" are decimals.
     if (!(sole && after === 3)) {
       integer = t.slice(0, decimalAt);
       // The decimal separator must not also group thousands ("12,345,6").

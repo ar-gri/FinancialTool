@@ -1,3 +1,4 @@
+import { parseCsvDate } from './csv';
 import { ParsedRow, StatementError } from './statement';
 
 /** Fields of one MT940 message: `:61:` statement line, `:86:` details, and so on. */
@@ -49,7 +50,15 @@ export function parseMt940(text: string): ParsedRow[] {
       const cents = Number(euros) * 100 + Number(fraction.padEnd(2, '0'));
       // Debit and reversal of a credit take money out; credit and reversal of a debit bring it in.
       const outgoing = mark === 'D' || mark === 'RC';
-      last = { date: `20${yy}-${mm}-${dd}`, payee: '', amountCents: outgoing ? -cents : cents };
+      const date = parseCsvDate(`20${yy}-${mm}-${dd}`);
+      if (date === null)
+        throw new StatementError(`Invalid date in MT940 line: ${value.slice(0, 40)}`);
+      // A zero amount (e.g. a fee waiver) is not a booking to import.
+      if (cents === 0) {
+        awaitingDetails = false;
+        continue;
+      }
+      last = { date, payee: '', amountCents: outgoing ? -cents : cents };
       rows.push(last);
       awaitingDetails = true;
     } else if (tag === '86' && awaitingDetails && last) {

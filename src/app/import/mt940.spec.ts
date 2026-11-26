@@ -27,8 +27,16 @@ describe('parseMt940', () => {
     ]);
   });
 
+  it('skips zero-amount lines and their details', () => {
+    const rows = parseMt940(
+      ':61:2611020102D0,00NMSC\n:86:fee waived\n:61:2611030103D1,00NMSC\n:86:Shop',
+    );
+    expect(rows).toEqual([{ date: '2026-11-03', payee: 'Shop', amountCents: -100 }]);
+  });
+
   it('rejects text without bookings and unreadable statement lines', () => {
     expect(() => parseMt940('hello')).toThrow(StatementError);
     expect(() => parseMt940(':61:garbage')).toThrow(StatementError);
+    expect(() => parseMt940(':61:9913990199D1,00NMSC')).toThrow(StatementError);
   });
 });
