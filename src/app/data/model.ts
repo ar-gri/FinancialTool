@@ -78,9 +78,13 @@ export interface BossProgress {
   rewardItem: string;
 }
 
+export type ThemePreference = 'system' | 'light' | 'dark';
+
 export interface Settings {
   /** Total monthly budget across all categories. */
   monthlyBudgetCents: Cents;
+  /** Color theme; missing in files saved before dark mode, which means `'system'`. */
+  theme?: ThemePreference;
 }
 
 export const STORE_VERSION = 1;
