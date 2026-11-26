@@ -1,0 +1,24 @@
+<div class="summary" data-testid="fixed-total">
+  <span class="label">FIXED COSTS / MONTH</span>
+  <b class="summary-amount">{{ total() | money }}</b>
+</div>
+
+<ul class="list">
+  @for (row of rows(); track row.item.id) {
+    <li class="row" data-testid="recurring-row" [class.paused]="row.item.paused">
+      <span class="tile" [style.background]="row.category?.color">{{ row.category?.icon }}</span>
+      <span class="text">
+        <b class="name" data-testid="recurring-name">{{ row.item.name }}</b>
+        <span class="schedule" data-testid="recurring-schedule">{{ row.schedule }}</span>
+      </span>
+      @if (row.item.paused) {
+        <span class="tag" data-testid="recurring-tag">paused</span>
+      } @else {
+        <span class="tag" data-testid="recurring-tag">auto</span>
+      }
+      <b class="amount" data-testid="recurring-amount">{{ row.item.amountCents | money }}</b>
+    </li>
+  } @empty {
+    <li class="empty" data-testid="recurring-empty">No recurring costs yet.</li>
+  }
+</ul>
