@@ -1,12 +1,84 @@
-<div class="grid">
-  @for (card of cards(); track card.category.id) {
-    <div class="card" data-testid="category-card">
-      <span class="tile" [style.background]="card.category.color">{{ card.category.icon }}</span>
-      <div class="card-text">
-        <b class="card-name">{{ card.category.name }}</b>
-        <span class="card-spent" data-testid="category-spent">{{ card.spentCents | money }}</span>
+<div class="layout" [class.with-editor]="draft()">
+  <div class="grid">
+    @for (card of cards(); track card.category.id) {
+      <button
+        type="button"
+        class="card"
+        data-testid="category-card"
+        [class.selected]="draft()?.id === card.category.id"
+        (click)="edit(card.category.id)"
+      >
+        <span class="tile" [style.background]="card.category.color">{{ card.category.icon }}</span>
+        <span class="card-text">
+          <b class="card-name">{{ card.category.name }}</b>
+          <span class="card-spent" data-testid="category-spent">{{ card.spentCents | money }}</span>
+        </span>
+      </button>
+    }
+    <button type="button" class="new-tile" data-testid="new-category" (click)="startNew()">
+      ＋ New category
+    </button>
+  </div>
+
+  @if (draft(); as d) {
+    <form class="editor" data-testid="editor" (submit)="$event.preventDefault(); save()">
+      <div class="preview" data-testid="preview">
+        <span class="preview-tile" [style.background]="d.color" data-testid="preview-icon">{{
+          d.icon
+        }}</span>
+        <b class="preview-name" data-testid="preview-name">{{ d.name.trim() || 'New category' }}</b>
       </div>
-    </div>
+
+      <label class="label" for="category-name">NAME</label>
+      <input
+        id="category-name"
+        class="name-input"
+        type="text"
+        maxlength="40"
+        [value]="d.name"
+        (input)="patch({ name: $any($event.target).value })"
+      />
+
+      <div class="label">COLOR</div>
+      <div class="swatches">
+        @for (c of colors; track c.value) {
+          <button
+            type="button"
+            class="swatch"
+            data-testid="swatch"
+            [style.background]="c.value"
+            [class.chosen]="c.value === d.color"
+            [attr.aria-label]="c.name"
+            [attr.aria-pressed]="c.value === d.color"
+            (click)="patch({ color: c.value })"
+          ></button>
+        }
+      </div>
+
+      <div class="label">ICON</div>
+      <div class="glyphs">
+        @for (g of glyphs; track g) {
+          <button
+            type="button"
+            class="glyph"
+            data-testid="glyph"
+            [class.chosen]="g === d.icon"
+            [attr.aria-pressed]="g === d.icon"
+            (click)="patch({ icon: g })"
+          >
+            {{ g }}
+          </button>
+        }
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="primary" data-testid="save" [disabled]="!canSave()">
+          {{ d.id ? 'Save' : 'Create' }}
+        </button>
+        <button type="button" class="secondary" data-testid="cancel" (click)="cancel()">
+          Cancel
+        </button>
+      </div>
+    </form>
   }
-  <button type="button" class="new-tile" data-testid="new-category">＋ New category</button>
 </div>
