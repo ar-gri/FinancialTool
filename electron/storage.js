@@ -23,8 +23,9 @@ function createStorage(filePath) {
     } catch {
       // fall through: treat unparsable content like an unknown version
     }
-    // Keep the unreadable file for recovery instead of overwriting it on the next save.
-    await fs.rename(filePath, `${filePath}.bak`);
+    // Keep the unreadable file for recovery instead of overwriting it on the next save;
+    // the timestamp keeps an earlier backup from being replaced.
+    await fs.rename(filePath, `${filePath}.${Date.now()}.bak`);
     return null;
   }
 

@@ -35,13 +35,15 @@ describe('storage', () => {
   it('moves a corrupt file to .bak and starts empty', async () => {
     await writeFile(file, '{ not json');
     expect(await createStorage(file).load()).toBeNull();
-    expect(await readFile(`${file}.bak`, 'utf8')).toBe('{ not json');
+    const [bak] = await readdir(dir);
+    expect(bak).toMatch(/^kakeibo\.json\.\d+\.bak$/);
+    expect(await readFile(join(dir, bak), 'utf8')).toBe('{ not json');
   });
 
   it('treats an unknown version like a corrupt file', async () => {
     await writeFile(file, JSON.stringify({ version: 99 }));
     expect(await createStorage(file).load()).toBeNull();
-    expect(await readdir(dir)).toEqual(['kakeibo.json.bak']);
+    expect(await readdir(dir)).toEqual([expect.stringMatching(/^kakeibo\.json\.\d+\.bak$/)]);
   });
 
   it('keeps accepting saves after a failed write', async () => {
