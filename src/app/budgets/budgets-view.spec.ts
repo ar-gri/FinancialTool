@@ -121,7 +121,9 @@ describe('BudgetsView', () => {
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     fixture.detectChanges();
     expect(store.categories().find((c) => c.id === 'groceries')!.monthlyLimitCents).toBeNull();
-    expect(card(root, 'Groceries').querySelector('[data-testid=status-tag]')).toBeNull();
+    expect(
+      card(root, 'Groceries').querySelector('[data-testid=status-tag]')!.textContent,
+    ).toContain('No limit');
     expect(
       card(root, 'Groceries').querySelector('[data-testid=limit-button]')!.textContent,
     ).toContain('Set limit');

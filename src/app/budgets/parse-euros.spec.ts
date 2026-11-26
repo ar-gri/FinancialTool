@@ -14,7 +14,7 @@ describe('parseEuros', () => {
     expect(parseEuros(text)).toBe(cents);
   });
 
-  it.each(['', 'abc', '-5', '1,234', '12,5,5', '1e3'])('rejects %j', (text) => {
+  it.each(['', 'abc', '-5', '1,234', '12,5,5', '1e3', '9'.repeat(20)])('rejects %j', (text) => {
     expect(parseEuros(text)).toBeNull();
   });
 });

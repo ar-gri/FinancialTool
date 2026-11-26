@@ -12,5 +12,6 @@ export function parseEuros(text: string): Cents | null {
   if (!match) return null;
   const euros = Number(match[1].replace(/\./g, ''));
   const cents = match[2] ? Number(match[2].padEnd(2, '0')) : 0;
-  return euros * 100 + cents;
+  const total = euros * 100 + cents;
+  return Number.isSafeInteger(total) ? total : null;
 }

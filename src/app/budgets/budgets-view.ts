@@ -21,7 +21,7 @@ export class BudgetsView {
       limitCents: c.category.monthlyLimitCents,
       status: budgetStatus(c.spentCents, c.category.monthlyLimitCents),
       /** Bar fill in percent, capped at 100. */
-      fill: c.usedRatio === null ? 0 : Math.min(100, Math.round(c.usedRatio * 100)),
+      fill: c.usedRatio === null ? 0 : Math.min(100, Math.floor(c.usedRatio * 100)),
     })),
   );
   protected readonly total = computed(() => totalBudget(this.store.categories()));
@@ -40,13 +40,14 @@ export class BudgetsView {
     return (cents / 100).toFixed(cents % 100 === 0 ? 0 : 2).replace('.', ',');
   }
 
-  /** Saves the typed limit; an empty field removes the limit. Invalid input keeps the editor open. */
-  protected commit(id: string, text: string): void {
+  /** Saves the typed limit; an empty field removes the limit. Invalid input keeps the editor open on Enter and discards the edit on blur. */
+  protected commit(id: string, text: string, leaving = false): void {
     if (this.editingId() !== id) return;
     const trimmed = text.trim();
     const cents = trimmed === '' ? null : parseEuros(trimmed);
     if ((trimmed !== '' && cents === null) || !this.store.setCategoryLimit(id, cents)) {
-      this.invalid.set(true);
+      if (leaving) this.cancel();
+      else this.invalid.set(true);
       return;
     }
     this.cancel();

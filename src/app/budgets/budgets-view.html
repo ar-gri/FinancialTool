@@ -10,6 +10,9 @@
         <span class="tile" [style.background]="card.category.color">{{ card.category.icon }}</span>
         <b class="card-name">{{ card.category.name }}</b>
         @switch (card.status.kind) {
+          @case ('none') {
+            <span class="tag" data-testid="status-tag">No limit</span>
+          }
           @case ('ok') {
             <span class="tag" data-testid="status-tag">On track</span>
           }
@@ -55,7 +58,7 @@
               [value]="editValue(card.limitCents)"
               (keydown.enter)="commit(card.category.id, limitField.value)"
               (keydown.escape)="cancel()"
-              (blur)="commit(card.category.id, limitField.value)"
+              (blur)="commit(card.category.id, limitField.value, true)"
               #limitField
             />
           } @else {
@@ -73,7 +76,7 @@
       </div>
       @if (editingId() === card.category.id && invalid()) {
         <p class="error" data-testid="limit-error" role="alert">
-          Enter an amount like 250 or 250,50, or leave it empty for no limit.
+          Enter an amount above 0, like 250 or 250,50, or leave it empty for no limit.
         </p>
       }
     </section>
