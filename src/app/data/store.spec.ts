@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { StoreData } from './model';
-import { SEED_ENABLED, seedData } from './seed';
+import { defaultCategories, SEED_ENABLED, seedData } from './seed';
 import { createLocalStorageBridge, STORAGE, StorageBridge } from './storage';
 import { emptyData, Store } from './store';
 
@@ -24,12 +24,14 @@ function setup(stored: StoreData | null, seedEnabled = false) {
 }
 
 describe('Store', () => {
-  it('starts empty when nothing is stored', async () => {
+  it('starts with the default categories and persists them when nothing is stored', async () => {
     const { store, saved } = setup(null);
     await store.init();
     TestBed.tick();
-    expect(store.data()).toEqual(emptyData());
-    expect(saved).toEqual([]);
+    expect(store.data()).toEqual({ ...emptyData(), categories: defaultCategories() });
+    expect(store.categories().length).toBe(7);
+    expect(store.transactions()).toEqual([]);
+    expect(saved.length).toBe(1);
   });
 
   it('exposes stored data as signals without writing it back', async () => {

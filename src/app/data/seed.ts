@@ -19,9 +19,15 @@ const COLORS = {
   wisteria: '#b9a7f0',
 };
 
-const categories: Category[] = [
+const sampleCategories: Category[] = [
   { id: 'rent', name: 'Rent', icon: '家', color: COLORS.cherry, monthlyLimitCents: 78000 },
-  { id: 'groceries', name: 'Groceries', icon: '菜', color: COLORS.apricot, monthlyLimitCents: 50000 },
+  {
+    id: 'groceries',
+    name: 'Groceries',
+    icon: '菜',
+    color: COLORS.apricot,
+    monthlyLimitCents: 50000,
+  },
   { id: 'dining', name: 'Dining', icon: '食', color: COLORS.sakura, monthlyLimitCents: 25000 },
   {
     id: 'transport',
@@ -40,6 +46,11 @@ const categories: Category[] = [
   { id: 'leisure', name: 'Leisure', icon: '遊', color: COLORS.sky, monthlyLimitCents: 20000 },
   { id: 'health', name: 'Health', icon: '薬', color: COLORS.sky, monthlyLimitCents: 10000 },
 ];
+
+/** Categories of a fresh install: the sample categories without limits. */
+export function defaultCategories(): Category[] {
+  return sampleCategories.map((c) => ({ ...c, monthlyLimitCents: null }));
+}
 
 let nextId = 1;
 function tx(
@@ -85,7 +96,7 @@ function transactions(): Transaction[] {
 export function seedData(): StoreData {
   return {
     version: STORE_VERSION,
-    categories,
+    categories: sampleCategories,
     transactions: transactions(),
     recurring: [
       {

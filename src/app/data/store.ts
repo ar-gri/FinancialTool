@@ -1,6 +1,6 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { GameState, STORE_VERSION, StoreData } from './model';
-import { SEED_ENABLED, seedData } from './seed';
+import { defaultCategories, SEED_ENABLED, seedData } from './seed';
 import { STORAGE } from './storage';
 
 export function emptyGameState(): GameState {
@@ -53,7 +53,8 @@ export class Store {
 
   /**
    * Loads the stored data. Call once at startup, before the first view renders.
-   * Sample data is used only when nothing is stored and seeding is enabled.
+   * When nothing is stored, the store starts with the sample data if seeding is enabled
+   * and otherwise with the default categories.
    */
   async init(): Promise<void> {
     let stored: StoreData | null;
@@ -64,10 +65,11 @@ export class Store {
       console.error('Loading failed, changes will not be saved', err);
       return;
     }
-    const seeded = !stored && this.seedEnabled;
-    const data = stored ?? (seeded ? seedData() : emptyData());
-    // A seeded store stays unpersisted so the effect writes it to disk.
-    this.persisted = seeded ? null : data;
+    const data =
+      stored ??
+      (this.seedEnabled ? seedData() : { ...emptyData(), categories: defaultCategories() });
+    // A fresh store stays unpersisted so the effect writes it to disk.
+    this.persisted = stored ? data : null;
     this.state.set(data);
     this.loaded = true;
   }
