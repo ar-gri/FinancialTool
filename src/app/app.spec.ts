@@ -4,6 +4,10 @@ import { App } from './app';
 import { appConfig } from './app.config';
 
 describe('App', () => {
+  afterEach(() => {
+    delete document.documentElement.dataset['theme'];
+  });
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
