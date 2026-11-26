@@ -71,6 +71,36 @@
         }
       </div>
 
+      @if (moveTarget(); as target) {
+        <div class="move" data-testid="move-prompt" role="alertdialog" aria-labelledby="move-title">
+          <b id="move-title">
+            Move {{ usageCount() }} {{ usageCount() === 1 ? 'item' : 'items' }} before deleting
+          </b>
+          <label class="label" for="move-target">MOVE TO</label>
+          <select
+            id="move-target"
+            class="name-input"
+            [value]="target"
+            (change)="moveTarget.set($any($event.target).value)"
+          >
+            @for (o of moveOptions(); track o.id) {
+              <option [value]="o.id" [selected]="o.id === target">{{ o.icon }} {{ o.name }}</option>
+            }
+          </select>
+          <div class="actions">
+            <button
+              type="button"
+              class="danger"
+              data-testid="confirm-delete"
+              (click)="confirmDelete()"
+            >
+              Move and delete
+            </button>
+            <button type="button" class="secondary" (click)="moveTarget.set(null)">Back</button>
+          </div>
+        </div>
+      }
+
       <div class="actions">
         <button type="submit" class="primary" data-testid="save" [disabled]="!canSave()">
           {{ d.id ? 'Save' : 'Create' }}
@@ -79,6 +109,17 @@
           Cancel
         </button>
       </div>
+      @if (d.id) {
+        <button
+          type="button"
+          class="delete"
+          data-testid="delete"
+          [disabled]="!canDelete()"
+          (click)="requestDelete()"
+        >
+          Delete category
+        </button>
+      }
     </form>
   }
 </div>

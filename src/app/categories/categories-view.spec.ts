@@ -133,4 +133,69 @@ describe('CategoriesView', () => {
       expect(root.querySelector('[data-testid=editor]')).toBeNull();
     });
   });
+
+  describe('delete', () => {
+    const q = (root: HTMLElement, id: string) =>
+      root.querySelector<HTMLElement>(`[data-testid=${id}]`)!;
+    const open = async (
+      fixture: { whenStable(): Promise<unknown> },
+      root: HTMLElement,
+      i: number,
+    ) => {
+      root.querySelectorAll<HTMLElement>('[data-testid=category-card]')[i].click();
+      await fixture.whenStable();
+    };
+
+    it('deletes an unused category without asking', async () => {
+      const { store, fixture, root } = await render(seedData());
+      const id = store.addCategory({ name: 'Empty', icon: '花', color: '#fff' })!;
+      await fixture.whenStable();
+      await open(fixture, root, 7);
+      q(root, 'delete').click();
+      await fixture.whenStable();
+      expect(store.categories().some((c) => c.id === id)).toBe(false);
+      expect(root.querySelector('[data-testid=move-prompt]')).toBeNull();
+    });
+
+    it('asks where to move transactions and moves them', async () => {
+      const { store, fixture, root } = await render(seedData());
+      await open(fixture, root, 6); // Health
+      q(root, 'delete').click();
+      await fixture.whenStable();
+      expect(q(root, 'move-prompt')).toBeTruthy();
+      expect(store.categories().length).toBe(7);
+      const select = root.querySelector<HTMLSelectElement>('#move-target')!;
+      expect([...select.options].some((o) => o.value === 'health')).toBe(false);
+      select.value = 'dining';
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      q(root, 'confirm-delete').click();
+      await fixture.whenStable();
+      expect(store.categories().some((c) => c.id === 'health')).toBe(false);
+      expect(store.transactions().some((t) => t.categoryId === 'health')).toBe(false);
+      expect(
+        store.transactions().some((t) => t.note === 'Zahnarzt' && t.categoryId === 'dining'),
+      ).toBe(true);
+      expect(root.querySelector('[data-testid=editor]')).toBeNull();
+    });
+
+    it('Back keeps the category', async () => {
+      const { store, fixture, root } = await render(seedData());
+      await open(fixture, root, 6);
+      q(root, 'delete').click();
+      await fixture.whenStable();
+      root.querySelector<HTMLElement>('[data-testid=move-prompt] .secondary')!.click();
+      await fixture.whenStable();
+      expect(root.querySelector('[data-testid=move-prompt]')).toBeNull();
+      expect(store.categories().length).toBe(7);
+    });
+
+    it('disables delete for the last category', async () => {
+      const { store, fixture, root } = await render(seedData());
+      store.update((d) => ({ ...d, categories: d.categories.slice(0, 1) }));
+      await fixture.whenStable();
+      await open(fixture, root, 0);
+      expect((q(root, 'delete') as HTMLButtonElement).disabled).toBe(true);
+    });
+  });
 });

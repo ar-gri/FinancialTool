@@ -212,3 +212,39 @@
   background: transparent;
   color: var(--color-ink);
 }
+
+.move {
+  display: flex;
+  flex-direction: column;
+  margin-top: 18px;
+  padding: 14px;
+  border: 2px dashed var(--color-accent);
+  border-radius: var(--radius-md);
+}
+
+.move .actions {
+  margin-top: 14px;
+}
+
+.danger {
+  border: 2px solid var(--color-accent-dark);
+  background: var(--color-accent-dark);
+  color: var(--color-on-accent);
+}
+
+.delete {
+  margin-top: 14px;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.delete:disabled {
+  color: var(--color-muted);
+  cursor: not-allowed;
+  text-decoration: none;
+}

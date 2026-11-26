@@ -32,6 +32,20 @@ export class CategoriesView {
   protected readonly draft = signal<Draft | null>(null);
   protected readonly canSave = computed(() => !!this.draft()?.name.trim());
 
+  /** Set while the user picks where to move the transactions of the category being deleted. */
+  protected readonly moveTarget = signal<string | null>(null);
+  protected readonly canDelete = computed(() => this.store.categories().length > 1);
+  protected readonly moveOptions = computed(() =>
+    this.store.categories().filter((c) => c.id !== this.draft()?.id),
+  );
+  protected readonly usageCount = computed(() => {
+    const id = this.draft()?.id;
+    return (
+      this.store.transactions().filter((t) => t.categoryId === id).length +
+      this.store.recurring().filter((r) => r.categoryId === id).length
+    );
+  });
+
   protected startNew(): void {
     this.draft.set({
       id: null,
@@ -44,6 +58,7 @@ export class CategoriesView {
   protected edit(id: string): void {
     const category = this.store.categories().find((c) => c.id === id);
     if (category) {
+      this.moveTarget.set(null);
       this.draft.set({ id, name: category.name, icon: category.icon, color: category.color });
     }
   }
@@ -66,5 +81,24 @@ export class CategoriesView {
 
   protected cancel(): void {
     this.draft.set(null);
+    this.moveTarget.set(null);
+  }
+
+  /** Deletes right away when nothing uses the category; otherwise asks where to move its items. */
+  protected requestDelete(): void {
+    const id = this.draft()?.id;
+    if (!id || !this.canDelete()) return;
+    if (this.usageCount() === 0) {
+      this.store.deleteCategory(id);
+      this.cancel();
+    } else {
+      this.moveTarget.set(this.moveOptions()[0].id);
+    }
+  }
+
+  protected confirmDelete(): void {
+    const id = this.draft()?.id;
+    const target = this.moveTarget();
+    if (id && target && this.store.deleteCategory(id, target)) this.cancel();
   }
 }
