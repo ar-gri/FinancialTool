@@ -4,7 +4,14 @@ import { Mochi, MochiArms, MochiMood } from './mochi';
 
 @Component({
   imports: [Mochi],
-  template: `<app-mochi [size]="size()" [mood]="mood()" [arms]="arms()" [head]="head()" [face]="face()" [neck]="neck()" />`,
+  template: `<app-mochi
+    [size]="size()"
+    [mood]="mood()"
+    [arms]="arms()"
+    [head]="head()"
+    [face]="face()"
+    [neck]="neck()"
+  />`,
 })
 class Host {
   size = signal(100);

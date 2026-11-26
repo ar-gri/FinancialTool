@@ -36,8 +36,12 @@
   height: 11em;
   border-radius: 50%;
 }
-.foot-l { left: 24em; }
-.foot-r { left: 56em; }
+.foot-l {
+  left: 24em;
+}
+.foot-r {
+  left: 56em;
+}
 
 .arm {
   top: 50em;
@@ -48,11 +52,23 @@
     top 0.2s,
     transform 0.2s;
 }
-.arm-l { left: 2em; transform: rotate(12deg); }
-.arm-r { left: 84em; transform: rotate(-12deg); }
-.arm.up { top: 34em; }
-.arm-l.up { transform: rotate(-35deg); }
-.arm-r.up { transform: rotate(35deg); }
+.arm-l {
+  left: 2em;
+  transform: rotate(12deg);
+}
+.arm-r {
+  left: 84em;
+  transform: rotate(-12deg);
+}
+.arm.up {
+  top: 34em;
+}
+.arm-l.up {
+  transform: rotate(-35deg);
+}
+.arm-r.up {
+  transform: rotate(35deg);
+}
 
 .body {
   left: 8em;
@@ -81,8 +97,12 @@
   border-radius: 50%;
   background: #23201d;
 }
-.eye-l { left: 30em; }
-.eye-r { left: 62em; }
+.eye-l {
+  left: 30em;
+}
+.eye-r {
+  left: 62em;
+}
 
 .glint {
   top: 52em;
@@ -91,8 +111,12 @@
   border-radius: 50%;
   background: #fff;
 }
-.glint-l { left: 32em; }
-.glint-r { left: 64em; }
+.glint-l {
+  left: 32em;
+}
+.glint-r {
+  left: 64em;
+}
 
 .cheek {
   top: 62em;
@@ -101,8 +125,12 @@
   border-radius: 50%;
   background: #f3b6c2;
 }
-.cheek-l { left: 19em; }
-.cheek-r { left: 70em; }
+.cheek-l {
+  left: 19em;
+}
+.cheek-r {
+  left: 70em;
+}
 
 .mouth {
   left: 44em;
@@ -135,23 +163,63 @@
   border: 3em solid #23201d;
   background: rgba(143, 208, 214, 0.25);
 }
-.lens-l { left: 24em; }
-.lens-r { left: 56em; }
-.bridge { left: 44em; top: 53em; width: 12em; height: 3em; background: #23201d; }
+.lens-l {
+  left: 24em;
+}
+.lens-r {
+  left: 56em;
+}
+.bridge {
+  left: 44em;
+  top: 53em;
+  width: 12em;
+  height: 3em;
+  background: #23201d;
+}
 
 .scarf-band,
 .scarf-tail {
   background: #8fae5a;
   border: 3em solid #23201d;
 }
-.scarf-band { left: 14em; top: 74em; width: 72em; height: 13em; border-radius: 8em; }
-.scarf-tail { left: 62em; top: 80em; width: 14em; height: 22em; border-radius: 3em 3em 7em 7em; }
+.scarf-band {
+  left: 14em;
+  top: 74em;
+  width: 72em;
+  height: 13em;
+  border-radius: 8em;
+}
+.scarf-tail {
+  left: 62em;
+  top: 80em;
+  width: 14em;
+  height: 22em;
+  border-radius: 3em 3em 7em 7em;
+}
 
 .bow-l,
-.bow-r { top: 76em; width: 20em; height: 18em; background: #d9432a; }
-.bow-l { left: 30em; clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.bow-r { left: 50em; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
-.bow-knot { left: 46em; top: 81em; width: 8em; height: 8em; border-radius: 50%; background: #a82f1b; }
+.bow-r {
+  top: 76em;
+  width: 20em;
+  height: 18em;
+  background: #d9432a;
+}
+.bow-l {
+  left: 30em;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.bow-r {
+  left: 50em;
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+.bow-knot {
+  left: 46em;
+  top: 81em;
+  width: 8em;
+  height: 8em;
+  border-radius: 50%;
+  background: #a82f1b;
+}
 
 .hachi-band {
   left: 11em;
@@ -173,9 +241,29 @@
   transform: rotate(18deg);
 }
 
-.kasa-edge { left: 0; top: 4em; width: 100em; height: 40em; background: #23201d; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.kasa-fill { left: 3em; top: 9em; width: 94em; height: 33em; background: #e3c27a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.kasa-strap { left: 30em; top: 28em; width: 40em; height: 3em; background: #b8923f; }
+.kasa-edge {
+  left: 0;
+  top: 4em;
+  width: 100em;
+  height: 40em;
+  background: #23201d;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.kasa-fill {
+  left: 3em;
+  top: 9em;
+  width: 94em;
+  height: 33em;
+  background: #e3c27a;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.kasa-strap {
+  left: 30em;
+  top: 28em;
+  width: 40em;
+  height: 3em;
+  background: #b8923f;
+}
 
 .crown-edge {
   left: 28em;
