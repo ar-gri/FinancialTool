@@ -1,5 +1,6 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { GameState, StoreData } from './model';
+import { SEED_ENABLED, seedData } from './seed';
 import { STORAGE } from './storage';
 
 export function emptyGameState(): GameState {
@@ -27,6 +28,7 @@ export function emptyData(): StoreData {
 @Injectable({ providedIn: 'root' })
 export class Store {
   private readonly storage = inject(STORAGE);
+  private readonly seedEnabled = inject(SEED_ENABLED);
   private readonly state = signal<StoreData>(emptyData());
   /** The data object last loaded from or written to storage; used to skip redundant saves. */
   private persisted: StoreData | null = null;
@@ -49,11 +51,17 @@ export class Store {
     });
   }
 
-  /** Loads the stored data. Call once at startup, before the first view renders. */
+  /**
+   * Loads the stored data. Call once at startup, before the first view renders.
+   * Sample data is used only when nothing is stored and seeding is enabled.
+   */
   async init(): Promise<void> {
     const stored = await this.storage.load();
-    this.persisted = stored ?? emptyData();
-    this.state.set(this.persisted);
+    const seeded = !stored && this.seedEnabled;
+    const data = stored ?? (seeded ? seedData() : emptyData());
+    // A seeded store stays unpersisted so the effect writes it to disk.
+    this.persisted = seeded ? null : data;
+    this.state.set(data);
     this.loaded = true;
   }
 
