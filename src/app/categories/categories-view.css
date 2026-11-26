@@ -1,0 +1,66 @@
+:host {
+  display: block;
+  flex: 1;
+  overflow: auto;
+  padding: 0 32px 32px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  align-content: start;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: var(--border-card);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.tile {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-lg);
+  /* Pastel tiles need dark ink in both themes. */
+  color: #3a2030;
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.card-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.card-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-spent {
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.new-tile {
+  padding: 18px;
+  border: 2px dashed var(--color-muted);
+  border-radius: var(--radius-xl);
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}

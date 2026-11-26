@@ -1,0 +1,12 @@
+<div class="grid">
+  @for (card of cards(); track card.category.id) {
+    <div class="card" data-testid="category-card">
+      <span class="tile" [style.background]="card.category.color">{{ card.category.icon }}</span>
+      <div class="card-text">
+        <b class="card-name">{{ card.category.name }}</b>
+        <span class="card-spent" data-testid="category-spent">{{ card.spentCents | money }}</span>
+      </div>
+    </div>
+  }
+  <button type="button" class="new-tile" data-testid="new-category">＋ New category</button>
+</div>
