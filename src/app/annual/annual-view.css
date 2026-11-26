@@ -29,6 +29,11 @@
   cursor: pointer;
 }
 
+.year-switch button:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 .summary {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

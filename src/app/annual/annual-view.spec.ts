@@ -152,4 +152,12 @@ describe('AnnualView', () => {
     expect(root.querySelectorAll('[data-testid=category-row]')).toHaveLength(0);
     expect(root.querySelector('[data-testid=empty]')).not.toBeNull();
   });
+
+  it('describes every month in the chart label for screen readers', async () => {
+    const { root } = await render(data([tx('1', 'food', `${year}-01-10`, 5000)], categories));
+    const label = root.querySelector('[data-testid=chart]')!.getAttribute('aria-label')!;
+    expect(label).toContain('Jan 50');
+    expect(label).toContain('(current month)');
+    expect(label.split(', ')).toHaveLength(12);
+  });
 });

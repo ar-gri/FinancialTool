@@ -94,6 +94,17 @@ export class AnnualView {
     ),
   );
 
+  /** Screen-reader text with every month's figure, since the bars themselves carry no text. */
+  protected readonly chartLabel = computed(() =>
+    this.bars()
+      .map((b) => {
+        if (b.future) return `${b.label} no data`;
+        const amount = new MoneyPipe().transform(b.cents);
+        return `${b.label} ${amount}${b.current ? ' (current month)' : ''}`;
+      })
+      .join(', '),
+  );
+
   protected changeYear(delta: number): void {
     this.year.update((y) => y + delta);
   }
