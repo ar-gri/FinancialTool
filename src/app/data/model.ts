@@ -100,4 +100,9 @@ export interface StoreData {
   recurring: RecurringItem[];
   game: GameState;
   settings: Settings;
+  /**
+   * Import rules: normalized payee (see `normalizePayee`) to category id. Missing in files saved
+   * before the import, which means no rules.
+   */
+  importRules?: Record<string, string>;
 }
