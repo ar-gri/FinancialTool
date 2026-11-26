@@ -29,4 +29,27 @@ describe('App', () => {
     expect(active.length).toBe(1);
     expect(active[0].textContent).toContain('Budgets');
   });
+
+  it('shows the title of the active route in the header', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    const title = () => (fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent;
+
+    await router.navigateByUrl('/annual');
+    await fixture.whenStable();
+    expect(title()).toBe('2026 at a glance');
+
+    await router.navigateByUrl('/boss-battle');
+    await fixture.whenStable();
+    expect(title()).toBe('Boss battle');
+  });
+
+  it('shows the overview title when the app starts on an unknown URL', async () => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/nope');
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toBe(
+      'Overview',
+    );
+  });
 });
