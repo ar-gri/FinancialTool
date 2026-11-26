@@ -66,7 +66,7 @@ export interface GameState {
   ownedItems: string[];
   /** Equipped item id per slot; `null` when the slot is empty. */
   equipped: Record<EquipSlot, string | null>;
-  boss: BossProgress;
+  boss: BossProgress | null;
 }
 
 export interface BossProgress {
