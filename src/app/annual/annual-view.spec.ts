@@ -92,4 +92,39 @@ describe('AnnualView', () => {
     expect(text('year')).toBe(String(year + 1));
     expect(text('average')).toBe('0 €');
   });
+
+  it('draws a bar per past or current month, highlights the current one and skips future ones', async () => {
+    const { root } = await render(data([tx('1', 'food', `${year}-01-10`, 5000)], categories));
+    const bars = root.querySelectorAll('[data-testid=bar]');
+    expect(bars).toHaveLength(month);
+    expect(bars[month - 1].classList).toContain('current');
+    expect(root.querySelectorAll('.current')).toHaveLength(1);
+    expect(root.querySelectorAll('.labels span')).toHaveLength(12);
+  });
+
+  it('renders months without spend as a minimal bar', async () => {
+    const { root } = await render(data([tx('1', 'food', `${year}-01-10`, 5000)], categories));
+    const bars = [...root.querySelectorAll<HTMLElement>('[data-testid=bar]')];
+    expect(bars[0].classList).not.toContain('minimal');
+    if (month > 1) expect(bars[1].classList).toContain('minimal');
+  });
+
+  it('shows no bars in a future year and every month minimal in an empty past year', async () => {
+    const { root, click } = await render(data([], categories));
+    await click('next-year');
+    expect(root.querySelectorAll('[data-testid=bar]')).toHaveLength(0);
+    await click('prev-year');
+    await click('prev-year');
+    const bars = [...root.querySelectorAll('[data-testid=bar]')];
+    expect(bars).toHaveLength(12);
+    expect(bars.every((b) => b.classList.contains('minimal'))).toBe(true);
+  });
+
+  it('draws the budget line only when a budget exists', async () => {
+    const withBudget = await render(data([], categories));
+    expect(withBudget.root.querySelector('[data-testid=budget-line]')).not.toBeNull();
+    TestBed.resetTestingModule();
+    const without = await render(data([], [cat('food', null)]));
+    expect(without.root.querySelector('[data-testid=budget-line]')).toBeNull();
+  });
 });

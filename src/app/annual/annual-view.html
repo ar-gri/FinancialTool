@@ -22,3 +22,32 @@
     <b class="value" data-testid="budget">{{ budgetCents() | money }}</b>
   </div>
 </section>
+
+<section class="chart-card">
+  <div class="chart" role="img" aria-label="Spend per month" data-testid="chart">
+    @if (budgetLine(); as line) {
+      <div class="budget-line" data-testid="budget-line" [style.bottom.%]="line">
+        <span>budget {{ budgetCents() | money }}</span>
+      </div>
+    }
+    @for (bar of bars(); track bar.label) {
+      <div class="slot">
+        @if (!bar.future) {
+          <div
+            class="bar"
+            data-testid="bar"
+            [class.current]="bar.current"
+            [class.minimal]="bar.empty"
+            [style.height.%]="bar.empty ? null : bar.height"
+            [attr.title]="bar.cents | money"
+          ></div>
+        }
+      </div>
+    }
+  </div>
+  <div class="labels">
+    @for (bar of bars(); track bar.label) {
+      <span>{{ bar.label }}</span>
+    }
+  </div>
+</section>
