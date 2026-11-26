@@ -19,6 +19,8 @@
   --color-ink: #3a2030;
   --color-muted: #7a5c6a;
   --color-positive: #5f9a6b;
+  --color-warning: #d98f1f;
+  --color-over: #c4284f;
 
   /* Category colors */
   --cat-cherry: #ee7a9b;
@@ -62,6 +64,8 @@
   --color-ink: #fbe9ef;
   --color-muted: #c3a3b2;
   --color-positive: #8fd0a0;
+  --color-warning: #f0b84a;
+  --color-over: #ff7d9f;
 
   --border-divider: 1px dashed #5a3a4c;
 }

@@ -1,5 +1,5 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
-import { Category, GameState, STORE_VERSION, StoreData } from './model';
+import { Category, Cents, GameState, STORE_VERSION, StoreData } from './model';
 import { defaultCategories, SEED_ENABLED, seedData } from './seed';
 import { STORAGE } from './storage';
 
@@ -97,6 +97,22 @@ export class Store {
     this.update((d) => ({
       ...d,
       categories: d.categories.map((c) => (c.id === id ? { ...c, ...fields, name } : c)),
+    }));
+    return true;
+  }
+
+  /**
+   * Sets or, with `null`, removes a category's monthly limit. Returns false, changing nothing,
+   * when the id is unknown or the limit is not a positive whole number of cents.
+   */
+  setCategoryLimit(id: string, limitCents: Cents | null): boolean {
+    if (limitCents !== null && !(Number.isInteger(limitCents) && limitCents > 0)) return false;
+    if (!this.state().categories.some((c) => c.id === id)) return false;
+    this.update((d) => ({
+      ...d,
+      categories: d.categories.map((c) =>
+        c.id === id ? { ...c, monthlyLimitCents: limitCents } : c,
+      ),
     }));
     return true;
   }

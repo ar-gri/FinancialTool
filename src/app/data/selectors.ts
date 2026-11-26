@@ -53,3 +53,21 @@ export function budgetLimits(categories: readonly Category[]): BudgetLimit[] {
     c.monthlyLimitCents ? [{ categoryId: c.id, limitCents: c.monthlyLimitCents }] : [],
   );
 }
+
+/** Share of the limit from which a category counts as almost full. */
+export const ALMOST_FULL_RATIO = 0.9;
+
+export type BudgetStatus =
+  { kind: 'none' } | { kind: 'ok' } | { kind: 'almost' } | { kind: 'over'; overCents: Cents };
+
+/** Spending exactly at the limit is "almost" full; "over" starts at the first cent above it. */
+export function budgetStatus(spentCents: Cents, limitCents: Cents | null): BudgetStatus {
+  if (!limitCents || limitCents <= 0) return { kind: 'none' };
+  if (spentCents > limitCents) return { kind: 'over', overCents: spentCents - limitCents };
+  return spentCents / limitCents >= ALMOST_FULL_RATIO ? { kind: 'almost' } : { kind: 'ok' };
+}
+
+/** Total monthly budget: the sum of all category limits. */
+export function totalBudget(categories: readonly Category[]): Cents {
+  return categories.reduce((sum, c) => sum + (c.monthlyLimitCents ?? 0), 0);
+}

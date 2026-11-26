@@ -122,6 +122,25 @@ describe('Store categories', () => {
     expect(store.categories().filter((c) => c.id === id).length).toBe(1);
   });
 
+  it('sets, replaces and removes a category limit', async () => {
+    const store = await seeded();
+    const limit = () => store.categories().find((c) => c.id === 'groceries')!.monthlyLimitCents;
+    expect(store.setCategoryLimit('groceries', 12345)).toBe(true);
+    expect(limit()).toBe(12345);
+    expect(store.setCategoryLimit('groceries', null)).toBe(true);
+    expect(limit()).toBeNull();
+  });
+
+  it('rejects an unknown id and limits that are not positive whole cents', async () => {
+    const store = await seeded();
+    const before = store.categories();
+    expect(store.setCategoryLimit('nope', 100)).toBe(false);
+    expect(store.setCategoryLimit('groceries', 0)).toBe(false);
+    expect(store.setCategoryLimit('groceries', -5)).toBe(false);
+    expect(store.setCategoryLimit('groceries', 10.5)).toBe(false);
+    expect(store.categories()).toBe(before);
+  });
+
   it('rejects a blank name when adding or updating', async () => {
     const store = await seeded();
     const before = store.data();
