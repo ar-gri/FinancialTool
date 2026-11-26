@@ -32,7 +32,8 @@ export interface Transaction {
   source: TransactionSource;
 }
 
-export type RecurrenceInterval = 'monthly' | 'quarterly' | 'yearly';
+/** `months` repeats every `everyMonths` months; `quarterly` is the same as every 3 months. */
+export type RecurrenceInterval = 'monthly' | 'quarterly' | 'yearly' | 'months';
 
 export interface RecurringItem {
   id: string;
@@ -40,6 +41,8 @@ export interface RecurringItem {
   amountCents: Cents;
   categoryId: string;
   interval: RecurrenceInterval;
+  /** Months between bookings, 2 or more; only used for `months`. */
+  everyMonths?: number;
   /** Day of the month, 1 to 31, on which the item is booked. */
   dayOfMonth: number;
   /** Month of the year, 1 to 12; only used for `yearly`. */
