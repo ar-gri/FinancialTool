@@ -62,6 +62,10 @@ export interface GameState {
   level: number;
   /** Consecutive days with at least one logged expense. */
   streakDays: number;
+  /** Ids of quests that were completed; a completed quest stays completed. */
+  completedQuests: string[];
+  /** Ids of unlocked badges. */
+  badges: string[];
   /** Item ids the user has unlocked. */
   ownedItems: string[];
   /** Equipped item id per slot; `null` when the slot is empty. */

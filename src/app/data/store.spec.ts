@@ -73,6 +73,30 @@ describe('Store', () => {
     expect(saved).toEqual([]);
   });
 
+  it('fills game fields missing in files saved before quests and badges', async () => {
+    const old = structuredClone(emptyData()) as unknown as { game: Record<string, unknown> };
+    delete old.game['completedQuests'];
+    delete old.game['badges'];
+    const { store, saved } = setup(old as unknown as StoreData);
+    await store.init();
+    TestBed.tick();
+    expect(store.game().completedQuests).toEqual([]);
+    expect(store.game().badges).toEqual([]);
+    expect(saved).toEqual([]);
+  });
+
+  it('awards 10 XP per added expense and recomputes the level', async () => {
+    const stored = { ...emptyData(), categories: defaultCategories() };
+    stored.game.xp = 10;
+    const { store } = setup(stored);
+    await store.init();
+    const fields = { amountCents: 100, categoryId: 'rent', date: '2026-11-26', note: '' };
+    store.addTransaction(fields);
+    expect(store.game()).toMatchObject({ xp: 20, level: 2 });
+    store.addTransaction({ ...fields, amountCents: 0 });
+    expect(store.game().xp).toBe(20);
+  });
+
   it('persists once after a burst of updates', async () => {
     const { store, saved } = setup(null);
     await store.init();

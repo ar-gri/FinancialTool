@@ -8,6 +8,7 @@ import {
   StoreData,
   Transaction,
 } from './model';
+import { levelForXp, XP_PER_EXPENSE } from '../game/xp';
 import { addMonths, monthKeyOf } from './month';
 import { defaultCategories, SEED_ENABLED, seedData } from './seed';
 import { STORAGE } from './storage';
@@ -24,6 +25,8 @@ export function emptyGameState(): GameState {
     xp: 0,
     level: 1,
     streakDays: 0,
+    completedQuests: [],
+    badges: [],
     ownedItems: [],
     equipped: { head: null, face: null, neck: null },
     boss: null,
@@ -85,9 +88,13 @@ export class Store {
       console.error('Loading failed, changes will not be saved', err);
       return;
     }
-    const data =
+    const loaded =
       stored ??
       (this.seedEnabled ? seedData() : { ...emptyData(), categories: defaultCategories() });
+    // Files saved before quests and badges existed lack those fields.
+    const data: StoreData = stored
+      ? { ...loaded, game: { ...emptyGameState(), ...loaded.game } }
+      : loaded;
     // A fresh store stays unpersisted so the effect writes it to disk.
     this.persisted = stored ? data : null;
     this.state.set(data);
@@ -175,7 +182,14 @@ export class Store {
     if (!this.state().categories.some((c) => c.id === categoryId)) return null;
     const id = crypto.randomUUID();
     const transaction: Transaction = { ...fields, note: fields.note.trim(), id, source: 'manual' };
-    this.update((d) => ({ ...d, transactions: [...d.transactions, transaction] }));
+    this.update((d) => {
+      const xp = d.game.xp + XP_PER_EXPENSE;
+      return {
+        ...d,
+        transactions: [...d.transactions, transaction],
+        game: { ...d.game, xp, level: levelForXp(xp) },
+      };
+    });
     return id;
   }
 }
