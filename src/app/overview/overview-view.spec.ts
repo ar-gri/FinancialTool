@@ -154,4 +154,28 @@ describe('OverviewView', () => {
     expect(root.querySelector('[data-testid=donut]')).toBeNull();
     expect(root.querySelectorAll('[data-testid=category-row]').length).toBe(0);
   });
+
+  it('lists the five newest transactions with icon, name, category, date and amount', async () => {
+    const { root, store } = await render(seedData());
+    const items = root.querySelectorAll<HTMLElement>('[data-testid=transaction]');
+    expect(items.length).toBe(5);
+    const newest = [...store.transactions()].sort((a, b) => b.date.localeCompare(a.date))[0];
+    const category = store.categories().find((c) => c.id === newest.categoryId)!;
+    const first = items[0];
+    expect(first.textContent).toContain(category.icon);
+    expect(first.querySelector('[data-testid=tx-name]')?.textContent).toBe(newest.note);
+    expect(first.querySelector('[data-testid=tx-meta]')?.textContent).toContain(category.name);
+    expect(first.querySelector('[data-testid=tx-meta]')?.textContent).toMatch(/\d{1,2} \w{3}/);
+    expect(first.querySelector('[data-testid=tx-amount]')?.textContent).toContain('€');
+  });
+
+  it('falls back to the category name when a transaction has no note', async () => {
+    const { root, store } = await render(
+      withData((d) => {
+        d.transactions.forEach((t) => (t.note = ''));
+      }),
+    );
+    const name = root.querySelector('[data-testid=tx-name]')?.textContent;
+    expect(store.categories().map((c) => c.name)).toContain(name);
+  });
 });

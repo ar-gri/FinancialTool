@@ -63,4 +63,22 @@
       }
     </ul>
   </section>
+
+  <section class="recent">
+    <h2 class="recent-title">Recent transactions</h2>
+    <ul class="rows">
+      @for (t of recent(); track t.id) {
+        <li class="tx" data-testid="transaction">
+          <span class="tile" [style.background]="t.category.color">{{ t.category.icon }}</span>
+          <span class="tx-text">
+            <b data-testid="tx-name">{{ t.name }}</b>
+            <span class="tx-meta" data-testid="tx-meta"
+              >{{ t.category.name }} · {{ t.date | date: 'd MMM' }}</span
+            >
+          </span>
+          <b class="tx-amount" data-testid="tx-amount">{{ t.amountCents | money }}</b>
+        </li>
+      }
+    </ul>
+  </section>
 }

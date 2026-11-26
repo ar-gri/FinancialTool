@@ -1,12 +1,19 @@
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { monthKeyOf } from '../categories/category-options';
 import { MoneyPipe } from '../data/money.pipe';
-import { budgetWarning, categorySpend, monthOf, monthTotal } from '../data/selectors';
+import {
+  budgetWarning,
+  categorySpend,
+  monthOf,
+  monthTotal,
+  recentTransactions,
+} from '../data/selectors';
 import { Store } from '../data/store';
 
 @Component({
   selector: 'app-overview-view',
-  imports: [MoneyPipe],
+  imports: [DatePipe, MoneyPipe],
   styleUrl: './overview-view.css',
   templateUrl: './overview-view.html',
 })
@@ -52,6 +59,25 @@ export class OverviewView {
       percent: s.usedRatio === null ? null : Math.round(s.usedRatio * 100),
     })),
   );
+
+  /** The five newest transactions, with their category resolved; the note is the display name. */
+  protected readonly recent = computed(() => {
+    const categories = new Map(this.store.categories().map((c) => [c.id, c]));
+    return recentTransactions(this.store.transactions(), 5).flatMap((t) => {
+      const category = categories.get(t.categoryId);
+      return category
+        ? [
+            {
+              id: t.id,
+              name: t.note || category.name,
+              category,
+              date: t.date,
+              amountCents: t.amountCents,
+            },
+          ]
+        : [];
+    });
+  });
 
   protected readonly warning = computed(() => {
     const worst = budgetWarning(this.spends());
