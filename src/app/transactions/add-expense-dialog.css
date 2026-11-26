@@ -31,6 +31,17 @@
   font-size: 18px;
 }
 
+.close {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-surface-deep);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

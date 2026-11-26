@@ -119,6 +119,20 @@
   padding: 0 32px;
 }
 
+.add-expense {
+  margin-left: auto;
+  padding: 11px 20px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: 0 4px 0 var(--color-accent-dark);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
 .view-title {
   margin: 0;
   font-size: 26px;

@@ -12,6 +12,7 @@ export function isoDateOf(day: Date): string {
 
 @Component({
   selector: 'app-add-expense-dialog',
+  host: { '(document:keydown.escape)': 'dialog.hide()' },
   styleUrl: './add-expense-dialog.css',
   templateUrl: './add-expense-dialog.html',
 })
@@ -44,6 +45,11 @@ export class AddExpenseDialog {
         this.categoryId.set(this.store.categories()[0]?.id ?? null);
       });
     });
+  }
+
+  /** Closes without saving; the backdrop only counts when the click hit it and not the panel. */
+  protected onBackdropClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) this.dialog.hide();
   }
 
   protected save(): void {

@@ -33,6 +33,16 @@
 <main class="main">
   <header class="main-header">
     <h1 class="view-title">{{ viewTitle() }}</h1>
+    <button
+      type="button"
+      class="add-expense"
+      data-testid="add-expense"
+      (click)="expenseDialog.show()"
+    >
+      ＋ Add expense
+    </button>
   </header>
   <router-outlet />
 </main>
+
+<app-add-expense-dialog />

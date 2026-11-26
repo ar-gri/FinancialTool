@@ -1,5 +1,5 @@
 @if (dialog.isOpen()) {
-  <div class="backdrop" data-testid="backdrop">
+  <div class="backdrop" data-testid="backdrop" (click)="onBackdropClick($event)">
     <form
       class="panel"
       role="dialog"
@@ -10,6 +10,15 @@
     >
       <div class="head">
         <b id="expense-title" class="title">New expense</b>
+        <button
+          type="button"
+          class="close"
+          data-testid="close"
+          aria-label="Close"
+          (click)="dialog.hide()"
+        >
+          ✕
+        </button>
       </div>
 
       <label class="amount-row">

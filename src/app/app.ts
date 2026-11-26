@@ -4,9 +4,11 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map } from 'rxjs';
 import { NAV_ENTRIES } from './nav';
 import { ThemeService } from './theme';
+import { AddExpenseDialog } from './transactions/add-expense-dialog';
+import { ExpenseDialog } from './transactions/expense-dialog';
 
 @Component({
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [AddExpenseDialog, RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -14,6 +16,7 @@ import { ThemeService } from './theme';
 export class App {
   protected readonly navEntries = NAV_ENTRIES;
   protected readonly theme = inject(ThemeService);
+  protected readonly expenseDialog = inject(ExpenseDialog);
   protected readonly themeLabel = computed(
     () => ({ system: 'System', light: 'Light', dark: 'Dark' })[this.theme.preference()],
   );

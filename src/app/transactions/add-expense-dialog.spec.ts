@@ -134,4 +134,39 @@ describe('AddExpenseDialog', () => {
     expect(q<HTMLInputElement>('amount')!.value).toBe('');
     expect(q<HTMLInputElement>('note')!.value).toBe('');
   });
+
+  describe('closing', () => {
+    it('closes on the close button', async () => {
+      const { q, open, dialog, fixture } = await render();
+      await open();
+      q<HTMLButtonElement>('close')!.click();
+      await fixture.whenStable();
+      expect(dialog.isOpen()).toBe(false);
+      expect(q('expense-dialog')).toBeNull();
+    });
+
+    it('closes on a backdrop click but not on a click inside the panel', async () => {
+      const { q, open, dialog, fixture } = await render();
+      await open();
+      q('expense-dialog')!.click();
+      q<HTMLInputElement>('amount')!.click();
+      expect(dialog.isOpen()).toBe(true);
+      q('backdrop')!.click();
+      await fixture.whenStable();
+      expect(dialog.isOpen()).toBe(false);
+    });
+
+    it('closes on Escape without saving, and ignores Escape while closed', async () => {
+      const { q, type, open, dialog, fixture, store } = await render();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(dialog.isOpen()).toBe(false);
+      await open();
+      await type('amount', '5');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await fixture.whenStable();
+      expect(dialog.isOpen()).toBe(false);
+      expect(q('expense-dialog')).toBeNull();
+      expect(store.transactions()).toEqual([]);
+    });
+  });
 });

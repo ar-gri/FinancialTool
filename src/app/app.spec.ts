@@ -83,4 +83,14 @@ describe('App', () => {
     expect(document.documentElement.dataset['theme']).toBe('dark');
     expect(JSON.parse(localStorage.getItem('kakeibo')!).settings.theme).toBe('dark');
   });
+
+  it('opens the add-expense dialog from the header button', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="expense-dialog"]')).toBeNull();
+    el.querySelector<HTMLButtonElement>('[data-testid="add-expense"]')!.click();
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="expense-dialog"]')).toBeTruthy();
+  });
 });
