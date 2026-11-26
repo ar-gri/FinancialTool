@@ -5,11 +5,12 @@ import { Store } from '../data/store';
 import { AddExpenseDialog } from './add-expense-dialog';
 import { ExpenseDialog } from './expense-dialog';
 
-async function render() {
+async function render(saveReceipt?: StorageBridge['saveReceipt']) {
   const bridge: StorageBridge = {
     seed: false,
     load: () => Promise.resolve(null),
     save: () => Promise.resolve(),
+    saveReceipt,
   };
   TestBed.configureTestingModule({
     providers: [
@@ -167,6 +168,92 @@ describe('AddExpenseDialog', () => {
       expect(dialog.isOpen()).toBe(false);
       expect(q('expense-dialog')).toBeNull();
       expect(store.transactions()).toEqual([]);
+    });
+  });
+
+  describe('receipt', () => {
+    const png = () => new File([new Uint8Array([1, 2, 3])], 'lunch.png', { type: 'image/png' });
+    const drop = async (
+      el: HTMLElement,
+      file: File,
+      fixture: { whenStable(): Promise<unknown> },
+    ) => {
+      const event = new Event('drop', { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'dataTransfer', { value: { files: [file] } });
+      el.dispatchEvent(event);
+      await fixture.whenStable();
+    };
+    const flush = () => new Promise((resolve) => setTimeout(resolve));
+
+    it('hides the drop zone when the bridge cannot store receipts', async () => {
+      const { q, open } = await render();
+      await open();
+      expect(q('drop-zone')).toBeNull();
+    });
+
+    it('stores a dropped image and links it to the saved transaction', async () => {
+      const saveReceipt = vi.fn().mockResolvedValue('receipts/abc.png');
+      const { q, type, open, store, dialog, fixture } = await render(saveReceipt);
+      await open();
+      await drop(q('drop-zone')!, png(), fixture);
+      expect(q('receipt-name')!.textContent).toContain('lunch.png');
+      await type('amount', '5');
+      q<HTMLButtonElement>('save')!.click();
+      await flush();
+      expect(saveReceipt).toHaveBeenCalledWith(new Uint8Array([1, 2, 3]), 'image/png');
+      expect(store.transactions()[0].receipt).toBe('receipts/abc.png');
+      expect(dialog.isOpen()).toBe(false);
+    });
+
+    it('saves without a receipt when none was dropped', async () => {
+      const saveReceipt = vi.fn();
+      const { q, type, open, store } = await render(saveReceipt);
+      await open();
+      await type('amount', '5');
+      q<HTMLButtonElement>('save')!.click();
+      await flush();
+      expect(saveReceipt).not.toHaveBeenCalled();
+      expect(store.transactions()[0].receipt).toBeUndefined();
+    });
+
+    it('rejects files that are not supported images or are too large', async () => {
+      const { q, open, fixture } = await render(vi.fn());
+      await open();
+      await drop(q('drop-zone')!, new File(['x'], 'a.pdf', { type: 'application/pdf' }), fixture);
+      expect(q('receipt-error')!.textContent).toContain('PNG');
+      expect(q('receipt-name')).toBeNull();
+      const big = new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'big.png', {
+        type: 'image/png',
+      });
+      await drop(q('drop-zone')!, big, fixture);
+      expect(q('receipt-error')!.textContent).toContain('10 MB');
+      expect(q('receipt-name')).toBeNull();
+    });
+
+    it('adds no transaction and stays open when storing the receipt fails', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      const { q, type, open, store, dialog, fixture } = await render(
+        vi.fn().mockRejectedValue(new Error('disk full')),
+      );
+      await open();
+      await drop(q('drop-zone')!, png(), fixture);
+      await type('amount', '5');
+      q<HTMLButtonElement>('save')!.click();
+      await flush();
+      await fixture.whenStable();
+      expect(store.transactions()).toEqual([]);
+      expect(dialog.isOpen()).toBe(true);
+      expect(q('receipt-error')).toBeTruthy();
+      expect(q<HTMLButtonElement>('save')!.disabled).toBe(false);
+    });
+
+    it('removes an attached receipt', async () => {
+      const { q, open, fixture } = await render(vi.fn());
+      await open();
+      await drop(q('drop-zone')!, png(), fixture);
+      q<HTMLButtonElement>('receipt-remove')!.click();
+      await fixture.whenStable();
+      expect(q('receipt-name')).toBeNull();
     });
   });
 });

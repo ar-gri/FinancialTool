@@ -82,6 +82,44 @@
         </label>
       </div>
 
+      @if (canAttachReceipt) {
+        <div
+          class="drop"
+          data-testid="drop-zone"
+          [class.dragging]="dragging()"
+          (dragover)="onDragOver($event)"
+          (dragleave)="dragging.set(false)"
+          (drop)="onDrop($event)"
+        >
+          @if (receipt(); as file) {
+            <span class="drop-text" data-testid="receipt-name">{{ file.name }}</span>
+            <button
+              type="button"
+              class="link"
+              data-testid="receipt-remove"
+              (click)="removeReceipt()"
+            >
+              Remove
+            </button>
+          } @else {
+            <span class="drop-text">Drop a receipt photo (optional) or</span>
+            <label class="link">
+              choose a file
+              <input
+                class="visually-hidden"
+                type="file"
+                data-testid="receipt-input"
+                [accept]="receiptAccept"
+                (change)="onFilePicked($event)"
+              />
+            </label>
+          }
+        </div>
+        @if (receiptError(); as message) {
+          <p class="error" data-testid="receipt-error" role="alert">{{ message }}</p>
+        }
+      }
+
       <button type="submit" class="save" data-testid="save" [disabled]="!canSave()">
         Save expense
       </button>

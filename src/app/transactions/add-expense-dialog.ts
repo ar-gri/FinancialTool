@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { STORAGE } from '../data/storage';
 import { Store } from '../data/store';
 import { parseAmount } from './amount';
 import { ExpenseDialog } from './expense-dialog';
@@ -10,6 +11,10 @@ export function isoDateOf(day: Date): string {
   return `${day.getFullYear()}-${month}-${date}`;
 }
 
+/** Keep in sync with `RECEIPT_TYPES` and `MAX_RECEIPT_BYTES` in `electron/storage.js`. */
+const RECEIPT_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,image/heic';
+const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
+
 @Component({
   selector: 'app-add-expense-dialog',
   host: { '(document:keydown.escape)': 'dialog.hide()' },
@@ -19,6 +24,14 @@ export function isoDateOf(day: Date): string {
 export class AddExpenseDialog {
   protected readonly dialog = inject(ExpenseDialog);
   protected readonly store = inject(Store);
+  private readonly storage = inject(STORAGE);
+
+  protected readonly receiptAccept = RECEIPT_ACCEPT;
+  protected readonly canAttachReceipt = !!this.storage.saveReceipt;
+  protected readonly receipt = signal<File | null>(null);
+  protected readonly receiptError = signal<string | null>(null);
+  protected readonly dragging = signal(false);
+  protected readonly saving = signal(false);
 
   protected readonly amount = signal('');
   protected readonly categoryId = signal<string | null>(null);
@@ -31,7 +44,11 @@ export class AddExpenseDialog {
     () => this.amount().trim() !== '' && this.amountCents() === null,
   );
   protected readonly canSave = computed(
-    () => this.amountCents() !== null && this.categoryId() !== null && this.date() !== '',
+    () =>
+      this.amountCents() !== null &&
+      this.categoryId() !== null &&
+      this.date() !== '' &&
+      !this.saving(),
   );
 
   constructor() {
@@ -42,6 +59,10 @@ export class AddExpenseDialog {
         this.amount.set('');
         this.note.set('');
         this.date.set(isoDateOf(new Date()));
+        this.receipt.set(null);
+        this.receiptError.set(null);
+        this.dragging.set(false);
+        this.saving.set(false);
         this.categoryId.set(this.store.categories()[0]?.id ?? null);
       });
     });
@@ -52,16 +73,68 @@ export class AddExpenseDialog {
     if (event.target === event.currentTarget) this.dialog.hide();
   }
 
-  protected save(): void {
+  protected onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging.set(true);
+  }
+
+  protected onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging.set(false);
+    this.attach(event.dataTransfer?.files[0]);
+  }
+
+  protected onFilePicked(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.attach(input.files?.[0]);
+    input.value = '';
+  }
+
+  protected removeReceipt(): void {
+    this.receipt.set(null);
+    this.receiptError.set(null);
+  }
+
+  private attach(file: File | undefined): void {
+    if (!file) return;
+    if (!RECEIPT_ACCEPT.split(',').includes(file.type)) {
+      this.receiptError.set('Use a PNG, JPEG, WebP, GIF or HEIC image.');
+    } else if (file.size > RECEIPT_MAX_BYTES) {
+      this.receiptError.set('The image is larger than 10 MB.');
+    } else {
+      this.receipt.set(file);
+      this.receiptError.set(null);
+    }
+  }
+
+  /** Stores the receipt first and adds the transaction only if that worked. */
+  protected async save(): Promise<void> {
     const amountCents = this.amountCents();
     const categoryId = this.categoryId();
     if (!this.canSave() || amountCents === null || categoryId === null) return;
-    const id = this.store.addTransaction({
-      amountCents,
-      categoryId,
-      date: this.date(),
-      note: this.note(),
-    });
-    if (id) this.dialog.hide();
+    this.saving.set(true);
+    try {
+      const file = this.receipt();
+      let receipt: string | undefined;
+      if (file && this.storage.saveReceipt) {
+        receipt = await this.storage.saveReceipt(
+          new Uint8Array(await file.arrayBuffer()),
+          file.type,
+        );
+      }
+      const id = this.store.addTransaction({
+        amountCents,
+        categoryId,
+        date: this.date(),
+        note: this.note(),
+        receipt,
+      });
+      if (id) this.dialog.hide();
+    } catch (err) {
+      console.error('Saving the receipt failed', err);
+      this.receiptError.set('The receipt could not be saved. Remove it or try again.');
+    } finally {
+      this.saving.set(false);
+    }
   }
 }
