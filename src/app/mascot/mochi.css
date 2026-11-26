@@ -1,0 +1,127 @@
+:host {
+  display: inline-block;
+  flex: none;
+}
+
+.mochi {
+  position: relative;
+  width: 100em;
+  height: 100em;
+}
+
+.part {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.shadow {
+  left: 14em;
+  top: 90em;
+  width: 72em;
+  height: 8em;
+  border-radius: 50%;
+  background: rgba(35, 32, 29, 0.16);
+}
+
+.foot,
+.arm,
+.body {
+  background: #fffaf0;
+  border: 3em solid #23201d;
+}
+
+.foot {
+  top: 84em;
+  width: 20em;
+  height: 11em;
+  border-radius: 50%;
+}
+.foot-l { left: 24em; }
+.foot-r { left: 56em; }
+
+.arm {
+  top: 50em;
+  width: 14em;
+  height: 22em;
+  border-radius: 50%;
+  transition:
+    top 0.2s,
+    transform 0.2s;
+}
+.arm-l { left: 2em; transform: rotate(12deg); }
+.arm-r { left: 84em; transform: rotate(-12deg); }
+.arm.up { top: 34em; }
+.arm-l.up { transform: rotate(-35deg); }
+.arm-r.up { transform: rotate(35deg); }
+
+.body {
+  left: 8em;
+  top: 20em;
+  width: 84em;
+  height: 70em;
+  border-radius: 50% 50% 44% 44%;
+  box-shadow: inset -8em -8em 0 rgba(35, 32, 29, 0.07);
+}
+
+.leaf {
+  left: 46em;
+  top: 6em;
+  width: 13em;
+  height: 22em;
+  border-radius: 50% 50% 50% 0;
+  background: #8fae5a;
+  border: 3em solid #23201d;
+  transform: rotate(20deg);
+}
+
+.eye {
+  top: 50em;
+  width: 8em;
+  height: 10em;
+  border-radius: 50%;
+  background: #23201d;
+}
+.eye-l { left: 30em; }
+.eye-r { left: 62em; }
+
+.glint {
+  top: 52em;
+  width: 3em;
+  height: 3em;
+  border-radius: 50%;
+  background: #fff;
+}
+.glint-l { left: 32em; }
+.glint-r { left: 64em; }
+
+.cheek {
+  top: 62em;
+  width: 11em;
+  height: 7em;
+  border-radius: 50%;
+  background: #f3b6c2;
+}
+.cheek-l { left: 19em; }
+.cheek-r { left: 70em; }
+
+.mouth {
+  left: 44em;
+  top: 60em;
+  width: 12em;
+  height: 8em;
+  border-bottom: 3em solid #23201d;
+  border-radius: 0 0 12em 12em;
+}
+
+:host([data-mood='neutral']) .mouth {
+  top: 62em;
+  height: 3em;
+  border-radius: 0;
+}
+
+:host([data-mood='worried']) .mouth {
+  top: 64em;
+  border-bottom: 0;
+  border-top: 3em solid #23201d;
+  border-radius: 12em 12em 0 0;
+}
