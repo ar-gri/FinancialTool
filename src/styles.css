@@ -41,6 +41,27 @@
   --font-family: 'Zen Maru Gothic', sans-serif;
 }
 
+/* Applied by ThemeService; light values above are the default. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #2b1b25;
+  --color-surface: #38242f;
+  --color-surface-deep: #44303b;
+  --color-sidebar: #4b2c3e;
+  --color-on-sidebar: #fde8ef;
+  --color-active-bg: #f9c6d3;
+  --color-on-active: #5b2340;
+  --color-accent: #ff7d9f;
+  --color-accent-dark: #e0577e;
+  --color-on-accent: #3a1020;
+  --color-ink: #fbe9ef;
+  --color-muted: #c3a3b2;
+  --color-positive: #8fd0a0;
+
+  --border-divider: 1px dashed #5a3a4c;
+}
+
 html,
 body {
   height: 100%;
