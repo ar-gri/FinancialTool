@@ -57,6 +57,16 @@
           </button>
         </div>
       }
+      <span class="chip" data-testid="streak-chip">炎 {{ store.game().streakDays }} days</span>
+      <span class="chip" data-testid="level-chip">Lv {{ store.game().level }}</span>
+      <button
+        type="button"
+        class="add-expense"
+        data-testid="add-expense"
+        (click)="headerEvents.requestAddExpense()"
+      >
+        ＋ Add expense
+      </button>
     </div>
   </header>
   <router-outlet />

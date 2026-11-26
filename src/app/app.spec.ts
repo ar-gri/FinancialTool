@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { App } from './app';
 import { appConfig } from './app.config';
+import { Store } from './data/store';
+import { HeaderEvents } from './header-events';
 
 describe('App', () => {
   afterEach(() => {
@@ -123,6 +125,35 @@ describe('App', () => {
         await fixture.whenStable();
         expect(!!q(fixture, 'month-switcher'), url).toBe(visible);
       }
+    });
+  });
+
+  describe('header chips and add button', () => {
+    async function render() {
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      return fixture;
+    }
+    const q = (fixture: { nativeElement: unknown }, id: string) =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
+
+    it('shows streak and level from the game state, also on views without the switcher', async () => {
+      const fixture = await render();
+      const store = TestBed.inject(Store);
+      store.update((d) => ({ ...d, game: { ...d.game, streakDays: 12, level: 9 } }));
+      await TestBed.inject(Router).navigateByUrl('/annual');
+      await fixture.whenStable();
+      expect(q(fixture, 'streak-chip').textContent).toContain('12 days');
+      expect(q(fixture, 'level-chip').textContent).toContain('Lv 9');
+    });
+
+    it('raises an add-expense request on every click', async () => {
+      const fixture = await render();
+      const events = TestBed.inject(HeaderEvents);
+      expect(events.addExpenseRequested()).toBe(0);
+      q(fixture, 'add-expense').click();
+      q(fixture, 'add-expense').click();
+      expect(events.addExpenseRequested()).toBe(2);
     });
   });
 });

@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map } from 'rxjs';
 import { NAV_ENTRIES } from './nav';
 import { Store } from './data/store';
+import { HeaderEvents } from './header-events';
 import { ThemeService } from './theme';
 
 @Component({
@@ -40,6 +41,7 @@ export class App {
   protected readonly showMonthSwitcher = computed(() => this.entry()?.usesMonth ?? false);
 
   protected readonly store = inject(Store);
+  protected readonly headerEvents = inject(HeaderEvents);
   protected readonly monthLabel = computed(() => {
     const [year, month] = this.store.selectedMonth().split('-').map(Number);
     return new Date(year, month - 1, 1).toLocaleDateString('en-US', {
