@@ -1,0 +1,142 @@
+import { Category, StoreData, Transaction } from '../data/model';
+import { emptyData } from '../data/store';
+import { questStatuses } from './quests';
+
+let n = 0;
+const tx = (date: string, over: Partial<Transaction> = {}): Transaction => ({
+  id: String(n++),
+  amountCents: 1000,
+  categoryId: 'dining',
+  date,
+  note: '',
+  source: 'manual',
+  ...over,
+});
+const dining = (limit: number | null): Category => ({
+  id: 'dining',
+  name: 'Dining',
+  icon: '食',
+  color: '#fff',
+  monthlyLimitCents: limit,
+});
+const data = (transactions: Transaction[], categories: Category[] = [dining(5000)]): StoreData => ({
+  ...emptyData(),
+  categories,
+  transactions,
+});
+const quest = (d: StoreData, today: string, id: string) =>
+  questStatuses(d, today).find((q) => q.id === id)!;
+
+describe('quests', () => {
+  it('starts with all quests open on an empty store', () => {
+    for (const q of questStatuses(emptyData(), '2026-11-26')) {
+      expect(q.done).toBe(false);
+      expect(q.current).toBe(0);
+    }
+  });
+
+  describe('log-5-days', () => {
+    const days = ['2026-11-21', '2026-11-22', '2026-11-23', '2026-11-24', '2026-11-25'];
+    it('shows progress and completes at 5 days in a row', () => {
+      expect(
+        quest(data(days.slice(0, 3).map((d) => tx(d))), '2026-11-26', 'log-5-days'),
+      ).toMatchObject({
+        current: 3,
+        done: false,
+      });
+      expect(quest(data(days.map((d) => tx(d))), '2026-11-26', 'log-5-days')).toMatchObject({
+        current: 5,
+        done: true,
+      });
+    });
+    it('does not count days with a gap', () => {
+      const gap = ['2026-11-20', '2026-11-21', '2026-11-23', '2026-11-24', '2026-11-25'];
+      expect(quest(data(gap.map((d) => tx(d))), '2026-11-26', 'log-5-days').done).toBe(false);
+    });
+  });
+
+  describe('categorize-imports', () => {
+    it('counts imported expenses up to the target', () => {
+      const imports = Array.from({ length: 4 }, () => tx('2026-11-10', { source: 'import' }));
+      const d = data([...imports, tx('2026-11-11')]);
+      expect(quest(d, '2026-11-26', 'categorize-imports')).toMatchObject({
+        current: 4,
+        done: false,
+      });
+      d.transactions.push(
+        tx('2026-11-12', { source: 'import' }),
+        tx('2026-11-13', { source: 'import' }),
+      );
+      expect(quest(d, '2026-11-26', 'categorize-imports')).toMatchObject({
+        current: 5,
+        done: true,
+      });
+    });
+  });
+
+  describe('dining-limit', () => {
+    it('is unavailable without a Dining limit', () => {
+      expect(quest(data([], [dining(null)]), '2026-11-26', 'dining-limit')).toMatchObject({
+        current: 0,
+        done: false,
+      });
+      expect(quest(data([], []), '2026-11-26', 'dining-limit').current).toBe(0);
+    });
+    it('counts elapsed days while under the limit and completes on the last day', () => {
+      const d = data([tx('2026-11-05', { amountCents: 5000 })]);
+      expect(quest(d, '2026-11-26', 'dining-limit')).toMatchObject({
+        current: 26,
+        target: 30,
+        done: false,
+      });
+      expect(quest(d, '2026-11-30', 'dining-limit').done).toBe(true);
+    });
+    it('resets to 0 once over the limit', () => {
+      const d = data([tx('2026-11-05', { amountCents: 5001 })]);
+      expect(quest(d, '2026-11-26', 'dining-limit').current).toBe(0);
+    });
+    it('completes from a previous month that stayed under the limit', () => {
+      const d = data([
+        tx('2026-10-05', { amountCents: 4000 }),
+        tx('2026-11-05', { amountCents: 9000 }),
+      ]);
+      expect(quest(d, '2026-11-02', 'dining-limit').done).toBe(true);
+    });
+    it('does not count an empty previous month', () => {
+      expect(quest(data([tx('2026-11-05')]), '2026-11-02', 'dining-limit').done).toBe(false);
+    });
+  });
+
+  describe('no-spend-weekend', () => {
+    const before = tx('2026-11-10');
+    it('counts finished weekend days without spending', () => {
+      expect(quest(data([before]), '2026-11-22', 'no-spend-weekend').current).toBe(1);
+      expect(quest(data([before]), '2026-11-23', 'no-spend-weekend')).toMatchObject({
+        current: 2,
+        done: true,
+      });
+    });
+    it('fails when anything was spent on the weekend', () => {
+      expect(
+        quest(data([before, tx('2026-11-22')]), '2026-11-23', 'no-spend-weekend').current,
+      ).toBe(0);
+    });
+    it('needs an earlier expense so a new install does not complete it', () => {
+      expect(quest(data([]), '2026-11-23', 'no-spend-weekend').done).toBe(false);
+    });
+    it('looks at the latest weekend on weekdays and on Saturday', () => {
+      expect(quest(data([before]), '2026-11-26', 'no-spend-weekend').done).toBe(true);
+      expect(quest(data([before]), '2026-11-28', 'no-spend-weekend').current).toBe(0);
+    });
+  });
+
+  it('keeps a completed quest done at full progress', () => {
+    const d = data([]);
+    d.game.completedQuests = ['log-5-days'];
+    expect(quest(d, '2026-11-26', 'log-5-days')).toMatchObject({
+      current: 5,
+      target: 5,
+      done: true,
+    });
+  });
+});
