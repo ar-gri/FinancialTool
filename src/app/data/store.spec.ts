@@ -270,6 +270,15 @@ describe('localStorage bridge', () => {
     expect(await bridge.load()).toEqual(emptyData());
   });
 
+  it('returns a data URL for a receipt image and rejects other types', async () => {
+    const bridge = createLocalStorageBridge(memoryStorage());
+    const url = await bridge.saveReceipt?.(new Uint8Array([104, 105]), 'image/png');
+    expect(url).toBe('data:image/png;base64,aGk=');
+    await expect(bridge.saveReceipt?.(new Uint8Array([1]), 'text/html')).rejects.toThrow(
+      'Unsupported',
+    );
+  });
+
   it('ignores corrupt content and unknown versions', async () => {
     expect(await createLocalStorageBridge(memoryStorage('{oops')).load()).toBeNull();
     expect(await createLocalStorageBridge(memoryStorage('{"version":2}')).load()).toBeNull();
