@@ -1,7 +1,9 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
-import { GameState, STORE_VERSION, StoreData } from './model';
-import { SEED_ENABLED, seedData } from './seed';
+import { Category, GameState, STORE_VERSION, StoreData } from './model';
+import { defaultCategories, SEED_ENABLED, seedData } from './seed';
 import { STORAGE } from './storage';
+
+export type CategoryFields = Pick<Category, 'name' | 'icon' | 'color'>;
 
 export function emptyGameState(): GameState {
   return {
@@ -53,7 +55,8 @@ export class Store {
 
   /**
    * Loads the stored data. Call once at startup, before the first view renders.
-   * Sample data is used only when nothing is stored and seeding is enabled.
+   * When nothing is stored, the store starts with the sample data if seeding is enabled
+   * and otherwise with the default categories.
    */
   async init(): Promise<void> {
     let stored: StoreData | null;
@@ -64,15 +67,62 @@ export class Store {
       console.error('Loading failed, changes will not be saved', err);
       return;
     }
-    const seeded = !stored && this.seedEnabled;
-    const data = stored ?? (seeded ? seedData() : emptyData());
-    // A seeded store stays unpersisted so the effect writes it to disk.
-    this.persisted = seeded ? null : data;
+    const data =
+      stored ??
+      (this.seedEnabled ? seedData() : { ...emptyData(), categories: defaultCategories() });
+    // A fresh store stays unpersisted so the effect writes it to disk.
+    this.persisted = stored ? data : null;
     this.state.set(data);
     this.loaded = true;
   }
 
   update(recipe: (data: StoreData) => StoreData): void {
     this.state.update(recipe);
+  }
+
+  /** Appends a category and returns its id; `null` (nothing added) when the name is blank. */
+  addCategory(fields: CategoryFields): string | null {
+    const name = fields.name.trim();
+    if (!name) return null;
+    const id = crypto.randomUUID();
+    const category: Category = { ...fields, name, id, monthlyLimitCents: null };
+    this.update((d) => ({ ...d, categories: [...d.categories, category] }));
+    return id;
+  }
+
+  /** Changes name, icon and color; id and monthly limit stay. Returns false when nothing changed. */
+  updateCategory(id: string, fields: CategoryFields): boolean {
+    const name = fields.name.trim();
+    if (!name || !this.state().categories.some((c) => c.id === id)) return false;
+    this.update((d) => ({
+      ...d,
+      categories: d.categories.map((c) => (c.id === id ? { ...c, ...fields, name } : c)),
+    }));
+    return true;
+  }
+
+  /**
+   * Deletes a category. Its transactions and recurring items move to `moveToId`, which is
+   * required when any exist. Returns false, changing nothing, when the id is unknown, it is the
+   * last category, or `moveToId` is missing, unknown or the deleted category itself.
+   */
+  deleteCategory(id: string, moveToId?: string): boolean {
+    const d = this.state();
+    if (d.categories.length < 2 || !d.categories.some((c) => c.id === id)) return false;
+    const used =
+      d.transactions.some((t) => t.categoryId === id) ||
+      d.recurring.some((r) => r.categoryId === id);
+    if (used && (!moveToId || moveToId === id || !d.categories.some((c) => c.id === moveToId))) {
+      return false;
+    }
+    const move = <T extends { categoryId: string }>(item: T): T =>
+      moveToId && item.categoryId === id ? { ...item, categoryId: moveToId } : item;
+    this.update((data) => ({
+      ...data,
+      categories: data.categories.filter((c) => c.id !== id),
+      transactions: data.transactions.map(move),
+      recurring: data.recurring.map(move),
+    }));
+    return true;
   }
 }

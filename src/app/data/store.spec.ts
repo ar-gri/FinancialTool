@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { StoreData } from './model';
-import { SEED_ENABLED, seedData } from './seed';
+import { defaultCategories, SEED_ENABLED, seedData } from './seed';
 import { createLocalStorageBridge, STORAGE, StorageBridge } from './storage';
 import { emptyData, Store } from './store';
 
@@ -24,12 +24,14 @@ function setup(stored: StoreData | null, seedEnabled = false) {
 }
 
 describe('Store', () => {
-  it('starts empty when nothing is stored', async () => {
+  it('starts with the default categories and persists them when nothing is stored', async () => {
     const { store, saved } = setup(null);
     await store.init();
     TestBed.tick();
-    expect(store.data()).toEqual(emptyData());
-    expect(saved).toEqual([]);
+    expect(store.data()).toEqual({ ...emptyData(), categories: defaultCategories() });
+    expect(store.categories().length).toBe(7);
+    expect(store.transactions()).toEqual([]);
+    expect(saved.length).toBe(1);
   });
 
   it('exposes stored data as signals without writing it back', async () => {
@@ -101,6 +103,108 @@ describe('Store seeding', () => {
     TestBed.tick();
     expect(store.data()).toEqual(stored);
     expect(saved).toEqual([]);
+  });
+});
+
+describe('Store categories', () => {
+  async function seeded() {
+    const ctx = setup(seedData());
+    await ctx.store.init();
+    return ctx.store;
+  }
+
+  it('adds a category with a new id and no limit', async () => {
+    const store = await seeded();
+    const id = store.addCategory({ name: '  Pets ', icon: '猫', color: '#fff' });
+    expect(id).toBeTruthy();
+    const added = store.categories().at(-1)!;
+    expect(added).toEqual({ id, name: 'Pets', icon: '猫', color: '#fff', monthlyLimitCents: null });
+    expect(store.categories().filter((c) => c.id === id).length).toBe(1);
+  });
+
+  it('rejects a blank name when adding or updating', async () => {
+    const store = await seeded();
+    const before = store.data();
+    expect(store.addCategory({ name: '   ', icon: '猫', color: '#fff' })).toBeNull();
+    expect(store.updateCategory('rent', { name: '', icon: '家', color: '#fff' })).toBe(false);
+    expect(store.data()).toBe(before);
+  });
+
+  it('update keeps id and monthly limit', async () => {
+    const store = await seeded();
+    const limit = store.categories().find((c) => c.id === 'rent')!.monthlyLimitCents;
+    expect(store.updateCategory('rent', { name: 'Home', icon: '花', color: '#000' })).toBe(true);
+    expect(store.categories().find((c) => c.id === 'rent')).toEqual({
+      id: 'rent',
+      name: 'Home',
+      icon: '花',
+      color: '#000',
+      monthlyLimitCents: limit,
+    });
+  });
+
+  it('update of an unknown id changes nothing', async () => {
+    const store = await seeded();
+    expect(store.updateCategory('nope', { name: 'x', icon: 'x', color: 'x' })).toBe(false);
+  });
+
+  it('delete moves transactions of all months and recurring items', async () => {
+    const store = await seeded();
+    store.update((d) => ({
+      ...d,
+      transactions: [
+        ...d.transactions,
+        {
+          id: 'old',
+          amountCents: 100,
+          categoryId: 'health',
+          date: '2026-01-05',
+          note: '',
+          source: 'manual',
+        },
+      ],
+    }));
+    const before = store.transactions().filter((t) => t.categoryId === 'health').length;
+    const dining = store.transactions().filter((t) => t.categoryId === 'dining').length;
+    expect(store.deleteCategory('health', 'dining')).toBe(true);
+    expect(store.categories().some((c) => c.id === 'health')).toBe(false);
+    expect(store.transactions().filter((t) => t.categoryId === 'dining').length).toBe(
+      dining + before,
+    );
+    expect(store.transactions().some((t) => t.categoryId === 'health')).toBe(false);
+    expect(store.recurring().some((r) => r.categoryId === 'health')).toBe(false);
+    expect(store.recurring().some((r) => r.id === 'rec-health' && r.categoryId === 'dining')).toBe(
+      true,
+    );
+  });
+
+  it('delete without references needs no target', async () => {
+    const store = await seeded();
+    const id = store.addCategory({ name: 'Empty', icon: '花', color: '#fff' })!;
+    expect(store.deleteCategory(id)).toBe(true);
+    expect(store.categories().some((c) => c.id === id)).toBe(false);
+  });
+
+  it('delete with references requires a valid target other than itself', async () => {
+    const store = await seeded();
+    const before = store.data();
+    expect(store.deleteCategory('rent')).toBe(false);
+    expect(store.deleteCategory('rent', 'rent')).toBe(false);
+    expect(store.deleteCategory('rent', 'nope')).toBe(false);
+    expect(store.data()).toBe(before);
+  });
+
+  it('never deletes the last category', async () => {
+    const store = await seeded();
+    store.update((d) => ({
+      ...d,
+      categories: d.categories.slice(0, 1),
+      transactions: [],
+      recurring: [],
+    }));
+    const only = store.categories()[0].id;
+    expect(store.deleteCategory(only)).toBe(false);
+    expect(store.categories().length).toBe(1);
   });
 });
 

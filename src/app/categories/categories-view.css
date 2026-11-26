@@ -1,0 +1,250 @@
+:host {
+  display: block;
+  flex: 1;
+  overflow: auto;
+  padding: 0 32px 32px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.layout.with-editor {
+  grid-template-columns: 1fr 340px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  align-content: start;
+}
+
+.card {
+  display: flex;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: var(--border-card);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.tile {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-lg);
+  /* Pastel tiles need dark ink in both themes. */
+  color: #3a2030;
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.card-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.card-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-spent {
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.new-tile {
+  padding: 18px;
+  border: 2px dashed var(--color-muted);
+  border-radius: var(--radius-xl);
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.card.selected {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.new-tile {
+  font: inherit;
+  font-weight: 700;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+  border: var(--border-card);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.preview-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 26px;
+  color: #3a2030;
+  font-size: 42px;
+  font-weight: 900;
+  transform: rotate(-4deg);
+}
+
+.preview-name {
+  font-size: 18px;
+}
+
+.label {
+  margin: 18px 0 8px;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.name-input {
+  padding: 10px 12px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.swatch {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.swatch.chosen {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.glyphs {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.glyph {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-deep);
+  color: var(--color-ink);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.glyph.chosen {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.actions button {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary {
+  border: 2px solid var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.secondary {
+  border: 2px solid var(--color-ink);
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.move {
+  display: flex;
+  flex-direction: column;
+  margin-top: 18px;
+  padding: 14px;
+  border: 2px dashed var(--color-accent);
+  border-radius: var(--radius-md);
+}
+
+.move .actions {
+  margin-top: 14px;
+}
+
+.danger {
+  border: 2px solid var(--color-accent-dark);
+  background: var(--color-accent-dark);
+  color: var(--color-on-accent);
+}
+
+.delete {
+  margin-top: 14px;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.delete:disabled {
+  color: var(--color-muted);
+  cursor: not-allowed;
+  text-decoration: none;
+}

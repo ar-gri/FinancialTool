@@ -27,6 +27,8 @@
   --cat-sakura: #f9c0d0;
   --cat-wisteria: #b9a7f0;
   --cat-sky: #9ed6ee;
+  --cat-lemon: #f7e08a;
+  --cat-mint: #a8e0c8;
 
   /* Borders */
   --border-card: 2px solid var(--color-ink);

@@ -74,7 +74,7 @@ describe('ThemeService', () => {
   });
 
   it('cycles system, light, dark, system and saves each choice', async () => {
-    const { theme, saved } = await setup(null, false);
+    const { theme, saved } = await setup(emptyData(), false);
     const seen: string[] = [];
     for (let i = 0; i < 3; i++) {
       theme.cycle();
