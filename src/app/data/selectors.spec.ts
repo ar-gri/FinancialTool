@@ -6,8 +6,11 @@ import {
   categorySpend,
   monthOf,
   monthTotal,
+  monthlyAverage,
   recentTransactions,
   totalBudget,
+  yearCategoryShares,
+  yearMonthTotals,
 } from './selectors';
 
 const food: Category = {
@@ -121,5 +124,72 @@ describe('totalBudget', () => {
   it('sums the limits and skips categories without one', () => {
     expect(totalBudget([food, rent])).toBe(25000);
     expect(totalBudget([])).toBe(0);
+  });
+});
+
+describe('year selectors', () => {
+  const cat = (id: string): Category => ({
+    id,
+    name: id,
+    icon: id,
+    color: '#000',
+    monthlyLimitCents: null,
+  });
+  const cats = ['big', 'a', 'b', 'c'].map(cat);
+
+  it('sums per month and keeps year boundaries apart', () => {
+    const totals = yearMonthTotals(
+      [
+        tx('1', 'big', '2025-12-31', 100),
+        tx('2', 'big', '2026-01-01', 200),
+        tx('3', 'big', '2026-01-15', 50),
+        tx('4', 'big', '2026-12-31', 700),
+        tx('5', 'big', '2027-01-01', 900),
+      ],
+      2026,
+    );
+    expect(totals).toHaveLength(12);
+    expect(totals[0]).toBe(250);
+    expect(totals[11]).toBe(700);
+    expect(totals.slice(1, 11).every((c) => c === 0)).toBe(true);
+  });
+
+  it('returns twelve zeros for a year without transactions', () => {
+    expect(yearMonthTotals([], 2026)).toEqual(Array(12).fill(0));
+  });
+
+  it('averages over elapsed months only', () => {
+    expect(monthlyAverage(1200, 2025, 2026, 11)).toBe(100);
+    expect(monthlyAverage(1100, 2026, 2026, 11)).toBe(100);
+    expect(monthlyAverage(0, 2027, 2026, 11)).toBe(0);
+  });
+
+  it('returns no shares without transactions', () => {
+    expect(yearCategoryShares(cats, [], 2026)).toEqual([]);
+  });
+
+  it('sorts by spend and groups two or more small categories as Other', () => {
+    const shares = yearCategoryShares(
+      cats,
+      [
+        tx('1', 'a', '2026-02-01', 20),
+        tx('2', 'big', '2026-02-01', 950),
+        tx('3', 'b', '2026-03-01', 30),
+      ],
+      2026,
+    );
+    expect(shares.map((s) => s.category?.id ?? null)).toEqual(['big', null]);
+    expect(shares[1].spentCents).toBe(50);
+    expect(shares.reduce((sum, s) => sum + s.spentCents, 0)).toBe(1000);
+    expect(shares.reduce((sum, s) => sum + s.share, 0)).toBeCloseTo(1);
+  });
+
+  it('keeps a single small category under its own name', () => {
+    const shares = yearCategoryShares(
+      cats,
+      [tx('1', 'a', '2026-02-01', 20), tx('2', 'big', '2026-02-01', 980)],
+      2026,
+    );
+    expect(shares.map((s) => s.category?.id)).toEqual(['big', 'a']);
   });
 });

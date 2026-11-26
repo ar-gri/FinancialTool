@@ -85,3 +85,70 @@ export function budgetWarning(spends: readonly CategorySpend[]): CategorySpend |
   }
   return worst && (worst.usedRatio ?? 0) >= WARNING_RATIO ? worst : null;
 }
+
+/** Spend per month of `year`, January first; always 12 entries. */
+export function yearMonthTotals(transactions: readonly Transaction[], year: number): Cents[] {
+  const totals: Cents[] = Array(12).fill(0);
+  for (const t of transactions) {
+    if (t.date.slice(0, 4) === String(year)) {
+      totals[Number(t.date.slice(5, 7)) - 1] += t.amountCents;
+    }
+  }
+  return totals;
+}
+
+/**
+ * Average spend per elapsed month: all 12 for a past year, up to and including `currentMonth`
+ * (1 to 12) in the current year, none (0) in a future year.
+ */
+export function monthlyAverage(
+  yearTotalCents: Cents,
+  year: number,
+  currentYear: number,
+  currentMonth: number,
+): Cents {
+  const months = year < currentYear ? 12 : year === currentYear ? currentMonth : 0;
+  return months > 0 ? Math.round(yearTotalCents / months) : 0;
+}
+
+/** Categories below this share of the year total are grouped as Other. */
+export const OTHER_THRESHOLD = 0.05;
+
+export interface YearCategoryShare {
+  /** `null` for the grouped Other entry. */
+  category: Category | null;
+  spentCents: Cents;
+  /** Share of the year total, 0 to 1. */
+  share: number;
+}
+
+/**
+ * Spend per category over `year`, largest first. Categories below `OTHER_THRESHOLD` are merged
+ * into one Other entry at the end, but only when at least two qualify. Categories without spend
+ * are left out.
+ */
+export function yearCategoryShares(
+  categories: readonly Category[],
+  transactions: readonly Transaction[],
+  year: number,
+): YearCategoryShare[] {
+  const spent = new Map<string, Cents>();
+  for (const t of transactions) {
+    if (t.date.slice(0, 4) === String(year)) {
+      spent.set(t.categoryId, (spent.get(t.categoryId) ?? 0) + t.amountCents);
+    }
+  }
+  const entries = categories
+    .map((category) => ({ category, spentCents: spent.get(category.id) ?? 0 }))
+    .filter((e) => e.spentCents > 0)
+    .sort((a, b) => b.spentCents - a.spentCents);
+  const total = entries.reduce((sum, e) => sum + e.spentCents, 0);
+  const withShare = entries.map((e) => ({ ...e, share: e.spentCents / total }));
+  const small = withShare.filter((e) => e.share < OTHER_THRESHOLD);
+  if (small.length < 2) return withShare;
+  const otherCents = small.reduce((sum, e) => sum + e.spentCents, 0);
+  return [
+    ...withShare.filter((e) => e.share >= OTHER_THRESHOLD),
+    { category: null, spentCents: otherCents, share: otherCents / total },
+  ];
+}
