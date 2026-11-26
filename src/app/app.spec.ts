@@ -1,23 +1,63 @@
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { App } from './app';
+import { appConfig } from './app.config';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: appConfig.providers,
     }).compileComponents();
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', async () => {
+  it('renders the logo, eight nav links and the mascot slot', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, financial-tool');
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.logo-name')?.textContent).toContain('Kakeibo');
+    expect(el.querySelectorAll('.nav-link').length).toBe(8);
+    expect(el.querySelector('[data-testid="mascot-slot"]')).toBeTruthy();
+  });
+
+  it('highlights the entry of the active route', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/budgets');
+    await fixture.whenStable();
+    const active = (fixture.nativeElement as HTMLElement).querySelectorAll('.nav-link.active');
+    expect(active.length).toBe(1);
+    expect(active[0].textContent).toContain('Budgets');
+  });
+
+  it('shows the title of the active route in the header', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    const title = () => (fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent;
+
+    await router.navigateByUrl('/annual');
+    await fixture.whenStable();
+    expect(title()).toBe('2026 at a glance');
+
+    await router.navigateByUrl('/boss-battle');
+    await fixture.whenStable();
+    expect(title()).toBe('Boss battle');
+  });
+
+  it('keeps the title when the URL has query params or a fragment', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/budgets?month=2026-11#top');
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toBe('Budgets');
+  });
+
+  it('shows the overview title when the app starts on an unknown URL', async () => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/nope');
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toBe(
+      'Overview',
+    );
   });
 });
