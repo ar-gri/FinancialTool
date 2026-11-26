@@ -4,7 +4,9 @@ import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-const { createStorage } = createRequire(import.meta.url)('./storage.js');
+const { createStorage, createReceiptStore, MAX_RECEIPT_BYTES } = createRequire(import.meta.url)(
+  './storage.js',
+);
 
 let dir;
 let file;
@@ -53,5 +55,38 @@ describe('storage', () => {
     await mkdir(join(dir, 'later'));
     await storage.save({ version: 1, n: 2 });
     expect((await storage.load()).n).toBe(2);
+  });
+});
+
+describe('receipt store', () => {
+  it('writes the image into the receipts folder and returns a relative path', async () => {
+    const receipts = createReceiptStore(join(dir, 'receipts'));
+    const rel = await receipts.save(new Uint8Array([1, 2, 3]), 'image/png');
+    expect(rel).toMatch(/^receipts\/[0-9a-f-]{36}\.png$/);
+    expect([...(await readFile(join(dir, rel)))]).toEqual([1, 2, 3]);
+  });
+
+  it('gives every receipt its own file', async () => {
+    const receipts = createReceiptStore(join(dir, 'receipts'));
+    const a = await receipts.save(new Uint8Array([1]), 'image/jpeg');
+    const b = await receipts.save(new Uint8Array([1]), 'image/jpeg');
+    expect(a).not.toBe(b);
+    expect(await readdir(join(dir, 'receipts'))).toHaveLength(2);
+  });
+
+  it('rejects types outside the allowlist, including path tricks', async () => {
+    const receipts = createReceiptStore(join(dir, 'receipts'));
+    for (const type of ['text/html', 'image/svg+xml', '../../evil', '__proto__', '']) {
+      await expect(receipts.save(new Uint8Array([1]), type)).rejects.toThrow('Unsupported');
+    }
+    await expect(readdir(join(dir, 'receipts'))).rejects.toThrow();
+  });
+
+  it('rejects empty and oversized files', async () => {
+    const receipts = createReceiptStore(join(dir, 'receipts'));
+    await expect(receipts.save(new Uint8Array(0), 'image/png')).rejects.toThrow('between');
+    await expect(receipts.save(new Uint8Array(MAX_RECEIPT_BYTES + 1), 'image/png')).rejects.toThrow(
+      'between',
+    );
   });
 });

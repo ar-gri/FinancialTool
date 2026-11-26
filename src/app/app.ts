@@ -7,9 +7,10 @@ import { parseMonthKey } from './data/month';
 import { Store } from './data/store';
 import { HeaderEvents } from './header-events';
 import { ThemeService } from './theme';
+import { AddExpenseDialog } from './transactions/add-expense-dialog';
 
 @Component({
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [AddExpenseDialog, RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

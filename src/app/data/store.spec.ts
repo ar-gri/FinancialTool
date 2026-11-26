@@ -238,6 +238,52 @@ describe('Store categories', () => {
   });
 });
 
+describe('Store.addTransaction', () => {
+  async function ready() {
+    const { store, saved } = setup(null);
+    await store.init();
+    TestBed.tick();
+    return { store, saved, categoryId: store.categories()[0].id };
+  }
+
+  it('appends a manual transaction and persists it', async () => {
+    const { store, saved, categoryId } = await ready();
+    const id = store.addTransaction({
+      amountCents: 1250,
+      categoryId,
+      date: '2026-11-26',
+      note: '  Lunch ',
+    });
+    TestBed.tick();
+    expect(store.transactions()).toEqual([
+      { id, amountCents: 1250, categoryId, date: '2026-11-26', note: 'Lunch', source: 'manual' },
+    ]);
+    expect(saved.at(-1)?.transactions.length).toBe(1);
+  });
+
+  it('keeps the receipt path', async () => {
+    const { store, categoryId } = await ready();
+    store.addTransaction({
+      amountCents: 100,
+      categoryId,
+      date: '2026-11-26',
+      note: '',
+      receipt: 'receipts/a.png',
+    });
+    expect(store.transactions()[0].receipt).toBe('receipts/a.png');
+  });
+
+  it('rejects non-positive or fractional amounts and unknown categories', async () => {
+    const { store, categoryId } = await ready();
+    const base = { categoryId, date: '2026-11-26', note: '' };
+    expect(store.addTransaction({ ...base, amountCents: 0 })).toBeNull();
+    expect(store.addTransaction({ ...base, amountCents: -5 })).toBeNull();
+    expect(store.addTransaction({ ...base, amountCents: 1.5 })).toBeNull();
+    expect(store.addTransaction({ ...base, amountCents: 100, categoryId: 'nope' })).toBeNull();
+    expect(store.transactions()).toEqual([]);
+  });
+});
+
 describe('localStorage bridge', () => {
   function memoryStorage(initial?: string): Storage {
     const map = new Map<string, string>(initial === undefined ? [] : [['kakeibo', initial]]);
@@ -252,6 +298,15 @@ describe('localStorage bridge', () => {
     expect(await bridge.load()).toBeNull();
     await bridge.save(emptyData());
     expect(await bridge.load()).toEqual(emptyData());
+  });
+
+  it('returns a data URL for a receipt image and rejects other types', async () => {
+    const bridge = createLocalStorageBridge(memoryStorage());
+    const url = await bridge.saveReceipt?.(new Uint8Array([104, 105]), 'image/png');
+    expect(url).toBe('data:image/png;base64,aGk=');
+    await expect(bridge.saveReceipt?.(new Uint8Array([1]), 'text/html')).rejects.toThrow(
+      'Unsupported',
+    );
   });
 
   it('ignores corrupt content and unknown versions', async () => {

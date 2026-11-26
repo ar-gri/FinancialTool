@@ -5,6 +5,12 @@ import { STORE_VERSION, StoreData } from './model';
 export interface StorageBridge {
   load(): Promise<StoreData | null>;
   save(data: StoreData): Promise<void>;
+  /**
+   * Stores a receipt image and returns the value for `Transaction.receipt`: a path relative to
+   * the data directory in Electron, a data URL in the browser. Rejects for unsupported types.
+   * Optional so that test doubles need not implement it.
+   */
+  saveReceipt?(bytes: Uint8Array, mimeType: string): Promise<string>;
   /** True when the app was started with `KAKEIBO_SEED=1`. */
   seed: boolean;
 }
@@ -16,6 +22,9 @@ declare global {
 }
 
 const LOCAL_STORAGE_KEY = 'kakeibo';
+
+/** Image types accepted as receipts; the same list as in `electron/storage.js`. */
+export const RECEIPT_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/heic'];
 
 /** Used in a plain browser (`ng serve`), where there is no Electron main process. */
 export function createLocalStorageBridge(storage: Storage): StorageBridge {
@@ -33,6 +42,13 @@ export function createLocalStorageBridge(storage: Storage): StorageBridge {
     },
     async save(data) {
       storage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data));
+    },
+    async saveReceipt(bytes, mimeType) {
+      if (!RECEIPT_TYPES.includes(mimeType))
+        throw new Error(`Unsupported receipt type: ${mimeType}`);
+      let binary = '';
+      for (const byte of bytes) binary += String.fromCharCode(byte);
+      return `data:${mimeType};base64,${btoa(binary)}`;
     },
   };
 }

@@ -57,7 +57,9 @@
           </button>
         </div>
       }
-      <span class="chip" data-testid="streak-chip">炎 {{ store.game().streakDays }} {{ store.game().streakDays === 1 ? 'day' : 'days' }}</span>
+      <span class="chip" data-testid="streak-chip"
+        >炎 {{ store.game().streakDays }} {{ store.game().streakDays === 1 ? 'day' : 'days' }}</span
+      >
       <span class="chip" data-testid="level-chip">Lv {{ store.game().level }}</span>
       <button
         type="button"
@@ -71,3 +73,5 @@
   </header>
   <router-outlet />
 </main>
+
+<app-add-expense-dialog />

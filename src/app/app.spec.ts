@@ -155,6 +155,14 @@ describe('App', () => {
       expect(q(fixture, 'streak-chip').textContent).not.toContain('1 days');
     });
 
+    it('opens the add-expense dialog from the header button', async () => {
+      const fixture = await render();
+      expect(fixture.nativeElement.querySelector('[data-testid="expense-dialog"]')).toBeNull();
+      q(fixture, 'add-expense').click();
+      await fixture.whenStable();
+      expect(fixture.nativeElement.querySelector('[data-testid="expense-dialog"]')).toBeTruthy();
+    });
+
     it('raises an add-expense request on every click', async () => {
       const fixture = await render();
       const events = TestBed.inject(HeaderEvents);
