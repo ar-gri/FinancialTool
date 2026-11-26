@@ -1,0 +1,57 @@
+:host {
+  display: block;
+  flex: 1;
+  overflow: auto;
+  padding: 0 32px 32px;
+}
+
+.year-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.year-switch h2 {
+  margin: 0;
+  min-width: 4ch;
+  text-align: center;
+}
+
+.year-switch button {
+  width: 36px;
+  height: 36px;
+  border: var(--border-card);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  padding: 20px;
+  border: var(--border-card);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-muted);
+}
+
+.value {
+  font-size: 28px;
+}
