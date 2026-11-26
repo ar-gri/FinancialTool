@@ -303,6 +303,165 @@ describe('Store.addTransaction', () => {
   });
 });
 
+describe('Store recurring items', () => {
+  async function seeded() {
+    const { store, saved } = setup(seedData());
+    await store.init();
+    return { store, saved };
+  }
+  const fields = {
+    name: ' Pool ',
+    amountCents: 2500,
+    categoryId: 'leisure',
+    interval: 'months' as const,
+    everyMonths: 2,
+    nextDue: '2027-01-31',
+  };
+
+  it('adds an item, trimming the name and deriving day and month', async () => {
+    const { store } = await seeded();
+    const id = store.addRecurring(fields)!;
+    expect(store.recurring().find((r) => r.id === id)).toEqual({
+      id,
+      name: 'Pool',
+      amountCents: 2500,
+      categoryId: 'leisure',
+      interval: 'months',
+      everyMonths: 2,
+      dayOfMonth: 31,
+      nextDue: '2027-01-31',
+      paused: false,
+    });
+    const yearly = store.addRecurring({ ...fields, interval: 'yearly', everyMonths: undefined })!;
+    expect(store.recurring().find((r) => r.id === yearly)).toMatchObject({ month: 1 });
+  });
+
+  it('rejects invalid fields and changes nothing', async () => {
+    const { store } = await seeded();
+    const before = store.data();
+    for (const bad of [
+      { ...fields, name: ' ' },
+      { ...fields, amountCents: 0 },
+      { ...fields, amountCents: 1.5 },
+      { ...fields, categoryId: 'nope' },
+      { ...fields, nextDue: '2027-02-30x' },
+      { ...fields, everyMonths: 1 },
+      { ...fields, everyMonths: 25 },
+      { ...fields, everyMonths: undefined },
+    ]) {
+      expect(store.addRecurring(bad)).toBeNull();
+    }
+    expect(store.updateRecurring('rec-rent', { ...fields, name: '' })).toBe(false);
+    expect(store.updateRecurring('nope', fields)).toBe(false);
+    expect(store.data()).toBe(before);
+  });
+
+  it('updates fields but keeps id and paused state', async () => {
+    const { store } = await seeded();
+    store.setRecurringPaused('rec-rent', true, '2026-11-26');
+    expect(store.updateRecurring('rec-rent', { ...fields, interval: 'monthly' })).toBe(true);
+    const rent = store.recurring().find((r) => r.id === 'rec-rent')!;
+    expect(rent).toMatchObject({ name: 'Pool', paused: true, interval: 'monthly', dayOfMonth: 31 });
+    expect(rent.everyMonths).toBeUndefined();
+  });
+
+  it('deletes an item', async () => {
+    const { store } = await seeded();
+    expect(store.deleteRecurring('rec-rent')).toBe(true);
+    expect(store.recurring().some((r) => r.id === 'rec-rent')).toBe(false);
+    expect(store.deleteRecurring('rec-rent')).toBe(false);
+  });
+
+  it('resuming skips the paused period', async () => {
+    const { store } = await seeded();
+    store.setRecurringPaused('rec-rent', true, '2026-11-26');
+    expect(store.recurring().find((r) => r.id === 'rec-rent')!.nextDue).toBe('2026-12-01');
+    store.setRecurringPaused('rec-rent', false, '2027-02-10');
+    expect(store.recurring().find((r) => r.id === 'rec-rent')).toMatchObject({
+      paused: false,
+      nextDue: '2027-03-01',
+    });
+  });
+
+  describe('bookDueRecurring', () => {
+    const rentBookings = (store: Store) =>
+      store.transactions().filter((t) => t.id.startsWith('recurring:rec-rent:'));
+
+    it('books missed dates and advances nextDue past today', async () => {
+      const { store } = await seeded();
+      store.bookDueRecurring('2027-02-01');
+      expect(rentBookings(store).map((t) => t.date)).toEqual([
+        '2026-12-01',
+        '2027-01-01',
+        '2027-02-01',
+      ]);
+      expect(rentBookings(store)[0]).toEqual({
+        id: 'recurring:rec-rent:2026-12-01',
+        amountCents: 78000,
+        categoryId: 'rent',
+        date: '2026-12-01',
+        note: 'Rent',
+        source: 'recurring',
+      });
+      expect(store.recurring().find((r) => r.id === 'rec-rent')!.nextDue).toBe('2027-03-01');
+    });
+
+    it('books nothing the second time on the same day', async () => {
+      const { store } = await seeded();
+      expect(store.bookDueRecurring('2026-12-01')).toBeGreaterThan(0);
+      const after = store.data();
+      expect(store.bookDueRecurring('2026-12-01')).toBe(0);
+      expect(store.data()).toBe(after);
+    });
+
+    it('does not double book when the id already exists', async () => {
+      const { store } = await seeded();
+      store.bookDueRecurring('2026-12-01');
+      store.update((d) => ({
+        ...d,
+        recurring: d.recurring.map((r) =>
+          r.id === 'rec-rent' ? { ...r, nextDue: '2026-12-01' } : r,
+        ),
+      }));
+      store.bookDueRecurring('2026-12-01');
+      expect(rentBookings(store).length).toBe(1);
+    });
+
+    it('skips paused items and books nothing before the due date', async () => {
+      const { store } = await seeded();
+      store.setRecurringPaused('rec-rent', true, '2026-11-26');
+      store.bookDueRecurring('2027-01-01');
+      expect(rentBookings(store)).toEqual([]);
+    });
+
+    it('books nothing before the due date', async () => {
+      const { store } = await seeded();
+      expect(store.bookDueRecurring('2026-11-30')).toBe(0);
+    });
+
+    it('does nothing when loading failed', async () => {
+      TestBed.resetTestingModule();
+      const bridge: StorageBridge = {
+        seed: false,
+        load: () => Promise.reject(new Error('corrupt')),
+        save: () => Promise.resolve(),
+      };
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: STORAGE, useValue: bridge },
+          { provide: SEED_ENABLED, useValue: false },
+        ],
+      });
+      const store = TestBed.inject(Store);
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      await store.init();
+      store.update((d) => ({ ...d, recurring: seedData().recurring }));
+      expect(store.bookDueRecurring('2030-01-01')).toBe(0);
+      expect(store.transactions()).toEqual([]);
+    });
+  });
+});
+
 describe('localStorage bridge', () => {
   function memoryStorage(initial?: string): Storage {
     const map = new Map<string, string>(initial === undefined ? [] : [['kakeibo', initial]]);
