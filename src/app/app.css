@@ -1,7 +1,7 @@
 :host {
   display: flex;
   height: 100vh;
-  background: var(--color-cream);
+  background: var(--color-bg);
 }
 
 .sidebar {
@@ -12,8 +12,8 @@
   flex-direction: column;
   gap: 6px;
   padding: 22px 14px;
-  background: var(--color-indigo);
-  color: var(--color-cream);
+  background: var(--color-sidebar);
+  color: var(--color-on-sidebar);
 }
 
 .logo {
@@ -30,7 +30,8 @@
   width: 38px;
   height: 38px;
   border-radius: var(--radius-sm);
-  background: var(--color-red);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   font-size: 22px;
   font-weight: 900;
   transform: rotate(-6deg);
@@ -58,15 +59,15 @@
   gap: 12px;
   padding: 10px 12px;
   border-radius: var(--radius-md);
-  color: var(--color-cream);
+  color: var(--color-on-sidebar);
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
 }
 
 .nav-link.active {
-  background: var(--color-cream);
-  color: var(--color-indigo);
+  background: var(--color-active-bg);
+  color: var(--color-on-active);
 }
 
 .nav-icon {

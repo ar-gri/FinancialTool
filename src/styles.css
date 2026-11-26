@@ -3,29 +3,32 @@
 @import '@fontsource/zen-maru-gothic/900.css';
 
 :root {
-  /* Palette */
-  --color-cream: #f6f0e4;
-  --color-cream-light: #fffaf0;
-  --color-cream-dark: #ebe3d0;
-  --color-indigo: #2b3f6b;
-  --color-red: #d9432a;
-  --color-red-dark: #a82f1b;
-  --color-ink: #23201d;
-  --color-muted: #7a7264;
-  --color-positive: #5c7a2e;
+  /* Palette: cherry blossom */
+  --color-bg: #fff3f6;
+  --color-surface: #fffafb;
+  --color-surface-deep: #fbdde6;
+  --color-sidebar: #f9c6d3;
+  --color-on-sidebar: #5b2340;
+  --color-active-bg: #fffafb;
+  --color-on-active: #5b2340;
+  --color-accent: #d8386a;
+  --color-accent-dark: #a82a52;
+  --color-on-accent: #ffffff;
+  --color-ink: #3a2030;
+  --color-muted: #7a5c6a;
+  --color-positive: #5f9a6b;
 
   /* Category colors */
-  --cat-red: #e0674f;
-  --cat-gold: #e3a63a;
-  --cat-matcha: #a9c46f;
-  --cat-sakura: #f3b6c2;
-  --cat-indigo: #9db0dd;
-  --cat-sky: #8fd0d6;
-  --cat-lavender: #d2b8ec;
+  --cat-cherry: #ee7a9b;
+  --cat-apricot: #f6b26b;
+  --cat-matcha: #b5d68c;
+  --cat-sakura: #f9c0d0;
+  --cat-wisteria: #b9a7f0;
+  --cat-sky: #9ed6ee;
 
   /* Borders */
   --border-card: 2px solid var(--color-ink);
-  --border-divider: 1px dashed #d6ccb6;
+  --border-divider: 1px dashed #f0cdd7;
 
   /* Radii */
   --radius-sm: 10px;
@@ -45,7 +48,7 @@ body {
 
 body {
   margin: 0;
-  background: var(--color-cream);
+  background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-family);
 }
