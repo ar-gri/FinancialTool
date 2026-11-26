@@ -1,0 +1,215 @@
+import { TestBed } from '@angular/core/testing';
+import { Category, StoreData } from '../data/model';
+import { SEED_ENABLED, seedData } from '../data/seed';
+import { STORAGE, StorageBridge } from '../data/storage';
+import { Store } from '../data/store';
+import { OverviewView } from './overview-view';
+
+async function render(stored: StoreData) {
+  const bridge: StorageBridge = {
+    seed: false,
+    load: () => Promise.resolve(stored),
+    save: () => Promise.resolve(),
+  };
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: STORAGE, useValue: bridge },
+      { provide: SEED_ENABLED, useValue: false },
+    ],
+  });
+  const store = TestBed.inject(Store);
+  await store.init();
+  const fixture = TestBed.createComponent(OverviewView);
+  await fixture.whenStable();
+  const root = fixture.nativeElement as HTMLElement;
+  const text = (testid: string) =>
+    root.querySelector(`[data-testid=${testid}]`)?.textContent?.replace(/\s+/g, ' ').trim();
+  return { store, fixture, root, text };
+}
+
+function withData(patch: (data: StoreData) => void): StoreData {
+  const data = structuredClone(seedData());
+  patch(data);
+  return data;
+}
+
+describe('OverviewView', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-26T12:00:00'));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('shows spent, budget and remaining for the month', async () => {
+    const { text } = await render(
+      withData((d) => {
+        d.settings.monthlyBudgetCents = 200000;
+        d.transactions = d.transactions.slice(0, 2);
+      }),
+    );
+    const spent = seedData()
+      .transactions.slice(0, 2)
+      .reduce((s, t) => s + t.amountCents, 0);
+    expect(text('spent')).toContain('€');
+    expect(text('budget')).toBe('2.000 €');
+    expect(text('remaining')).toContain(
+      new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 }).format((200000 - spent) / 100),
+    );
+  });
+
+  it('shows the overspend as a positive amount under an over-budget label', async () => {
+    const { root, text } = await render(
+      withData((d) => {
+        d.settings.monthlyBudgetCents = 1000;
+      }),
+    );
+    expect(root.textContent).toContain('OVER BUDGET');
+    expect(text('remaining')).not.toContain('-');
+  });
+
+  it('does not divide by zero without a budget', async () => {
+    const { root } = await render(
+      withData((d) => {
+        d.settings.monthlyBudgetCents = 0;
+      }),
+    );
+    expect(root.querySelector<HTMLElement>('.bar-fill')?.style.width).toBe('0%');
+  });
+
+  it('warns about the category closest to its limit', async () => {
+    const { text } = await render(
+      withData((d) => {
+        d.categories.forEach((x) => (x.monthlyLimitCents = null));
+        const c = d.categories[0] as Category;
+        const spent = d.transactions
+          .filter((t) => t.categoryId === c.id && t.date.startsWith('2026-11'))
+          .reduce((s, t) => s + t.amountCents, 0);
+        c.monthlyLimitCents = Math.round(spent / 0.95);
+      }),
+    );
+    expect(text('warning')).toMatch(/^.+ is at 95% of its limit$/);
+  });
+
+  it('says a category is over its limit above 100 percent', async () => {
+    const { text } = await render(
+      withData((d) => {
+        d.categories.forEach((x) => (x.monthlyLimitCents = null));
+        d.categories[0].monthlyLimitCents = 1;
+      }),
+    );
+    expect(text('warning')).toMatch(/is over its limit/);
+  });
+
+  it('shows no warning when no category has a limit', async () => {
+    const { root } = await render(
+      withData((d) => {
+        d.categories.forEach((c) => (c.monthlyLimitCents = null));
+      }),
+    );
+    expect(root.querySelector('[data-testid=warning]')).toBeNull();
+  });
+
+  it('draws one donut segment per category with spend, in the category color', async () => {
+    const { root, store } = await render(seedData());
+    const segments = root.querySelectorAll('[data-testid=donut-segment]');
+    const withSpend = new Set(
+      store
+        .transactions()
+        .filter((t) => t.date.startsWith('2026-11'))
+        .map((t) => t.categoryId),
+    );
+    expect(segments.length).toBe(withSpend.size);
+    const colors = store.categories().map((c) => c.color);
+    for (const seg of Array.from(segments)) {
+      expect(colors).toContain(seg.getAttribute('stroke'));
+    }
+    const shares = Array.from(segments).map((s) => parseFloat(s.getAttribute('stroke-dasharray')!));
+    expect(shares.reduce((a, b) => a + b, 0)).toBeCloseTo(100, 5);
+  });
+
+  it('lists every category with icon, name, spent and percent of limit', async () => {
+    const { root, store } = await render(
+      withData((d) => {
+        d.categories.forEach((x) => (x.monthlyLimitCents = null));
+        d.categories[0].monthlyLimitCents = 1000;
+      }),
+    );
+    const rows = root.querySelectorAll<HTMLElement>('[data-testid=category-row]');
+    expect(rows.length).toBe(store.categories().length);
+    expect(rows[0].textContent).toContain(store.categories()[0].icon);
+    expect(rows[0].textContent).toContain(store.categories()[0].name);
+    expect(rows[0].querySelector('[data-testid=row-percent]')?.textContent).toMatch(
+      /\d+% of limit/,
+    );
+    expect(rows[1].querySelector('[data-testid=row-percent]')?.textContent).toContain('no limit');
+  });
+
+  it('shows an empty state and no donut when the month has no transactions', async () => {
+    const { root, text } = await render(
+      withData((d) => {
+        d.transactions = d.transactions.filter((t) => !t.date.startsWith('2026-11'));
+      }),
+    );
+    expect(text('empty')).toBe('No transactions yet this month.');
+    expect(root.querySelector('[data-testid=donut]')).toBeNull();
+    expect(root.querySelectorAll('[data-testid=category-row]').length).toBe(0);
+  });
+
+  it('lists the five newest transactions with icon, name, category, date and amount', async () => {
+    const { root, store } = await render(seedData());
+    const items = root.querySelectorAll<HTMLElement>('[data-testid=transaction]');
+    expect(items.length).toBe(5);
+    const newest = [...store.transactions()].sort((a, b) => b.date.localeCompare(a.date))[0];
+    const category = store.categories().find((c) => c.id === newest.categoryId)!;
+    const first = items[0];
+    expect(first.textContent).toContain(category.icon);
+    expect(first.querySelector('[data-testid=tx-name]')?.textContent).toBe(newest.note);
+    expect(first.querySelector('[data-testid=tx-meta]')?.textContent).toContain(category.name);
+    expect(first.querySelector('[data-testid=tx-meta]')?.textContent).toMatch(/\d{1,2} \w{3}/);
+    expect(first.querySelector('[data-testid=tx-amount]')?.textContent).toContain('€');
+  });
+
+  it('falls back to the category name when a transaction has no note', async () => {
+    const { root, store } = await render(
+      withData((d) => {
+        d.transactions.forEach((t) => (t.note = ''));
+      }),
+    );
+    const name = root.querySelector('[data-testid=tx-name]')?.textContent;
+    expect(store.categories().map((c) => c.name)).toContain(name);
+  });
+
+  it('shows only transactions of the current month in the recent list', async () => {
+    const { root } = await render(
+      withData((d) => {
+        d.transactions = [
+          { ...d.transactions[0], id: 'old', date: '2026-09-02', note: 'Old one' },
+          { ...d.transactions[0], id: 'new', date: '2026-11-05', note: 'New one' },
+        ];
+      }),
+    );
+    const names = Array.from(root.querySelectorAll('[data-testid=tx-name]')).map(
+      (e) => e.textContent,
+    );
+    expect(names).toEqual(['New one']);
+  });
+
+  it('calls a category over its limit at 100.4 percent, which rounds to 100', async () => {
+    const { text, root } = await render(
+      withData((d) => {
+        d.categories.forEach((x) => (x.monthlyLimitCents = null));
+        d.transactions = [
+          {
+            ...d.transactions[0],
+            categoryId: d.categories[0].id,
+            amountCents: 10040,
+            date: '2026-11-05',
+          },
+        ];
+        d.categories[0].monthlyLimitCents = 10000;
+      }),
+    );
+    expect(text('warning')).toBe(`${seedData().categories[0].name} is over its limit (100%)`);
+    expect(root.querySelector('[data-testid=row-percent]')?.classList).toContain('over');
+  });
+});
