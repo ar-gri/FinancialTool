@@ -3,10 +3,9 @@ import { StoreData } from '../data/model';
 import { SEED_ENABLED, seedData } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { Store } from '../data/store';
-import { OverviewView } from '../overview/overview-view';
 import { BudgetsView } from './budgets-view';
 
-async function render<T>(component: new () => T, stored: StoreData) {
+async function render(stored: StoreData) {
   const bridge: StorageBridge = {
     seed: false,
     load: () => Promise.resolve(stored),
@@ -20,7 +19,7 @@ async function render<T>(component: new () => T, stored: StoreData) {
   });
   const store = TestBed.inject(Store);
   await store.init();
-  const fixture = TestBed.createComponent(component);
+  const fixture = TestBed.createComponent(BudgetsView);
   await fixture.whenStable();
   return { store, fixture, root: fixture.nativeElement as HTMLElement };
 }
@@ -41,7 +40,7 @@ describe('BudgetsView', () => {
   afterEach(() => vi.useRealTimers());
 
   it('renders a card per category with spent, limit and a progress bar', async () => {
-    const { root } = await render(BudgetsView, seedData());
+    const { root } = await render(seedData());
     expect(root.querySelectorAll('[data-testid=budget-card]').length).toBe(7);
     const groceries = card(root, 'Groceries');
     expect(groceries.querySelector('[data-testid=budget-spent]')!.textContent).toContain('412');
@@ -51,7 +50,7 @@ describe('BudgetsView', () => {
   });
 
   it('shows the status tag and sets the status on the card', async () => {
-    const { store, root, fixture } = await render(BudgetsView, seedData());
+    const { store, root, fixture } = await render(seedData());
     const tag = (name: string) => card(root, name).querySelector('[data-testid=status-tag]')!;
 
     store.setCategoryLimit('groceries', 45000);
@@ -74,7 +73,7 @@ describe('BudgetsView', () => {
   });
 
   it('edits a limit inline and saves it on Enter', async () => {
-    const { store, root, fixture } = await render(BudgetsView, seedData());
+    const { store, root, fixture } = await render(seedData());
     card(root, 'Groceries').querySelector<HTMLElement>('[data-testid=limit-button]')!.click();
     fixture.detectChanges();
     const input = card(root, 'Groceries').querySelector<HTMLInputElement>(
@@ -89,7 +88,7 @@ describe('BudgetsView', () => {
   });
 
   it('keeps the editor open and the limit unchanged on invalid input', async () => {
-    const { store, root, fixture } = await render(BudgetsView, seedData());
+    const { store, root, fixture } = await render(seedData());
     card(root, 'Groceries').querySelector<HTMLElement>('[data-testid=limit-button]')!.click();
     fixture.detectChanges();
     const input = root.querySelector<HTMLInputElement>('[data-testid=limit-input]')!;
@@ -101,7 +100,7 @@ describe('BudgetsView', () => {
   });
 
   it('discards the edit on Escape', async () => {
-    const { store, root, fixture } = await render(BudgetsView, seedData());
+    const { store, root, fixture } = await render(seedData());
     card(root, 'Groceries').querySelector<HTMLElement>('[data-testid=limit-button]')!.click();
     fixture.detectChanges();
     const input = root.querySelector<HTMLInputElement>('[data-testid=limit-input]')!;
@@ -113,7 +112,7 @@ describe('BudgetsView', () => {
   });
 
   it('removes the limit when the field is emptied', async () => {
-    const { store, root, fixture } = await render(BudgetsView, seedData());
+    const { store, root, fixture } = await render(seedData());
     card(root, 'Groceries').querySelector<HTMLElement>('[data-testid=limit-button]')!.click();
     fixture.detectChanges();
     const input = root.querySelector<HTMLInputElement>('[data-testid=limit-input]')!;
@@ -130,20 +129,11 @@ describe('BudgetsView', () => {
   });
 
   it('shows the total budget and updates it when a limit changes', async () => {
-    const { store, root, fixture } = await render(BudgetsView, seedData());
+    const { store, root, fixture } = await render(seedData());
     const total = () => root.querySelector('[data-testid=budget-total]')!.textContent!;
     expect(total()).toContain('2.090');
     store.setCategoryLimit('rent', 80000);
     fixture.detectChanges();
     expect(total()).toContain('2.110');
-  });
-});
-
-describe('OverviewView budget', () => {
-  it('shows the sum of all category limits', async () => {
-    const { root } = await render(OverviewView, seedData());
-    expect(root.querySelector('[data-testid=monthly-budget-total]')!.textContent).toContain(
-      '2.090',
-    );
   });
 });

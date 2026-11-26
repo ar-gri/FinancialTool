@@ -1,0 +1,278 @@
+import { TestBed } from '@angular/core/testing';
+import { SEED_ENABLED } from '../data/seed';
+import { STORAGE, StorageBridge } from '../data/storage';
+import { Store } from '../data/store';
+import { AddExpenseDialog } from './add-expense-dialog';
+import { ExpenseDialog } from './expense-dialog';
+
+async function render(saveReceipt?: StorageBridge['saveReceipt']) {
+  const bridge: StorageBridge = {
+    seed: false,
+    load: () => Promise.resolve(null),
+    save: () => Promise.resolve(),
+    saveReceipt,
+  };
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: STORAGE, useValue: bridge },
+      { provide: SEED_ENABLED, useValue: false },
+    ],
+  });
+  const store = TestBed.inject(Store);
+  await store.init();
+  const dialog = TestBed.inject(ExpenseDialog);
+  const fixture = TestBed.createComponent(AddExpenseDialog);
+  const root = fixture.nativeElement as HTMLElement;
+
+  const q = <T extends HTMLElement>(testId: string) =>
+    root.querySelector<T>(`[data-testid="${testId}"]`);
+  const type = async (testId: string, value: string) => {
+    const input = q<HTMLInputElement>(testId)!;
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  };
+  const open = async () => {
+    dialog.show();
+    await fixture.whenStable();
+  };
+  return { store, dialog, fixture, root, q, type, open };
+}
+
+describe('AddExpenseDialog', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 26, 12));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('renders nothing while closed', async () => {
+    const { q, fixture } = await render();
+    await fixture.whenStable();
+    expect(q('expense-dialog')).toBeNull();
+  });
+
+  it('opens with an empty amount, today as date and the first category chosen', async () => {
+    const { q, root, open, store } = await render();
+    await open();
+    expect(q<HTMLInputElement>('amount')!.value).toBe('');
+    expect(q<HTMLInputElement>('date')!.value).toBe('2026-11-26');
+    expect(q<HTMLButtonElement>('save')!.disabled).toBe(true);
+    const chips = root.querySelectorAll('[data-testid="chip"]');
+    expect(chips.length).toBe(store.categories().length);
+    expect([...chips].filter((c) => c.getAttribute('aria-checked') === 'true').length).toBe(1);
+    expect(chips[0].getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('selects exactly one category chip at a time', async () => {
+    const { root, open, fixture } = await render();
+    await open();
+    const chips = root.querySelectorAll<HTMLButtonElement>('[data-testid="chip"]');
+    chips[2].click();
+    await fixture.whenStable();
+    const checked = [...chips].map((c) => c.getAttribute('aria-checked'));
+    expect(checked.filter((v) => v === 'true').length).toBe(1);
+    expect(checked[2]).toBe('true');
+  });
+
+  it('keeps Save disabled and shows an error for invalid or zero amounts', async () => {
+    const { q, type, open } = await render();
+    await open();
+    for (const text of ['abc', '0', '0,00', '-3', '1,234,56']) {
+      await type('amount', text);
+      expect(q<HTMLButtonElement>('save')!.disabled, text).toBe(true);
+      expect(q('amount-error'), text).toBeTruthy();
+    }
+    await type('amount', '12,5');
+    expect(q<HTMLButtonElement>('save')!.disabled).toBe(false);
+    expect(q('amount-error')).toBeNull();
+  });
+
+  it('saves comma and dot amounts, with note and chosen date, and closes', async () => {
+    const { q, type, open, store, dialog } = await render();
+    await open();
+    await type('amount', '23,40');
+    await type('note', ' Lunch with Anna ');
+    await type('date', '2026-11-20');
+    q<HTMLButtonElement>('save')!.click();
+    await Promise.resolve();
+    expect(store.transactions()).toMatchObject([
+      {
+        amountCents: 2340,
+        categoryId: store.categories()[0].id,
+        date: '2026-11-20',
+        note: 'Lunch with Anna',
+        source: 'manual',
+      },
+    ]);
+    expect(dialog.isOpen()).toBe(false);
+
+    await open();
+    await type('amount', '7.5');
+    q<HTMLButtonElement>('save')!.click();
+    expect(store.transactions()[1].amountCents).toBe(750);
+  });
+
+  it('saves without a note and does not save an invalid form', async () => {
+    const { q, type, open, store, dialog } = await render();
+    await open();
+    q<HTMLFormElement>('expense-dialog')!.requestSubmit();
+    expect(store.transactions()).toEqual([]);
+    expect(dialog.isOpen()).toBe(true);
+    await type('amount', '5');
+    q<HTMLFormElement>('expense-dialog')!.requestSubmit();
+    expect(store.transactions()[0].note).toBe('');
+  });
+
+  it('starts blank again when reopened', async () => {
+    const { q, type, open, dialog, fixture } = await render();
+    await open();
+    await type('amount', '9');
+    await type('note', 'x');
+    dialog.hide();
+    await fixture.whenStable();
+    await open();
+    expect(q<HTMLInputElement>('amount')!.value).toBe('');
+    expect(q<HTMLInputElement>('note')!.value).toBe('');
+  });
+
+  describe('closing', () => {
+    it('closes on the close button', async () => {
+      const { q, open, dialog, fixture } = await render();
+      await open();
+      q<HTMLButtonElement>('close')!.click();
+      await fixture.whenStable();
+      expect(dialog.isOpen()).toBe(false);
+      expect(q('expense-dialog')).toBeNull();
+    });
+
+    it('closes on a backdrop click but not on a click inside the panel', async () => {
+      const { q, open, dialog, fixture } = await render();
+      await open();
+      q('expense-dialog')!.click();
+      q<HTMLInputElement>('amount')!.click();
+      expect(dialog.isOpen()).toBe(true);
+      q('backdrop')!.click();
+      await fixture.whenStable();
+      expect(dialog.isOpen()).toBe(false);
+    });
+
+    it('closes on Escape without saving, and ignores Escape while closed', async () => {
+      const { q, type, open, dialog, fixture, store } = await render();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(dialog.isOpen()).toBe(false);
+      await open();
+      await type('amount', '5');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await fixture.whenStable();
+      expect(dialog.isOpen()).toBe(false);
+      expect(q('expense-dialog')).toBeNull();
+      expect(store.transactions()).toEqual([]);
+    });
+  });
+
+  describe('receipt', () => {
+    const png = () => new File([new Uint8Array([1, 2, 3])], 'lunch.png', { type: 'image/png' });
+    const drop = async (
+      el: HTMLElement,
+      file: File,
+      fixture: { whenStable(): Promise<unknown> },
+    ) => {
+      const event = new Event('drop', { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'dataTransfer', { value: { files: [file] } });
+      el.dispatchEvent(event);
+      await fixture.whenStable();
+    };
+    const flush = () => new Promise((resolve) => setTimeout(resolve));
+
+    it('hides the drop zone when the bridge cannot store receipts', async () => {
+      const { q, open } = await render();
+      await open();
+      expect(q('drop-zone')).toBeNull();
+    });
+
+    it('stores a dropped image and links it to the saved transaction', async () => {
+      const saveReceipt = vi.fn().mockResolvedValue('receipts/abc.png');
+      const { q, type, open, store, dialog, fixture } = await render(saveReceipt);
+      await open();
+      await drop(q('drop-zone')!, png(), fixture);
+      expect(q('receipt-name')!.textContent).toContain('lunch.png');
+      await type('amount', '5');
+      q<HTMLButtonElement>('save')!.click();
+      await flush();
+      expect(saveReceipt).toHaveBeenCalledWith(new Uint8Array([1, 2, 3]), 'image/png');
+      expect(store.transactions()[0].receipt).toBe('receipts/abc.png');
+      expect(dialog.isOpen()).toBe(false);
+    });
+
+    it('saves without a receipt when none was dropped', async () => {
+      const saveReceipt = vi.fn();
+      const { q, type, open, store } = await render(saveReceipt);
+      await open();
+      await type('amount', '5');
+      q<HTMLButtonElement>('save')!.click();
+      await flush();
+      expect(saveReceipt).not.toHaveBeenCalled();
+      expect(store.transactions()[0].receipt).toBeUndefined();
+    });
+
+    it('rejects files that are not supported images or are too large', async () => {
+      const { q, open, fixture } = await render(vi.fn());
+      await open();
+      await drop(q('drop-zone')!, new File(['x'], 'a.pdf', { type: 'application/pdf' }), fixture);
+      expect(q('receipt-error')!.textContent).toContain('PNG');
+      expect(q('receipt-name')).toBeNull();
+      const big = new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'big.png', {
+        type: 'image/png',
+      });
+      await drop(q('drop-zone')!, big, fixture);
+      expect(q('receipt-error')!.textContent).toContain('10 MB');
+      expect(q('receipt-name')).toBeNull();
+    });
+
+    it('adds no transaction and stays open when storing the receipt fails', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      const { q, type, open, store, dialog, fixture } = await render(
+        vi.fn().mockRejectedValue(new Error('disk full')),
+      );
+      await open();
+      await drop(q('drop-zone')!, png(), fixture);
+      await type('amount', '5');
+      q<HTMLButtonElement>('save')!.click();
+      await flush();
+      await fixture.whenStable();
+      expect(store.transactions()).toEqual([]);
+      expect(dialog.isOpen()).toBe(true);
+      expect(q('receipt-error')).toBeTruthy();
+      expect(q<HTMLButtonElement>('save')!.disabled).toBe(false);
+    });
+
+    it('ignores Escape, ✕ and backdrop while the receipt is being saved', async () => {
+      let finish!: (path: string) => void;
+      const saveReceipt = vi.fn(() => new Promise<string>((resolve) => (finish = resolve)));
+      const { q, type, open, store, dialog, fixture } = await render(saveReceipt);
+      await open();
+      await drop(q('drop-zone')!, png(), fixture);
+      await type('amount', '5');
+      q<HTMLButtonElement>('save')!.click();
+      await flush();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      q<HTMLButtonElement>('close')!.click();
+      q('backdrop')!.click();
+      expect(dialog.isOpen()).toBe(true);
+      finish('receipts/a.png');
+      await flush();
+      expect(store.transactions().length).toBe(1);
+      expect(dialog.isOpen()).toBe(false);
+    });
+
+    it('removes an attached receipt', async () => {
+      const { q, open, fixture } = await render(vi.fn());
+      await open();
+      await drop(q('drop-zone')!, png(), fixture);
+      q<HTMLButtonElement>('receipt-remove')!.click();
+      await fixture.whenStable();
+      expect(q('receipt-name')).toBeNull();
+    });
+  });
+});

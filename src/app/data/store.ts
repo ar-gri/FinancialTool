@@ -1,9 +1,23 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
-import { Category, Cents, GameState, STORE_VERSION, StoreData } from './model';
+import {
+  Category,
+  Cents,
+  GameState,
+  MonthKey,
+  STORE_VERSION,
+  StoreData,
+  Transaction,
+} from './model';
+import { addMonths, monthKeyOf } from './month';
 import { defaultCategories, SEED_ENABLED, seedData } from './seed';
 import { STORAGE } from './storage';
 
 export type CategoryFields = Pick<Category, 'name' | 'icon' | 'color'>;
+
+export type ExpenseFields = Pick<
+  Transaction,
+  'amountCents' | 'categoryId' | 'date' | 'note' | 'receipt'
+>;
 
 export function emptyGameState(): GameState {
   return {
@@ -43,6 +57,10 @@ export class Store {
   readonly game = computed(() => this.state().game);
   readonly settings = computed(() => this.state().settings);
 
+  private readonly month = signal<MonthKey>(monthKeyOf(new Date()));
+  /** The month all month-based views show. Not persisted: every start begins at the current month. */
+  readonly selectedMonth = this.month.asReadonly();
+
   constructor() {
     // Effects run once per change-detection flush, so several updates in a row cause one save.
     effect(() => {
@@ -74,6 +92,11 @@ export class Store {
     this.persisted = stored ? data : null;
     this.state.set(data);
     this.loaded = true;
+  }
+
+  /** Moves the selected month by `delta` months; years roll over (2026-12 + 1 = 2027-01). */
+  stepMonth(delta: number): void {
+    this.month.update((key) => addMonths(key, delta));
   }
 
   update(recipe: (data: StoreData) => StoreData): void {
@@ -140,5 +163,19 @@ export class Store {
       recurring: data.recurring.map(move),
     }));
     return true;
+  }
+
+  /**
+   * Appends a manual expense and returns its id. Returns `null`, adding nothing, when the amount
+   * is not a positive whole number of cents or the category does not exist.
+   */
+  addTransaction(fields: ExpenseFields): string | null {
+    const { amountCents, categoryId } = fields;
+    if (!Number.isSafeInteger(amountCents) || amountCents <= 0) return null;
+    if (!this.state().categories.some((c) => c.id === categoryId)) return null;
+    const id = crypto.randomUUID();
+    const transaction: Transaction = { ...fields, note: fields.note.trim(), id, source: 'manual' };
+    this.update((d) => ({ ...d, transactions: [...d.transactions, transaction] }));
+    return id;
   }
 }

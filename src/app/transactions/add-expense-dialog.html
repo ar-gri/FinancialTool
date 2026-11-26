@@ -1,0 +1,128 @@
+@if (dialog.isOpen()) {
+  <div class="backdrop" data-testid="backdrop" (click)="onBackdropClick($event)">
+    <form
+      class="panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="expense-title"
+      data-testid="expense-dialog"
+      (submit)="$event.preventDefault(); save()"
+    >
+      <div class="head">
+        <b id="expense-title" class="title">New expense</b>
+        <button
+          type="button"
+          class="close"
+          data-testid="close"
+          aria-label="Close"
+          (click)="close()"
+        >
+          ✕
+        </button>
+      </div>
+
+      <label class="amount-row">
+        <span class="visually-hidden">Amount in euros</span>
+        <input
+          class="amount"
+          data-testid="amount"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="0,00"
+          [value]="amount()"
+          [attr.aria-invalid]="amountInvalid()"
+          (input)="amount.set($any($event.target).value)"
+        />
+        <span class="currency" aria-hidden="true">€</span>
+      </label>
+      @if (amountInvalid()) {
+        <p class="error" data-testid="amount-error" role="alert">
+          Enter an amount above 0, like 12,50.
+        </p>
+      }
+
+      <div class="chips" role="radiogroup" aria-label="Category">
+        @for (c of store.categories(); track c.id) {
+          <button
+            type="button"
+            class="chip"
+            role="radio"
+            data-testid="chip"
+            [attr.aria-checked]="c.id === categoryId()"
+            [class.chosen]="c.id === categoryId()"
+            [style.background]="c.id === categoryId() ? c.color : null"
+            (click)="categoryId.set(c.id)"
+          >
+            {{ c.icon }} {{ c.name }}
+          </button>
+        }
+      </div>
+
+      <div class="fields">
+        <label class="field">
+          <span class="label">DATE</span>
+          <input
+            type="date"
+            data-testid="date"
+            [value]="date()"
+            (input)="date.set($any($event.target).value)"
+          />
+        </label>
+        <label class="field">
+          <span class="label">NOTE (OPTIONAL)</span>
+          <input
+            type="text"
+            data-testid="note"
+            maxlength="120"
+            placeholder="Lunch with Anna"
+            [value]="note()"
+            (input)="note.set($any($event.target).value)"
+          />
+        </label>
+      </div>
+
+      @if (canAttachReceipt) {
+        <div
+          class="drop"
+          data-testid="drop-zone"
+          [class.dragging]="dragging()"
+          (dragover)="onDragOver($event)"
+          (dragleave)="dragging.set(false)"
+          (drop)="onDrop($event)"
+        >
+          @if (receipt(); as file) {
+            <span class="drop-text" data-testid="receipt-name">{{ file.name }}</span>
+            <button
+              type="button"
+              class="link"
+              data-testid="receipt-remove"
+              (click)="removeReceipt()"
+            >
+              Remove
+            </button>
+          } @else {
+            <span class="drop-text">Drop a receipt photo (optional) or</span>
+            <label class="link">
+              choose a file
+              <input
+                class="visually-hidden"
+                type="file"
+                data-testid="receipt-input"
+                [accept]="receiptAccept"
+                (change)="onFilePicked($event)"
+              />
+            </label>
+          }
+        </div>
+        @if (receiptError(); as message) {
+          <p class="error" data-testid="receipt-error" role="alert">{{ message }}</p>
+        }
+      }
+
+      <button type="submit" class="save" data-testid="save" [disabled]="!canSave()">
+        Save expense
+      </button>
+    </form>
+  </div>
+}

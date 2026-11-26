@@ -2,6 +2,7 @@ import { Category, Transaction } from './model';
 import {
   budgetLimits,
   budgetStatus,
+  budgetWarning,
   categorySpend,
   monthOf,
   monthTotal,
@@ -65,6 +66,33 @@ describe('selectors', () => {
 
   it('derives budget limits from categories that have one', () => {
     expect(budgetLimits([food, rent])).toEqual([{ categoryId: 'food', limitCents: 25000 }]);
+  });
+
+  describe('budgetWarning', () => {
+    const spend = (category: Category, spentCents: number) => ({
+      category,
+      spentCents,
+      usedRatio: category.monthlyLimitCents ? spentCents / category.monthlyLimitCents : null,
+    });
+
+    it('returns null without limited categories', () => {
+      expect(budgetWarning([spend(rent, 78000)])).toBeNull();
+      expect(budgetWarning([])).toBeNull();
+    });
+
+    it('returns null below 80 percent', () => {
+      expect(budgetWarning([spend(food, 19999)])).toBeNull();
+    });
+
+    it('returns the category at or above 80 percent', () => {
+      expect(budgetWarning([spend(food, 20000)])?.category.id).toBe('food');
+    });
+
+    it('returns the category over its limit, with the highest ratio winning', () => {
+      const travel = { ...food, id: 'travel', monthlyLimitCents: 10000 };
+      const result = budgetWarning([spend(food, 23750), spend(travel, 11200), spend(rent, 1)]);
+      expect(result?.category.id).toBe('travel');
+    });
   });
 });
 

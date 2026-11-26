@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { MoneyPipe } from '../data/money.pipe';
 import { budgetStatus, categorySpend, totalBudget } from '../data/selectors';
 import { Store } from '../data/store';
-import { monthKeyOf } from '../categories/category-options';
+import { monthKeyOf } from '../data/month';
 import { parseEuros } from './parse-euros';
 
 @Component({

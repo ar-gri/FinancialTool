@@ -71,3 +71,17 @@ export function budgetStatus(spentCents: Cents, limitCents: Cents | null): Budge
 export function totalBudget(categories: readonly Category[]): Cents {
   return categories.reduce((sum, c) => sum + (c.monthlyLimitCents ?? 0), 0);
 }
+
+/** Share of its limit at which a category triggers the overview warning. */
+export const WARNING_RATIO = 0.8;
+
+/** The limited category with the highest `usedRatio`, if that ratio reaches `WARNING_RATIO`. */
+export function budgetWarning(spends: readonly CategorySpend[]): CategorySpend | null {
+  let worst: CategorySpend | null = null;
+  for (const s of spends) {
+    if (s.usedRatio !== null && (worst === null || s.usedRatio > (worst.usedRatio ?? 0))) {
+      worst = s;
+    }
+  }
+  return worst && (worst.usedRatio ?? 0) >= WARNING_RATIO ? worst : null;
+}
