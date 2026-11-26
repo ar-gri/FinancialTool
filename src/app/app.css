@@ -119,23 +119,74 @@
   padding: 0 32px;
 }
 
-.add-expense {
-  margin-left: auto;
-  padding: 11px 20px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  box-shadow: 0 4px 0 var(--color-accent-dark);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 900;
-  cursor: pointer;
-}
-
 .view-title {
   margin: 0;
   font-size: 26px;
   font-weight: 900;
   white-space: nowrap;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.month-switcher {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-weight: 700;
+}
+
+.month-label {
+  min-width: 130px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.month-step {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.month-step:hover {
+  background: var(--color-active-bg);
+  color: var(--color-on-active);
+}
+
+.chip {
+  padding: 6px 12px;
+  border: var(--border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.add-expense {
+  padding: 9px 16px;
+  border: var(--border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.add-expense:hover {
+  background: var(--color-accent-dark);
 }

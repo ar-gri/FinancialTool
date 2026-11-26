@@ -3,9 +3,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { NAV_ENTRIES } from './nav';
+import { parseMonthKey } from './data/month';
+import { Store } from './data/store';
+import { HeaderEvents } from './header-events';
 import { ThemeService } from './theme';
 import { AddExpenseDialog } from './transactions/add-expense-dialog';
-import { ExpenseDialog } from './transactions/expense-dialog';
 
 @Component({
   imports: [AddExpenseDialog, RouterLink, RouterLinkActive, RouterOutlet],
@@ -16,7 +18,6 @@ import { ExpenseDialog } from './transactions/expense-dialog';
 export class App {
   protected readonly navEntries = NAV_ENTRIES;
   protected readonly theme = inject(ThemeService);
-  protected readonly expenseDialog = inject(ExpenseDialog);
   protected readonly themeLabel = computed(
     () => ({ system: 'System', light: 'Light', dark: 'Dark' })[this.theme.preference()],
   );
@@ -33,8 +34,21 @@ export class App {
     { initialValue: this.router.url },
   );
 
-  protected readonly viewTitle = computed(() => {
+  private readonly entry = computed(() => {
     const path = this.router.parseUrl(this.url()).root.children['primary']?.segments[0]?.path;
-    return NAV_ENTRIES.find((entry) => entry.path === path)?.title ?? '';
+    return NAV_ENTRIES.find((entry) => entry.path === path);
+  });
+
+  protected readonly viewTitle = computed(() => this.entry()?.title ?? '');
+  protected readonly showMonthSwitcher = computed(() => this.entry()?.usesMonth ?? false);
+
+  protected readonly store = inject(Store);
+  protected readonly headerEvents = inject(HeaderEvents);
+  protected readonly monthLabel = computed(() => {
+    const { year, month } = parseMonthKey(this.store.selectedMonth());
+    return new Date(year, month - 1, 1).toLocaleDateString('en-US', {
+      month: 'long',
+      year: 'numeric',
+    });
   });
 }

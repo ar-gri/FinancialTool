@@ -1,5 +1,6 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
-import { Category, GameState, STORE_VERSION, StoreData, Transaction } from './model';
+import { Category, GameState, MonthKey, STORE_VERSION, StoreData, Transaction } from './model';
+import { addMonths, monthKeyOf } from './month';
 import { defaultCategories, SEED_ENABLED, seedData } from './seed';
 import { STORAGE } from './storage';
 
@@ -48,6 +49,10 @@ export class Store {
   readonly game = computed(() => this.state().game);
   readonly settings = computed(() => this.state().settings);
 
+  private readonly month = signal<MonthKey>(monthKeyOf(new Date()));
+  /** The month all month-based views show. Not persisted: every start begins at the current month. */
+  readonly selectedMonth = this.month.asReadonly();
+
   constructor() {
     // Effects run once per change-detection flush, so several updates in a row cause one save.
     effect(() => {
@@ -79,6 +84,11 @@ export class Store {
     this.persisted = stored ? data : null;
     this.state.set(data);
     this.loaded = true;
+  }
+
+  /** Moves the selected month by `delta` months; years roll over (2026-12 + 1 = 2027-01). */
+  stepMonth(delta: number): void {
+    this.month.update((key) => addMonths(key, delta));
   }
 
   update(recipe: (data: StoreData) => StoreData): void {

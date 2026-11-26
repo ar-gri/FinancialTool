@@ -52,6 +52,16 @@ describe('CategoriesView', () => {
     expect([...spent].every((e) => e.textContent!.replace(/\s/g, '') === '0€')).toBe(true);
   });
 
+  it('follows the month selected in the store', async () => {
+    const { root, store, fixture } = await render(seedData());
+    const groceries = () =>
+      root.querySelectorAll('[data-testid=category-card]')[1].textContent!.replace(/\s/g, '');
+    expect(groceries()).toContain('412');
+    store.stepMonth(-1);
+    await fixture.whenStable();
+    expect(groceries()).not.toContain('412');
+  });
+
   it('shows the new-category tile after the cards', async () => {
     const { root } = await render(seedData());
     expect(root.querySelector('[data-testid=new-category]')!.textContent).toContain('New category');

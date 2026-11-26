@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RECEIPT_TYPES, STORAGE } from '../data/storage';
 import { Store } from '../data/store';
+import { HeaderEvents } from '../header-events';
 import { parseAmount } from './amount';
 import { ExpenseDialog } from './expense-dialog';
 
@@ -25,6 +26,7 @@ export class AddExpenseDialog {
   protected readonly dialog = inject(ExpenseDialog);
   protected readonly store = inject(Store);
   private readonly storage = inject(STORAGE);
+  private readonly headerEvents = inject(HeaderEvents);
 
   protected readonly receiptAccept = RECEIPT_ACCEPT;
   protected readonly canAttachReceipt = !!this.storage.saveReceipt;
@@ -52,6 +54,10 @@ export class AddExpenseDialog {
   );
 
   constructor() {
+    // Each click on the header's add button bumps the counter; zero means no click yet.
+    effect(() => {
+      if (this.headerEvents.addExpenseRequested() > 0) untracked(() => this.dialog.show());
+    });
     // Every opening starts from a blank form with today's date and the first category.
     effect(() => {
       if (!this.dialog.isOpen()) return;

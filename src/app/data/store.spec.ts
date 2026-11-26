@@ -24,6 +24,36 @@ function setup(stored: StoreData | null, seedEnabled = false) {
 }
 
 describe('Store', () => {
+  describe('selected month', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-11-26T12:00:00'));
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it('starts at the current month and steps back and forward', () => {
+      const { store } = setup(null);
+      expect(store.selectedMonth()).toBe('2026-11');
+      store.stepMonth(-1);
+      expect(store.selectedMonth()).toBe('2026-10');
+      store.stepMonth(3);
+      expect(store.selectedMonth()).toBe('2027-01');
+    });
+
+    it('rolls over year boundaries in both directions', () => {
+      const { store } = setup(null);
+      store.stepMonth(1);
+      store.stepMonth(1);
+      expect(store.selectedMonth()).toBe('2027-01');
+      store.stepMonth(-1);
+      expect(store.selectedMonth()).toBe('2026-12');
+      store.stepMonth(-11);
+      expect(store.selectedMonth()).toBe('2026-01');
+      store.stepMonth(-1);
+      expect(store.selectedMonth()).toBe('2025-12');
+    });
+  });
+
   it('starts with the default categories and persists them when nothing is stored', async () => {
     const { store, saved } = setup(null);
     await store.init();
