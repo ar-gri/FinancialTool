@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { categorySpend } from '../data/selectors';
 import { MoneyPipe } from '../data/money.pipe';
 import { Store } from '../data/store';
-import { CATEGORY_COLORS, CATEGORY_GLYPHS, monthKeyOf } from './category-options';
+import { CATEGORY_COLORS, CATEGORY_GLYPHS } from './category-options';
 
 /** The editor's working copy; `id` is `null` while creating a new category. */
 interface Draft {
@@ -21,10 +21,8 @@ interface Draft {
 export class CategoriesView {
   private readonly store = inject(Store);
 
-  /** The month shown on the cards: the current calendar month. */
-  protected readonly month = monthKeyOf(new Date());
   protected readonly cards = computed(() =>
-    categorySpend(this.store.categories(), this.store.transactions(), this.month),
+    categorySpend(this.store.categories(), this.store.transactions(), this.store.selectedMonth()),
   );
 
   protected readonly colors = CATEGORY_COLORS;

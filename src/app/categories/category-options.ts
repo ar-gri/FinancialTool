@@ -12,8 +12,3 @@ export const CATEGORY_COLORS: readonly { name: string; value: string }[] = [
 
 /** Icons offered in the category editor, from the mockup. */
 export const CATEGORY_GLYPHS: readonly string[] = '菜食家駅遊薬録服旅本猫花'.split('');
-
-/** `YYYY-MM` of the local calendar month containing `now`. */
-export function monthKeyOf(now: Date): string {
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-}
