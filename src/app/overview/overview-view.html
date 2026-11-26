@@ -1,0 +1,22 @@
+<section class="summary" data-testid="summary">
+  <div class="stat">
+    <span class="label">SPENT</span>
+    <b class="value" data-testid="spent">{{ spentCents() | money }}</b>
+  </div>
+  <div class="stat">
+    <span class="label">BUDGET</span>
+    <b class="value" data-testid="budget">{{ budgetCents() | money }}</b>
+  </div>
+  <div class="stat">
+    <span class="label">{{ remainingCents() < 0 ? 'OVER BUDGET' : 'REMAINING' }}</span>
+    <b class="value" [class.negative]="remainingCents() < 0" data-testid="remaining">{{
+      (remainingCents() < 0 ? -remainingCents() : remainingCents()) | money
+    }}</b>
+  </div>
+  <div class="bar" aria-hidden="true">
+    <div class="bar-fill" [style.width.%]="budgetFill()"></div>
+  </div>
+  @if (warning(); as w) {
+    <p class="warning" [class.over]="w.over" role="status" data-testid="warning">{{ w.text }}</p>
+  }
+</section>

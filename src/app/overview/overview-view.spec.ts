@@ -1,0 +1,109 @@
+import { TestBed } from '@angular/core/testing';
+import { Category, StoreData } from '../data/model';
+import { SEED_ENABLED, seedData } from '../data/seed';
+import { STORAGE, StorageBridge } from '../data/storage';
+import { Store } from '../data/store';
+import { OverviewView } from './overview-view';
+
+async function render(stored: StoreData) {
+  const bridge: StorageBridge = {
+    seed: false,
+    load: () => Promise.resolve(stored),
+    save: () => Promise.resolve(),
+  };
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: STORAGE, useValue: bridge },
+      { provide: SEED_ENABLED, useValue: false },
+    ],
+  });
+  const store = TestBed.inject(Store);
+  await store.init();
+  const fixture = TestBed.createComponent(OverviewView);
+  await fixture.whenStable();
+  const root = fixture.nativeElement as HTMLElement;
+  const text = (testid: string) =>
+    root.querySelector(`[data-testid=${testid}]`)?.textContent?.replace(/\s+/g, ' ').trim();
+  return { store, fixture, root, text };
+}
+
+function withData(patch: (data: StoreData) => void): StoreData {
+  const data = structuredClone(seedData());
+  patch(data);
+  return data;
+}
+
+describe('OverviewView', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-26T12:00:00'));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('shows spent, budget and remaining for the month', async () => {
+    const { text } = await render(
+      withData((d) => {
+        d.settings.monthlyBudgetCents = 200000;
+        d.transactions = d.transactions.slice(0, 2);
+      }),
+    );
+    const spent = seedData().transactions.slice(0, 2).reduce((s, t) => s + t.amountCents, 0);
+    expect(text('spent')).toContain('€');
+    expect(text('budget')).toBe('2.000 €');
+    expect(text('remaining')).toContain(
+      new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 }).format((200000 - spent) / 100),
+    );
+  });
+
+  it('shows the overspend as a positive amount under an over-budget label', async () => {
+    const { root, text } = await render(
+      withData((d) => {
+        d.settings.monthlyBudgetCents = 1000;
+      }),
+    );
+    expect(root.textContent).toContain('OVER BUDGET');
+    expect(text('remaining')).not.toContain('-');
+  });
+
+  it('does not divide by zero without a budget', async () => {
+    const { root } = await render(
+      withData((d) => {
+        d.settings.monthlyBudgetCents = 0;
+      }),
+    );
+    expect(root.querySelector<HTMLElement>('.bar-fill')?.style.width).toBe('0%');
+  });
+
+  it('warns about the category closest to its limit', async () => {
+    const { text } = await render(
+      withData((d) => {
+        d.categories.forEach((x) => (x.monthlyLimitCents = null));
+        const c = d.categories[0] as Category;
+        const spent = d.transactions
+          .filter((t) => t.categoryId === c.id && t.date.startsWith('2026-11'))
+          .reduce((s, t) => s + t.amountCents, 0);
+        c.monthlyLimitCents = Math.round(spent / 0.95);
+      }),
+    );
+    expect(text('warning')).toMatch(/^.+ is at 95% of its limit$/);
+  });
+
+  it('says a category is over its limit above 100 percent', async () => {
+    const { text } = await render(
+      withData((d) => {
+        d.categories.forEach((x) => (x.monthlyLimitCents = null));
+        d.categories[0].monthlyLimitCents = 1;
+      }),
+    );
+    expect(text('warning')).toMatch(/is over its limit/);
+  });
+
+  it('shows no warning when no category has a limit', async () => {
+    const { root } = await render(
+      withData((d) => {
+        d.categories.forEach((c) => (c.monthlyLimitCents = null));
+      }),
+    );
+    expect(root.querySelector('[data-testid=warning]')).toBeNull();
+  });
+});
