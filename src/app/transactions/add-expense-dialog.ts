@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { RECEIPT_TYPES, STORAGE } from '../data/storage';
 import { Store } from '../data/store';
 import { HeaderEvents } from '../header-events';
+import { GameEvents } from '../mascot/game-events';
 import { parseAmount } from './amount';
 import { ExpenseDialog } from './expense-dialog';
 
@@ -27,6 +28,7 @@ export class AddExpenseDialog {
   protected readonly store = inject(Store);
   private readonly storage = inject(STORAGE);
   private readonly headerEvents = inject(HeaderEvents);
+  private readonly gameEvents = inject(GameEvents);
 
   protected readonly receiptAccept = RECEIPT_ACCEPT;
   protected readonly canAttachReceipt = !!this.storage.saveReceipt;
@@ -140,7 +142,10 @@ export class AddExpenseDialog {
         note: this.note(),
         receipt,
       });
-      if (id) this.dialog.hide();
+      if (id) {
+        this.gameEvents.emit('expense-added');
+        this.dialog.hide();
+      }
     } catch (err) {
       console.error('Saving the receipt failed', err);
       this.receiptError.set('The receipt could not be saved. Remove it or try again.');
