@@ -1,0 +1,66 @@
+import { TestBed } from '@angular/core/testing';
+import { StoreData, Transaction } from '../data/model';
+import { STORAGE, StorageBridge } from '../data/storage';
+import { SEED_ENABLED } from '../data/seed';
+import { emptyData, Store } from '../data/store';
+import { NOW } from '../game/game';
+import { QuestsView } from './quests-view';
+
+const tx = (date: string, over: Partial<Transaction> = {}): Transaction => ({
+  id: date + (over.id ?? ''),
+  amountCents: 100,
+  categoryId: 'x',
+  date,
+  note: '',
+  source: 'manual',
+  ...over,
+});
+
+async function render(stored: StoreData) {
+  const bridge: StorageBridge = {
+    seed: false,
+    load: () => Promise.resolve(stored),
+    save: () => Promise.resolve(),
+  };
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: STORAGE, useValue: bridge },
+      { provide: SEED_ENABLED, useValue: false },
+      { provide: NOW, useValue: () => new Date('2026-11-26T12:00:00') },
+    ],
+  });
+  await TestBed.inject(Store).init();
+  const fixture = TestBed.createComponent(QuestsView);
+  await fixture.whenStable();
+  const root = fixture.nativeElement as HTMLElement;
+  const q = (id: string) => root.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
+  return { root, q };
+}
+
+describe('QuestsView', () => {
+  it('shows an empty week, open quests and locked badges for a new user', async () => {
+    const { root, q } = await render(emptyData());
+    expect(q('streak-count').textContent).toContain('0 days');
+    expect(root.querySelectorAll('.day').length).toBe(7);
+    expect(root.querySelectorAll('.day.logged').length).toBe(0);
+    expect(root.querySelectorAll('[role=progressbar]').length).toBe(4);
+    expect(root.querySelectorAll('.badge.locked').length).toBe(6);
+  });
+
+  it('marks logged days in the Mon–Sun week, shows quest progress and unlocked badges', async () => {
+    const stored = {
+      ...emptyData(),
+      transactions: [tx('2026-11-24'), tx('2026-11-25'), tx('2026-11-26')],
+    };
+    const { root, q } = await render(stored);
+    expect(q('streak-count').textContent).toContain('3 days');
+    expect(q('week-Tue').classList).toContain('logged');
+    expect(q('week-Thu').classList).toContain('today');
+    expect(q('week-Fri').classList).toContain('future');
+    const quest = q('quest-log-5-days');
+    expect(quest.textContent).toContain('3 / 5');
+    expect(quest.querySelector<HTMLElement>('.fill')!.style.width).toBe('60%');
+    expect(q('badge-first-log').classList).not.toContain('locked');
+    expect(root.querySelectorAll('.badge.locked').length).toBe(5);
+  });
+});
