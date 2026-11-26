@@ -1,0 +1,94 @@
+/** Calendar day as `YYYY-MM-DD`. */
+export type IsoDate = string;
+
+/** Calendar month as `YYYY-MM`. */
+export type MonthKey = string;
+
+/** Money is always an integer number of cents. */
+export type Cents = number;
+
+export interface Category {
+  id: string;
+  name: string;
+  /** Single kanji or symbol shown in the category tile. */
+  icon: string;
+  /** CSS color, e.g. `#e3a63a`. */
+  color: string;
+  /** Monthly spending limit; `null` when the category has no limit. */
+  monthlyLimitCents: Cents | null;
+}
+
+export type TransactionSource = 'manual' | 'import' | 'recurring';
+
+/** An expense. `amountCents` is positive. */
+export interface Transaction {
+  id: string;
+  amountCents: Cents;
+  categoryId: string;
+  date: IsoDate;
+  note: string;
+  /** Path of the receipt file, if one was attached. */
+  receipt?: string;
+  source: TransactionSource;
+}
+
+export type RecurrenceInterval = 'monthly' | 'quarterly' | 'yearly';
+
+export interface RecurringItem {
+  id: string;
+  name: string;
+  amountCents: Cents;
+  categoryId: string;
+  interval: RecurrenceInterval;
+  /** Day of the month, 1 to 31, on which the item is booked. */
+  dayOfMonth: number;
+  /** Month of the year, 1 to 12; only used for `yearly`. */
+  month?: number;
+  /** Next due date. */
+  nextDue: IsoDate;
+  paused: boolean;
+}
+
+/** A category's monthly limit, derived from `Category.monthlyLimitCents` (not stored separately). */
+export interface BudgetLimit {
+  categoryId: string;
+  limitCents: Cents;
+}
+
+export type EquipSlot = 'head' | 'face' | 'neck';
+
+export interface GameState {
+  xp: number;
+  level: number;
+  /** Consecutive days with at least one logged expense. */
+  streakDays: number;
+  /** Item ids the user has unlocked. */
+  ownedItems: string[];
+  /** Equipped item id per slot; `null` when the slot is empty. */
+  equipped: Record<EquipSlot, string | null>;
+  boss: BossProgress;
+}
+
+export interface BossProgress {
+  month: MonthKey;
+  name: string;
+  maxHp: number;
+  hp: number;
+  /** Item id awarded when the boss is defeated. */
+  rewardItem: string;
+}
+
+export interface Settings {
+  /** Total monthly budget across all categories. */
+  monthlyBudgetCents: Cents;
+}
+
+/** Everything persisted in the JSON file. */
+export interface StoreData {
+  version: 1;
+  categories: Category[];
+  transactions: Transaction[];
+  recurring: RecurringItem[];
+  game: GameState;
+  settings: Settings;
+}
