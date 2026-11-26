@@ -17,6 +17,17 @@
   </nav>
 
   <div class="mascot-slot" data-testid="mascot-slot"></div>
+
+  <button
+    type="button"
+    class="theme-toggle"
+    data-testid="theme-toggle"
+    (click)="theme.cycle()"
+    [attr.aria-label]="'Theme: ' + themeLabel() + '. Click to change.'"
+  >
+    <span class="nav-icon">{{ themeIcon() }}</span>
+    Theme: {{ themeLabel() }}
+  </button>
 </aside>
 
 <main class="main">

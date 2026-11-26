@@ -4,6 +4,10 @@ import { App } from './app';
 import { appConfig } from './app.config';
 
 describe('App', () => {
+  afterEach(() => {
+    delete document.documentElement.dataset['theme'];
+  });
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
@@ -59,5 +63,24 @@ describe('App', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toBe(
       'Overview',
     );
+  });
+
+  it('cycles the theme with the sidebar button and saves the choice', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const button = el.querySelector<HTMLButtonElement>('[data-testid="theme-toggle"]')!;
+    expect(button.textContent).toContain('System');
+
+    button.click();
+    await fixture.whenStable();
+    expect(button.textContent).toContain('Light');
+    expect(document.documentElement.dataset['theme']).toBe('light');
+
+    button.click();
+    await fixture.whenStable();
+    expect(button.textContent).toContain('Dark');
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+    expect(JSON.parse(localStorage.getItem('kakeibo')!).settings.theme).toBe('dark');
   });
 });
