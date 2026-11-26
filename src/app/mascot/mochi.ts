@@ -25,5 +25,10 @@ export class Mochi {
   readonly mood = input<MochiMood>('happy');
   readonly arms = input<MochiArms>('down');
 
+  /** Item ids; `null` or an unknown id draws nothing. */
+  readonly head = input<string | null>(null);
+  readonly face = input<string | null>(null);
+  readonly neck = input<string | null>(null);
+
   protected readonly armsUp = computed(() => this.arms() === 'up');
 }

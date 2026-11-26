@@ -4,12 +4,15 @@ import { Mochi, MochiArms, MochiMood } from './mochi';
 
 @Component({
   imports: [Mochi],
-  template: `<app-mochi [size]="size()" [mood]="mood()" [arms]="arms()" />`,
+  template: `<app-mochi [size]="size()" [mood]="mood()" [arms]="arms()" [head]="head()" [face]="face()" [neck]="neck()" />`,
 })
 class Host {
   size = signal(100);
   mood = signal<MochiMood>('happy');
   arms = signal<MochiArms>('down');
+  head = signal<string | null>(null);
+  face = signal<string | null>(null);
+  neck = signal<string | null>(null);
 }
 
 async function render() {
@@ -42,5 +45,31 @@ describe('Mochi', () => {
     fixture.componentInstance.arms.set('up');
     await fixture.whenStable();
     expect(el.querySelectorAll('.arm.up').length).toBe(2);
+  });
+
+  const overlays: [slot: 'head' | 'face' | 'neck', item: string, selector: string][] = [
+    ['head', 'hachimaki', '.hachi-band'],
+    ['head', 'kasa', '.kasa-fill'],
+    ['head', 'crown', '.crown-fill'],
+    ['face', 'glasses', '.lens'],
+    ['neck', 'scarf', '.scarf-band'],
+    ['neck', 'bowtie', '.bow-knot'],
+  ];
+
+  it.each(overlays)('draws %s item %s', async (slot, item, selector) => {
+    const { fixture, el } = await render();
+    expect(el.querySelector(selector)).toBeNull();
+    fixture.componentInstance[slot].set(item);
+    await fixture.whenStable();
+    expect(el.querySelector(selector)).not.toBeNull();
+  });
+
+  it('draws nothing for null or unknown items', async () => {
+    const { fixture, el } = await render();
+    const before = el.querySelectorAll('.part').length;
+    fixture.componentInstance.head.set('unknown');
+    fixture.componentInstance.neck.set('crown');
+    await fixture.whenStable();
+    expect(el.querySelectorAll('.part').length).toBe(before);
   });
 });

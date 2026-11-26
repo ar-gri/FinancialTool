@@ -125,3 +125,71 @@
   border-top: 3em solid #23201d;
   border-radius: 12em 12em 0 0;
 }
+
+/* Equipment, ported from Mockups/Mascot.dc.html. */
+.lens {
+  top: 45em;
+  width: 20em;
+  height: 20em;
+  border-radius: 50%;
+  border: 3em solid #23201d;
+  background: rgba(143, 208, 214, 0.25);
+}
+.lens-l { left: 24em; }
+.lens-r { left: 56em; }
+.bridge { left: 44em; top: 53em; width: 12em; height: 3em; background: #23201d; }
+
+.scarf-band,
+.scarf-tail {
+  background: #8fae5a;
+  border: 3em solid #23201d;
+}
+.scarf-band { left: 14em; top: 74em; width: 72em; height: 13em; border-radius: 8em; }
+.scarf-tail { left: 62em; top: 80em; width: 14em; height: 22em; border-radius: 3em 3em 7em 7em; }
+
+.bow-l,
+.bow-r { top: 76em; width: 20em; height: 18em; background: #d9432a; }
+.bow-l { left: 30em; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.bow-r { left: 50em; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+.bow-knot { left: 46em; top: 81em; width: 8em; height: 8em; border-radius: 50%; background: #a82f1b; }
+
+.hachi-band {
+  left: 11em;
+  top: 35em;
+  width: 78em;
+  height: 10em;
+  background: #d9432a;
+  border-top: 3em solid #23201d;
+  border-bottom: 3em solid #23201d;
+  border-radius: 4em;
+}
+.hachi-tail {
+  left: 78em;
+  top: 36em;
+  width: 20em;
+  height: 8em;
+  background: #d9432a;
+  border-radius: 0 6em 6em 0;
+  transform: rotate(18deg);
+}
+
+.kasa-edge { left: 0; top: 4em; width: 100em; height: 40em; background: #23201d; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.kasa-fill { left: 3em; top: 9em; width: 94em; height: 33em; background: #e3c27a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.kasa-strap { left: 30em; top: 28em; width: 40em; height: 3em; background: #b8923f; }
+
+.crown-edge {
+  left: 28em;
+  top: 2em;
+  width: 44em;
+  height: 30em;
+  background: #23201d;
+  clip-path: polygon(0 100%, 0 18%, 25% 55%, 50% 0, 75% 55%, 100% 18%, 100% 100%);
+}
+.crown-fill {
+  left: 31em;
+  top: 7em;
+  width: 38em;
+  height: 23em;
+  background: #e3a63a;
+  clip-path: polygon(0 100%, 0 20%, 25% 56%, 50% 2%, 75% 56%, 100% 20%, 100% 100%);
+}
