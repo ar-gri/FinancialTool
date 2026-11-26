@@ -44,6 +44,14 @@ describe('App', () => {
     expect(title()).toBe('Boss battle');
   });
 
+  it('keeps the title when the URL has query params or a fragment', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/budgets?month=2026-11#top');
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toBe('Budgets');
+  });
+
   it('shows the overview title when the app starts on an unknown URL', async () => {
     const fixture = TestBed.createComponent(App);
     await TestBed.inject(Router).navigateByUrl('/nope');

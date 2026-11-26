@@ -22,7 +22,8 @@ export class App {
     { initialValue: this.router.url },
   );
 
-  protected readonly viewTitle = computed(
-    () => NAV_ENTRIES.find((entry) => this.url() === `/${entry.path}`)?.title ?? '',
-  );
+  protected readonly viewTitle = computed(() => {
+    const path = this.router.parseUrl(this.url()).root.children['primary']?.segments[0]?.path;
+    return NAV_ENTRIES.find((entry) => entry.path === path)?.title ?? '';
+  });
 }
