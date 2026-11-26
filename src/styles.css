@@ -3,6 +3,8 @@
 @import '@fontsource/zen-maru-gothic/900.css';
 
 :root {
+  color-scheme: light;
+
   /* Palette: cherry blossom */
   --color-bg: #fff3f6;
   --color-surface: #fffafb;
