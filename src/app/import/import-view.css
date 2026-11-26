@@ -1,0 +1,144 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  overflow: auto;
+  padding: 0 32px 32px;
+}
+
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px;
+  border: 2px dashed var(--color-ink);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.drop.dragging {
+  background: var(--color-surface-deep);
+}
+
+.hint,
+.file {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.label {
+  display: block;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.pick,
+.import {
+  padding: 8px 18px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.import {
+  align-self: flex-start;
+}
+
+.import:disabled {
+  background: var(--color-surface-deep);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.mapping {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.map-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+select {
+  padding: 6px 10px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.summary {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-size: 18px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--border-card);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 110px 1fr 100px 200px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: var(--border-divider);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.payee {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amount {
+  text-align: right;
+}
+
+.done {
+  margin: 0;
+  color: var(--color-positive);
+  font-weight: 900;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-over);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
