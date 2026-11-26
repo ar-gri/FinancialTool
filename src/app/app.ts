@@ -5,12 +5,14 @@ import { filter, map } from 'rxjs';
 import { NAV_ENTRIES } from './nav';
 import { parseMonthKey } from './data/month';
 import { Store } from './data/store';
+import { Game } from './game/game';
+import { MascotBubble } from './mascot-bubble';
 import { HeaderEvents } from './header-events';
 import { ThemeService } from './theme';
 import { AddExpenseDialog } from './transactions/add-expense-dialog';
 
 @Component({
-  imports: [AddExpenseDialog, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [AddExpenseDialog, MascotBubble, RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -43,6 +45,8 @@ export class App {
   protected readonly showMonthSwitcher = computed(() => this.entry()?.usesMonth ?? false);
 
   protected readonly store = inject(Store);
+  /** Injected so its effect keeps streak, quests and badges current. */
+  protected readonly game = inject(Game);
   protected readonly headerEvents = inject(HeaderEvents);
   protected readonly monthLabel = computed(() => {
     const { year, month } = parseMonthKey(this.store.selectedMonth());

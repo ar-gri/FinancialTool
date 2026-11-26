@@ -2,8 +2,18 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { App } from './app';
 import { appConfig } from './app.config';
+import { Transaction } from './data/model';
 import { Store } from './data/store';
 import { HeaderEvents } from './header-events';
+
+const tx: Transaction = {
+  id: 't',
+  amountCents: 100,
+  categoryId: 'x',
+  date: '2026-11-26',
+  note: '',
+  source: 'manual',
+};
 
 describe('App', () => {
   afterEach(() => {
@@ -129,6 +139,12 @@ describe('App', () => {
   });
 
   describe('header chips and add button', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-11-26T12:00:00'));
+    });
+    afterEach(() => vi.useRealTimers());
+
     async function render() {
       const fixture = TestBed.createComponent(App);
       await fixture.whenStable();
@@ -140,16 +156,27 @@ describe('App', () => {
     it('shows streak and level from the game state, also on views without the switcher', async () => {
       const fixture = await render();
       const store = TestBed.inject(Store);
-      store.update((d) => ({ ...d, game: { ...d.game, streakDays: 12, level: 9 } }));
+      const days = Array.from(
+        { length: 12 },
+        (_, i) => `2026-11-${String(i + 15).padStart(2, '0')}`,
+      );
+      store.update((d) => ({
+        ...d,
+        transactions: days.map((date) => ({ ...tx, id: date, date })),
+        game: { ...d.game, xp: 1240 },
+      }));
       await TestBed.inject(Router).navigateByUrl('/annual');
       await fixture.whenStable();
       expect(q(fixture, 'streak-chip').textContent).toContain('12 days');
-      expect(q(fixture, 'level-chip').textContent).toContain('Lv 9');
+      expect(q(fixture, 'level-chip').textContent).toContain('Lv 9 · 1240 XP');
     });
 
     it('uses the singular for a one-day streak', async () => {
       const fixture = await render();
-      TestBed.inject(Store).update((d) => ({ ...d, game: { ...d.game, streakDays: 1 } }));
+      TestBed.inject(Store).update((d) => ({
+        ...d,
+        transactions: [{ ...tx, date: '2026-11-26' }],
+      }));
       await fixture.whenStable();
       expect(q(fixture, 'streak-chip').textContent).toContain('1 day');
       expect(q(fixture, 'streak-chip').textContent).not.toContain('1 days');
