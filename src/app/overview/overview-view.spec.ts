@@ -47,7 +47,9 @@ describe('OverviewView', () => {
         d.transactions = d.transactions.slice(0, 2);
       }),
     );
-    const spent = seedData().transactions.slice(0, 2).reduce((s, t) => s + t.amountCents, 0);
+    const spent = seedData()
+      .transactions.slice(0, 2)
+      .reduce((s, t) => s + t.amountCents, 0);
     expect(text('spent')).toContain('€');
     expect(text('budget')).toBe('2.000 €');
     expect(text('remaining')).toContain(
@@ -105,5 +107,51 @@ describe('OverviewView', () => {
       }),
     );
     expect(root.querySelector('[data-testid=warning]')).toBeNull();
+  });
+
+  it('draws one donut segment per category with spend, in the category color', async () => {
+    const { root, store } = await render(seedData());
+    const segments = root.querySelectorAll('[data-testid=donut-segment]');
+    const withSpend = new Set(
+      store
+        .transactions()
+        .filter((t) => t.date.startsWith('2026-11'))
+        .map((t) => t.categoryId),
+    );
+    expect(segments.length).toBe(withSpend.size);
+    const colors = store.categories().map((c) => c.color);
+    for (const seg of Array.from(segments)) {
+      expect(colors).toContain(seg.getAttribute('stroke'));
+    }
+    const shares = Array.from(segments).map((s) => parseFloat(s.getAttribute('stroke-dasharray')!));
+    expect(shares.reduce((a, b) => a + b, 0)).toBeCloseTo(100, 5);
+  });
+
+  it('lists every category with icon, name, spent and percent of limit', async () => {
+    const { root, store } = await render(
+      withData((d) => {
+        d.categories.forEach((x) => (x.monthlyLimitCents = null));
+        d.categories[0].monthlyLimitCents = 1000;
+      }),
+    );
+    const rows = root.querySelectorAll<HTMLElement>('[data-testid=category-row]');
+    expect(rows.length).toBe(store.categories().length);
+    expect(rows[0].textContent).toContain(store.categories()[0].icon);
+    expect(rows[0].textContent).toContain(store.categories()[0].name);
+    expect(rows[0].querySelector('[data-testid=row-percent]')?.textContent).toMatch(
+      /\d+% of limit/,
+    );
+    expect(rows[1].querySelector('[data-testid=row-percent]')?.textContent).toContain('no limit');
+  });
+
+  it('shows an empty state and no donut when the month has no transactions', async () => {
+    const { root, text } = await render(
+      withData((d) => {
+        d.transactions = d.transactions.filter((t) => !t.date.startsWith('2026-11'));
+      }),
+    );
+    expect(text('empty')).toBe('No transactions yet this month.');
+    expect(root.querySelector('[data-testid=donut]')).toBeNull();
+    expect(root.querySelectorAll('[data-testid=category-row]').length).toBe(0);
   });
 });

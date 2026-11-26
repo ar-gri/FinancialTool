@@ -20,3 +20,47 @@
     <p class="warning" [class.over]="w.over" role="status" data-testid="warning">{{ w.text }}</p>
   }
 </section>
+
+@if (!hasTransactions()) {
+  <p class="empty" data-testid="empty">No transactions yet this month.</p>
+} @else {
+  <section class="breakdown">
+    <svg
+      class="donut"
+      viewBox="0 0 42 42"
+      role="img"
+      aria-label="Spend by category"
+      data-testid="donut"
+    >
+      <circle class="donut-track" cx="21" cy="21" r="15.9155" />
+      @for (seg of segments(); track seg.id) {
+        <circle
+          class="donut-segment"
+          data-testid="donut-segment"
+          cx="21"
+          cy="21"
+          r="15.9155"
+          [attr.stroke]="seg.color"
+          [attr.stroke-dasharray]="seg.share + ' ' + (100 - seg.share)"
+          [attr.stroke-dashoffset]="25 - seg.offset"
+        />
+      }
+    </svg>
+
+    <ul class="rows">
+      @for (row of rows(); track row.category.id) {
+        <li class="row" data-testid="category-row">
+          <span class="tile" [style.background]="row.category.color">{{ row.category.icon }}</span>
+          <b class="row-name">{{ row.category.name }}</b>
+          <span class="row-spent">{{ row.spentCents | money }}</span>
+          <span
+            class="row-percent"
+            [class.over]="(row.percent ?? 0) >= 100"
+            data-testid="row-percent"
+            >{{ row.percent === null ? 'no limit' : row.percent + '% of limit' }}</span
+          >
+        </li>
+      }
+    </ul>
+  </section>
+}
