@@ -1,0 +1,81 @@
+@if (dialog.isOpen()) {
+  <div class="backdrop" data-testid="backdrop">
+    <form
+      class="panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="expense-title"
+      data-testid="expense-dialog"
+      (submit)="$event.preventDefault(); save()"
+    >
+      <div class="head">
+        <b id="expense-title" class="title">New expense</b>
+      </div>
+
+      <label class="amount-row">
+        <span class="visually-hidden">Amount in euros</span>
+        <input
+          class="amount"
+          data-testid="amount"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="0,00"
+          [value]="amount()"
+          [attr.aria-invalid]="amountInvalid()"
+          (input)="amount.set($any($event.target).value)"
+        />
+        <span class="currency" aria-hidden="true">€</span>
+      </label>
+      @if (amountInvalid()) {
+        <p class="error" data-testid="amount-error" role="alert">
+          Enter an amount above 0, like 12,50.
+        </p>
+      }
+
+      <div class="chips" role="radiogroup" aria-label="Category">
+        @for (c of store.categories(); track c.id) {
+          <button
+            type="button"
+            class="chip"
+            role="radio"
+            data-testid="chip"
+            [attr.aria-checked]="c.id === categoryId()"
+            [class.chosen]="c.id === categoryId()"
+            [style.background]="c.id === categoryId() ? c.color : null"
+            (click)="categoryId.set(c.id)"
+          >
+            {{ c.icon }} {{ c.name }}
+          </button>
+        }
+      </div>
+
+      <div class="fields">
+        <label class="field">
+          <span class="label">DATE</span>
+          <input
+            type="date"
+            data-testid="date"
+            [value]="date()"
+            (input)="date.set($any($event.target).value)"
+          />
+        </label>
+        <label class="field">
+          <span class="label">NOTE (OPTIONAL)</span>
+          <input
+            type="text"
+            data-testid="note"
+            maxlength="120"
+            placeholder="Lunch with Anna"
+            [value]="note()"
+            (input)="note.set($any($event.target).value)"
+          />
+        </label>
+      </div>
+
+      <button type="submit" class="save" data-testid="save" [disabled]="!canSave()">
+        Save expense
+      </button>
+    </form>
+  </div>
+}
