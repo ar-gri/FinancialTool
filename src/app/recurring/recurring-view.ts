@@ -1,7 +1,23 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MoneyPipe } from '../data/money.pipe';
-import { monthlyTotal, scheduleText } from '../data/recurrence';
-import { Store } from '../data/store';
+import { RecurrenceInterval, RecurringItem } from '../data/model';
+import { intervalMonths, MAX_EVERY_MONTHS, monthlyTotal, scheduleText } from '../data/recurrence';
+import { RecurringFields, Store } from '../data/store';
+import { parseAmount } from '../transactions/amount';
+import { isoDateOf } from '../transactions/add-expense-dialog';
+
+type Repeat = 'monthly' | 'months' | 'yearly';
+
+interface Draft {
+  /** Id of the item being edited; `null` for a new one. */
+  id: string | null;
+  name: string;
+  amount: string;
+  categoryId: string;
+  repeat: Repeat;
+  everyMonths: string;
+  nextDue: string;
+}
 
 @Component({
   selector: 'app-recurring-view',
@@ -12,6 +28,8 @@ import { Store } from '../data/store';
 export class RecurringView {
   private readonly store = inject(Store);
 
+  protected readonly categories = this.store.categories;
+  protected readonly maxEveryMonths = MAX_EVERY_MONTHS;
   protected readonly total = computed(() => monthlyTotal(this.store.recurring()));
   protected readonly rows = computed(() => {
     const categories = new Map(this.store.categories().map((c) => [c.id, c]));
@@ -24,4 +42,88 @@ export class RecurringView {
       }))
       .sort((a, b) => a.item.nextDue.localeCompare(b.item.nextDue));
   });
+
+  protected readonly draft = signal<Draft | null>(null);
+  protected readonly error = signal<string | null>(null);
+  /** Id of the item whose delete awaits confirmation. */
+  protected readonly confirmingId = signal<string | null>(null);
+
+  protected startNew(): void {
+    this.error.set(null);
+    this.draft.set({
+      id: null,
+      name: '',
+      amount: '',
+      categoryId: this.store.categories()[0]?.id ?? '',
+      repeat: 'monthly',
+      everyMonths: '2',
+      nextDue: isoDateOf(new Date()),
+    });
+  }
+
+  protected edit(item: RecurringItem): void {
+    this.error.set(null);
+    const months = intervalMonths(item);
+    this.draft.set({
+      id: item.id,
+      name: item.name,
+      amount: (item.amountCents / 100).toFixed(2).replace('.', ','),
+      categoryId: item.categoryId,
+      repeat: months === 1 ? 'monthly' : months === 12 ? 'yearly' : 'months',
+      everyMonths: String(months >= 2 && months !== 12 ? months : 2),
+      nextDue: item.nextDue,
+    });
+  }
+
+  protected patch(change: Partial<Draft>): void {
+    this.draft.update((d) => (d ? { ...d, ...change } : d));
+  }
+
+  protected save(): void {
+    const d = this.draft();
+    if (!d) return;
+    const amountCents = parseAmount(d.amount);
+    if (amountCents === null) {
+      this.error.set('Enter an amount above 0, like 49 or 49,90.');
+      return;
+    }
+    const interval: RecurrenceInterval = d.repeat;
+    const fields: RecurringFields = {
+      name: d.name,
+      amountCents,
+      categoryId: d.categoryId,
+      interval,
+      everyMonths: d.repeat === 'months' ? Number(d.everyMonths) : undefined,
+      nextDue: d.nextDue,
+    };
+    const ok = d.id
+      ? this.store.updateRecurring(d.id, fields)
+      : this.store.addRecurring(fields) !== null;
+    if (!ok) {
+      this.error.set(`Check name, date and the number of months (2 to ${MAX_EVERY_MONTHS}).`);
+      return;
+    }
+    // A start date in the past is booked right away, like missed dates at app start.
+    this.store.bookDueRecurring(isoDateOf(new Date()));
+    this.cancel();
+  }
+
+  protected cancel(): void {
+    this.error.set(null);
+    this.draft.set(null);
+  }
+
+  protected togglePause(item: RecurringItem): void {
+    this.store.setRecurringPaused(item.id, !item.paused, isoDateOf(new Date()));
+  }
+
+  protected askDelete(id: string): void {
+    this.confirmingId.set(id);
+  }
+
+  protected confirmDelete(id: string): void {
+    this.store.deleteRecurring(id);
+    this.confirmingId.set(null);
+    if (this.draft()?.id === id) this.cancel();
+  }
 }

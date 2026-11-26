@@ -63,3 +63,108 @@ describe('RecurringView list', () => {
     expect(root.querySelector('[data-testid=recurring-empty]')).toBeTruthy();
   });
 });
+
+function click(root: HTMLElement, selector: string) {
+  root.querySelector<HTMLElement>(selector)!.click();
+}
+
+function type(root: HTMLElement, id: string, value: string, event = 'input') {
+  const el = root.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-testid=${id}]`)!;
+  el.value = value;
+  el.dispatchEvent(new Event(event));
+}
+
+describe('RecurringView editing', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-26T12:00:00'));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  async function fill(
+    ctx: Awaited<ReturnType<typeof render>>,
+    values: { name: string; amount: string; repeat: string; every?: string; date: string },
+  ) {
+    const { root, fixture } = ctx;
+    type(root, 'field-name', values.name);
+    type(root, 'field-amount', values.amount);
+    type(root, 'field-repeat', values.repeat, 'change');
+    fixture.detectChanges();
+    if (values.every) type(root, 'field-every', values.every);
+    type(root, 'field-date', values.date);
+    click(root, '[data-testid=save-recurring]');
+    await fixture.whenStable();
+  }
+
+  it('creates an every-N-months item with its schedule text', async () => {
+    const ctx = await render(seedData());
+    click(ctx.root, '[data-testid=new-recurring]');
+    await ctx.fixture.whenStable();
+    await fill(ctx, {
+      name: 'Pool',
+      amount: '25,50',
+      repeat: 'months',
+      every: '4',
+      date: '2027-02-05',
+    });
+    const pool = row(ctx.root, 'Pool');
+    expect(text(pool, 'recurring-schedule')).toBe('every 4 months · 5 Feb');
+    expect(text(pool, 'recurring-amount')).toBe('25,50 €');
+    expect(ctx.root.querySelector('[data-testid=editor]')).toBeNull();
+  });
+
+  it('creates monthly and yearly items', async () => {
+    const ctx = await render(seedData());
+    click(ctx.root, '[data-testid=new-recurring]');
+    await ctx.fixture.whenStable();
+    await fill(ctx, { name: 'Zoo', amount: '10', repeat: 'monthly', date: '2026-12-22' });
+    expect(text(row(ctx.root, 'Zoo'), 'recurring-schedule')).toBe('22nd of every month');
+    click(ctx.root, '[data-testid=new-recurring]');
+    await ctx.fixture.whenStable();
+    await fill(ctx, { name: 'Tax', amount: '10', repeat: 'yearly', date: '2027-04-01' });
+    expect(text(row(ctx.root, 'Tax'), 'recurring-schedule')).toBe('yearly · 1 Apr');
+  });
+
+  it('keeps the form open with a message for invalid input', async () => {
+    const ctx = await render(seedData());
+    click(ctx.root, '[data-testid=new-recurring]');
+    await ctx.fixture.whenStable();
+    await fill(ctx, { name: 'Bad', amount: 'abc', repeat: 'monthly', date: '2026-12-01' });
+    expect(ctx.root.querySelector('[data-testid=editor-error]')).toBeTruthy();
+    expect(ctx.store.recurring().length).toBe(6);
+  });
+
+  it('edits an item', async () => {
+    const ctx = await render(seedData());
+    click(row(ctx.root, 'Gym'), '[data-testid=edit-recurring]');
+    await ctx.fixture.whenStable();
+    expect(ctx.root.querySelector<HTMLInputElement>('[data-testid=field-every]')!.value).toBe('3');
+    type(ctx.root, 'field-amount', '35');
+    click(ctx.root, '[data-testid=save-recurring]');
+    await ctx.fixture.whenStable();
+    const gym = row(ctx.root, 'Gym');
+    expect(text(gym, 'recurring-amount')).toBe('35 €');
+    expect(text(gym, 'recurring-schedule')).toBe('every 3 months · 9 Dec');
+  });
+
+  it('pauses and resumes an item and drops it from the total while paused', async () => {
+    const ctx = await render(seedData());
+    click(row(ctx.root, 'Rent'), '[data-testid=pause-recurring]');
+    await ctx.fixture.whenStable();
+    expect(text(row(ctx.root, 'Rent'), 'recurring-tag')).toBe('paused');
+    expect(text(ctx.root, 'fixed-total')).toContain('241,27 €');
+    click(row(ctx.root, 'Rent'), '[data-testid=pause-recurring]');
+    await ctx.fixture.whenStable();
+    expect(text(row(ctx.root, 'Rent'), 'recurring-tag')).toBe('auto');
+  });
+
+  it('deletes an item only after confirmation', async () => {
+    const ctx = await render(seedData());
+    click(row(ctx.root, 'Gym'), '[data-testid=delete-recurring]');
+    await ctx.fixture.whenStable();
+    expect(ctx.store.recurring().length).toBe(6);
+    click(ctx.root, '[data-testid=confirm-delete]');
+    await ctx.fixture.whenStable();
+    expect(ctx.store.recurring().some((r) => r.id === 'rec-gym')).toBe(false);
+  });
+});
