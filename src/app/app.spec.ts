@@ -83,4 +83,46 @@ describe('App', () => {
     expect(document.documentElement.dataset['theme']).toBe('dark');
     expect(JSON.parse(localStorage.getItem('kakeibo')!).settings.theme).toBe('dark');
   });
+
+  describe('month switcher', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-11-26T12:00:00'));
+    });
+    afterEach(() => vi.useRealTimers());
+
+    const q = (fixture: { nativeElement: unknown }, id: string) =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(`[data-testid="${id}"]`);
+
+    it('steps the selected month back and forward across a year boundary', async () => {
+      const fixture = TestBed.createComponent(App);
+      await TestBed.inject(Router).navigateByUrl('/overview');
+      await fixture.whenStable();
+      expect(q(fixture, 'month-label')!.textContent).toBe('November 2026');
+
+      q(fixture, 'month-next')!.click();
+      q(fixture, 'month-next')!.click();
+      await fixture.whenStable();
+      expect(q(fixture, 'month-label')!.textContent).toBe('January 2027');
+
+      q(fixture, 'month-prev')!.click();
+      await fixture.whenStable();
+      expect(q(fixture, 'month-label')!.textContent).toBe('December 2026');
+    });
+
+    it('shows the switcher on month views and hides it on Annual and Wardrobe', async () => {
+      const fixture = TestBed.createComponent(App);
+      const router = TestBed.inject(Router);
+      for (const [url, visible] of [
+        ['/budgets', true],
+        ['/annual', false],
+        ['/categories', true],
+        ['/wardrobe', false],
+      ] as const) {
+        await router.navigateByUrl(url);
+        await fixture.whenStable();
+        expect(!!q(fixture, 'month-switcher'), url).toBe(visible);
+      }
+    });
+  });
 });

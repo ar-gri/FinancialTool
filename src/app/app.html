@@ -33,6 +33,31 @@
 <main class="main">
   <header class="main-header">
     <h1 class="view-title">{{ viewTitle() }}</h1>
+    <div class="header-actions">
+      @if (showMonthSwitcher()) {
+        <div class="month-switcher" data-testid="month-switcher">
+          <button
+            type="button"
+            class="month-step"
+            data-testid="month-prev"
+            aria-label="Previous month"
+            (click)="store.stepMonth(-1)"
+          >
+            ‹
+          </button>
+          <span class="month-label" data-testid="month-label">{{ monthLabel() }}</span>
+          <button
+            type="button"
+            class="month-step"
+            data-testid="month-next"
+            aria-label="Next month"
+            (click)="store.stepMonth(1)"
+          >
+            ›
+          </button>
+        </div>
+      }
+    </div>
   </header>
   <router-outlet />
 </main>
