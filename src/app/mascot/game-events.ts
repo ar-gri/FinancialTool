@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, InjectionToken, signal } from '@angular/core';
 
 export type GameEventKind = 'expense-added';
 
@@ -21,3 +21,8 @@ export class GameEvents {
     this.last.set({ kind, seq: ++this.seq });
   }
 }
+
+/** How long the sidebar bubble shows a cheer message after a game event. */
+export const CHEER_DURATION_MS = new InjectionToken<number>('CHEER_DURATION_MS', {
+  factory: () => 4000,
+});

@@ -16,7 +16,17 @@
     }
   </nav>
 
-  <div class="mascot-slot" data-testid="mascot-slot"></div>
+  <div class="mascot-slot" data-testid="mascot-slot">
+    <p class="bubble" data-testid="mascot-bubble">{{ bubble().text }}</p>
+    <app-mochi
+      [size]="110"
+      [mood]="bubble().mood"
+      [arms]="cheering() ? 'up' : 'down'"
+      [head]="equipped().head"
+      [face]="equipped().face"
+      [neck]="equipped().neck"
+    />
+  </div>
 
   <button
     type="button"

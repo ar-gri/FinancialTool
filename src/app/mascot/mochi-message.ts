@@ -2,6 +2,7 @@ import { MoneyPipe } from '../data/money.pipe';
 import { StoreData } from '../data/model';
 import { monthKeyOf } from '../data/month';
 import { budgetStatus, categorySpend, monthTotal, totalBudget } from '../data/selectors';
+import { GameEvent } from './game-events';
 import { MochiMood } from './mochi';
 
 export interface MochiMessage {
@@ -94,4 +95,11 @@ export function mochiMessage(
     default:
       return { text: 'Hi, I am Mochi!', mood: 'happy' };
   }
+}
+
+const CHEERS = ['Nice, logged!', 'Every entry counts!', 'Kakeibo master in the making!'];
+
+/** The bubble text shown for a short time after a game event. */
+export function cheerMessage(event: GameEvent): MochiMessage {
+  return { text: CHEERS[event.seq % CHEERS.length], mood: 'happy' };
 }

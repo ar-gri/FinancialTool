@@ -4,6 +4,7 @@ import { App } from './app';
 import { appConfig } from './app.config';
 import { Store } from './data/store';
 import { HeaderEvents } from './header-events';
+import { CHEER_DURATION_MS, GameEvents } from './mascot/game-events';
 
 describe('App', () => {
   afterEach(() => {
@@ -84,6 +85,90 @@ describe('App', () => {
     expect(button.textContent).toContain('Dark');
     expect(document.documentElement.dataset['theme']).toBe('dark');
     expect(JSON.parse(localStorage.getItem('kakeibo')!).settings.theme).toBe('dark');
+  });
+
+  describe('mascot', () => {
+    const bubble = (fixture: { nativeElement: unknown }) =>
+      (fixture.nativeElement as HTMLElement).querySelector('[data-testid="mascot-bubble"]')!
+        .textContent;
+
+    it('shows the message of the active view', async () => {
+      const fixture = TestBed.createComponent(App);
+      const router = TestBed.inject(Router);
+      await router.navigateByUrl('/import');
+      await fixture.whenStable();
+      const import_ = bubble(fixture);
+      await router.navigateByUrl('/wardrobe');
+      await fixture.whenStable();
+      expect(bubble(fixture)).toContain('You own');
+      expect(bubble(fixture)).not.toBe(import_);
+    });
+
+    it('computes the overview message from the store', async () => {
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      const store = TestBed.inject(Store);
+      store.update((d) => ({
+        ...d,
+        categories: [{ id: 'c', name: 'Food', icon: 'x', color: '#fff', monthlyLimitCents: 100 }],
+        transactions: [],
+      }));
+      await TestBed.inject(Router).navigateByUrl('/overview');
+      await fixture.whenStable();
+      expect(bubble(fixture)).toMatch(/^1\s€ left/);
+    });
+
+    it('draws the equipped items', async () => {
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      const store = TestBed.inject(Store);
+      store.update((d) => ({
+        ...d,
+        game: { ...d.game, equipped: { head: 'crown', face: null, neck: 'scarf' } },
+      }));
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('.crown-fill')).not.toBeNull();
+      expect(el.querySelector('.scarf-band')).not.toBeNull();
+      expect(el.querySelector('.lens')).toBeNull();
+    });
+
+    it('cheers with raised arms after a game event, then returns to the view message', async () => {
+      TestBed.overrideProvider(CHEER_DURATION_MS, { useValue: 30 });
+      const fixture = TestBed.createComponent(App);
+      await TestBed.inject(Router).navigateByUrl('/import');
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      const before = bubble(fixture);
+
+      TestBed.inject(GameEvents).emit('expense-added');
+      await fixture.whenStable();
+      expect(bubble(fixture)).not.toBe(before);
+      expect(el.querySelector('app-mochi')!.getAttribute('data-arms')).toBe('up');
+
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      await fixture.whenStable();
+      expect(bubble(fixture)).toBe(before);
+      expect(el.querySelector('app-mochi')!.getAttribute('data-arms')).toBe('down');
+    });
+
+    it('restarts the cheer timer on a second event', async () => {
+      TestBed.overrideProvider(CHEER_DURATION_MS, { useValue: 80 });
+      const fixture = TestBed.createComponent(App);
+      await TestBed.inject(Router).navigateByUrl('/import');
+      await fixture.whenStable();
+      const before = bubble(fixture);
+      const events = TestBed.inject(GameEvents);
+
+      events.emit('expense-added');
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      events.emit('expense-added');
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      await fixture.whenStable();
+      expect(bubble(fixture)).not.toBe(before);
+    });
   });
 
   describe('month switcher', () => {
