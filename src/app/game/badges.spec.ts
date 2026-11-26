@@ -67,6 +67,11 @@ describe('badges', () => {
     );
   });
 
+  it('does not count months without expenses as saved', () => {
+    const d = data({ categories: [cat('Rent', 50000)], transactions: [tx('2026-01-05', 50000)] });
+    expect(unlocked(d, '2026-11-26')).not.toContain('saved-100');
+  });
+
   it('unlocks Trip ready with a limited Travel category', () => {
     expect(unlocked(data({ categories: [cat('Travel', null)] }))).toEqual([]);
     expect(unlocked(data({ categories: [cat('Travel', 10000)] }))).toEqual(['trip-ready']);

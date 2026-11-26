@@ -62,8 +62,9 @@ export const BADGES: readonly BadgeDefinition[] = [
     description: 'Stay 100 € below your budget over finished months.',
     icon: '貯',
     unlocked: (data, today) =>
-      completedMonthSavings(data, today).reduce((sum, m) => sum + Math.max(0, m.savedCents), 0) >=
-      10000,
+      completedMonthSavings(data, today)
+        .filter((m) => m.hasExpenses)
+        .reduce((sum, m) => sum + Math.max(0, m.savedCents), 0) >= 10000,
   },
   {
     id: 'budget-keeper',

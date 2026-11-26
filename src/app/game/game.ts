@@ -34,6 +34,8 @@ export class Game {
   private timer: ReturnType<typeof setTimeout> | undefined;
   /** XP at the end of the last run; `null` before the first run, which must not announce XP. */
   private lastXp: number | null = null;
+  /** Level at the end of the last run; `null` before the first run. */
+  private lastLevel: number | null = null;
 
   /** What the mascot bubble says; empty hides the bubble. */
   readonly message = this.lines.asReadonly();
@@ -52,8 +54,14 @@ export class Game {
         if (this.lastXp !== null && data.game.xp > this.lastXp) {
           lines.push(`+${data.game.xp - this.lastXp} XP`);
         }
-        lines.push(...events.map(describeEvent));
+        // The store already raises the level with expense XP, so level-ups are detected here
+        // against the previous run instead of from the reconcile events.
+        lines.push(...events.filter((e) => e.kind !== 'level-up').map(describeEvent));
+        if (this.lastLevel !== null && game.level > this.lastLevel) {
+          lines.push(describeEvent({ kind: 'level-up', level: game.level }));
+        }
         this.lastXp = game.xp;
+        this.lastLevel = game.level;
         if (game !== data.game) this.store.update((d) => ({ ...d, game }));
         if (lines.length > 0) this.say(lines);
       });

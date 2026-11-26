@@ -92,6 +92,18 @@ describe('Game', () => {
     expect(game.message().filter((l) => l.includes('XP'))).toEqual(['+10 XP']);
   });
 
+  it('announces a level-up caused by expense XP', async () => {
+    const stored = { ...emptyData(), categories: defaultCategories() };
+    stored.game = { ...stored.game, xp: 1450, level: 9 };
+    const { store, game } = setup(stored);
+    await store.init();
+    TestBed.tick();
+    store.addTransaction({ amountCents: 500, categoryId: 'rent', date: '2026-11-26', note: '' });
+    TestBed.tick();
+    expect(game.message()).toContain('Level up! You are now level 10.');
+    expect(game.message().filter((l) => l.startsWith('Level up'))).toHaveLength(1);
+  });
+
   it('clears the bubble after a few seconds', async () => {
     const { store, game } = setup({ ...emptyData(), categories: defaultCategories() });
     await store.init();

@@ -63,6 +63,14 @@ describe('longestStreak', () => {
   });
 });
 
+describe('longestStreak across boundaries', () => {
+  it('runs over a year end and the DST change days', () => {
+    expect(longestStreak(days('2025-12-30', '2025-12-31', '2026-01-01'))).toBe(3);
+    expect(longestStreak(days('2026-03-28', '2026-03-29', '2026-03-30'))).toBe(3);
+    expect(longestStreak(days('2026-10-24', '2026-10-25', '2026-10-26'))).toBe(3);
+  });
+});
+
 describe('weekIndicator', () => {
   it('runs Monday to Sunday and marks logged days, today and future days', () => {
     const week = weekIndicator(days('2026-11-23', '2026-11-25', '2026-11-22'), '2026-11-25');
