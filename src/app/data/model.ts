@@ -83,9 +83,11 @@ export interface Settings {
   monthlyBudgetCents: Cents;
 }
 
+export const STORE_VERSION = 1;
+
 /** Everything persisted in the JSON file. */
 export interface StoreData {
-  version: 1;
+  version: typeof STORE_VERSION;
   categories: Category[];
   transactions: Transaction[];
   recurring: RecurringItem[];

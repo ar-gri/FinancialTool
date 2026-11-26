@@ -1,5 +1,5 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
-import { GameState, StoreData } from './model';
+import { GameState, STORE_VERSION, StoreData } from './model';
 import { SEED_ENABLED, seedData } from './seed';
 import { STORAGE } from './storage';
 
@@ -16,7 +16,7 @@ export function emptyGameState(): GameState {
 
 export function emptyData(): StoreData {
   return {
-    version: 1,
+    version: STORE_VERSION,
     categories: [],
     transactions: [],
     recurring: [],
@@ -56,7 +56,14 @@ export class Store {
    * Sample data is used only when nothing is stored and seeding is enabled.
    */
   async init(): Promise<void> {
-    const stored = await this.storage.load();
+    let stored: StoreData | null;
+    try {
+      stored = await this.storage.load();
+    } catch (err) {
+      // Start empty so the app still opens, but never save: that would overwrite the unreadable file.
+      console.error('Loading failed, changes will not be saved', err);
+      return;
+    }
     const seeded = !stored && this.seedEnabled;
     const data = stored ?? (seeded ? seedData() : emptyData());
     // A seeded store stays unpersisted so the effect writes it to disk.

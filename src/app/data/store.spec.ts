@@ -60,6 +60,31 @@ describe('Store', () => {
   });
 });
 
+describe('Store load failure', () => {
+  it('starts empty and does not save over the unreadable file', async () => {
+    const saved: StoreData[] = [];
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: STORAGE,
+          useValue: {
+            seed: false,
+            load: () => Promise.reject(new Error('EACCES')),
+            save: (d: StoreData) => (saved.push(d), Promise.resolve()),
+          } satisfies StorageBridge,
+        },
+        { provide: SEED_ENABLED, useValue: false },
+      ],
+    });
+    const store = TestBed.inject(Store);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await store.init();
+    store.update((d) => ({ ...d, settings: { monthlyBudgetCents: 1 } }));
+    TestBed.tick();
+    expect(saved).toEqual([]);
+  });
+});
+
 describe('Store seeding', () => {
   it('seeds an empty store and persists the seed when enabled', async () => {
     const { store, saved } = setup(null, true);

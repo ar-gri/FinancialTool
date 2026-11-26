@@ -1,5 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import { StoreData } from './model';
+import { STORE_VERSION, StoreData } from './model';
 
 /** What the Electron preload script exposes as `window.kakeibo`. */
 export interface StorageBridge {
@@ -26,7 +26,7 @@ export function createLocalStorageBridge(storage: Storage): StorageBridge {
       if (!text) return null;
       try {
         const data = JSON.parse(text);
-        return data?.version === 1 ? (data as StoreData) : null;
+        return data?.version === STORE_VERSION ? (data as StoreData) : null;
       } catch {
         return null;
       }

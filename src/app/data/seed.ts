@@ -1,5 +1,5 @@
 import { InjectionToken, isDevMode } from '@angular/core';
-import { Category, StoreData, Transaction } from './model';
+import { Category, STORE_VERSION, StoreData, Transaction } from './model';
 
 /**
  * Whether an empty store is filled with the mockup's sample data. On in `ng serve`
@@ -84,7 +84,7 @@ function transactions(): Transaction[] {
 
 export function seedData(): StoreData {
   return {
-    version: 1,
+    version: STORE_VERSION,
     categories,
     transactions: transactions(),
     recurring: [
