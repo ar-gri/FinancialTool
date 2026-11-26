@@ -1,0 +1,84 @@
+<div class="summary" data-testid="budget-total">
+  <span class="label">TOTAL MONTHLY BUDGET</span>
+  <b class="summary-amount">{{ total() | money }}</b>
+</div>
+
+<div class="grid">
+  @for (card of cards(); track card.category.id) {
+    <section class="card" data-testid="budget-card" [attr.data-status]="card.status.kind">
+      <header class="card-head">
+        <span class="tile" [style.background]="card.category.color">{{ card.category.icon }}</span>
+        <b class="card-name">{{ card.category.name }}</b>
+        @switch (card.status.kind) {
+          @case ('none') {
+            <span class="tag" data-testid="status-tag">No limit</span>
+          }
+          @case ('ok') {
+            <span class="tag" data-testid="status-tag">On track</span>
+          }
+          @case ('almost') {
+            <span class="tag" data-testid="status-tag">Almost full</span>
+          }
+          @case ('over') {
+            <span class="tag" data-testid="status-tag"
+              >Over by {{ card.status.overCents | money }}</span
+            >
+          }
+        }
+      </header>
+
+      <div
+        class="bar"
+        role="progressbar"
+        [attr.aria-label]="card.category.name + ' budget used'"
+        [attr.aria-valuemin]="0"
+        [attr.aria-valuemax]="100"
+        [attr.aria-valuenow]="card.limitCents ? card.fill : null"
+      >
+        <div class="bar-fill" data-testid="bar-fill" [style.width.%]="card.fill"></div>
+      </div>
+
+      <div class="amounts">
+        <span>
+          <span class="label">SPENT</span>
+          <b data-testid="budget-spent">{{ card.spentCents | money }}</b>
+        </span>
+        <span class="limit-box">
+          <span class="label">LIMIT</span>
+          @if (editingId() === card.category.id) {
+            <input
+              class="limit-input"
+              data-testid="limit-input"
+              type="text"
+              inputmode="decimal"
+              autofocus
+              placeholder="No limit"
+              [attr.aria-label]="'Monthly limit for ' + card.category.name + ' in euros'"
+              [attr.aria-invalid]="invalid()"
+              [value]="editValue(card.limitCents)"
+              (keydown.enter)="commit(card.category.id, limitField.value)"
+              (keydown.escape)="cancel()"
+              (blur)="commit(card.category.id, limitField.value, true)"
+              #limitField
+            />
+          } @else {
+            <button
+              type="button"
+              class="limit-button"
+              data-testid="limit-button"
+              [attr.aria-label]="'Edit monthly limit for ' + card.category.name"
+              (click)="startEdit(card.category.id)"
+            >
+              {{ card.limitCents ? (card.limitCents | money) : 'Set limit' }}
+            </button>
+          }
+        </span>
+      </div>
+      @if (editingId() === card.category.id && invalid()) {
+        <p class="error" data-testid="limit-error" role="alert">
+          Enter an amount above 0, like 250 or 250,50, or leave it empty for no limit.
+        </p>
+      }
+    </section>
+  }
+</div>

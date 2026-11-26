@@ -27,6 +27,11 @@ async function render(stored: StoreData) {
   return { store, fixture, root, text };
 }
 
+/** The budget is the sum of the limits: gives the first category the whole budget, the others none. */
+function setBudget(data: StoreData, cents: number): void {
+  data.categories.forEach((c, i) => (c.monthlyLimitCents = i === 0 && cents > 0 ? cents : null));
+}
+
 function withData(patch: (data: StoreData) => void): StoreData {
   const data = structuredClone(seedData());
   patch(data);
@@ -43,7 +48,7 @@ describe('OverviewView', () => {
   it('shows spent, budget and remaining for the month', async () => {
     const { text } = await render(
       withData((d) => {
-        d.settings.monthlyBudgetCents = 200000;
+        setBudget(d, 200000);
         d.transactions = d.transactions.slice(0, 2);
       }),
     );
@@ -60,7 +65,7 @@ describe('OverviewView', () => {
   it('shows the overspend as a positive amount under an over-budget label', async () => {
     const { root, text } = await render(
       withData((d) => {
-        d.settings.monthlyBudgetCents = 1000;
+        setBudget(d, 1000);
       }),
     );
     expect(root.textContent).toContain('OVER BUDGET');
@@ -70,7 +75,7 @@ describe('OverviewView', () => {
   it('does not divide by zero without a budget', async () => {
     const { root } = await render(
       withData((d) => {
-        d.settings.monthlyBudgetCents = 0;
+        setBudget(d, 0);
       }),
     );
     expect(root.querySelector<HTMLElement>('.bar-fill')?.style.width).toBe('0%');
@@ -211,5 +216,21 @@ describe('OverviewView', () => {
     );
     expect(text('warning')).toBe(`${seedData().categories[0].name} is over its limit (100%)`);
     expect(root.querySelector('[data-testid=row-percent]')?.classList).toContain('over');
+  });
+});
+
+describe('OverviewView derived budget', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-26T12:00:00'));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('shows the sum of all category limits and follows limit changes', async () => {
+    const { store, fixture, text } = await render(seedData());
+    expect(text('budget')).toBe('2.090 €');
+    store.setCategoryLimit('rent', 80000);
+    fixture.detectChanges();
+    expect(text('budget')).toBe('2.110 €');
   });
 });

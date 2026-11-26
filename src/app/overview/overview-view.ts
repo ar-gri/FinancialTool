@@ -1,9 +1,10 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { monthKeyOf } from '../categories/category-options';
+import { monthKeyOf } from '../data/month';
 import { MoneyPipe } from '../data/money.pipe';
 import {
   budgetWarning,
+  totalBudget,
   categorySpend,
   monthOf,
   monthTotal,
@@ -27,7 +28,7 @@ export class OverviewView {
   );
 
   protected readonly spentCents = computed(() => monthTotal(this.store.transactions(), this.month));
-  protected readonly budgetCents = computed(() => this.store.settings().monthlyBudgetCents);
+  protected readonly budgetCents = computed(() => totalBudget(this.store.categories()));
   /** Negative when the month is over budget. */
   protected readonly remainingCents = computed(() => this.budgetCents() - this.spentCents());
   /** Bar fill in percent, capped at 100; 0 without a budget. */

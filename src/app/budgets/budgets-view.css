@@ -1,0 +1,149 @@
+:host {
+  display: block;
+  flex: 1;
+  overflow: auto;
+  padding: 0 32px 32px;
+}
+
+.summary {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.summary-amount {
+  font-size: 22px;
+}
+
+.label {
+  display: block;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.card {
+  --status: var(--color-positive);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: var(--border-card);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.card[data-status='almost'] {
+  --status: var(--color-warning);
+}
+
+.card[data-status='over'] {
+  --status: var(--color-over);
+}
+
+.card[data-status='none'] {
+  --status: var(--color-muted);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tile {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  color: #3a2030;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.card-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag {
+  flex: none;
+  padding: 3px 10px;
+  border: 2px solid var(--status);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--status) 22%, var(--color-surface));
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.bar {
+  height: 12px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-deep);
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--status);
+}
+
+.amounts {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.limit-box {
+  text-align: right;
+}
+
+.limit-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline dashed;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.limit-input {
+  width: 100px;
+  padding: 4px 8px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: inherit;
+  text-align: right;
+}
+
+.limit-input[aria-invalid='true'] {
+  border-color: var(--color-over);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-over);
+  font-size: 13px;
+  font-weight: 700;
+}

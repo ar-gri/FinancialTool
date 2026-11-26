@@ -1,11 +1,13 @@
 import { Category, Transaction } from './model';
 import {
   budgetLimits,
+  budgetStatus,
   budgetWarning,
   categorySpend,
   monthOf,
   monthTotal,
   recentTransactions,
+  totalBudget,
 } from './selectors';
 
 const food: Category = {
@@ -91,5 +93,33 @@ describe('selectors', () => {
       const result = budgetWarning([spend(food, 23750), spend(travel, 11200), spend(rent, 1)]);
       expect(result?.category.id).toBe('travel');
     });
+  });
+});
+
+describe('budgetStatus', () => {
+  it('has no status without a limit', () => {
+    expect(budgetStatus(500, null)).toEqual({ kind: 'none' });
+  });
+
+  it('is on track below 90%', () => {
+    expect(budgetStatus(8999, 10000)).toEqual({ kind: 'ok' });
+    expect(budgetStatus(0, 10000)).toEqual({ kind: 'ok' });
+  });
+
+  it('is almost full from 90% up to and including the limit', () => {
+    expect(budgetStatus(9000, 10000)).toEqual({ kind: 'almost' });
+    expect(budgetStatus(10000, 10000)).toEqual({ kind: 'almost' });
+  });
+
+  it('is over by the excess above the limit', () => {
+    expect(budgetStatus(10001, 10000)).toEqual({ kind: 'over', overCents: 1 });
+    expect(budgetStatus(12550, 10000)).toEqual({ kind: 'over', overCents: 2550 });
+  });
+});
+
+describe('totalBudget', () => {
+  it('sums the limits and skips categories without one', () => {
+    expect(totalBudget([food, rent])).toBe(25000);
+    expect(totalBudget([])).toBe(0);
   });
 });
