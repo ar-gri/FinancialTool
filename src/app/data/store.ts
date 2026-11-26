@@ -14,6 +14,7 @@ import { addMonths, monthKeyOf } from './month';
 import {
   dueDates,
   firstDueFrom,
+  isValidDueDate,
   MAX_EVERY_MONTHS,
   nextOccurrence,
   parseIsoDate,
@@ -199,7 +200,7 @@ export class Store {
     const { amountCents, categoryId, interval, everyMonths, nextDue } = fields;
     if (!name || !Number.isSafeInteger(amountCents) || amountCents <= 0) return null;
     if (!this.state().categories.some((c) => c.id === categoryId)) return null;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(nextDue) || Number.isNaN(Date.parse(nextDue))) return null;
+    if (!isValidDueDate(nextDue)) return null;
     if (interval === 'months') {
       if (!everyMonths || !Number.isInteger(everyMonths)) return null;
       if (everyMonths < 2 || everyMonths > MAX_EVERY_MONTHS) return null;
@@ -226,13 +227,21 @@ export class Store {
     return id;
   }
 
-  /** Replaces the item's fields; id and paused state stay. Returns false when invalid or unknown. */
+  /**
+   * Replaces the item's fields; id and paused state stay. When `nextDue` is unchanged the booking
+   * day stays too, so a 31st item shown as 28 Feb keeps booking on the 31st. Returns false when
+   * invalid or unknown.
+   */
   updateRecurring(id: string, fields: RecurringFields): boolean {
     const item = this.recurringFrom(fields);
-    if (!item || !this.state().recurring.some((r) => r.id === id)) return false;
+    const old = this.state().recurring.find((r) => r.id === id);
+    if (!item || !old) return false;
+    const dayOfMonth = item.nextDue === old.nextDue ? old.dayOfMonth : item.dayOfMonth;
     this.update((d) => ({
       ...d,
-      recurring: d.recurring.map((r) => (r.id === id ? { ...item, id, paused: r.paused } : r)),
+      recurring: d.recurring.map((r) =>
+        r.id === id ? { ...item, dayOfMonth, id, paused: r.paused } : r,
+      ),
     }));
     return true;
   }

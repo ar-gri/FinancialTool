@@ -17,6 +17,18 @@ const MONTH_NAMES = [
 
 export const MAX_EVERY_MONTHS = 24;
 
+/** Earliest accepted due date year; bounds how many missed bookings one start can create. */
+export const MIN_DUE_YEAR = 2000;
+
+/** Whether `date` is a real calendar day `YYYY-MM-DD` in 2000 to 9999. */
+export function isValidDueDate(date: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const { year, month, day } = parseIsoDate(date);
+  return (
+    year >= MIN_DUE_YEAR && month >= 1 && month <= 12 && day >= 1 && day <= daysInMonth(year, month)
+  );
+}
+
 /** Months between two bookings. */
 export function intervalMonths(item: Pick<RecurringItem, 'interval' | 'everyMonths'>): number {
   switch (item.interval) {
@@ -40,7 +52,7 @@ export function formatIsoDate(year: number, month: number, day: number): IsoDate
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-function daysInMonth(year: number, month: number): number {
+export function daysInMonth(year: number, month: number): number {
   return new Date(year, month, 0).getDate();
 }
 

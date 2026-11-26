@@ -345,6 +345,9 @@ describe('Store recurring items', () => {
       { ...fields, amountCents: 1.5 },
       { ...fields, categoryId: 'nope' },
       { ...fields, nextDue: '2027-02-30x' },
+      { ...fields, nextDue: '2027-02-31' },
+      { ...fields, nextDue: '2027-04-31' },
+      { ...fields, nextDue: '1999-12-01' },
       { ...fields, everyMonths: 1 },
       { ...fields, everyMonths: 25 },
       { ...fields, everyMonths: undefined },
@@ -363,6 +366,23 @@ describe('Store recurring items', () => {
     const rent = store.recurring().find((r) => r.id === 'rec-rent')!;
     expect(rent).toMatchObject({ name: 'Pool', paused: true, interval: 'monthly', dayOfMonth: 31 });
     expect(rent.everyMonths).toBeUndefined();
+  });
+
+  it('keeps the booking day when an item shown on a clamped date is edited', async () => {
+    const { store } = await seeded();
+    const id = store.addRecurring({ ...fields, interval: 'monthly', everyMonths: undefined })!;
+    store.bookDueRecurring('2027-01-31');
+    const clamped = store.recurring().find((r) => r.id === id)!;
+    expect(clamped.nextDue).toBe('2027-02-28');
+    store.updateRecurring(id, {
+      ...fields,
+      name: 'Renamed',
+      interval: 'monthly',
+      nextDue: '2027-02-28',
+    });
+    expect(store.recurring().find((r) => r.id === id)!.dayOfMonth).toBe(31);
+    store.updateRecurring(id, { ...fields, interval: 'monthly', nextDue: '2027-03-15' });
+    expect(store.recurring().find((r) => r.id === id)!.dayOfMonth).toBe(15);
   });
 
   it('deletes an item', async () => {
