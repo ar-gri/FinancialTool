@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { StoreData } from './model';
 import { defaultCategories, SEED_ENABLED, seedData } from './seed';
 import { createLocalStorageBridge, STORAGE, StorageBridge } from './storage';
-import { emptyData, Store } from './store';
+import { emptyData, normalizePayee, Store } from './store';
 
 function setup(stored: StoreData | null, seedEnabled = false) {
   const saved: StoreData[] = [];
@@ -300,6 +300,76 @@ describe('Store.addTransaction', () => {
     expect(store.addTransaction({ ...base, amountCents: 1.5 })).toBeNull();
     expect(store.addTransaction({ ...base, amountCents: 100, categoryId: 'nope' })).toBeNull();
     expect(store.transactions()).toEqual([]);
+  });
+});
+
+describe('Store.importTransactions', () => {
+  async function ready() {
+    const { store } = setup(null);
+    await store.init();
+    const [a, b] = store.categories();
+    return { store, a: a.id, b: b.id };
+  }
+
+  it('adds all valid rows in one update as imported expenses', async () => {
+    const { store, a, b } = await ready();
+    let updates = 0;
+    const original = store.update.bind(store);
+    store.update = (recipe) => {
+      updates++;
+      original(recipe);
+    };
+    const added = store.importTransactions([
+      { amountCents: 500, categoryId: a, date: '2026-11-01', payee: ' REWE ', chosenByHand: false },
+      { amountCents: 900, categoryId: b, date: '2026-11-02', payee: 'Shell', chosenByHand: false },
+      { amountCents: -1, categoryId: b, date: '2026-11-02', payee: 'Bad', chosenByHand: true },
+      {
+        amountCents: 100,
+        categoryId: 'nope',
+        date: '2026-11-02',
+        payee: 'Bad',
+        chosenByHand: true,
+      },
+    ]);
+    expect(added).toBe(2);
+    expect(updates).toBe(1);
+    expect(store.transactions().map((t) => [t.note, t.source])).toEqual([
+      ['REWE', 'import'],
+      ['Shell', 'import'],
+    ]);
+  });
+
+  it('learns rules only from rows chosen by hand', async () => {
+    const { store, a, b } = await ready();
+    store.importTransactions([
+      {
+        amountCents: 500,
+        categoryId: a,
+        date: '2026-11-01',
+        payee: 'REWE  Markt',
+        chosenByHand: true,
+      },
+      { amountCents: 900, categoryId: b, date: '2026-11-02', payee: 'Shell', chosenByHand: false },
+    ]);
+    expect(store.importRules()).toEqual({ 'rewe markt': a });
+    expect(normalizePayee('  REWE   Markt ')).toBe('rewe markt');
+  });
+
+  it('adds nothing and keeps the data when no row is valid', async () => {
+    const { store } = await ready();
+    const before = store.data();
+    expect(store.importTransactions([])).toBe(0);
+    expect(store.data()).toBe(before);
+  });
+
+  it('drops rules of a deleted category', async () => {
+    const { store, a, b } = await ready();
+    store.importTransactions([
+      { amountCents: 500, categoryId: a, date: '2026-11-01', payee: 'REWE', chosenByHand: true },
+      { amountCents: 500, categoryId: b, date: '2026-11-01', payee: 'Shell', chosenByHand: true },
+    ]);
+    expect(store.deleteCategory(a, b)).toBe(true);
+    expect(store.importRules()).toEqual({ shell: b });
   });
 });
 

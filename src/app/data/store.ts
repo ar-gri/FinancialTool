@@ -19,6 +19,22 @@ export type ExpenseFields = Pick<
   'amountCents' | 'categoryId' | 'date' | 'note' | 'receipt'
 >;
 
+/** A row accepted in the import preview. */
+export interface ImportRow {
+  amountCents: Cents;
+  categoryId: string;
+  date: string;
+  /** The payee as shown in the statement; stored as the transaction note. */
+  payee: string;
+  /** True when the user picked the category by hand; only those rows teach a rule. */
+  chosenByHand: boolean;
+}
+
+/** Lower-cases and collapses whitespace so that payees compare equal across statements. */
+export function normalizePayee(payee: string): string {
+  return payee.trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
 export function emptyGameState(): GameState {
   return {
     xp: 0,
@@ -56,6 +72,7 @@ export class Store {
   readonly recurring = computed(() => this.state().recurring);
   readonly game = computed(() => this.state().game);
   readonly settings = computed(() => this.state().settings);
+  readonly importRules = computed(() => this.state().importRules ?? {});
 
   private readonly month = signal<MonthKey>(monthKeyOf(new Date()));
   /** The month all month-based views show. Not persisted: every start begins at the current month. */
@@ -154,6 +171,9 @@ export class Store {
     if (used && (!moveToId || moveToId === id || !d.categories.some((c) => c.id === moveToId))) {
       return false;
     }
+    const rules = Object.fromEntries(
+      Object.entries(d.importRules ?? {}).filter(([, categoryId]) => categoryId !== id),
+    );
     const move = <T extends { categoryId: string }>(item: T): T =>
       moveToId && item.categoryId === id ? { ...item, categoryId: moveToId } : item;
     this.update((data) => ({
@@ -161,6 +181,7 @@ export class Store {
       categories: data.categories.filter((c) => c.id !== id),
       transactions: data.transactions.map(move),
       recurring: data.recurring.map(move),
+      importRules: rules,
     }));
     return true;
   }
@@ -177,5 +198,37 @@ export class Store {
     const transaction: Transaction = { ...fields, note: fields.note.trim(), id, source: 'manual' };
     this.update((d) => ({ ...d, transactions: [...d.transactions, transaction] }));
     return id;
+  }
+
+  /**
+   * Adds all rows as imported expenses in one update and learns a payee rule from every row whose
+   * category was chosen by hand. Rows with a non-positive amount or an unknown category are
+   * skipped. Returns the number of transactions added.
+   */
+  importTransactions(rows: readonly ImportRow[]): number {
+    const known = new Set(this.state().categories.map((c) => c.id));
+    const valid = rows.filter(
+      (r) => Number.isSafeInteger(r.amountCents) && r.amountCents > 0 && known.has(r.categoryId),
+    );
+    if (valid.length === 0) return 0;
+    const added: Transaction[] = valid.map((r) => ({
+      id: crypto.randomUUID(),
+      amountCents: r.amountCents,
+      categoryId: r.categoryId,
+      date: r.date,
+      note: r.payee.trim(),
+      source: 'import',
+    }));
+    const learned = Object.fromEntries(
+      valid
+        .filter((r) => r.chosenByHand && normalizePayee(r.payee))
+        .map((r) => [normalizePayee(r.payee), r.categoryId]),
+    );
+    this.update((d) => ({
+      ...d,
+      transactions: [...d.transactions, ...added],
+      importRules: { ...d.importRules, ...learned },
+    }));
+    return added.length;
   }
 }
