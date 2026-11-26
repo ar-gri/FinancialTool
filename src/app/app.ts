@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { NAV_ENTRIES } from './nav';
+import { ThemeService } from './theme';
 
 @Component({
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
@@ -12,6 +13,13 @@ import { NAV_ENTRIES } from './nav';
 })
 export class App {
   protected readonly navEntries = NAV_ENTRIES;
+  protected readonly theme = inject(ThemeService);
+  protected readonly themeLabel = computed(
+    () => ({ system: 'System', light: 'Light', dark: 'Dark' })[this.theme.preference()],
+  );
+  protected readonly themeIcon = computed(
+    () => ({ system: '自', light: '日', dark: '月' })[this.theme.preference()],
+  );
 
   private readonly router = inject(Router);
   private readonly url = toSignal(

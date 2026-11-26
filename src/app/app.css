@@ -85,6 +85,25 @@
   gap: 4px;
 }
 
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 2px dashed currentColor;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-on-sidebar);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--color-active-bg);
+  color: var(--color-on-active);
+}
+
 .main {
   flex: 1;
   min-width: 0;
