@@ -23,6 +23,9 @@ declare global {
 
 const LOCAL_STORAGE_KEY = 'kakeibo';
 
+/** Image types accepted as receipts; the same list as in `electron/storage.js`. */
+export const RECEIPT_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/heic'];
+
 /** Used in a plain browser (`ng serve`), where there is no Electron main process. */
 export function createLocalStorageBridge(storage: Storage): StorageBridge {
   return {
@@ -41,7 +44,8 @@ export function createLocalStorageBridge(storage: Storage): StorageBridge {
       storage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data));
     },
     async saveReceipt(bytes, mimeType) {
-      if (!mimeType.startsWith('image/')) throw new Error(`Unsupported receipt type: ${mimeType}`);
+      if (!RECEIPT_TYPES.includes(mimeType))
+        throw new Error(`Unsupported receipt type: ${mimeType}`);
       let binary = '';
       for (const byte of bytes) binary += String.fromCharCode(byte);
       return `data:${mimeType};base64,${btoa(binary)}`;

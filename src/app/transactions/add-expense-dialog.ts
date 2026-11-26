@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { STORAGE } from '../data/storage';
+import { RECEIPT_TYPES, STORAGE } from '../data/storage';
 import { Store } from '../data/store';
 import { parseAmount } from './amount';
 import { ExpenseDialog } from './expense-dialog';
@@ -11,13 +11,13 @@ export function isoDateOf(day: Date): string {
   return `${day.getFullYear()}-${month}-${date}`;
 }
 
-/** Keep in sync with `RECEIPT_TYPES` and `MAX_RECEIPT_BYTES` in `electron/storage.js`. */
-const RECEIPT_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,image/heic';
+/** Keep the size limit in sync with `MAX_RECEIPT_BYTES` in `electron/storage.js`. */
+const RECEIPT_ACCEPT = RECEIPT_TYPES.join(',');
 const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
 
 @Component({
   selector: 'app-add-expense-dialog',
-  host: { '(document:keydown.escape)': 'dialog.hide()' },
+  host: { '(document:keydown.escape)': 'close()' },
   styleUrl: './add-expense-dialog.css',
   templateUrl: './add-expense-dialog.html',
 })
@@ -68,9 +68,14 @@ export class AddExpenseDialog {
     });
   }
 
-  /** Closes without saving; the backdrop only counts when the click hit it and not the panel. */
+  /** Closes without saving. Ignored while a save runs, so a cancel cannot race the write. */
+  protected close(): void {
+    if (!this.saving()) this.dialog.hide();
+  }
+
+  /** The backdrop only counts when the click hit it and not the panel. */
   protected onBackdropClick(event: MouseEvent): void {
-    if (event.target === event.currentTarget) this.dialog.hide();
+    if (event.target === event.currentTarget) this.close();
   }
 
   protected onDragOver(event: DragEvent): void {
@@ -97,7 +102,7 @@ export class AddExpenseDialog {
 
   private attach(file: File | undefined): void {
     if (!file) return;
-    if (!RECEIPT_ACCEPT.split(',').includes(file.type)) {
+    if (!RECEIPT_TYPES.includes(file.type)) {
       this.receiptError.set('Use a PNG, JPEG, WebP, GIF or HEIC image.');
     } else if (file.size > RECEIPT_MAX_BYTES) {
       this.receiptError.set('The image is larger than 10 MB.');

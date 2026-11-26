@@ -247,6 +247,25 @@ describe('AddExpenseDialog', () => {
       expect(q<HTMLButtonElement>('save')!.disabled).toBe(false);
     });
 
+    it('ignores Escape, ✕ and backdrop while the receipt is being saved', async () => {
+      let finish!: (path: string) => void;
+      const saveReceipt = vi.fn(() => new Promise<string>((resolve) => (finish = resolve)));
+      const { q, type, open, store, dialog, fixture } = await render(saveReceipt);
+      await open();
+      await drop(q('drop-zone')!, png(), fixture);
+      await type('amount', '5');
+      q<HTMLButtonElement>('save')!.click();
+      await flush();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      q<HTMLButtonElement>('close')!.click();
+      q('backdrop')!.click();
+      expect(dialog.isOpen()).toBe(true);
+      finish('receipts/a.png');
+      await flush();
+      expect(store.transactions().length).toBe(1);
+      expect(dialog.isOpen()).toBe(false);
+    });
+
     it('removes an attached receipt', async () => {
       const { q, open, fixture } = await render(vi.fn());
       await open();
