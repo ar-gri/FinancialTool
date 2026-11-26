@@ -11,17 +11,17 @@ export const SEED_ENABLED = new InjectionToken<boolean>('SEED_ENABLED', {
 });
 
 const COLORS = {
-  gold: '#e3a63a',
-  matcha: '#a9c46f',
-  sakura: '#f3b6c2',
-  indigo: '#9db0dd',
-  sky: '#8fd0d6',
-  lilac: '#d2b8ec',
+  apricot: '#f6b26b',
+  matcha: '#b5d68c',
+  sakura: '#f9c0d0',
+  cherry: '#ee7a9b',
+  sky: '#9ed6ee',
+  wisteria: '#b9a7f0',
 };
 
 const categories: Category[] = [
-  { id: 'rent', name: 'Rent', icon: '家', color: COLORS.indigo, monthlyLimitCents: 78000 },
-  { id: 'groceries', name: 'Groceries', icon: '菜', color: COLORS.gold, monthlyLimitCents: 50000 },
+  { id: 'rent', name: 'Rent', icon: '家', color: COLORS.cherry, monthlyLimitCents: 78000 },
+  { id: 'groceries', name: 'Groceries', icon: '菜', color: COLORS.apricot, monthlyLimitCents: 50000 },
   { id: 'dining', name: 'Dining', icon: '食', color: COLORS.sakura, monthlyLimitCents: 25000 },
   {
     id: 'transport',
@@ -34,7 +34,7 @@ const categories: Category[] = [
     id: 'subscriptions',
     name: 'Subscriptions',
     icon: '録',
-    color: COLORS.lilac,
+    color: COLORS.wisteria,
     monthlyLimitCents: 6000,
   },
   { id: 'leisure', name: 'Leisure', icon: '遊', color: COLORS.sky, monthlyLimitCents: 20000 },
