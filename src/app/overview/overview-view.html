@@ -16,9 +16,11 @@
   <div class="bar" aria-hidden="true">
     <div class="bar-fill" [style.width.%]="budgetFill()"></div>
   </div>
-  @if (warning(); as w) {
-    <p class="warning" [class.over]="w.over" role="status" data-testid="warning">{{ w.text }}</p>
-  }
+  <div role="status">
+    @if (warning(); as w) {
+      <p class="warning" [class.over]="w.over" data-testid="warning">{{ w.text }}</p>
+    }
+  </div>
 </section>
 
 @if (!hasTransactions()) {
@@ -53,12 +55,9 @@
           <span class="tile" [style.background]="row.category.color">{{ row.category.icon }}</span>
           <b class="row-name">{{ row.category.name }}</b>
           <span class="row-spent">{{ row.spentCents | money }}</span>
-          <span
-            class="row-percent"
-            [class.over]="(row.percent ?? 0) >= 100"
-            data-testid="row-percent"
-            >{{ row.percent === null ? 'no limit' : row.percent + '% of limit' }}</span
-          >
+          <span class="row-percent" [class.over]="row.over" data-testid="row-percent">{{
+            row.percent === null ? 'no limit' : row.percent + '% of limit'
+          }}</span>
         </li>
       }
     </ul>

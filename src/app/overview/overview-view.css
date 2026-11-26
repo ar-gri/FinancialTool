@@ -50,8 +50,11 @@
   background: var(--color-accent);
 }
 
-.warning {
+.summary > [role='status'] {
   grid-column: 1 / -1;
+}
+
+.warning {
   margin: 0;
   font-weight: 700;
   color: var(--color-ink);

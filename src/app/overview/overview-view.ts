@@ -57,13 +57,17 @@ export class OverviewView {
     this.spends().map((s) => ({
       ...s,
       percent: s.usedRatio === null ? null : Math.round(s.usedRatio * 100),
+      over: (s.usedRatio ?? 0) > 1,
     })),
   );
 
-  /** The five newest transactions, with their category resolved; the note is the display name. */
+  /** The five newest transactions of the month, with their category resolved; the note is the display name. */
   protected readonly recent = computed(() => {
     const categories = new Map(this.store.categories().map((c) => [c.id, c]));
-    return recentTransactions(this.store.transactions(), 5).flatMap((t) => {
+    return recentTransactions(
+      this.store.transactions().filter((t) => monthOf(t.date) === this.month),
+      5,
+    ).flatMap((t) => {
       const category = categories.get(t.categoryId);
       return category
         ? [
@@ -82,14 +86,15 @@ export class OverviewView {
   protected readonly warning = computed(() => {
     const worst = budgetWarning(this.spends());
     if (!worst) return null;
-    const percent = Math.round((worst.usedRatio ?? 0) * 100);
+    const ratio = worst.usedRatio ?? 0;
+    const percent = Math.round(ratio * 100);
+    const over = ratio > 1;
     return {
       name: worst.category.name,
-      over: percent >= 100,
-      text:
-        percent > 100
-          ? `${worst.category.name} is over its limit (${percent}%)`
-          : `${worst.category.name} is at ${percent}% of its limit`,
+      over,
+      text: over
+        ? `${worst.category.name} is over its limit (${percent}%)`
+        : `${worst.category.name} is at ${percent}% of its limit`,
     };
   });
 }

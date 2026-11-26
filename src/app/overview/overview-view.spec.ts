@@ -178,4 +178,38 @@ describe('OverviewView', () => {
     const name = root.querySelector('[data-testid=tx-name]')?.textContent;
     expect(store.categories().map((c) => c.name)).toContain(name);
   });
+
+  it('shows only transactions of the current month in the recent list', async () => {
+    const { root } = await render(
+      withData((d) => {
+        d.transactions = [
+          { ...d.transactions[0], id: 'old', date: '2026-09-02', note: 'Old one' },
+          { ...d.transactions[0], id: 'new', date: '2026-11-05', note: 'New one' },
+        ];
+      }),
+    );
+    const names = Array.from(root.querySelectorAll('[data-testid=tx-name]')).map(
+      (e) => e.textContent,
+    );
+    expect(names).toEqual(['New one']);
+  });
+
+  it('calls a category over its limit at 100.4 percent, which rounds to 100', async () => {
+    const { text, root } = await render(
+      withData((d) => {
+        d.categories.forEach((x) => (x.monthlyLimitCents = null));
+        d.transactions = [
+          {
+            ...d.transactions[0],
+            categoryId: d.categories[0].id,
+            amountCents: 10040,
+            date: '2026-11-05',
+          },
+        ];
+        d.categories[0].monthlyLimitCents = 10000;
+      }),
+    );
+    expect(text('warning')).toBe(`${seedData().categories[0].name} is over its limit (100%)`);
+    expect(root.querySelector('[data-testid=row-percent]')?.classList).toContain('over');
+  });
 });
