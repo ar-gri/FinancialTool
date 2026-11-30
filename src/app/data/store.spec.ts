@@ -723,4 +723,55 @@ describe('localStorage bridge', () => {
       expect(store.removeGoal(g)).toBe(false);
     });
   });
+
+  describe('bulk transaction changes', () => {
+    async function withTransactions() {
+      const data = emptyData();
+      data.categories = defaultCategories();
+      const [a, b] = data.categories;
+      const base = { amountCents: 500, date: '2026-11-01', note: '', source: 'manual' } as const;
+      data.transactions = [
+        { ...base, id: 't1', categoryId: a.id },
+        { ...base, id: 't2', categoryId: a.id },
+        { ...base, id: 't3', categoryId: b.id },
+      ];
+      const { store } = setup(data);
+      await store.init();
+      return { store, a: a.id, b: b.id };
+    }
+
+    it('moves only the given transactions and counts the changed ones', async () => {
+      const { store, b } = await withTransactions();
+      expect(store.setTransactionsCategory(['t1', 't3', 'missing'], b)).toBe(1);
+      expect(store.transactions().map((t) => t.categoryId)).toEqual([
+        b,
+        store.transactions()[1].categoryId,
+        b,
+      ]);
+      expect(store.transactions()[1].categoryId).not.toBe(b);
+    });
+
+    it('changes nothing for an unknown category or when nothing would change', async () => {
+      const { store, a } = await withTransactions();
+      const before = store.transactions();
+      expect(store.setTransactionsCategory(['t1'], 'nope')).toBe(0);
+      expect(store.setTransactionsCategory(['t1'], a)).toBe(0);
+      expect(store.setTransactionsCategory([], a)).toBe(0);
+      expect(store.transactions()).toBe(before);
+    });
+
+    it('deletes the given transactions in one update', async () => {
+      const { store } = await withTransactions();
+      expect(store.deleteTransactions(['t1', 't3', 'missing'])).toBe(2);
+      expect(store.transactions().map((t) => t.id)).toEqual(['t2']);
+    });
+
+    it('deletes nothing for no or unknown ids', async () => {
+      const { store } = await withTransactions();
+      const before = store.transactions();
+      expect(store.deleteTransactions([])).toBe(0);
+      expect(store.deleteTransactions(['missing'])).toBe(0);
+      expect(store.transactions()).toBe(before);
+    });
+  });
 });

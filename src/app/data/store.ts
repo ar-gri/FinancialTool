@@ -244,6 +244,32 @@ export class Store {
   }
 
   /**
+   * Moves the transactions with these ids to `categoryId` in one update. Returns the number of
+   * transactions that changed; 0, changing nothing, when the category is unknown.
+   */
+  setTransactionsCategory(ids: readonly string[], categoryId: string): number {
+    if (!this.state().categories.some((c) => c.id === categoryId)) return 0;
+    const wanted = new Set(ids);
+    const hit = (t: Transaction) => wanted.has(t.id) && t.categoryId !== categoryId;
+    const count = this.state().transactions.filter(hit).length;
+    if (count === 0) return 0;
+    this.update((d) => ({
+      ...d,
+      transactions: d.transactions.map((t) => (hit(t) ? { ...t, categoryId } : t)),
+    }));
+    return count;
+  }
+
+  /** Deletes the transactions with these ids in one update and returns how many were removed. */
+  deleteTransactions(ids: readonly string[]): number {
+    const wanted = new Set(ids);
+    const count = this.state().transactions.filter((t) => wanted.has(t.id)).length;
+    if (count === 0) return 0;
+    this.update((d) => ({ ...d, transactions: d.transactions.filter((t) => !wanted.has(t.id)) }));
+    return count;
+  }
+
+  /**
    * Records money moved to savings on `date`, optionally counting toward `goalId`, and returns its
    * id. Returns `null`, adding nothing, when the amount is not a positive whole number of cents or
    * the goal is unknown.
