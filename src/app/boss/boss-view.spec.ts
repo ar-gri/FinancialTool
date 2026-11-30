@@ -9,6 +9,14 @@ import { BossView } from './boss-view';
 function budgeted(): StoreData {
   const d = emptyData();
   d.categories = [{ id: 'c', name: 'Rent', icon: 'x', color: '#000', monthlyLimitCents: 240000 }];
+  d.game.boss = {
+    month: '2026-11',
+    name: 'Waste Oni',
+    maxHp: 600,
+    hp: 600,
+    rewardItem: 'bell',
+    startedOn: '2026-11-01',
+  };
   return d;
 }
 
@@ -98,7 +106,7 @@ describe('BossView', () => {
       expect(input.value).toBe('');
     });
 
-    it.each(['', '0', '-5', 'abc'])('rejects "%s" and keeps HP', async (text) => {
+    it.each(['', '0', '-5', 'abc', '0,50'])('rejects "%s" and keeps HP', async (text) => {
       const { root, q, store, fixture } = await render(budgeted());
       type(root, text);
       await fixture.whenStable();

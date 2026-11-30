@@ -35,10 +35,15 @@ export function daysLeftInMonth(today: IsoDate): number {
 
 /**
  * Damage dealt to the boss of `month`, oldest first. Every finished day of the month (before
- * `today`) deals the part of its budget share (budget / days in month) that was not spent, and
+ * `today`, and on or after `from`) deals the part of its budget share (budget / days in month) that was not spent, and
  * every savings transfer deals its amount. Fractions of a euro are dropped.
  */
-export function damageEvents(data: StoreData, month: MonthKey, today: IsoDate): DamageEvent[] {
+export function damageEvents(
+  data: StoreData,
+  month: MonthKey,
+  today: IsoDate,
+  from: IsoDate = `${month}-01`,
+): DamageEvent[] {
   const events: DamageEvent[] = [];
   const budget = totalBudget(data.categories);
   const days = daysInMonthOf(`${month}-01`);
@@ -47,6 +52,7 @@ export function damageEvents(data: StoreData, month: MonthKey, today: IsoDate): 
     for (let day = 1; day <= days; day++) {
       const date = addDays(`${month}-01`, day - 1);
       if (date >= today) break;
+      if (date < from) continue;
       const spent = data.transactions
         .filter((t) => t.date === date)
         .reduce((sum, t) => sum + t.amountCents, 0);

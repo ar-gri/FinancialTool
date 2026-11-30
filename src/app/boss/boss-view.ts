@@ -26,10 +26,14 @@ export class BossView {
   protected readonly past = computed(() => [...(this.store.game().pastBosses ?? [])].reverse());
   protected readonly invalid = signal(false);
 
-  /** Moves the typed euro amount to savings; invalid input changes nothing and marks the field. */
+  /** Moves the typed euro amount (at least 1 €, the smallest damage) to savings; invalid input changes nothing and marks the field. */
   protected strike(text: string, field: HTMLInputElement): void {
     const cents = parseEuros(text);
-    if (cents === null || !this.store.addSavingsTransfer(cents, this.clock.today())) {
+    if (
+      cents === null ||
+      cents < 100 ||
+      !this.store.addSavingsTransfer(cents, this.clock.today())
+    ) {
       this.invalid.set(true);
       return;
     }

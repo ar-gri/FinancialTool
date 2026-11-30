@@ -47,6 +47,11 @@ describe('boss', () => {
       ]);
     });
 
+    it('ignores days before the start date', () => {
+      const events = damageEvents(dataWith(30000), '2026-11', '2026-11-04', '2026-11-03');
+      expect(events).toEqual([{ date: '2026-11-03', hp: 10, source: 'saved' }]);
+    });
+
     it('deals no damage on days over the allowance or today', () => {
       const data = dataWith(30000, [
         ['2026-11-01', 5000],

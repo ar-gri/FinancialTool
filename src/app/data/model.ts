@@ -102,6 +102,8 @@ export interface BossProgress {
   hp: number;
   /** Item id awarded when the boss is defeated. */
   rewardItem: string;
+  /** First day that counts for damage; a boss that appears mid-month ignores earlier days. Missing: the 1st. */
+  startedOn?: IsoDate;
   /** Set once the boss reached 0 HP; stays set for the rest of the month. */
   defeated?: boolean;
 }

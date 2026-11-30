@@ -74,11 +74,18 @@ describe('reconcileGame boss', () => {
       maxHp: 600,
       hp: 600,
       rewardItem: 'bell',
+      startedOn: '2026-11-01',
     });
     // 4 finished days at 80 € per day, nothing spent.
     const later = reconcileGame({ ...data, game }, '2026-11-05').game;
     expect(later.boss?.hp).toBe(600 - 4 * 80);
     expect(reconcileGame({ ...data, game: later }, '2026-11-05').game).toBe(later);
+  });
+
+  it('starts a late boss without damage from days before it existed', () => {
+    const { game } = reconcileGame(withBudget(240000), '2026-11-20');
+    expect(game.boss).toMatchObject({ hp: 600, startedOn: '2026-11-20' });
+    expect(game.boss?.defeated).toBeFalsy();
   });
 
   it('defeats the boss once, owns the reward and keeps it defeated', () => {
