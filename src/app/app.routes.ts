@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { AnnualView } from './annual/annual-view';
 import { BudgetsView } from './budgets/budgets-view';
 import { CategoriesView } from './categories/categories-view';
 import { ImportView } from './import/import-view';
@@ -7,7 +8,7 @@ import { OverviewView } from './overview/overview-view';
 import { PlaceholderView } from './placeholder-view';
 import { RecurringView } from './recurring/recurring-view';
 
-const IMPLEMENTED = new Set(['overview', 'categories', 'budgets', 'recurring', 'import']);
+const IMPLEMENTED = new Set(['overview', 'categories', 'budgets', 'recurring', 'import', 'annual']);
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: NAV_ENTRIES[0].path },
@@ -16,6 +17,7 @@ export const routes: Routes = [
   { path: 'budgets', component: BudgetsView },
   { path: 'import', component: ImportView },
   { path: 'recurring', component: RecurringView },
+  { path: 'annual', component: AnnualView },
   ...NAV_ENTRIES.filter((entry) => !IMPLEMENTED.has(entry.path)).map((entry) => ({
     path: entry.path,
     component: PlaceholderView,
