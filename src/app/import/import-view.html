@@ -1,0 +1,101 @@
+<div
+  class="drop"
+  data-testid="drop-zone"
+  [class.dragging]="dragging()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="dragging.set(false)"
+  (drop)="onDrop($event)"
+>
+  <b>Drop a bank statement here</b>
+  <span class="hint">.csv, .sta or .mt940</span>
+  <label class="pick">
+    Choose file
+    <input
+      class="visually-hidden"
+      data-testid="file-input"
+      type="file"
+      accept=".csv,.sta,.mt940,.940"
+      (change)="onPick($event)"
+    />
+  </label>
+  @if (fileName(); as name) {
+    <span class="file" data-testid="file-name">{{ name }}</span>
+  }
+</div>
+
+@if (done(); as message) {
+  <p class="done" data-testid="done" role="status">{{ message }}</p>
+}
+
+@if (table(); as t) {
+  <div class="mapping" data-testid="mapping">
+    @for (column of columns; track column.key) {
+      <label class="map-field">
+        <span class="label">{{ column.label }}</span>
+        <select
+          [attr.data-testid]="'map-' + column.key"
+          (change)="setColumn(column.key, $any($event.target).value)"
+        >
+          <option value="-1" [selected]="mapping()[column.key] === -1">Choose…</option>
+          @for (name of t.header; track $index) {
+            <option [value]="$index" [selected]="mapping()[column.key] === $index">
+              {{ name }}
+            </option>
+          }
+        </select>
+      </label>
+    }
+  </div>
+}
+
+@if (error(); as message) {
+  <p class="error" data-testid="error" role="alert">{{ message }}</p>
+}
+
+@if (parsed()) {
+  <div class="summary">
+    <b data-testid="summary">{{ summary() }}</b>
+    @if (unreadable() > 0) {
+      <span class="hint" data-testid="unreadable">{{ unreadable() }} unreadable rows ignored</span>
+    }
+  </div>
+  <p class="hint" data-testid="rules-hint">
+    Categories you choose are remembered per payee and applied on the next import.
+    @if (ruleCount() > 0) {
+      {{ ruleCount() }} payee {{ ruleCount() === 1 ? 'rule' : 'rules' }} saved.
+    }
+  </p>
+
+  <ul class="rows">
+    @for (row of rows(); track $index) {
+      <li class="row" data-testid="preview-row">
+        <span class="date">{{ row.date }}</span>
+        <span class="payee">{{ row.payee || '—' }}</span>
+        <b class="amount">{{ row.amountCents | money: 'always' }}</b>
+        <select
+          class="category"
+          data-testid="category"
+          [attr.aria-label]="'Category for ' + row.payee"
+          (change)="setCategory($index, $any($event.target).value)"
+        >
+          <option value="" [selected]="row.categoryId === null">Choose…</option>
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id" [selected]="row.categoryId === category.id">
+              {{ category.name }}
+            </option>
+          }
+        </select>
+      </li>
+    }
+  </ul>
+
+  <button
+    type="button"
+    class="import"
+    data-testid="import"
+    [disabled]="acceptedCount() === 0"
+    (click)="importAll()"
+  >
+    Import {{ acceptedCount() }} {{ acceptedCount() === 1 ? 'transaction' : 'transactions' }}
+  </button>
+}

@@ -1,0 +1,283 @@
+:host {
+  display: inline-block;
+  flex: none;
+}
+
+.mochi {
+  position: relative;
+  width: 100em;
+  height: 100em;
+}
+
+.part {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.shadow {
+  left: 14em;
+  top: 90em;
+  width: 72em;
+  height: 8em;
+  border-radius: 50%;
+  background: rgba(35, 32, 29, 0.16);
+}
+
+.foot,
+.arm,
+.body {
+  background: #fffaf0;
+  border: 3em solid #23201d;
+}
+
+.foot {
+  top: 84em;
+  width: 20em;
+  height: 11em;
+  border-radius: 50%;
+}
+.foot-l {
+  left: 24em;
+}
+.foot-r {
+  left: 56em;
+}
+
+.arm {
+  top: 50em;
+  width: 14em;
+  height: 22em;
+  border-radius: 50%;
+  transition:
+    top 0.2s,
+    transform 0.2s;
+}
+.arm-l {
+  left: 2em;
+  transform: rotate(12deg);
+}
+.arm-r {
+  left: 84em;
+  transform: rotate(-12deg);
+}
+.arm.up {
+  top: 34em;
+}
+.arm-l.up {
+  transform: rotate(-35deg);
+}
+.arm-r.up {
+  transform: rotate(35deg);
+}
+
+.body {
+  left: 8em;
+  top: 20em;
+  width: 84em;
+  height: 70em;
+  border-radius: 50% 50% 44% 44%;
+  box-shadow: inset -8em -8em 0 rgba(35, 32, 29, 0.07);
+}
+
+.leaf {
+  left: 46em;
+  top: 6em;
+  width: 13em;
+  height: 22em;
+  border-radius: 50% 50% 50% 0;
+  background: #8fae5a;
+  border: 3em solid #23201d;
+  transform: rotate(20deg);
+}
+
+.eye {
+  top: 50em;
+  width: 8em;
+  height: 10em;
+  border-radius: 50%;
+  background: #23201d;
+}
+.eye-l {
+  left: 30em;
+}
+.eye-r {
+  left: 62em;
+}
+
+.glint {
+  top: 52em;
+  width: 3em;
+  height: 3em;
+  border-radius: 50%;
+  background: #fff;
+}
+.glint-l {
+  left: 32em;
+}
+.glint-r {
+  left: 64em;
+}
+
+.cheek {
+  top: 62em;
+  width: 11em;
+  height: 7em;
+  border-radius: 50%;
+  background: #f3b6c2;
+}
+.cheek-l {
+  left: 19em;
+}
+.cheek-r {
+  left: 70em;
+}
+
+.mouth {
+  left: 44em;
+  top: 60em;
+  width: 12em;
+  height: 8em;
+  border-bottom: 3em solid #23201d;
+  border-radius: 0 0 12em 12em;
+}
+
+:host([data-mood='neutral']) .mouth {
+  top: 62em;
+  height: 3em;
+  border-radius: 0;
+}
+
+:host([data-mood='worried']) .mouth {
+  top: 64em;
+  border-bottom: 0;
+  border-top: 3em solid #23201d;
+  border-radius: 12em 12em 0 0;
+}
+
+/* Equipment, ported from Mockups/Mascot.dc.html. */
+.lens {
+  top: 45em;
+  width: 20em;
+  height: 20em;
+  border-radius: 50%;
+  border: 3em solid #23201d;
+  background: rgba(143, 208, 214, 0.25);
+}
+.lens-l {
+  left: 24em;
+}
+.lens-r {
+  left: 56em;
+}
+.bridge {
+  left: 44em;
+  top: 53em;
+  width: 12em;
+  height: 3em;
+  background: #23201d;
+}
+
+.scarf-band,
+.scarf-tail {
+  background: #8fae5a;
+  border: 3em solid #23201d;
+}
+.scarf-band {
+  left: 14em;
+  top: 74em;
+  width: 72em;
+  height: 13em;
+  border-radius: 8em;
+}
+.scarf-tail {
+  left: 62em;
+  top: 80em;
+  width: 14em;
+  height: 22em;
+  border-radius: 3em 3em 7em 7em;
+}
+
+.bow-l,
+.bow-r {
+  top: 76em;
+  width: 20em;
+  height: 18em;
+  background: #d9432a;
+}
+.bow-l {
+  left: 30em;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.bow-r {
+  left: 50em;
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+.bow-knot {
+  left: 46em;
+  top: 81em;
+  width: 8em;
+  height: 8em;
+  border-radius: 50%;
+  background: #a82f1b;
+}
+
+.hachi-band {
+  left: 11em;
+  top: 35em;
+  width: 78em;
+  height: 10em;
+  background: #d9432a;
+  border-top: 3em solid #23201d;
+  border-bottom: 3em solid #23201d;
+  border-radius: 4em;
+}
+.hachi-tail {
+  left: 78em;
+  top: 36em;
+  width: 20em;
+  height: 8em;
+  background: #d9432a;
+  border-radius: 0 6em 6em 0;
+  transform: rotate(18deg);
+}
+
+.kasa-edge {
+  left: 0;
+  top: 4em;
+  width: 100em;
+  height: 40em;
+  background: #23201d;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.kasa-fill {
+  left: 3em;
+  top: 9em;
+  width: 94em;
+  height: 33em;
+  background: #e3c27a;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.kasa-strap {
+  left: 30em;
+  top: 28em;
+  width: 40em;
+  height: 3em;
+  background: #b8923f;
+}
+
+.crown-edge {
+  left: 28em;
+  top: 2em;
+  width: 44em;
+  height: 30em;
+  background: #23201d;
+  clip-path: polygon(0 100%, 0 18%, 25% 55%, 50% 0, 75% 55%, 100% 18%, 100% 100%);
+}
+.crown-fill {
+  left: 31em;
+  top: 7em;
+  width: 38em;
+  height: 23em;
+  background: #e3a63a;
+  clip-path: polygon(0 100%, 0 20%, 25% 56%, 50% 2%, 75% 56%, 100% 20%, 100% 100%);
+}

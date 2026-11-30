@@ -3,6 +3,7 @@ import { StoreData, Transaction } from '../data/model';
 import { defaultCategories, SEED_ENABLED } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
+import { GameEvents } from '../mascot/game-events';
 import { Game, NOW } from './game';
 import { reconcileGame } from './reconcile';
 
@@ -64,21 +65,23 @@ describe('Game', () => {
         { provide: NOW, useValue: () => new Date('2026-11-26T12:00:00') },
       ],
     });
-    return { store: TestBed.inject(Store), game: TestBed.inject(Game) };
+    TestBed.inject(Game);
+    const events = TestBed.inject(GameEvents);
+    return { store: TestBed.inject(Store), game: { message: () => events.latest()?.text ?? '' } };
   }
 
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+  const add = (store: Store) =>
+    store.addTransaction({ amountCents: 500, categoryId: 'rent', date: '2026-11-26', note: '' });
 
   it('stays silent on load and announces XP and a badge for a new expense', async () => {
     const { store, game } = setup({ ...emptyData(), categories: defaultCategories() });
     await store.init();
     TestBed.tick();
-    expect(game.message()).toEqual([]);
+    expect(game.message()).toBe('');
 
-    store.addTransaction({ amountCents: 500, categoryId: 'rent', date: '2026-11-26', note: '' });
+    add(store);
     TestBed.tick();
-    expect(game.message()).toEqual(['+10 XP', 'Badge unlocked: First log']);
+    expect(game.message()).toBe('+10 XP Badge unlocked: First log');
     expect(store.game()).toMatchObject({ xp: 10, streakDays: 1, badges: ['first-log'] });
   });
 
@@ -86,32 +89,20 @@ describe('Game', () => {
     const { store, game } = setup({ ...emptyData(), categories: defaultCategories() });
     await store.init();
     TestBed.tick();
-    store.addTransaction({ amountCents: 500, categoryId: 'rent', date: '2026-11-26', note: '' });
+    add(store);
     TestBed.tick();
     TestBed.tick();
-    expect(game.message().filter((l) => l.includes('XP'))).toEqual(['+10 XP']);
+    expect(game.message().match(/XP/g)).toHaveLength(1);
   });
 
-  it('announces a level-up caused by expense XP', async () => {
+  it('announces a level-up caused by expense XP once', async () => {
     const stored = { ...emptyData(), categories: defaultCategories() };
     stored.game = { ...stored.game, xp: 1450, level: 9 };
     const { store, game } = setup(stored);
     await store.init();
     TestBed.tick();
-    store.addTransaction({ amountCents: 500, categoryId: 'rent', date: '2026-11-26', note: '' });
+    add(store);
     TestBed.tick();
-    expect(game.message()).toContain('Level up! You are now level 10.');
-    expect(game.message().filter((l) => l.startsWith('Level up'))).toHaveLength(1);
-  });
-
-  it('clears the bubble after a few seconds', async () => {
-    const { store, game } = setup({ ...emptyData(), categories: defaultCategories() });
-    await store.init();
-    TestBed.tick();
-    store.addTransaction({ amountCents: 500, categoryId: 'rent', date: '2026-11-26', note: '' });
-    TestBed.tick();
-    expect(game.message().length).toBeGreaterThan(0);
-    vi.advanceTimersByTime(8000);
-    expect(game.message()).toEqual([]);
+    expect(game.message().match(/Level up! You are now level 10\./g)).toHaveLength(1);
   });
 });

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { SEED_ENABLED } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { Store } from '../data/store';
+import { GameEvents } from '../mascot/game-events';
 import { AddExpenseDialog } from './add-expense-dialog';
 import { ExpenseDialog } from './expense-dialog';
 
@@ -111,6 +112,17 @@ describe('AddExpenseDialog', () => {
     await type('amount', '7.5');
     q<HTMLButtonElement>('save')!.click();
     expect(store.transactions()[1].amountCents).toBe(750);
+  });
+
+  it('raises an expense-added game event only for a saved expense', async () => {
+    const { q, type, open } = await render();
+    const events = TestBed.inject(GameEvents);
+    await open();
+    q<HTMLFormElement>('expense-dialog')!.requestSubmit();
+    expect(events.latest()).toBeNull();
+    await type('amount', '5');
+    q<HTMLFormElement>('expense-dialog')!.requestSubmit();
+    expect(events.latest()?.kind).toBe('expense-added');
   });
 
   it('saves without a note and does not save an invalid form', async () => {

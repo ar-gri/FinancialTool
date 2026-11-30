@@ -1,5 +1,6 @@
-import { effect, inject, Injectable, InjectionToken, signal, untracked } from '@angular/core';
+import { effect, inject, Injectable, InjectionToken, untracked } from '@angular/core';
 import { Store } from '../data/store';
+import { GameEvents } from '../mascot/game-events';
 import { isoDay } from './days';
 import { GameEvent, reconcileGame } from './reconcile';
 
@@ -8,8 +9,6 @@ export const NOW = new InjectionToken<() => Date>('NOW', {
   providedIn: 'root',
   factory: () => () => new Date(),
 });
-
-const BUBBLE_MS = 8000;
 
 function describeEvent(event: GameEvent): string {
   switch (event.kind) {
@@ -30,15 +29,11 @@ function describeEvent(event: GameEvent): string {
 export class Game {
   private readonly store = inject(Store);
   private readonly now = inject(NOW);
-  private readonly lines = signal<string[]>([]);
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly gameEvents = inject(GameEvents);
   /** XP at the end of the last run; `null` before the first run, which must not announce XP. */
   private lastXp: number | null = null;
   /** Level at the end of the last run; `null` before the first run. */
   private lastLevel: number | null = null;
-
-  /** What the mascot bubble says; empty hides the bubble. */
-  readonly message = this.lines.asReadonly();
 
   /** Today as `YYYY-MM-DD`; read fresh so a new day shows once anything changes. */
   today(): string {
@@ -63,14 +58,8 @@ export class Game {
         this.lastXp = game.xp;
         this.lastLevel = game.level;
         if (game !== data.game) this.store.update((d) => ({ ...d, game }));
-        if (lines.length > 0) this.say(lines);
+        if (lines.length > 0) this.gameEvents.emit('game-update', lines.join(' '));
       });
     });
-  }
-
-  private say(lines: string[]): void {
-    this.lines.set(lines);
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.lines.set([]), BUBBLE_MS);
   }
 }
