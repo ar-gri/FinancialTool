@@ -1,0 +1,181 @@
+@if (!supported) {
+  <p class="note" data-testid="unsupported">
+    The comdirect login is stored in the OS keychain, so it works in the desktop app only.
+  </p>
+} @else {
+  @if (error(); as message) {
+    <p class="error" data-testid="error" role="alert">{{ message }}</p>
+  }
+
+  @switch (status()?.state) {
+    @case ('keychain-unavailable') {
+      <p class="note" data-testid="keychain-unavailable">
+        No OS keychain is available, so the login is not stored. On Linux, start a keyring such as
+        GNOME Keyring or KWallet and restart the app.
+      </p>
+    }
+    @case ('no-credentials') {
+      <form
+        class="card"
+        data-testid="credentials-form"
+        (submit)="$event.preventDefault(); saveCredentials()"
+      >
+        <p class="note">
+          Credentials are stored in the OS keychain and never shown again after saving.
+        </p>
+        <label class="field">
+          <span class="label">CLIENT ID</span>
+          <input
+            data-testid="field-client-id"
+            type="text"
+            autocomplete="off"
+            [value]="form().clientId"
+            (input)="patch({ clientId: $any($event.target).value })"
+          />
+        </label>
+        <label class="field">
+          <span class="label">CLIENT SECRET</span>
+          <input
+            data-testid="field-client-secret"
+            type="password"
+            autocomplete="off"
+            [value]="form().clientSecret"
+            (input)="patch({ clientSecret: $any($event.target).value })"
+          />
+        </label>
+        <label class="field">
+          <span class="label">ZUGANGSNUMMER</span>
+          <input
+            data-testid="field-username"
+            type="text"
+            autocomplete="off"
+            [value]="form().username"
+            (input)="patch({ username: $any($event.target).value })"
+          />
+        </label>
+        <label class="field">
+          <span class="label">PIN</span>
+          <input
+            data-testid="field-password"
+            type="password"
+            autocomplete="off"
+            [value]="form().password"
+            (input)="patch({ password: $any($event.target).value })"
+          />
+        </label>
+        <div class="actions">
+          <button type="submit" class="button" data-testid="save" [disabled]="busy()">Save</button>
+        </div>
+      </form>
+    }
+    @case ('signed-out') {
+      <div class="card" data-testid="signed-out">
+        <p class="note">Sign in once per session. comdirect asks you to approve it with a TAN.</p>
+        <div class="actions">
+          <button
+            type="button"
+            class="button"
+            data-testid="sign-in"
+            [disabled]="busy()"
+            (click)="startLogin()"
+          >
+            Sign in
+          </button>
+          <button
+            type="button"
+            class="button ghost danger"
+            data-testid="remove"
+            [disabled]="busy()"
+            (click)="remove()"
+          >
+            Remove login
+          </button>
+        </div>
+      </div>
+    }
+    @case ('expired') {
+      <div class="card" data-testid="expired">
+        <p class="note">
+          The comdirect session expired. Automatic fetching is paused until you approve a new
+          session with a TAN.
+        </p>
+        <div class="actions">
+          <button
+            type="button"
+            class="button"
+            data-testid="sign-in"
+            [disabled]="busy()"
+            (click)="startLogin()"
+          >
+            Sign in again
+          </button>
+          <button
+            type="button"
+            class="button ghost danger"
+            data-testid="remove"
+            [disabled]="busy()"
+            (click)="remove()"
+          >
+            Remove login
+          </button>
+        </div>
+      </div>
+    }
+    @case ('awaiting-tan') {
+      @if (status(); as s) {
+        @if (s.state === 'awaiting-tan') {
+          <form
+            class="card"
+            data-testid="tan-form"
+            (submit)="$event.preventDefault(); confirmTan()"
+          >
+            <p class="note" data-testid="tan-hint">{{ s.challenge.hint }}</p>
+            @if (s.challenge.type !== 'push') {
+              <label class="field">
+                <span class="label">TAN</span>
+                <input
+                  data-testid="field-tan"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  [value]="tan()"
+                  (input)="tan.set($any($event.target).value)"
+                />
+              </label>
+            }
+            <div class="actions">
+              <button type="submit" class="button" data-testid="confirm-tan" [disabled]="busy()">
+                {{ s.challenge.type === 'push' ? 'I approved it' : 'Confirm TAN' }}
+              </button>
+              <button
+                type="button"
+                class="button ghost"
+                data-testid="cancel"
+                [disabled]="busy()"
+                (click)="cancelLogin()"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        }
+      }
+    }
+    @case ('active') {
+      <div class="card" data-testid="active">
+        <p class="note">Signed in. Automatic fetching can run until the session ends.</p>
+        <div class="actions">
+          <button
+            type="button"
+            class="button ghost danger"
+            data-testid="remove"
+            [disabled]="busy()"
+            (click)="remove()"
+          >
+            Remove login
+          </button>
+        </div>
+      </div>
+    }
+  }
+}
