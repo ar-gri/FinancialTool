@@ -3,6 +3,7 @@ import { StoreData } from '../data/model';
 import { SEED_ENABLED, seedData } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { Store } from '../data/store';
+import { I18n } from '../i18n/i18n';
 import { BudgetsView } from './budgets-view';
 
 async function render(stored: StoreData) {
@@ -135,5 +136,32 @@ describe('BudgetsView', () => {
     store.setCategoryLimit('rent', 80000);
     fixture.detectChanges();
     expect(total()).toContain('2.110');
+  });
+});
+
+describe('BudgetsView in German', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-26T12:00:00'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    TestBed.inject(I18n).setLanguage('en');
+  });
+
+  it('shows German texts and a German validation message', async () => {
+    const { root, fixture } = await render(seedData());
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(root.querySelector('.summary .label')?.textContent).toBe('GESAMTBUDGET PRO MONAT');
+    card(root, 'Groceries').querySelector<HTMLElement>('[data-testid=limit-button]')!.click();
+    fixture.detectChanges();
+    const input = root.querySelector<HTMLInputElement>('[data-testid=limit-input]')!;
+    input.value = 'abc';
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid=limit-error]')?.textContent).toContain(
+      'Gib einen Betrag über 0 ein',
+    );
   });
 });

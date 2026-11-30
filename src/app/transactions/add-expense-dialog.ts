@@ -2,6 +2,8 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { RECEIPT_TYPES, STORAGE } from '../data/storage';
 import { Store } from '../data/store';
 import { HeaderEvents } from '../header-events';
+import { I18n } from '../i18n/i18n';
+import { TPipe } from '../i18n/t.pipe';
 import { GameEvents } from '../mascot/game-events';
 import { parseAmount } from './amount';
 import { ExpenseDialog } from './expense-dialog';
@@ -19,6 +21,7 @@ const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
 
 @Component({
   selector: 'app-add-expense-dialog',
+  imports: [TPipe],
   host: { '(document:keydown.escape)': 'close()' },
   styleUrl: './add-expense-dialog.css',
   templateUrl: './add-expense-dialog.html',
@@ -29,6 +32,7 @@ export class AddExpenseDialog {
   private readonly storage = inject(STORAGE);
   private readonly headerEvents = inject(HeaderEvents);
   private readonly gameEvents = inject(GameEvents);
+  private readonly i18n = inject(I18n);
 
   protected readonly receiptAccept = RECEIPT_ACCEPT;
   protected readonly canAttachReceipt = !!this.storage.saveReceipt;
@@ -111,9 +115,9 @@ export class AddExpenseDialog {
   private attach(file: File | undefined): void {
     if (!file) return;
     if (!RECEIPT_TYPES.includes(file.type)) {
-      this.receiptError.set('Use a PNG, JPEG, WebP, GIF or HEIC image.');
+      this.receiptError.set(this.i18n.t('expense.errorType'));
     } else if (file.size > RECEIPT_MAX_BYTES) {
-      this.receiptError.set('The image is larger than 10 MB.');
+      this.receiptError.set(this.i18n.t('expense.errorSize'));
     } else {
       this.receipt.set(file);
       this.receiptError.set(null);
@@ -148,7 +152,7 @@ export class AddExpenseDialog {
       }
     } catch (err) {
       console.error('Saving the receipt failed', err);
-      this.receiptError.set('The receipt could not be saved. Remove it or try again.');
+      this.receiptError.set(this.i18n.t('expense.errorSave'));
     } finally {
       this.saving.set(false);
     }

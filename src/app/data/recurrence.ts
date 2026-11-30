@@ -1,4 +1,5 @@
 import { Cents, IsoDate, RecurringItem } from './model';
+import type { I18n } from '../i18n/i18n';
 
 const MONTH_NAMES = [
   'Jan',
@@ -92,12 +93,35 @@ function ordinal(n: number): string {
 }
 
 /** `1st of every month`, `every 3 months · 9 Dec`, `yearly · 3 Mar`. */
-export function scheduleText(item: RecurringItem): string {
+export function scheduleText(item: RecurringItem, i18n?: Pick<I18n, 't' | 'locale'>): string {
   const months = intervalMonths(item);
+  if (i18n) return translatedScheduleText(item, months, i18n);
   if (months === 1) return `${ordinal(item.dayOfMonth)} of every month`;
   const { month } = parseIsoDate(item.nextDue);
   const when = `${item.dayOfMonth} ${MONTH_NAMES[month - 1]}`;
   return months === 12 ? `yearly · ${when}` : `every ${months} months · ${when}`;
+}
+
+function translatedScheduleText(
+  item: RecurringItem,
+  months: number,
+  i18n: Pick<I18n, 't' | 'locale'>,
+): string {
+  if (months === 1) {
+    return i18n.t('recurring.scheduleMonthly', {
+      day: item.dayOfMonth,
+      ordinal: ordinal(item.dayOfMonth),
+    });
+  }
+  const { month } = parseIsoDate(item.nextDue);
+  const monthName = new Date(2000, month - 1, 1).toLocaleDateString(i18n.locale(), {
+    month: 'short',
+  });
+  const when = i18n.t('recurring.dayMonth', { day: item.dayOfMonth, month: monthName });
+  return i18n.t(months === 12 ? 'recurring.scheduleYearly' : 'recurring.scheduleMonths', {
+    months,
+    when,
+  });
 }
 
 /** Sum of all active items per month; longer cycles count as their monthly share. */
