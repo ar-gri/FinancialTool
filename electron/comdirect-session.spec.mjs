@@ -230,4 +230,22 @@ describe('comdirect session', () => {
     expect((await starting).state).toBe('signed-out');
     await expect(session.confirmTan('1')).rejects.toMatchObject({ code: 'NO_PENDING_LOGIN' });
   });
+
+  it('ignores a login start whose credentials were read before the account changed', async () => {
+    await session.saveCredentials(CREDENTIALS);
+    let release;
+    const realGet = secrets.get;
+    secrets.get = async (key) => {
+      const value = await realGet(key);
+      await new Promise((resolve) => (release = resolve));
+      return value;
+    };
+    const starting = session.startLogin();
+    await new Promise((r) => setTimeout(r));
+    secrets.get = realGet;
+    await session.clear();
+    release();
+    expect((await starting).state).toBe('no-credentials');
+    await expect(session.confirmTan('1')).rejects.toMatchObject({ code: 'NO_PENDING_LOGIN' });
+  });
 });

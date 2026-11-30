@@ -99,10 +99,10 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
   }
 
   async function startLogin() {
+    const startedIn = generation;
     const credentials = await readJson(CREDENTIALS_KEY);
     if (!credentials)
       throw new ComdirectError('NO_CREDENTIALS', 'Save your comdirect login first.');
-    const startedIn = generation;
     let started;
     try {
       started = await client.startLogin(credentials);
