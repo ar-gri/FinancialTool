@@ -66,7 +66,12 @@ describe('secret store', () => {
   it('treats an undecryptable entry as not stored', async () => {
     const store = createSecretStore(file, fakeSafeStorage());
     await store.set('x', 'v');
-    const other = { ...fakeSafeStorage(), decryptString: () => { throw new Error('nope'); } };
+    const other = {
+      ...fakeSafeStorage(),
+      decryptString: () => {
+        throw new Error('nope');
+      },
+    };
     expect(await createSecretStore(file, other).get('x')).toBeNull();
   });
 

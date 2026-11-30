@@ -1,0 +1,158 @@
+import { createRequire } from 'node:module';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const { createComdirectSession } = createRequire(import.meta.url)('./comdirect-session.js');
+
+const CREDENTIALS = { clientId: 'id', clientSecret: 'secret', username: 'user', password: 'pw' };
+
+function memorySecrets(available = true) {
+  const map = new Map();
+  return {
+    map,
+    available: () => available,
+    get: async (k) => map.get(k) ?? null,
+    set: async (k, v) => void map.set(k, v),
+    remove: async (k) => void map.delete(k),
+  };
+}
+
+let time;
+let secrets;
+let client;
+let session;
+beforeEach(() => {
+  time = 1_000_000;
+  secrets = memorySecrets();
+  client = {
+    startLogin: vi.fn(async () => ({
+      pending: { id: 'p1' },
+      challenge: { type: 'push', hint: 'Open the app' },
+    })),
+    completeLogin: vi.fn(async () => ({
+      accessToken: 'access-1',
+      refreshToken: 'refresh-1',
+      expiresAt: time + 600_000,
+      sessionExpiresAt: time + 3_600_000,
+    })),
+    refresh: vi.fn(async () => ({
+      accessToken: 'access-2',
+      refreshToken: 'refresh-2',
+      expiresAt: time + 600_000,
+      sessionExpiresAt: time + 3_600_000,
+    })),
+  };
+  session = createComdirectSession({ secrets, client, now: () => time });
+});
+
+async function signIn() {
+  await session.saveCredentials(CREDENTIALS);
+  await session.startLogin();
+  await session.confirmTan('123456');
+}
+
+describe('comdirect session', () => {
+  it('walks through the states of a login', async () => {
+    expect((await session.status()).state).toBe('no-credentials');
+    expect((await session.saveCredentials(CREDENTIALS)).state).toBe('signed-out');
+    const waiting = await session.startLogin();
+    expect(waiting).toEqual({
+      state: 'awaiting-tan',
+      challenge: { type: 'push', hint: 'Open the app' },
+    });
+    expect((await session.confirmTan('123456')).state).toBe('active');
+    expect(client.completeLogin).toHaveBeenCalledWith({ id: 'p1' }, '123456');
+  });
+
+  it('reports an unavailable keychain', async () => {
+    session = createComdirectSession({ secrets: memorySecrets(false), client, now: () => time });
+    expect((await session.status()).state).toBe('keychain-unavailable');
+  });
+
+  it('stores credentials and tokens only in the secret store', async () => {
+    await signIn();
+    expect([...secrets.map.keys()].sort()).toEqual(['comdirect.credentials', 'comdirect.tokens']);
+  });
+
+  it('never puts secrets into the status', async () => {
+    await signIn();
+    const text = JSON.stringify(await session.status());
+    for (const secret of ['secret', 'pw', 'access-1', 'refresh-1'])
+      expect(text).not.toContain(secret);
+  });
+
+  it('rejects incomplete credentials', async () => {
+    await expect(session.saveCredentials({ ...CREDENTIALS, password: ' ' })).rejects.toMatchObject({
+      code: 'INVALID_CREDENTIALS',
+    });
+  });
+
+  it('drops the pending login after a wrong TAN instead of retrying', async () => {
+    await session.saveCredentials(CREDENTIALS);
+    await session.startLogin();
+    client.completeLogin.mockRejectedValueOnce(new Error('TAN 123456 wrong for access-x'));
+    const error = await session.confirmTan('123456').catch((e) => e);
+    expect(error.code).toBe('TAN_FAILED');
+    expect(error.message).not.toContain('123456');
+    expect((await session.status()).state).toBe('signed-out');
+    await expect(session.confirmTan('123456')).rejects.toMatchObject({ code: 'NO_PENDING_LOGIN' });
+    expect(client.completeLogin).toHaveBeenCalledTimes(1);
+  });
+
+  it('cancels a pending login', async () => {
+    await session.saveCredentials(CREDENTIALS);
+    await session.startLogin();
+    expect((await session.cancelLogin()).state).toBe('signed-out');
+  });
+
+  it('returns the stored access token while it is valid', async () => {
+    await signIn();
+    expect(await session.getAccessToken()).toBe('access-1');
+    expect(client.refresh).not.toHaveBeenCalled();
+  });
+
+  it('refreshes once when the access token ran out, even for concurrent callers', async () => {
+    await signIn();
+    time += 600_000;
+    const tokens = await Promise.all([session.getAccessToken(), session.getAccessToken()]);
+    expect(tokens).toEqual(['access-2', 'access-2']);
+    expect(client.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('expires the session when the refresh is rejected and does not call the client again', async () => {
+    await signIn();
+    time += 600_000;
+    client.refresh.mockRejectedValue(new Error('invalid_grant refresh-1'));
+    await expect(session.getAccessToken()).rejects.toMatchObject({ code: 'SESSION_EXPIRED' });
+    await expect(session.getAccessToken()).rejects.toMatchObject({ code: 'SESSION_EXPIRED' });
+    expect(client.refresh).toHaveBeenCalledTimes(1);
+    expect((await session.status()).state).toBe('expired');
+    expect(secrets.map.has('comdirect.tokens')).toBe(false);
+  });
+
+  it('expires without calling the client once the session lifetime passed', async () => {
+    await signIn();
+    time += 3_600_000;
+    await expect(session.getAccessToken()).rejects.toMatchObject({ code: 'SESSION_EXPIRED' });
+    expect(client.refresh).not.toHaveBeenCalled();
+  });
+
+  it('never starts a login by itself', async () => {
+    await session.saveCredentials(CREDENTIALS);
+    await expect(session.getAccessToken()).rejects.toMatchObject({ code: 'SIGNED_OUT' });
+    expect(client.startLogin).not.toHaveBeenCalled();
+  });
+
+  it('leaves the expired state after a new login', async () => {
+    await signIn();
+    time += 3_600_000;
+    await expect(session.getAccessToken()).rejects.toBeDefined();
+    await session.startLogin();
+    expect((await session.confirmTan('1')).state).toBe('active');
+  });
+
+  it('removes everything on clear', async () => {
+    await signIn();
+    expect((await session.clear()).state).toBe('no-credentials');
+    expect(secrets.map.size).toBe(0);
+  });
+});
