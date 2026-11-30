@@ -320,6 +320,15 @@ export const de: Record<keyof typeof en, string> = {
   'comdirect.cancel': 'Abbrechen',
   'comdirect.activeNote': 'Angemeldet. Das automatische Abrufen läuft bis zum Ende der Sitzung.',
   'comdirect.noAnswer': 'Die Desktop-App hat nicht geantwortet.',
+  'comdirect.error.SESSION_EXPIRED':
+    'Die comdirect-Sitzung ist abgelaufen. Melde dich erneut mit einer TAN an.',
+  'comdirect.error.INVALID_CREDENTIALS': 'Eine Zugangsangabe fehlt.',
+  'comdirect.error.NO_CREDENTIALS': 'Speichere zuerst deinen comdirect-Zugang.',
+  'comdirect.error.LOGIN_FAILED': 'comdirect hat die Anmeldung abgelehnt.',
+  'comdirect.error.NO_PENDING_LOGIN': 'Es wartet keine Anmeldung auf eine TAN.',
+  'comdirect.error.TAN_FAILED': 'Die TAN wurde nicht akzeptiert. Starte die Anmeldung neu.',
+  'comdirect.error.SIGNED_OUT': 'Melde dich zuerst bei comdirect an.',
+  'comdirect.error.UNEXPECTED': 'Etwas ist schiefgelaufen.',
   'overview.forecastOver': 'PROGNOSE ÜBER BUDGET',
   'overview.forecastLeft': 'PROGNOSE ÜBRIG',
   'overview.forecastNote':

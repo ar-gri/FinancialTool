@@ -134,4 +134,25 @@ describe('ComdirectView in German', () => {
     await click('save');
     expect(q('error')!.textContent).toBe('Die Desktop-App hat nicht geantwortet.');
   });
+
+  it('translates an error by code and falls back to the message for unknown codes', async () => {
+    const bridge = fakeBridge({ state: 'signed-out' });
+    bridge.startLogin.mockResolvedValueOnce({
+      ok: false,
+      code: 'TAN_FAILED',
+      message: 'The TAN was not accepted. Start the login again.',
+    });
+    const { q, click, fixture } = await render(bridge);
+    TestBed.inject(I18n).setLanguage('de');
+    await click('sign-in');
+    expect(q('error')!.textContent).toBe(
+      'Die TAN wurde nicht akzeptiert. Starte die Anmeldung neu.',
+    );
+    TestBed.inject(I18n).setLanguage('en');
+    fixture.detectChanges();
+    expect(q('error')!.textContent).toBe('The TAN was not accepted. Start the login again.');
+    bridge.startLogin.mockResolvedValueOnce({ ok: false, code: 'NEW_CODE', message: 'Raw text.' });
+    await click('sign-in');
+    expect(q('error')!.textContent).toBe('Raw text.');
+  });
 });

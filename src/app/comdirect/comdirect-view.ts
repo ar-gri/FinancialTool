@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import {
   COMDIRECT,
   ComdirectCredentials,
@@ -27,7 +27,16 @@ export class ComdirectView implements OnInit {
 
   protected readonly supported = this.bridge !== null;
   protected readonly status = signal<ComdirectStatus | null>(null);
-  protected readonly error = signal<string | null>(null);
+  private readonly failure = signal<{ code: string; message: string } | null>(null);
+  /** Translated by code so it follows language switches; unknown codes show the main-process text. */
+  protected readonly error = computed(() => {
+    const failure = this.failure();
+    if (!failure) return null;
+    const key =
+      failure.code === 'NO_ANSWER' ? 'comdirect.noAnswer' : `comdirect.error.${failure.code}`;
+    const text = this.i18n.t(key);
+    return text === key ? failure.message : text;
+  });
   protected readonly busy = signal(false);
   protected readonly form = signal<ComdirectCredentials>({ ...EMPTY_FORM });
   protected readonly tan = signal('');
@@ -79,18 +88,18 @@ export class ComdirectView implements OnInit {
    */
   private async run(action: () => Promise<ComdirectResult>): Promise<void> {
     this.busy.set(true);
-    this.error.set(null);
+    this.failure.set(null);
     try {
       const result = await action();
       if (result.ok) {
         this.status.set(result.status);
       } else {
-        this.error.set(result.message);
+        this.failure.set({ code: result.code, message: result.message });
         const refreshed = await this.bridge!.status();
         if (refreshed.ok) this.status.set(refreshed.status);
       }
     } catch {
-      this.error.set(this.i18n.t('comdirect.noAnswer'));
+      this.failure.set({ code: 'NO_ANSWER', message: '' });
     } finally {
       this.busy.set(false);
     }
