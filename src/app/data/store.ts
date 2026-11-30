@@ -6,6 +6,7 @@ import {
   IsoDate,
   MonthKey,
   RecurringItem,
+  SavingsTransfer,
   STORE_VERSION,
   StoreData,
   Transaction,
@@ -61,6 +62,7 @@ export function emptyGameState(): GameState {
     ownedItems: [],
     equipped: { head: null, face: null, neck: null },
     boss: null,
+    pastBosses: [],
   };
 }
 
@@ -90,6 +92,7 @@ export class Store {
   readonly recurring = computed(() => this.state().recurring);
   readonly game = computed(() => this.state().game);
   readonly settings = computed(() => this.state().settings);
+  readonly savingsTransfers = computed(() => this.state().savingsTransfers ?? []);
   readonly importRules = computed(() => this.state().importRules ?? {});
 
   private readonly month = signal<MonthKey>(monthKeyOf(new Date()));
@@ -226,6 +229,18 @@ export class Store {
         game: { ...d.game, xp, level: levelForXp(xp) },
       };
     });
+    return id;
+  }
+
+  /**
+   * Records money moved to savings on `date` and returns its id. Returns `null`, adding nothing,
+   * when the amount is not a positive whole number of cents.
+   */
+  addSavingsTransfer(amountCents: Cents, date: IsoDate): string | null {
+    if (!Number.isSafeInteger(amountCents) || amountCents <= 0) return null;
+    const id = crypto.randomUUID();
+    const transfer: SavingsTransfer = { id, amountCents, date };
+    this.update((d) => ({ ...d, savingsTransfers: [...(d.savingsTransfers ?? []), transfer] }));
     return id;
   }
 
