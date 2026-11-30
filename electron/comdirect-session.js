@@ -144,8 +144,7 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
     return status();
   }
 
-  async function refresh(tokens) {
-    const startedIn = generation;
+  async function refresh(tokens, startedIn) {
     let next;
     try {
       next = await client.refresh(tokens);
@@ -165,7 +164,10 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
   /** For unattended sync. Never asks for a TAN; throws SESSION_EXPIRED when one is needed. */
   async function getAccessToken() {
     if (expired) throw SESSION_EXPIRED();
+    const startedIn = generation;
     const tokens = await readJson(TOKENS_KEY);
+    if (startedIn !== generation)
+      throw new ComdirectError('SIGNED_OUT', 'Sign in to comdirect first.');
     if (!tokens) throw new ComdirectError('SIGNED_OUT', 'Sign in to comdirect first.');
     if (sessionOver(tokens)) {
       await secrets.remove(TOKENS_KEY);
@@ -173,7 +175,7 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
       throw SESSION_EXPIRED();
     }
     if (now() < tokens.expiresAt - EXPIRY_SKEW_MS) return tokens.accessToken;
-    refreshing ??= refresh(tokens).finally(() => {
+    refreshing ??= refresh(tokens, startedIn).finally(() => {
       refreshing = null;
     });
     return (await refreshing).accessToken;

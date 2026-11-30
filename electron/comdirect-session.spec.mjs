@@ -248,4 +248,24 @@ describe('comdirect session', () => {
     expect((await starting).state).toBe('no-credentials');
     await expect(session.confirmTan('1')).rejects.toMatchObject({ code: 'NO_PENDING_LOGIN' });
   });
+
+  it('does not refresh the tokens of an account that was removed during the token read', async () => {
+    await signIn();
+    time += 600_000;
+    let release;
+    const realGet = secrets.get;
+    secrets.get = async (key) => {
+      const value = await realGet(key);
+      await new Promise((resolve) => (release = resolve));
+      return value;
+    };
+    const token = session.getAccessToken().catch((e) => e);
+    await new Promise((r) => setTimeout(r));
+    secrets.get = realGet;
+    await session.clear();
+    release();
+    expect((await token).code).toBe('SIGNED_OUT');
+    expect(client.refresh).not.toHaveBeenCalled();
+    expect(secrets.map.size).toBe(0);
+  });
 });
