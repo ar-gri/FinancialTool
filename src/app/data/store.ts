@@ -3,6 +3,7 @@ import {
   Category,
   Cents,
   GameState,
+  Goal,
   IsoDate,
   MonthKey,
   RecurringItem,
@@ -94,6 +95,7 @@ export class Store {
   readonly game = computed(() => this.state().game);
   readonly settings = computed(() => this.state().settings);
   readonly savingsTransfers = computed(() => this.state().savingsTransfers ?? []);
+  readonly goals = computed(() => this.state().goals ?? []);
   readonly importRules = computed(() => this.state().importRules ?? {});
 
   private readonly month = signal<MonthKey>(monthKeyOf(new Date()));
@@ -242,15 +244,69 @@ export class Store {
   }
 
   /**
-   * Records money moved to savings on `date` and returns its id. Returns `null`, adding nothing,
-   * when the amount is not a positive whole number of cents.
+   * Records money moved to savings on `date`, optionally counting toward `goalId`, and returns its
+   * id. Returns `null`, adding nothing, when the amount is not a positive whole number of cents or
+   * the goal is unknown.
    */
-  addSavingsTransfer(amountCents: Cents, date: IsoDate): string | null {
+  addSavingsTransfer(amountCents: Cents, date: IsoDate, goalId?: string): string | null {
     if (!Number.isSafeInteger(amountCents) || amountCents <= 0) return null;
+    if (goalId !== undefined && !this.hasGoal(goalId)) return null;
     const id = crypto.randomUUID();
-    const transfer: SavingsTransfer = { id, amountCents, date };
+    const transfer: SavingsTransfer =
+      goalId === undefined ? { id, amountCents, date } : { id, amountCents, date, goalId };
     this.update((d) => ({ ...d, savingsTransfers: [...(d.savingsTransfers ?? []), transfer] }));
     return id;
+  }
+
+  /**
+   * Assigns a savings transfer to a goal, or with `null` removes the assignment. Returns false,
+   * changing nothing, when the transfer or the goal is unknown.
+   */
+  assignTransfer(transferId: string, goalId: string | null): boolean {
+    if (goalId !== null && !this.hasGoal(goalId)) return false;
+    if (!this.savingsTransfers().some((t) => t.id === transferId)) return false;
+    this.update((d) => ({
+      ...d,
+      savingsTransfers: (d.savingsTransfers ?? []).map((t) => {
+        if (t.id !== transferId) return t;
+        const { goalId: _old, ...rest } = t;
+        return goalId === null ? rest : { ...rest, goalId };
+      }),
+    }));
+    return true;
+  }
+
+  /**
+   * Adds a savings goal and returns its id. Returns `null`, adding nothing, when the name is blank,
+   * the target is not a positive whole number of cents, or the date is not a valid day.
+   */
+  addGoal(name: string, targetCents: Cents, targetDate: IsoDate | null): string | null {
+    const trimmed = name.trim();
+    if (!trimmed || !Number.isSafeInteger(targetCents) || targetCents <= 0) return null;
+    if (targetDate !== null && !isValidDueDate(targetDate)) return null;
+    const id = crypto.randomUUID();
+    const goal: Goal = { id, name: trimmed, targetCents, targetDate };
+    this.update((d) => ({ ...d, goals: [...(d.goals ?? []), goal] }));
+    return id;
+  }
+
+  /** Deletes a goal; its transfers stay and become unassigned. Returns false for an unknown id. */
+  removeGoal(id: string): boolean {
+    if (!this.hasGoal(id)) return false;
+    this.update((d) => ({
+      ...d,
+      goals: (d.goals ?? []).filter((g) => g.id !== id),
+      savingsTransfers: (d.savingsTransfers ?? []).map((t) => {
+        if (t.goalId !== id) return t;
+        const { goalId: _old, ...rest } = t;
+        return rest;
+      }),
+    }));
+    return true;
+  }
+
+  private hasGoal(id: string): boolean {
+    return this.goals().some((g) => g.id === id);
   }
 
   /**
