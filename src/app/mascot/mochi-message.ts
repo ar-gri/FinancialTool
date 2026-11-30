@@ -101,5 +101,5 @@ const CHEERS = ['Nice, logged!', 'Every entry counts!', 'Kakeibo master in the m
 
 /** The bubble text shown for a short time after a game event. */
 export function cheerMessage(event: GameEvent): MochiMessage {
-  return { text: CHEERS[event.seq % CHEERS.length], mood: 'happy' };
+  return { text: event.text ?? CHEERS[event.seq % CHEERS.length], mood: 'happy' };
 }

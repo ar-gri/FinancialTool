@@ -1,0 +1,64 @@
+<section class="card" data-testid="streak-card">
+  <div class="row">
+    <span class="label">STREAK</span>
+    <strong data-testid="streak-count"
+      >{{ game().streakDays }} {{ game().streakDays === 1 ? 'day' : 'days' }}</strong
+    >
+    <span class="muted" data-testid="level-text"
+      >Lv {{ level().level }} · {{ level().into }} / {{ level().span }} XP</span
+    >
+  </div>
+  <div class="week" data-testid="week">
+    @for (day of week(); track day.date) {
+      <div
+        class="day"
+        [class.logged]="day.logged"
+        [class.today]="day.isToday"
+        [class.future]="day.isFuture"
+        [attr.data-testid]="'week-' + day.label"
+      >
+        <span>{{ day.label }}</span>
+        <span class="mark">{{ day.logged ? '✓' : '·' }}</span>
+      </div>
+    }
+  </div>
+</section>
+
+<h2 class="label">QUESTS</h2>
+<div class="list">
+  @for (quest of quests(); track quest.id) {
+    <article class="card" [class.done]="quest.done" [attr.data-testid]="'quest-' + quest.id">
+      <div class="row">
+        <strong>{{ quest.name }}</strong>
+        <span class="muted">{{ quest.done ? 'Done' : '+' + quest.rewardXp + ' XP' }}</span>
+      </div>
+      <p class="muted">{{ quest.description }}</p>
+      <div
+        class="bar"
+        role="progressbar"
+        [attr.aria-valuenow]="quest.current"
+        aria-valuemin="0"
+        [attr.aria-valuemax]="quest.target"
+        [attr.aria-label]="quest.name"
+      >
+        <div class="fill" [style.width.%]="quest.percent"></div>
+      </div>
+      <span class="muted small">{{ quest.current }} / {{ quest.target }}</span>
+    </article>
+  }
+</div>
+
+<h2 class="label">BADGES</h2>
+<div class="badges">
+  @for (badge of badges(); track badge.id) {
+    <article
+      class="card badge"
+      [class.locked]="!badge.isUnlocked"
+      [attr.data-testid]="'badge-' + badge.id"
+    >
+      <span class="badge-icon">{{ badge.isUnlocked ? badge.icon : '？' }}</span>
+      <strong>{{ badge.name }}</strong>
+      <span class="muted small">{{ badge.isUnlocked ? 'Unlocked' : badge.description }}</span>
+    </article>
+  }
+</div>

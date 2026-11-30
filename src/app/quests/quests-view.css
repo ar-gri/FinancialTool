@@ -1,0 +1,125 @@
+:host {
+  display: block;
+  flex: 1;
+  overflow: auto;
+  padding: 0 32px 32px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: var(--border-card);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  justify-content: space-between;
+}
+
+.label {
+  margin: 22px 0 10px;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.row .label {
+  margin: 0;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.small {
+  font-size: 12px;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0;
+  border: 2px dashed var(--color-muted);
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.day.logged {
+  border-style: solid;
+  border-color: var(--color-ink);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.day.today {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.day.future {
+  opacity: 0.5;
+}
+
+.mark {
+  font-size: 16px;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.bar {
+  height: 12px;
+  border: var(--border-card);
+  border-radius: 999px;
+  background: var(--color-surface-deep);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  background: var(--color-positive);
+}
+
+.done .fill {
+  background: var(--color-accent);
+}
+
+.badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 14px;
+}
+
+.badge {
+  align-items: center;
+  text-align: center;
+}
+
+.badge.locked {
+  opacity: 0.55;
+}
+
+.badge-icon {
+  font-size: 28px;
+}

@@ -31,6 +31,8 @@ function data(transactions: Transaction[], categories: Category[]): StoreData {
       xp: 0,
       level: 1,
       streakDays: 0,
+      completedQuests: [],
+      badges: [],
       ownedItems: [],
       equipped: { head: null, face: null, neck: null },
       boss: null,

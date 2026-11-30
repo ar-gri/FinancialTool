@@ -165,6 +165,8 @@ export function seedData(): StoreData {
       xp: 1240,
       level: 9,
       streakDays: 12,
+      completedQuests: [],
+      badges: [],
       ownedItems: ['hachimaki', 'glasses', 'scarf', 'kasa'],
       equipped: { head: 'hachimaki', face: null, neck: 'scarf' },
       boss: { month: '2026-11', name: 'Waste Oni', maxHp: 600, hp: 260, rewardItem: 'crown' },

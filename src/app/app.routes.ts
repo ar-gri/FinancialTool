@@ -5,16 +5,26 @@ import { CategoriesView } from './categories/categories-view';
 import { ImportView } from './import/import-view';
 import { NAV_ENTRIES } from './nav';
 import { OverviewView } from './overview/overview-view';
+import { QuestsView } from './quests/quests-view';
 import { PlaceholderView } from './placeholder-view';
 import { RecurringView } from './recurring/recurring-view';
 
-const IMPLEMENTED = new Set(['overview', 'categories', 'budgets', 'recurring', 'import', 'annual']);
+const IMPLEMENTED = new Set([
+  'overview',
+  'categories',
+  'budgets',
+  'quests',
+  'recurring',
+  'import',
+  'annual',
+]);
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: NAV_ENTRIES[0].path },
   { path: 'overview', component: OverviewView },
   { path: 'categories', component: CategoriesView },
   { path: 'budgets', component: BudgetsView },
+  { path: 'quests', component: QuestsView },
   { path: 'import', component: ImportView },
   { path: 'recurring', component: RecurringView },
   { path: 'annual', component: AnnualView },

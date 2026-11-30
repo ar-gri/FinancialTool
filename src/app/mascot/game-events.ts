@@ -1,9 +1,11 @@
 import { Injectable, InjectionToken, signal } from '@angular/core';
 
-export type GameEventKind = 'expense-added';
+export type GameEventKind = 'expense-added' | 'game-update';
 
 export interface GameEvent {
   kind: GameEventKind;
+  /** Text for the bubble; without it the bubble picks a generic cheer. */
+  text?: string;
   /** Increases with every event, so two events of the same kind in a row are still distinct. */
   seq: number;
 }
@@ -17,8 +19,8 @@ export class GameEvents {
   /** The most recent event; `null` until the first one. */
   readonly latest = this.last.asReadonly();
 
-  emit(kind: GameEventKind): void {
-    this.last.set({ kind, seq: ++this.seq });
+  emit(kind: GameEventKind, text?: string): void {
+    this.last.set({ kind, text, seq: ++this.seq });
   }
 }
 
