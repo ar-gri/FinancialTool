@@ -655,5 +655,72 @@ describe('localStorage bridge', () => {
       expect(store.addSavingsTransfer(amount, '2026-11-26')).toBeNull();
       expect(store.savingsTransfers()).toEqual([]);
     });
+
+    it('rejects a transfer for an unknown goal', () => {
+      const { store } = setup(null);
+      expect(store.addSavingsTransfer(100, '2026-11-26', 'nope')).toBeNull();
+      expect(store.savingsTransfers()).toEqual([]);
+    });
+  });
+
+  describe('savings goals', () => {
+    it('adds a goal with a trimmed name', () => {
+      const { store } = setup(null);
+      const id = store.addGoal('  Trip ', 100000, '2027-06-30');
+      expect(store.goals()).toEqual([
+        { id, name: 'Trip', targetCents: 100000, targetDate: '2027-06-30' },
+      ]);
+      expect(store.addGoal('Open', 5000, null)).not.toBeNull();
+    });
+
+    it.each([
+      ['', 1000, null],
+      ['  ', 1000, null],
+      ['x', 0, null],
+      ['x', 10.5, null],
+      ['x', 1000, '2027-02-30'],
+      ['x', 1000, 'soon'],
+    ])('rejects goal %j with %s cents and date %s', (name, cents, date) => {
+      const { store } = setup(null);
+      expect(store.addGoal(name, cents, date)).toBeNull();
+      expect(store.goals()).toEqual([]);
+    });
+
+    it('records a transfer for a goal and assigns, moves and unassigns an existing one', () => {
+      const { store } = setup(null);
+      const a = store.addGoal('A', 1000, null)!;
+      const b = store.addGoal('B', 1000, null)!;
+      const direct = store.addSavingsTransfer(500, '2026-11-26', a)!;
+      const loose = store.addSavingsTransfer(300, '2026-11-27')!;
+      const goalOf = (id: string) => store.savingsTransfers().find((t) => t.id === id)!.goalId;
+      expect(goalOf(direct)).toBe(a);
+      expect(goalOf(loose)).toBeUndefined();
+      expect(store.assignTransfer(loose, a)).toBe(true);
+      expect(goalOf(loose)).toBe(a);
+      expect(store.assignTransfer(loose, b)).toBe(true);
+      expect(goalOf(loose)).toBe(b);
+      expect(store.assignTransfer(loose, null)).toBe(true);
+      expect('goalId' in store.savingsTransfers().find((t) => t.id === loose)!).toBe(false);
+    });
+
+    it('refuses to assign an unknown transfer or goal', () => {
+      const { store } = setup(null);
+      const g = store.addGoal('A', 1000, null)!;
+      const t = store.addSavingsTransfer(500, '2026-11-26')!;
+      expect(store.assignTransfer('nope', g)).toBe(false);
+      expect(store.assignTransfer(t, 'nope')).toBe(false);
+      expect(store.savingsTransfers()[0].goalId).toBeUndefined();
+    });
+
+    it('keeps the transfers of a deleted goal, unassigned', () => {
+      const { store } = setup(null);
+      const g = store.addGoal('A', 1000, null)!;
+      store.addSavingsTransfer(500, '2026-11-26', g);
+      expect(store.removeGoal(g)).toBe(true);
+      expect(store.goals()).toEqual([]);
+      expect(store.savingsTransfers().length).toBe(1);
+      expect(store.savingsTransfers()[0].goalId).toBeUndefined();
+      expect(store.removeGoal(g)).toBe(false);
+    });
   });
 });

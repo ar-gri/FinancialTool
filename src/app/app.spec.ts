@@ -28,12 +28,12 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('renders the logo, nine nav links and the mascot slot', async () => {
+  it('renders the logo, ten nav links and the mascot slot', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.logo-name')?.textContent).toContain('Kakeibo');
-    expect(el.querySelectorAll('.nav-link').length).toBe(9);
+    expect(el.querySelectorAll('.nav-link').length).toBe(10);
     expect(el.querySelector('[data-testid="mascot-slot"]')).toBeTruthy();
   });
 
