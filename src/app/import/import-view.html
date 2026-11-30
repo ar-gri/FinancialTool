@@ -60,11 +60,25 @@
     }
   </div>
   <p class="hint" data-testid="rules-hint">
-    Categories you choose are remembered per payee and applied on the next import.
-    @if (ruleCount() > 0) {
-      {{ ruleCount() }} payee {{ ruleCount() === 1 ? 'rule' : 'rules' }} saved.
-    }
+    {{ ruleCount() }} {{ ruleCount() === 1 ? 'rule' : 'rules' }} applied to new rows.
+    <a routerLink="/rules">Edit rules</a>
   </p>
+
+  @if (offer(); as o) {
+    <div class="offer" data-testid="rule-offer" role="status">
+      @if (o.ruleId) {
+        <span>Change the rule “{{ o.text }}” to {{ offerCategory() }}?</span>
+      } @else {
+        <span>Always use {{ offerCategory() }} for payee “{{ o.text }}”?</span>
+      }
+      <button type="button" class="pick" data-testid="offer-accept" (click)="acceptOffer()">
+        {{ o.ruleId ? 'Change rule' : 'Create rule' }}
+      </button>
+      <button type="button" class="ghost" data-testid="offer-dismiss" (click)="offer.set(null)">
+        No thanks
+      </button>
+    </div>
+  }
 
   <ul class="rows">
     @for (row of rows(); track $index) {

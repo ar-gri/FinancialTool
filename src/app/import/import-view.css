@@ -142,3 +142,24 @@ select {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-deep);
+}
+
+.ghost {
+  padding: 6px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}

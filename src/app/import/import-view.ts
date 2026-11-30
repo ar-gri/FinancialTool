@@ -1,14 +1,25 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { MoneyPipe } from '../data/money.pipe';
 import { Store } from '../data/store';
 import { ColumnMapping, CsvTable, guessMapping, parseCsvTable, rowsFromCsv } from './csv';
 import { PreviewRow, prepareImport, summaryLine } from './import-prep';
 import { parseMt940 } from './mt940';
+import { applyRules, findRule } from './rules';
 import { ParsedRow, StatementError } from './statement';
+
+/** A rule the user is asked to create or change after picking a category for a row. */
+interface RuleOffer {
+  /** Id of the rule to change; `null` offers a new rule. */
+  ruleId: string | null;
+  /** What the rule looks for: the row's payee, or the text of the rule to change. */
+  text: string;
+  categoryId: string;
+}
 
 @Component({
   selector: 'app-import-view',
-  imports: [MoneyPipe],
+  imports: [MoneyPipe, RouterLink],
   styleUrl: './import-view.css',
   templateUrl: './import-view.html',
 })
@@ -100,10 +111,56 @@ export class ImportView {
     this.applyMapping();
   }
 
+  protected readonly offer = signal<RuleOffer | null>(null);
+  protected readonly offerCategory = computed(() => {
+    const id = this.offer()?.categoryId;
+    return this.categories().find((c) => c.id === id)?.name ?? '';
+  });
+
   protected setCategory(index: number, categoryId: string): void {
+    const row = this.rows()[index];
     this.rows.update((rows) =>
-      rows.map((row, i) => (i === index ? { ...row, categoryId: categoryId || null } : row)),
+      rows.map((r, i) => (i === index ? { ...r, categoryId: categoryId || null } : r)),
     );
+    this.offer.set(categoryId && row ? this.offerFor(row, categoryId) : null);
+  }
+
+  /** Creates the offered rule, or changes the category of the rule that matched the row. */
+  protected acceptOffer(): void {
+    const offer = this.offer();
+    if (!offer) return;
+    const existing = this.store.categoryRules().find((r) => r.id === offer.ruleId);
+    if (existing) {
+      this.store.updateRule(existing.id, { ...existing, categoryId: offer.categoryId });
+    } else {
+      this.store.addRule({ field: 'payee', text: offer.text, categoryId: offer.categoryId });
+    }
+    // Rows still without a category may match the new rule.
+    const known = new Set(this.categories().map((c) => c.id));
+    this.rows.update((rows) =>
+      rows.map((r) =>
+        r.categoryId === null
+          ? { ...r, categoryId: applyRules(this.store.categoryRules(), r, known) }
+          : r,
+      ),
+    );
+    this.offer.set(null);
+  }
+
+  /**
+   * Offers to change the rule that matches the row when it sets another category, otherwise to
+   * create a payee rule. No offer without a payee, or when a rule already gives that category.
+   */
+  private offerFor(row: PreviewRow, categoryId: string): RuleOffer | null {
+    const known = new Set(this.categories().map((c) => c.id));
+    const matching = findRule(this.store.categoryRules(), row, known);
+    if (matching) {
+      return matching.categoryId === categoryId
+        ? null
+        : { ruleId: matching.id, text: matching.text, categoryId };
+    }
+    const text = row.payee.trim();
+    return text ? { ruleId: null, text, categoryId } : null;
   }
 
   protected importAll(): void {
@@ -143,6 +200,7 @@ export class ImportView {
       this.store.categoryRules(),
       this.store.categories(),
     );
+    this.offer.set(null);
     this.rows.set(prepared.rows);
     this.duplicates.set(prepared.duplicates);
     this.credits.set(prepared.credits);
@@ -150,6 +208,7 @@ export class ImportView {
   }
 
   private reset(): void {
+    this.offer.set(null);
     this.fileName.set(null);
     this.error.set(null);
     this.done.set(null);

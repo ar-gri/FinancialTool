@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { StoreData } from '../data/model';
 import { SEED_ENABLED } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
@@ -21,6 +22,7 @@ async function render(stored?: StoreData) {
   };
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       { provide: STORAGE, useValue: bridge },
       { provide: SEED_ENABLED, useValue: false },
     ],
@@ -116,5 +118,71 @@ describe('ImportView', () => {
     await upload('empty.sta', '');
     expect(text('error')).toContain('No transactions');
     expect(q('import')).toBeNull();
+  });
+
+  describe('rule offer', () => {
+    it('offers a payee rule after a category change and creates it on accept', async () => {
+      const { store, q, text, rows, upload, choose, fixture } = await render();
+      await upload('october.sta', MT940_SAMPLE);
+      await choose(rows()[0].querySelector('select')!, 'food');
+      expect(text('rule-offer')).toContain(
+        'Always use Food for payee “REWE Markt GmbH Filiale 12”',
+      );
+      q<HTMLButtonElement>('offer-accept')!.click();
+      await fixture.whenStable();
+      expect(store.categoryRules().map((r) => [r.field, r.text, r.categoryId])).toEqual([
+        ['payee', 'REWE Markt GmbH Filiale 12', 'food'],
+      ]);
+      expect(q('rule-offer')).toBeNull();
+    });
+
+    it('creates nothing when the offer is dismissed or the category is cleared', async () => {
+      const { store, q, rows, upload, choose, fixture } = await render();
+      await upload('october.sta', MT940_SAMPLE);
+      const select = rows()[0].querySelector('select')!;
+      await choose(select, 'food');
+      q<HTMLButtonElement>('offer-dismiss')!.click();
+      await fixture.whenStable();
+      expect(q('rule-offer')).toBeNull();
+      await choose(select, 'home');
+      await choose(select, '');
+      expect(q('rule-offer')).toBeNull();
+      expect(store.categoryRules()).toEqual([]);
+    });
+
+    it('offers to change the matching rule and keeps its position', async () => {
+      const { store, q, text, rows, upload, choose, fixture } = await render();
+      store.addRule({ field: 'payee', text: 'rewe', categoryId: 'food' });
+      store.addRule({ field: 'payee', text: 'shell', categoryId: 'food' });
+      await upload('october.sta', MT940_SAMPLE);
+      await choose(rows()[0].querySelector('select')!, 'home');
+      expect(text('rule-offer')).toContain('Change the rule “rewe” to Home?');
+      q<HTMLButtonElement>('offer-accept')!.click();
+      await fixture.whenStable();
+      expect(store.categoryRules().map((r) => [r.text, r.categoryId])).toEqual([
+        ['rewe', 'home'],
+        ['shell', 'food'],
+      ]);
+    });
+
+    it('makes no offer when the rule already gives the chosen category', async () => {
+      const { store, q, rows, upload, choose } = await render();
+      store.addRule({ field: 'payee', text: 'rewe', categoryId: 'food' });
+      await upload('october.sta', MT940_SAMPLE);
+      await choose(rows()[0].querySelector('select')!, 'food');
+      expect(q('rule-offer')).toBeNull();
+    });
+
+    it('applies an accepted rule to the other rows without a category', async () => {
+      const { q, rows, upload, choose, fixture } = await render();
+      await upload(
+        'bank.csv',
+        'Datum;Empfänger;Betrag\n02.11.2026;REWE;-1,00\n03.11.2026;REWE;-2,00\n',
+      );
+      await choose(rows()[0].querySelector('select')!, 'food');
+      q<HTMLButtonElement>('offer-accept')!.click();
+      await fixture.whenStable();
+      expect(rows().map((r) => r.querySelector('select')!.value)).toEqual(['food', 'food']);
+    });
   });
 });
