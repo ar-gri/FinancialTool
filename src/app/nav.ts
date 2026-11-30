@@ -10,6 +10,13 @@ export interface NavEntry {
 export const NAV_ENTRIES: readonly NavEntry[] = [
   { path: 'overview', label: 'Overview', icon: '◐', title: 'Overview', usesMonth: true },
   { path: 'categories', label: 'Categories', icon: '色', title: 'Categories', usesMonth: true },
+  {
+    path: 'transactions',
+    label: 'Transactions',
+    icon: '帳',
+    title: 'Transactions',
+    usesMonth: false,
+  },
   { path: 'recurring', label: 'Recurring', icon: '↻', title: 'Recurring', usesMonth: false },
   { path: 'import', label: 'Import', icon: '取', title: 'Import', usesMonth: false },
   { path: 'budgets', label: 'Budgets', icon: '枠', title: 'Budgets', usesMonth: true },
