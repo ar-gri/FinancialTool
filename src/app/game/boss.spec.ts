@@ -1,12 +1,6 @@
 import { emptyData } from '../data/store';
 import { StoreData } from '../data/model';
-import {
-  bossMaxHp,
-  damageEvents,
-  daysLeftInMonth,
-  remainingHp,
-  rewardForMonth,
-} from './boss';
+import { bossMaxHp, damageEvents, daysLeftInMonth, remainingHp, rewardForMonth } from './boss';
 
 function dataWith(budgetCents: number, spend: [string, number][] = []): StoreData {
   const d = emptyData();
@@ -54,7 +48,10 @@ describe('boss', () => {
     });
 
     it('deals no damage on days over the allowance or today', () => {
-      const data = dataWith(30000, [['2026-11-01', 5000], ['2026-11-02', 100000]]);
+      const data = dataWith(30000, [
+        ['2026-11-01', 5000],
+        ['2026-11-02', 100000],
+      ]);
       expect(damageEvents(data, '2026-11', '2026-11-02')).toEqual([]);
     });
 
