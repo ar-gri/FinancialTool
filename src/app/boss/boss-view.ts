@@ -1,4 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { parseEuros } from '../budgets/parse-euros';
 import { Store } from '../data/store';
 import { damageEvents, daysLeftInMonth } from '../game/boss';
 import { Game } from '../game/game';
@@ -21,6 +22,21 @@ export class BossView {
     return boss && boss.maxHp > 0 ? Math.round((boss.hp / boss.maxHp) * 100) : 0;
   });
   protected readonly daysLeft = computed(() => daysLeftInMonth(this.clock.today()));
+  /** Earlier bosses, newest first. */
+  protected readonly past = computed(() => [...(this.store.game().pastBosses ?? [])].reverse());
+  protected readonly invalid = signal(false);
+
+  /** Moves the typed euro amount to savings; invalid input changes nothing and marks the field. */
+  protected strike(text: string, field: HTMLInputElement): void {
+    const cents = parseEuros(text);
+    if (cents === null || !this.store.addSavingsTransfer(cents, this.clock.today())) {
+      this.invalid.set(true);
+      return;
+    }
+    this.invalid.set(false);
+    field.value = '';
+  }
+
   /** Newest first. */
   protected readonly log = computed(() => {
     const boss = this.boss();

@@ -75,4 +75,66 @@ describe('BossView', () => {
     const zero = await render(budgeted(), '2026-11-30T12:00:00');
     expect(zero.q('days-left')!.textContent).toContain('0 days left');
   });
+
+  describe('strike', () => {
+    const type = (root: HTMLElement, text: string) => {
+      const input = root.querySelector<HTMLInputElement>('[data-testid="strike-amount"]')!;
+      input.value = text;
+      root.querySelector<HTMLButtonElement>('[data-testid="strike"]')!.click();
+      return input;
+    };
+
+    it('moves the amount to savings and lowers HP', async () => {
+      const { root, q, store, fixture } = await render(budgeted());
+      // 4 finished days at 80 € leave 280 HP.
+      expect(q('hp-text')!.textContent).toBe('280 / 600 HP');
+      const input = type(root, '100,50');
+      await fixture.whenStable();
+      expect(store.savingsTransfers()).toEqual([
+        expect.objectContaining({ amountCents: 10050, date: '2026-11-05' }),
+      ]);
+      expect(q('hp-text')!.textContent).toBe('180 / 600 HP');
+      expect(q('damage-log')!.textContent).toContain('−100 HP');
+      expect(input.value).toBe('');
+    });
+
+    it.each(['', '0', '-5', 'abc'])('rejects "%s" and keeps HP', async (text) => {
+      const { root, q, store, fixture } = await render(budgeted());
+      type(root, text);
+      await fixture.whenStable();
+      expect(store.savingsTransfers()).toEqual([]);
+      expect(q('strike-error')).not.toBeNull();
+      expect(q('hp-text')!.textContent).toBe('280 / 600 HP');
+    });
+
+    it('defeats the boss when the strike exceeds the remaining HP, and then disables striking', async () => {
+      const { root, q, store, fixture } = await render(budgeted());
+      type(root, '5000');
+      await fixture.whenStable();
+      expect(q('hp-text')!.textContent).toBe('0 / 600 HP');
+      expect(q('stamp')).not.toBeNull();
+      expect(store.game().ownedItems).toEqual(['bell']);
+      expect(q('strike')!.hasAttribute('disabled')).toBe(true);
+    });
+  });
+
+  describe('past bosses', () => {
+    it('lists earlier bosses newest first with their rewards', async () => {
+      const data = budgeted();
+      data.game.pastBosses = [
+        { month: '2026-09', name: 'Waste Oni', maxHp: 600, defeated: true, rewardItem: 'lantern' },
+        { month: '2026-10', name: 'Waste Oni', maxHp: 600, defeated: false, rewardItem: 'mask' },
+      ];
+      const { root, q } = await render(data);
+      const cards = root.querySelectorAll('[data-testid="past-bosses"] .past-boss');
+      expect(cards[0].textContent).toContain('2026-10');
+      expect(cards[0].textContent).toContain('Escaped');
+      expect(q('past-2026-09')!.textContent).toContain('撃破 · lantern');
+    });
+
+    it('says so when there are none', async () => {
+      const { q } = await render(budgeted());
+      expect(q('past-bosses')!.textContent).toContain('No earlier bosses yet.');
+    });
+  });
 });

@@ -32,6 +32,37 @@
     </div>
   </section>
 
+  <h2 class="label">ATTACK</h2>
+  <section class="card attack" data-testid="attack-card">
+    <p class="muted">Move money to savings to hurt the boss: 1 € is 1 HP.</p>
+    <div class="row">
+      <input
+        #amount
+        class="amount"
+        data-testid="strike-amount"
+        type="text"
+        inputmode="decimal"
+        placeholder="Amount in €"
+        aria-label="Amount to move to savings in euros"
+        [attr.aria-invalid]="invalid()"
+        [disabled]="defeated()"
+        (keydown.enter)="strike(amount.value, amount)"
+      />
+      <button
+        type="button"
+        class="strike"
+        data-testid="strike"
+        [disabled]="defeated()"
+        (click)="strike(amount.value, amount)"
+      >
+        Strike
+      </button>
+    </div>
+    @if (invalid()) {
+      <p class="error" data-testid="strike-error">Enter an amount above 0, e.g. 25 or 12,50.</p>
+    }
+  </section>
+
   <h2 class="label">DAMAGE LOG</h2>
   <section class="card" data-testid="damage-log">
     @for (entry of log(); track $index) {
@@ -49,3 +80,20 @@
     <p class="muted">Set category limits in Budgets to summon this month's boss.</p>
   </section>
 }
+
+<h2 class="label">PAST BOSSES</h2>
+<div class="past" data-testid="past-bosses">
+  @for (p of past(); track p.month) {
+    <article
+      class="card past-boss"
+      [class.lost]="!p.defeated"
+      [attr.data-testid]="'past-' + p.month"
+    >
+      <strong>{{ p.month }}</strong>
+      <span class="muted">{{ p.name }}</span>
+      <span>{{ p.defeated ? '撃破 · ' + p.rewardItem : 'Escaped' }}</span>
+    </article>
+  } @empty {
+    <p class="muted">No earlier bosses yet.</p>
+  }
+</div>
