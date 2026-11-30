@@ -56,12 +56,15 @@ export function normalizePayee(payee: string): string {
 export function withMigratedRules(data: StoreData): StoreData {
   if (!data.importRules) return data;
   const { importRules, ...rest } = data;
-  const migrated: CategoryRule[] = Object.entries(importRules).map(([text, categoryId]) => ({
-    id: crypto.randomUUID(),
-    field: 'payee',
-    text,
-    categoryId,
-  }));
+  // Legacy rules matched the whole payee; as contains-rules the longer, more specific text goes first.
+  const migrated: CategoryRule[] = Object.entries(importRules)
+    .sort(([a], [b]) => b.length - a.length)
+    .map(([text, categoryId]) => ({
+      id: crypto.randomUUID(),
+      field: 'payee',
+      text,
+      categoryId,
+    }));
   return { ...rest, categoryRules: [...(data.categoryRules ?? []), ...migrated] };
 }
 

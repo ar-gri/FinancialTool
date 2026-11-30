@@ -478,11 +478,12 @@ describe('Store category rules', () => {
     const { store } = setup({
       ...emptyData(),
       categories: [{ id: 'a', name: 'A', icon: 'a', color: '#fff', monthlyLimitCents: null }],
-      importRules: { 'rewe markt': 'a' },
+      importRules: { rewe: 'a', 'rewe markt': 'a' },
     });
     await store.init();
     expect(store.categoryRules().map((r) => [r.field, r.text, r.categoryId])).toEqual([
       ['payee', 'rewe markt', 'a'],
+      ['payee', 'rewe', 'a'],
     ]);
     expect(store.data().importRules).toBeUndefined();
   });
