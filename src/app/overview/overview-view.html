@@ -1,14 +1,16 @@
 <section class="summary" data-testid="summary">
   <div class="stat">
-    <span class="label">SPENT</span>
+    <span class="label">{{ 'overview.spent' | t }}</span>
     <b class="value" data-testid="spent">{{ spentCents() | money }}</b>
   </div>
   <div class="stat">
-    <span class="label">BUDGET</span>
+    <span class="label">{{ 'overview.budget' | t }}</span>
     <b class="value" data-testid="budget">{{ budgetCents() | money }}</b>
   </div>
   <div class="stat">
-    <span class="label">{{ remainingCents() < 0 ? 'OVER BUDGET' : 'REMAINING' }}</span>
+    <span class="label">{{
+      (remainingCents() < 0 ? 'overview.overBudget' : 'overview.remaining') | t
+    }}</span>
     <b class="value" [class.negative]="remainingCents() < 0" data-testid="remaining">{{
       (remainingCents() < 0 ? -remainingCents() : remainingCents()) | money
     }}</b>
@@ -24,14 +26,14 @@
 </section>
 
 @if (!hasTransactions()) {
-  <p class="empty" data-testid="empty">No transactions yet this month.</p>
+  <p class="empty" data-testid="empty">{{ 'overview.empty' | t }}</p>
 } @else {
   <section class="breakdown">
     <svg
       class="donut"
       viewBox="0 0 42 42"
       role="img"
-      aria-label="Spend by category"
+      [attr.aria-label]="'overview.donutLabel' | t"
       data-testid="donut"
     >
       <circle class="donut-track" cx="21" cy="21" r="15.9155" />
@@ -56,7 +58,9 @@
           <b class="row-name">{{ row.category.name }}</b>
           <span class="row-spent">{{ row.spentCents | money }}</span>
           <span class="row-percent" [class.over]="row.over" data-testid="row-percent">{{
-            row.percent === null ? 'no limit' : row.percent + '% of limit'
+            row.percent === null
+              ? ('overview.noLimit' | t)
+              : ('overview.percentOfLimit' | t: { percent: row.percent })
           }}</span>
         </li>
       }
@@ -64,7 +68,7 @@
   </section>
 
   <section class="recent">
-    <h2 class="recent-title">Recent transactions</h2>
+    <h2 class="recent-title">{{ 'overview.recent' | t }}</h2>
     <ul class="rows">
       @for (t of recent(); track t.id) {
         <li class="tx" data-testid="transaction">
@@ -72,7 +76,7 @@
           <span class="tx-text">
             <b data-testid="tx-name">{{ t.name }}</b>
             <span class="tx-meta" data-testid="tx-meta"
-              >{{ t.category.name }} · {{ t.date | date: 'd MMM' }}</span
+              >{{ t.category.name }} · {{ shortDate(t.date) }}</span
             >
           </span>
           <b class="tx-amount" data-testid="tx-amount">{{ t.amountCents | money }}</b>

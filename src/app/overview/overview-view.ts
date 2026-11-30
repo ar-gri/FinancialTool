@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { monthKeyOf } from '../data/month';
 import { MoneyPipe } from '../data/money.pipe';
@@ -11,15 +10,18 @@ import {
   recentTransactions,
 } from '../data/selectors';
 import { Store } from '../data/store';
+import { I18n } from '../i18n/i18n';
+import { TPipe } from '../i18n/t.pipe';
 
 @Component({
   selector: 'app-overview-view',
-  imports: [DatePipe, MoneyPipe],
+  imports: [MoneyPipe, TPipe],
   styleUrl: './overview-view.css',
   templateUrl: './overview-view.html',
 })
 export class OverviewView {
   private readonly store = inject(Store);
+  private readonly i18n = inject(I18n);
 
   /** The month shown: the current calendar month. */
   protected readonly month = monthKeyOf(new Date());
@@ -93,9 +95,14 @@ export class OverviewView {
     return {
       name: worst.category.name,
       over,
-      text: over
-        ? `${worst.category.name} is over its limit (${percent}%)`
-        : `${worst.category.name} is at ${percent}% of its limit`,
+      text: this.i18n.t(over ? 'overview.warningOver' : 'overview.warningAt', {
+        name: worst.category.name,
+        percent,
+      }),
     };
   });
+
+  protected shortDate(isoDate: string): string {
+    return this.i18n.formatShortDate(isoDate);
+  }
 }

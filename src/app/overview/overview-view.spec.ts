@@ -3,6 +3,7 @@ import { Category, StoreData } from '../data/model';
 import { SEED_ENABLED, seedData } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { Store } from '../data/store';
+import { I18n } from '../i18n/i18n';
 import { OverviewView } from './overview-view';
 
 async function render(stored: StoreData) {
@@ -216,6 +217,31 @@ describe('OverviewView', () => {
     );
     expect(text('warning')).toBe(`${seedData().categories[0].name} is over its limit (100%)`);
     expect(root.querySelector('[data-testid=row-percent]')?.classList).toContain('over');
+  });
+});
+
+describe('OverviewView in German', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-26T12:00:00'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    TestBed.inject(I18n).setLanguage('en');
+  });
+
+  it('shows a German heading and a German short date', async () => {
+    const { root, fixture } = await render(
+      withData((d) => {
+        d.transactions = [{ ...d.transactions[0], date: '2026-11-02' }];
+        d.categories.forEach((c) => (c.monthlyLimitCents = null));
+      }),
+    );
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(root.querySelector('.recent-title')?.textContent).toBe('Letzte Buchungen');
+    expect(root.querySelector('[data-testid=tx-meta]')?.textContent).toContain('2. Nov.');
+    expect(root.querySelector('.label')?.textContent).toBe('AUSGEGEBEN');
   });
 });
 
