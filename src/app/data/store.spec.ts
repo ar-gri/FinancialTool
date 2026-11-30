@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { StoreData } from './model';
-import { defaultCategories, SEED_ENABLED, seedData } from './seed';
+import { defaultCategories, SEED_ENABLED } from './seed';
+import { seedData } from './test-data';
 import { createLocalStorageBridge, STORAGE, StorageBridge } from './storage';
 import { emptyData, normalizePayee, Store } from './store';
 

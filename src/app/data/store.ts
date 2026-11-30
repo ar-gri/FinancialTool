@@ -20,7 +20,8 @@ import {
   nextOccurrence,
   parseIsoDate,
 } from './recurrence';
-import { defaultCategories, SEED_ENABLED, seedData } from './seed';
+import { defaultCategories, SEED_ENABLED } from './seed';
+import { seedData } from './test-data';
 import { STORAGE } from './storage';
 
 export type CategoryFields = Pick<Category, 'name' | 'icon' | 'color'>;

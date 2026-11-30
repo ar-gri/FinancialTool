@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Category, StoreData } from '../data/model';
-import { SEED_ENABLED, seedData } from '../data/seed';
+import { SEED_ENABLED } from '../data/seed';
+import { seedData } from '../data/test-data';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { Store } from '../data/store';
 import { OverviewView } from './overview-view';

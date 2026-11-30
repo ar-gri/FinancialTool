@@ -1,5 +1,5 @@
 import { monthTotal, categorySpend, recentTransactions } from './selectors';
-import { seedData } from './seed';
+import { seedData } from './test-data';
 
 describe('seedData', () => {
   const data = seedData();
