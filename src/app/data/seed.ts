@@ -1,14 +1,4 @@
-import { InjectionToken, isDevMode } from '@angular/core';
 import { Category } from './model';
-
-/**
- * Whether an empty store is filled with the mockup's sample data. On in `ng serve`
- * and when Electron starts with `KAKEIBO_SEED=1`; off in a normal production run.
- */
-export const SEED_ENABLED = new InjectionToken<boolean>('SEED_ENABLED', {
-  providedIn: 'root',
-  factory: () => isDevMode() || (window.kakeibo?.seed ?? false),
-});
 
 const COLORS = {
   apricot: '#f6b26b',

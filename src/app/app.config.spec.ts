@@ -2,7 +2,6 @@ import { ApplicationInitStatus } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { appConfig } from './app.config';
 import { StoreData } from './data/model';
-import { SEED_ENABLED } from './data/seed';
 import { seedData } from './data/test-data';
 import { STORAGE, StorageBridge } from './data/storage';
 import { Store } from './data/store';
@@ -16,7 +15,6 @@ describe('app start', () => {
 
   async function start(disk: { data: StoreData }) {
     const bridge: StorageBridge = {
-      seed: false,
       load: () => Promise.resolve(disk.data),
       save: (data) => {
         disk.data = data;
@@ -25,11 +23,7 @@ describe('app start', () => {
     };
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [
-        ...appConfig.providers,
-        { provide: STORAGE, useValue: bridge },
-        { provide: SEED_ENABLED, useValue: false },
-      ],
+      providers: [...appConfig.providers, { provide: STORAGE, useValue: bridge }],
     });
     await TestBed.inject(ApplicationInitStatus).donePromise;
     const store = TestBed.inject(Store);

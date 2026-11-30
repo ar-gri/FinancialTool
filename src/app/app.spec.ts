@@ -253,7 +253,9 @@ describe('App', () => {
       await TestBed.inject(Router).navigateByUrl('/annual');
       await fixture.whenStable();
       expect(q(fixture, 'streak-chip').textContent).toContain('12 days');
-      expect(q(fixture, 'level-chip').textContent).toContain('Lv 9 · 1240 XP');
+      // A streak quest or badge may add XP on top of the 1240 set above, so compare with the state.
+      const { level, xp } = store.data().game;
+      expect(q(fixture, 'level-chip').textContent).toContain(`Lv ${level} · ${xp} XP`);
     });
 
     it('uses the singular for a one-day streak', async () => {

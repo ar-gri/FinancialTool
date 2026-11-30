@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { SEED_ENABLED } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { Store } from '../data/store';
 import { GameEvents } from '../mascot/game-events';
@@ -8,16 +7,12 @@ import { ExpenseDialog } from './expense-dialog';
 
 async function render(saveReceipt?: StorageBridge['saveReceipt']) {
   const bridge: StorageBridge = {
-    seed: false,
     load: () => Promise.resolve(null),
     save: () => Promise.resolve(),
     saveReceipt,
   };
   TestBed.configureTestingModule({
-    providers: [
-      { provide: STORAGE, useValue: bridge },
-      { provide: SEED_ENABLED, useValue: false },
-    ],
+    providers: [{ provide: STORAGE, useValue: bridge }],
   });
   const store = TestBed.inject(Store);
   await store.init();

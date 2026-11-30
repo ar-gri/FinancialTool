@@ -11,8 +11,6 @@ export interface StorageBridge {
    * Optional so that test doubles need not implement it.
    */
   saveReceipt?(bytes: Uint8Array, mimeType: string): Promise<string>;
-  /** True when the app was started with `KAKEIBO_SEED=1`. */
-  seed: boolean;
 }
 
 declare global {
@@ -29,7 +27,6 @@ export const RECEIPT_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gi
 /** Used in a plain browser (`ng serve`), where there is no Electron main process. */
 export function createLocalStorageBridge(storage: Storage): StorageBridge {
   return {
-    seed: false,
     async load() {
       const text = storage.getItem(LOCAL_STORAGE_KEY);
       if (!text) return null;
