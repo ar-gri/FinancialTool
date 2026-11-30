@@ -74,6 +74,25 @@ export interface GameState {
   /** Equipped item id per slot; `null` when the slot is empty. */
   equipped: Record<EquipSlot, string | null>;
   boss: BossProgress | null;
+  /** Earlier monthly bosses, oldest first; missing in files saved before the boss battle. */
+  pastBosses?: PastBoss[];
+}
+
+/** A finished month's boss with its outcome. */
+export interface PastBoss {
+  month: MonthKey;
+  name: string;
+  maxHp: number;
+  defeated: boolean;
+  /** Item id the boss dropped; only awarded when `defeated`. */
+  rewardItem: string;
+}
+
+/** Money the user moved to savings. */
+export interface SavingsTransfer {
+  id: string;
+  amountCents: Cents;
+  date: IsoDate;
 }
 
 export interface BossProgress {
@@ -83,6 +102,10 @@ export interface BossProgress {
   hp: number;
   /** Item id awarded when the boss is defeated. */
   rewardItem: string;
+  /** First day that counts for damage; a boss that appears mid-month ignores earlier days. Missing: the 1st. */
+  startedOn?: IsoDate;
+  /** Set once the boss reached 0 HP; stays set for the rest of the month. */
+  defeated?: boolean;
 }
 
 export type ThemePreference = 'system' | 'light' | 'dark';
@@ -109,4 +132,6 @@ export interface StoreData {
    * before the import, which means no rules.
    */
   importRules?: Record<string, string>;
+  /** Savings transfers; missing in files saved before the boss battle, which means none. */
+  savingsTransfers?: SavingsTransfer[];
 }
