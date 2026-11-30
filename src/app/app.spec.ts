@@ -255,6 +255,8 @@ describe('App', () => {
       expect(q(fixture, 'streak-chip').textContent).toContain('12 days');
       // A streak quest or badge may add XP on top of the 1240 set above, so compare with the state.
       const { level, xp } = store.data().game;
+      expect(xp).toBeGreaterThanOrEqual(1240);
+      expect(level).toBeGreaterThanOrEqual(9);
       expect(q(fixture, 'level-chip').textContent).toContain(`Lv ${level} · ${xp} XP`);
     });
 

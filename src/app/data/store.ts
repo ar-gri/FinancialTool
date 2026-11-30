@@ -21,7 +21,6 @@ import {
   parseIsoDate,
 } from './recurrence';
 import { defaultCategories } from './seed';
-import { seedData } from './test-data';
 import { STORAGE } from './storage';
 
 export type CategoryFields = Pick<Category, 'name' | 'icon' | 'color'>;
