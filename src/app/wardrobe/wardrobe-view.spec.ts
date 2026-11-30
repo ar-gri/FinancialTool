@@ -6,6 +6,7 @@ import { StoreData } from '../data/model';
 import { SEED_ENABLED } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
+import { I18n } from '../i18n/i18n';
 import { WardrobeView } from './wardrobe-view';
 
 async function render(
@@ -126,5 +127,24 @@ describe('wardrobe in the sidebar', () => {
     el.querySelector<HTMLButtonElement>('[data-testid="item-crown"]')!.click();
     await fixture.whenStable();
     expect(sidebar().querySelector('.crown-edge')).toBeTruthy();
+  });
+});
+
+describe('WardrobeView in German', () => {
+  afterEach(() => TestBed.inject(I18n).setLanguage('en'));
+
+  it('shows German tags, item names, unlock hints and wearing summary', async () => {
+    const { fixture, item, tag, summary } = await render(['hachimaki', 'glasses'], {
+      head: 'hachimaki',
+      face: 'glasses',
+      neck: null,
+    });
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(tag('hachimaki')).toBe('Getragen');
+    expect(tag('crown')).toBe('Gesperrt');
+    expect(item('crown').textContent).toContain('Goldkrone');
+    expect(item('crown').textContent).toContain('Besiege einen Monatsboss');
+    expect(summary()).toBe('Trägt Hachimaki, Runde Brille');
   });
 });

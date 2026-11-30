@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { TPipe } from '../i18n/t.pipe';
 import { Store } from '../data/store';
 import { badgeStatuses } from '../game/badges';
 import { Game } from '../game/game';
@@ -8,6 +9,7 @@ import { levelProgress } from '../game/xp';
 
 @Component({
   selector: 'app-quests-view',
+  imports: [TPipe],
   styleUrl: './quests-view.css',
   templateUrl: './quests-view.html',
 })

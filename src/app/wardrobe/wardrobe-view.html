@@ -8,7 +8,7 @@
   <p class="summary" data-testid="wearing-summary" aria-live="polite">{{ summary() }}</p>
 </section>
 
-<h2 class="label">ITEMS</h2>
+<h2 class="label">{{ 'wardrobe.items' | t }}</h2>
 <div class="grid">
   @for (item of items(); track item.id) {
     <button
@@ -22,10 +22,12 @@
       (click)="store.toggleItem(item.id)"
     >
       <span class="row">
-        <strong>{{ item.name }}</strong>
-        <span class="tag" data-testid="item-tag">{{ item.tag }}</span>
+        <strong>{{ 'item.' + item.id + '.name' | t }}</strong>
+        <span class="tag" data-testid="item-tag">{{ item.tag | t }}</span>
       </span>
-      <span class="muted">{{ item.owned ? 'Unlocked' : item.hint }}</span>
+      <span class="muted">{{
+        item.owned ? ('wardrobe.unlocked' | t) : ('item.' + item.id + '.hint' | t)
+      }}</span>
     </button>
   }
 </div>

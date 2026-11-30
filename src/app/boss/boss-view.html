@@ -8,10 +8,10 @@
     </div>
     <div class="info">
       <div class="row">
-        <strong class="name" data-testid="boss-name">{{ boss.name }}</strong>
-        <span class="muted" data-testid="days-left"
-          >{{ daysLeft() }} {{ daysLeft() === 1 ? 'day' : 'days' }} left</span
-        >
+        <strong class="name" data-testid="boss-name">{{ bossName(boss.name) }}</strong>
+        <span class="muted" data-testid="days-left">{{
+          (daysLeft() === 1 ? 'boss.dayLeft' : 'boss.daysLeft') | t: { count: daysLeft() }
+        }}</span>
       </div>
       <div
         class="bar"
@@ -19,22 +19,22 @@
         aria-valuemin="0"
         [attr.aria-valuemax]="boss.maxHp"
         [attr.aria-valuenow]="boss.hp"
-        aria-label="Boss HP"
+        [attr.aria-label]="'boss.hpAria' | t"
       >
         <div class="fill" [style.width.%]="hpPercent()"></div>
       </div>
       <div class="row">
-        <span data-testid="hp-text">{{ boss.hp }} / {{ boss.maxHp }} HP</span>
-        <span class="muted" data-testid="reward"
-          >Reward: {{ boss.rewardItem }}{{ defeated() ? ' (unlocked)' : '' }}</span
-        >
+        <span data-testid="hp-text">{{ 'boss.hp' | t: { hp: boss.hp, max: boss.maxHp } }}</span>
+        <span class="muted" data-testid="reward">{{
+          (defeated() ? 'boss.rewardUnlocked' : 'boss.reward') | t: { item: boss.rewardItem }
+        }}</span>
       </div>
     </div>
   </section>
 
-  <h2 class="label">ATTACK</h2>
+  <h2 class="label">{{ 'boss.attack' | t }}</h2>
   <section class="card attack" data-testid="attack-card">
-    <p class="muted">Move money to savings to hurt the boss: 1 € is 1 HP.</p>
+    <p class="muted">{{ 'boss.attackHint' | t }}</p>
     <div class="row">
       <input
         #amount
@@ -42,8 +42,8 @@
         data-testid="strike-amount"
         type="text"
         inputmode="decimal"
-        placeholder="Amount in €"
-        aria-label="Amount to move to savings in euros"
+        [attr.placeholder]="'boss.amountPlaceholder' | t"
+        [attr.aria-label]="'boss.amountAria' | t"
         [attr.aria-invalid]="invalid()"
         [disabled]="defeated()"
         (keydown.enter)="strike(amount.value, amount)"
@@ -55,33 +55,33 @@
         [disabled]="defeated()"
         (click)="strike(amount.value, amount)"
       >
-        Strike
+        {{ 'boss.strike' | t }}
       </button>
     </div>
     @if (invalid()) {
-      <p class="error" data-testid="strike-error">Enter at least 1 €, e.g. 25 or 12,50.</p>
+      <p class="error" data-testid="strike-error">{{ 'boss.strikeError' | t }}</p>
     }
   </section>
 
-  <h2 class="label">DAMAGE LOG</h2>
+  <h2 class="label">{{ 'boss.damageLog' | t }}</h2>
   <section class="card" data-testid="damage-log">
     @for (entry of log(); track $index) {
       <div class="log-row">
         <span class="muted">{{ entry.date }}</span>
-        <span>{{ entry.label }}</span>
-        <strong>−{{ entry.hp }} HP</strong>
+        <span>{{ entry.labelKey | t }}</span>
+        <strong>{{ 'boss.damage' | t: { hp: entry.hp } }}</strong>
       </div>
     } @empty {
-      <p class="muted">No damage yet.</p>
+      <p class="muted">{{ 'boss.noDamage' | t }}</p>
     }
   </section>
 } @else {
   <section class="card" data-testid="no-boss">
-    <p class="muted">Set category limits in Budgets to summon this month's boss.</p>
+    <p class="muted">{{ 'boss.none' | t }}</p>
   </section>
 }
 
-<h2 class="label">PAST BOSSES</h2>
+<h2 class="label">{{ 'boss.past' | t }}</h2>
 <div class="past" data-testid="past-bosses">
   @for (p of past(); track p.month) {
     <article
@@ -90,10 +90,10 @@
       [attr.data-testid]="'past-' + p.month"
     >
       <strong>{{ p.month }}</strong>
-      <span class="muted">{{ p.name }}</span>
-      <span>{{ p.defeated ? '撃破 · ' + p.rewardItem : 'Escaped' }}</span>
+      <span class="muted">{{ bossName(p.name) }}</span>
+      <span>{{ p.defeated ? '撃破 · ' + p.rewardItem : ('boss.escaped' | t) }}</span>
     </article>
   } @empty {
-    <p class="muted">No earlier bosses yet.</p>
+    <p class="muted">{{ 'boss.noPast' | t }}</p>
   }
 </div>

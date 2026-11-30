@@ -3,6 +3,7 @@ import { StoreData } from '../data/model';
 import { SEED_ENABLED } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
+import { I18n } from '../i18n/i18n';
 import { NOW } from '../game/game';
 import { BossView } from './boss-view';
 
@@ -144,5 +145,21 @@ describe('BossView', () => {
       const { q } = await render(budgeted());
       expect(q('past-bosses')!.textContent).toContain('No earlier bosses yet.');
     });
+  });
+});
+
+describe('BossView in German', () => {
+  afterEach(() => TestBed.inject(I18n).setLanguage('en'));
+
+  it('shows German headings, days left and strike error', async () => {
+    const { root, q, fixture } = await render(budgeted());
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(root.querySelector('h2.label')?.textContent).toBe('ANGRIFF');
+    expect(q('days-left')!.textContent).toBe('noch 25 Tage');
+    expect(q('hp-text')!.textContent).toMatch(/ \/ 600 LP$/);
+    q('strike')!.click();
+    fixture.detectChanges();
+    expect(q('strike-error')!.textContent).toContain('Gib mindestens 1 €');
   });
 });
