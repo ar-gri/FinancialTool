@@ -117,6 +117,17 @@ export interface Settings {
   theme?: ThemePreference;
 }
 
+/** Which text of a booking a rule looks at. */
+export type RuleField = 'payee' | 'purpose' | 'any';
+
+/** `text` found in the payee and/or purpose (ignoring case) assigns `categoryId`. */
+export interface CategoryRule {
+  id: string;
+  field: RuleField;
+  text: string;
+  categoryId: string;
+}
+
 export const STORE_VERSION = 1;
 
 /** Everything persisted in the JSON file. */
@@ -128,10 +139,12 @@ export interface StoreData {
   game: GameState;
   settings: Settings;
   /**
-   * Import rules: normalized payee (see `normalizePayee`) to category id. Missing in files saved
-   * before the import, which means no rules.
+   * Legacy import rules: normalized payee to category id. Converted into `categoryRules` on load
+   * and removed from then on.
    */
   importRules?: Record<string, string>;
+  /** Auto-categorisation rules in priority order; the first match wins. Missing means none. */
+  categoryRules?: CategoryRule[];
   /** Savings transfers; missing in files saved before the boss battle, which means none. */
   savingsTransfers?: SavingsTransfer[];
 }
