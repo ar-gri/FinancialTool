@@ -212,4 +212,22 @@ describe('comdirect session', () => {
     await expect(session.confirmTan('1')).rejects.toMatchObject({ code: 'TAN_FAILED' });
     expect(secrets.map.has('comdirect.tokens')).toBe(false);
   });
+
+  it('ignores a login start that finishes after the account changed', async () => {
+    await session.saveCredentials(CREDENTIALS);
+    let finish;
+    client.startLogin.mockImplementationOnce(
+      () =>
+        new Promise(
+          (resolve) => (finish = () => resolve({ pending: { id: 'old' }, challenge: {} })),
+        ),
+    );
+    const starting = session.startLogin();
+    await new Promise((r) => setTimeout(r));
+    await session.clear();
+    await session.saveCredentials({ ...CREDENTIALS, username: 'other' });
+    finish();
+    expect((await starting).state).toBe('signed-out');
+    await expect(session.confirmTan('1')).rejects.toMatchObject({ code: 'NO_PENDING_LOGIN' });
+  });
 });

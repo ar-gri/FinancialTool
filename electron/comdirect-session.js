@@ -102,12 +102,14 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
     const credentials = await readJson(CREDENTIALS_KEY);
     if (!credentials)
       throw new ComdirectError('NO_CREDENTIALS', 'Save your comdirect login first.');
+    const startedIn = generation;
     let started;
     try {
       started = await client.startLogin(credentials);
     } catch {
       throw new ComdirectError('LOGIN_FAILED', 'comdirect rejected the login.');
     }
+    if (startedIn !== generation) return status();
     pending = started.pending;
     challenge = started.challenge;
     return status();
@@ -150,8 +152,8 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
       if (!validTokens(next)) throw new Error('invalid tokens');
     } catch {
       if (startedIn === generation) {
-        await secrets.remove(TOKENS_KEY);
         expired = true;
+        await secrets.remove(TOKENS_KEY).catch(() => {});
       }
       throw SESSION_EXPIRED();
     }
