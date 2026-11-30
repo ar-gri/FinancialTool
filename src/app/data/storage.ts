@@ -1,4 +1,5 @@
 import { InjectionToken } from '@angular/core';
+import { ComdirectBridge } from '../comdirect/comdirect-bridge';
 import { STORE_VERSION, StoreData } from './model';
 
 /** What the Electron preload script exposes as `window.kakeibo`. */
@@ -11,6 +12,8 @@ export interface StorageBridge {
    * Optional so that test doubles need not implement it.
    */
   saveReceipt?(bytes: Uint8Array, mimeType: string): Promise<string>;
+  /** Comdirect login held in the OS keychain; absent in a plain browser. */
+  comdirect?: ComdirectBridge;
   /** True when the app was started with `KAKEIBO_SEED=1`. */
   seed: boolean;
 }

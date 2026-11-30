@@ -73,6 +73,58 @@ describe('OverviewView', () => {
     expect(text('remaining')).not.toContain('-');
   });
 
+  it('shows the forecast with its explanation and no warning when the budget holds', async () => {
+    const { root, text } = await render(
+      withData((d) => {
+        setBudget(d, 100000000);
+        d.recurring = [];
+      }),
+    );
+    expect(text('forecast')).toContain('FORECAST LEFT');
+    expect(text('forecast-note')).toMatch(/a day for 4 more days, plus .+ recurring still due/);
+    expect(root.querySelector('[data-testid=forecast-warning]')).toBeNull();
+  });
+
+  it('adds recurring costs not yet booked to the forecast note', async () => {
+    const { text } = await render(
+      withData((d) => {
+        setBudget(d, 100000000);
+        d.recurring = [
+          {
+            id: 'gym',
+            name: 'Gym',
+            amountCents: 4200,
+            categoryId: d.categories[0].id,
+            interval: 'monthly',
+            dayOfMonth: 28,
+            nextDue: '2026-11-28',
+            paused: false,
+          },
+        ];
+      }),
+    );
+    expect(text('forecast-note')).toContain('42 €');
+  });
+
+  it('warns when the forecast is negative', async () => {
+    const { text } = await render(
+      withData((d) => {
+        setBudget(d, 1000);
+      }),
+    );
+    expect(text('forecast')).toContain('FORECAST OVER BUDGET');
+    expect(text('forecast-warning')).toMatch(/over budget\.$/);
+  });
+
+  it('hides the forecast without a budget', async () => {
+    const { root } = await render(
+      withData((d) => {
+        setBudget(d, 0);
+      }),
+    );
+    expect(root.querySelector('[data-testid=forecast]')).toBeNull();
+  });
+
   it('does not divide by zero without a budget', async () => {
     const { root } = await render(
       withData((d) => {

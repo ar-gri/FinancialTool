@@ -28,6 +28,13 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   { path: 'import', label: 'nav.import', icon: '取', title: 'nav.import', usesMonth: false },
   { path: 'budgets', label: 'nav.budgets', icon: '枠', title: 'nav.budgets', usesMonth: true },
   { path: 'quests', label: 'nav.quests', icon: '星', title: 'nav.quests', usesMonth: false },
+  {
+    path: 'comdirect',
+    label: 'nav.comdirect',
+    icon: '銀',
+    title: 'nav.comdirect',
+    usesMonth: false,
+  },
   { path: 'annual', label: 'nav.annual', icon: '年', title: 'nav.annualTitle', usesMonth: false },
   {
     path: 'boss-battle',
@@ -36,5 +43,6 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     title: 'nav.bossBattle',
     usesMonth: false,
   },
+  { path: 'goals', label: 'nav.goals', icon: '貯', title: 'nav.goalsTitle', usesMonth: false },
   { path: 'wardrobe', label: 'nav.wardrobe', icon: '衣', title: 'nav.wardrobe', usesMonth: false },
 ];

@@ -3,6 +3,8 @@ import { AnnualView } from './annual/annual-view';
 import { BossView } from './boss/boss-view';
 import { BudgetsView } from './budgets/budgets-view';
 import { CategoriesView } from './categories/categories-view';
+import { ComdirectView } from './comdirect/comdirect-view';
+import { GoalsView } from './goals/goals-view';
 import { ImportView } from './import/import-view';
 import { NAV_ENTRIES } from './nav';
 import { OverviewView } from './overview/overview-view';
@@ -19,8 +21,10 @@ const IMPLEMENTED = new Set([
   'recurring',
   'import',
   'annual',
+  'comdirect',
   'wardrobe',
   'boss-battle',
+  'goals',
 ]);
 
 export const routes: Routes = [
@@ -31,9 +35,11 @@ export const routes: Routes = [
   { path: 'quests', component: QuestsView },
   { path: 'import', component: ImportView },
   { path: 'recurring', component: RecurringView },
+  { path: 'comdirect', component: ComdirectView },
   { path: 'annual', component: AnnualView },
   { path: 'wardrobe', component: WardrobeView },
   { path: 'boss-battle', component: BossView },
+  { path: 'goals', component: GoalsView },
   ...NAV_ENTRIES.filter((entry) => !IMPLEMENTED.has(entry.path)).map((entry) => ({
     path: entry.path,
     component: PlaceholderView,
