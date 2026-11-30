@@ -1,0 +1,51 @@
+@if (boss(); as boss) {
+  <section class="card boss" [class.defeated]="defeated()" data-testid="boss-card">
+    <div class="oni" aria-hidden="true">
+      <span class="face">鬼</span>
+      @if (defeated()) {
+        <span class="stamp" data-testid="stamp">撃破</span>
+      }
+    </div>
+    <div class="info">
+      <div class="row">
+        <strong class="name" data-testid="boss-name">{{ boss.name }}</strong>
+        <span class="muted" data-testid="days-left"
+          >{{ daysLeft() }} {{ daysLeft() === 1 ? 'day' : 'days' }} left</span
+        >
+      </div>
+      <div
+        class="bar"
+        role="progressbar"
+        aria-valuemin="0"
+        [attr.aria-valuemax]="boss.maxHp"
+        [attr.aria-valuenow]="boss.hp"
+        aria-label="Boss HP"
+      >
+        <div class="fill" [style.width.%]="hpPercent()"></div>
+      </div>
+      <div class="row">
+        <span data-testid="hp-text">{{ boss.hp }} / {{ boss.maxHp }} HP</span>
+        <span class="muted" data-testid="reward"
+          >Reward: {{ boss.rewardItem }}{{ defeated() ? ' (unlocked)' : '' }}</span
+        >
+      </div>
+    </div>
+  </section>
+
+  <h2 class="label">DAMAGE LOG</h2>
+  <section class="card" data-testid="damage-log">
+    @for (entry of log(); track $index) {
+      <div class="log-row">
+        <span class="muted">{{ entry.date }}</span>
+        <span>{{ entry.label }}</span>
+        <strong>−{{ entry.hp }} HP</strong>
+      </div>
+    } @empty {
+      <p class="muted">No damage yet.</p>
+    }
+  </section>
+} @else {
+  <section class="card" data-testid="no-boss">
+    <p class="muted">Set category limits in Budgets to summon this month's boss.</p>
+  </section>
+}
