@@ -1,4 +1,5 @@
 import { Category, Cents, IsoDate, Transaction } from '../data/model';
+import { en, TextKey } from '../i18n/en';
 import { normalizePayee } from '../data/store';
 import { ParsedRow } from './statement';
 
@@ -69,12 +70,28 @@ export function prepareImport(
   return result;
 }
 
+export type Translate = (key: TextKey, params?: Record<string, string | number>) => string;
+
+const english: Translate = (key, params) =>
+  en[key].replace(/\{(\w+)\}/g, (match, name: string) => String(params?.[name] ?? match));
+
 /** `38 new · 4 duplicates skipped`; credits are mentioned only when there are some. */
-export function summaryLine(newCount: number, duplicates: number, credits: number): string {
+export function summaryLine(
+  newCount: number,
+  duplicates: number,
+  credits: number,
+  t: Translate = english,
+): string {
   const parts = [
-    `${newCount} new`,
-    `${duplicates} ${duplicates === 1 ? 'duplicate' : 'duplicates'} skipped`,
+    t('import.summaryNew', { count: newCount }),
+    t(duplicates === 1 ? 'import.summaryDuplicate' : 'import.summaryDuplicates', {
+      count: duplicates,
+    }),
   ];
-  if (credits > 0) parts.push(`${credits} ${credits === 1 ? 'credit' : 'credits'} skipped`);
+  if (credits > 0) {
+    parts.push(
+      t(credits === 1 ? 'import.summaryCredit' : 'import.summaryCredits', { count: credits }),
+    );
+  }
   return parts.join(' · ');
 }

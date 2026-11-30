@@ -66,7 +66,8 @@ export function parseCsvTable(text: string): CsvTable {
   const clean = text.replace(/^﻿/, '');
   const delimiter = detectDelimiter(clean.split(/\r?\n/, 1)[0]);
   const [header, ...records] = splitRecords(clean, delimiter);
-  if (!header || records.length === 0) throw new StatementError('The CSV file has no data rows.');
+  if (!header || records.length === 0)
+    throw new StatementError('The CSV file has no data rows.', 'import.errorCsvEmpty');
   return { header: header.map((h) => h.trim()), records };
 }
 
@@ -156,7 +157,10 @@ export function rowsFromCsv(
 ): { rows: ParsedRow[]; skipped: number } {
   const { date, payee, amount } = mapping;
   if (date < 0 || payee < 0 || amount < 0) {
-    throw new StatementError('Choose a column for date, payee and amount.');
+    throw new StatementError(
+      'Choose a column for date, payee and amount.',
+      'import.errorCsvColumns',
+    );
   }
   const rows: ParsedRow[] = [];
   let skipped = 0;
