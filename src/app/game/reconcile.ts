@@ -8,8 +8,8 @@ import { levelForXp } from './xp';
 
 export type GameEvent =
   | { kind: 'level-up'; level: number }
-  | { kind: 'quest'; name: string; rewardXp: number }
-  | { kind: 'badge'; name: string }
+  | { kind: 'quest'; id: string; name: string; rewardXp: number }
+  | { kind: 'badge'; id: string; name: string }
   | { kind: 'boss-defeated'; name: string; rewardItem: string };
 
 /**
@@ -121,7 +121,8 @@ function reconcileProgress(
   );
   const xp = old.xp + newQuests.reduce((sum, q) => sum + q.rewardXp, 0);
   const completedQuests = [...old.completedQuests, ...newQuests.map((q) => q.id)];
-  for (const q of newQuests) events.push({ kind: 'quest', name: q.name, rewardXp: q.rewardXp });
+  for (const q of newQuests)
+    events.push({ kind: 'quest', id: q.id, name: q.name, rewardXp: q.rewardXp });
 
   const level = levelForXp(xp);
   if (level > old.level) events.push({ kind: 'level-up', level });
@@ -130,7 +131,7 @@ function reconcileProgress(
   const newBadges = badgeStatuses(afterQuests, today).filter(
     (b) => b.isUnlocked && !old.badges.includes(b.id),
   );
-  for (const b of newBadges) events.push({ kind: 'badge', name: b.name });
+  for (const b of newBadges) events.push({ kind: 'badge', id: b.id, name: b.name });
 
   const streakDays = currentStreak(loggedDays(data.transactions), today);
   const unchanged =

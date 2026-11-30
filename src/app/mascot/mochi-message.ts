@@ -2,6 +2,8 @@ import { MoneyPipe } from '../data/money.pipe';
 import { StoreData } from '../data/model';
 import { monthKeyOf } from '../data/month';
 import { budgetStatus, categorySpend, monthTotal, totalBudget } from '../data/selectors';
+import { en, TextKey } from '../i18n/en';
+import { Translate } from '../game/items';
 import { GameEvent } from './game-events';
 import { MochiMood } from './mochi';
 
@@ -12,15 +14,14 @@ export interface MochiMessage {
 
 const money = new MoneyPipe();
 
-const FIXED: Record<string, string> = {
-  recurring: 'Recurring bills will show up here.',
-  import: 'Bring in a bank export and I will sort it.',
-  annual: 'A whole year in one picture.',
-  'boss-battle': 'Stay under budget to beat the boss!',
-};
+/** English output, used when no translate function is passed. */
+export const englishTranslate: Translate = (key, params) =>
+  en[key].replace(/\{(\w+)\}/g, (match, name: string) => String(params?.[name] ?? match));
 
-function plural(n: number, one: string, many: string): string {
-  return `${n} ${n === 1 ? one : many}`;
+const FIXED = ['recurring', 'import', 'annual', 'boss-battle'];
+
+function plural(n: number, one: TextKey, many: TextKey, t: Translate): string {
+  return t(n === 1 ? one : many, { count: n });
 }
 
 function daysLeftInMonth(today: Date): number {
@@ -37,21 +38,25 @@ export function mochiMessage(
   data: StoreData,
   selectedMonth: string,
   today: Date,
+  t: Translate = englishTranslate,
 ): MochiMessage {
-  const fixed = path ? FIXED[path] : undefined;
-  if (fixed) return { text: fixed, mood: 'happy' };
+  if (path && FIXED.includes(path)) {
+    return { text: t(`mochi.${path}` as TextKey), mood: 'happy' };
+  }
 
   switch (path) {
     case 'overview': {
       const budget = totalBudget(data.categories);
-      if (budget <= 0)
-        return { text: 'Set limits on Budgets to see what is left.', mood: 'neutral' };
+      if (budget <= 0) return { text: t('mochi.setLimits'), mood: 'neutral' };
       const remaining = budget - monthTotal(data.transactions, monthKeyOf(today));
       if (remaining < 0) {
-        return { text: `${money.transform(-remaining)} over budget this month.`, mood: 'worried' };
+        return {
+          text: t('mochi.overBudget', { amount: money.transform(-remaining) }),
+          mood: 'worried',
+        };
       }
-      const days = plural(daysLeftInMonth(today), 'day', 'days');
-      return { text: `${money.transform(remaining)} left, ${days} to go.`, mood: 'happy' };
+      const days = plural(daysLeftInMonth(today), 'mochi.dayCount', 'mochi.daysCount', t);
+      return { text: t('mochi.left', { amount: money.transform(remaining), days }), mood: 'happy' };
     }
     case 'categories': {
       const spends = categorySpend(data.categories, data.transactions, selectedMonth);
@@ -59,9 +64,12 @@ export function mochiMessage(
         (best, s) => (s.spentCents > (best?.spentCents ?? 0) ? s : best),
         null as (typeof spends)[number] | null,
       );
-      if (!top) return { text: 'Nothing logged this month yet.', mood: 'neutral' };
+      if (!top) return { text: t('mochi.nothingLogged'), mood: 'neutral' };
       return {
-        text: `Most spent on ${top.category.name}: ${money.transform(top.spentCents)}.`,
+        text: t('mochi.mostSpent', {
+          name: top.category.name,
+          amount: money.transform(top.spentCents),
+        }),
         mood: 'happy',
       };
     }
@@ -72,34 +80,34 @@ export function mochiMessage(
       const almost = statuses.filter((s) => s.kind === 'almost').length;
       if (over > 0) {
         return {
-          text: `${plural(over, 'category is', 'categories are')} over the limit.`,
+          text: plural(over, 'mochi.overLimitOne', 'mochi.overLimitMany', t),
           mood: 'worried',
         };
       }
       if (almost > 0) {
         return {
-          text: `${plural(almost, 'category is', 'categories are')} almost full.`,
+          text: plural(almost, 'mochi.almostOne', 'mochi.almostMany', t),
           mood: 'neutral',
         };
       }
       if (statuses.every((s) => s.kind === 'none')) {
-        return { text: 'Give a category a limit to start.', mood: 'neutral' };
+        return { text: t('mochi.giveLimit'), mood: 'neutral' };
       }
-      return { text: 'All limits are on track.', mood: 'happy' };
+      return { text: t('mochi.onTrack'), mood: 'happy' };
     }
     case 'wardrobe':
       return {
-        text: `You own ${plural(data.game.ownedItems.length, 'item', 'items')}.`,
+        text: plural(data.game.ownedItems.length, 'mochi.ownedOne', 'mochi.ownedMany', t),
         mood: 'happy',
       };
     default:
-      return { text: 'Hi, I am Mochi!', mood: 'happy' };
+      return { text: t('mochi.default'), mood: 'happy' };
   }
 }
 
-const CHEERS = ['Nice, logged!', 'Every entry counts!', 'Kakeibo master in the making!'];
+const CHEER_KEYS = ['mochi.cheer0', 'mochi.cheer1', 'mochi.cheer2'] as const;
 
 /** The bubble text shown for a short time after a game event. */
-export function cheerMessage(event: GameEvent): MochiMessage {
-  return { text: event.text ?? CHEERS[event.seq % CHEERS.length], mood: 'happy' };
+export function cheerMessage(event: GameEvent, t: Translate = englishTranslate): MochiMessage {
+  return { text: event.text ?? t(CHEER_KEYS[event.seq % CHEER_KEYS.length]), mood: 'happy' };
 }

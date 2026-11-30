@@ -1,6 +1,8 @@
 import { StoreData } from '../data/model';
 import { emptyData } from '../data/store';
-import { mochiMessage } from './mochi-message';
+import { de } from '../i18n/de';
+import { TextKey } from '../i18n/en';
+import { cheerMessage, mochiMessage } from './mochi-message';
 
 const TODAY = new Date(2026, 10, 26); // 26 November 2026, four days left
 const MONTH = '2026-11';
@@ -79,5 +81,36 @@ describe('mochiMessage', () => {
   it('has a text for views without data and for unknown paths', () => {
     expect(mochiMessage('import', emptyData(), MONTH, TODAY).text).not.toBe('');
     expect(mochiMessage(undefined, emptyData(), MONTH, TODAY).text).toBe('Hi, I am Mochi!');
+  });
+
+  describe('in German', () => {
+    const t = (key: TextKey, params?: Record<string, string | number>) =>
+      de[key].replace(/\{(\w+)\}/g, (m, name: string) => String(params?.[name] ?? m));
+
+    it('translates the overview message with its day plural', () => {
+      const text = mochiMessage('overview', data(50000, 12000), MONTH, TODAY, t).text;
+      expect(text).toMatch(/^Noch 380\s€ übrig, 4 Tage verbleibend\.$/);
+      expect(
+        mochiMessage('overview', data(50000, 0), MONTH, new Date(2026, 10, 29), t).text,
+      ).toContain('1 Tag verbleibend');
+    });
+
+    it('translates budget plurals, fixed texts and the wardrobe count', () => {
+      expect(mochiMessage('budgets', data(10000, 12500), MONTH, TODAY, t).text).toBe(
+        '1 Kategorie liegt über dem Limit.',
+      );
+      expect(mochiMessage('import', emptyData(), MONTH, TODAY, t).text).toBe(de['mochi.import']);
+      const d = emptyData();
+      d.game.ownedItems = ['crown', 'kasa'];
+      expect(mochiMessage('wardrobe', d, MONTH, TODAY, t).text).toBe('Du besitzt 2 Items.');
+      expect(mochiMessage(undefined, emptyData(), MONTH, TODAY, t).text).toBe(
+        'Hallo, ich bin Mochi!',
+      );
+    });
+
+    it('translates cheers but keeps event text as given', () => {
+      expect(cheerMessage({ kind: 'expense-added', seq: 1 }, t).text).toBe('Jeder Eintrag zählt!');
+      expect(cheerMessage({ kind: 'game-update', text: 'x', seq: 1 }, t).text).toBe('x');
+    });
   });
 });

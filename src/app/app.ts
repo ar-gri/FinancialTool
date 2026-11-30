@@ -70,7 +70,13 @@ export class App {
   protected readonly bubble = computed<MochiMessage>(
     () =>
       this.cheer() ??
-      mochiMessage(this.entry()?.path, this.store.data(), this.store.selectedMonth(), new Date()),
+      mochiMessage(
+        this.entry()?.path,
+        this.store.data(),
+        this.store.selectedMonth(),
+        new Date(),
+        (key, params) => this.i18n.t(key, params),
+      ),
   );
   protected selectLanguage(event: Event): void {
     this.i18n.setLanguage((event.target as HTMLSelectElement).value as Language);
@@ -84,7 +90,7 @@ export class App {
       const event = this.gameEvents.latest();
       if (!event) return;
       clearTimeout(this.cheerTimer);
-      this.cheer.set(cheerMessage(event));
+      this.cheer.set(cheerMessage(event, (key, params) => this.i18n.t(key, params)));
       this.cheerTimer = setTimeout(() => this.cheer.set(null), this.cheerMs);
     });
     inject(DestroyRef).onDestroy(() => clearTimeout(this.cheerTimer));

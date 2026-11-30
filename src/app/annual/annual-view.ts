@@ -7,30 +7,18 @@ import {
   yearMonthTotals,
 } from '../data/selectors';
 import { Store } from '../data/store';
-
-const MONTH_LABELS = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
+import { I18n } from '../i18n/i18n';
+import { TPipe } from '../i18n/t.pipe';
 
 @Component({
   selector: 'app-annual-view',
-  imports: [MoneyPipe],
+  imports: [MoneyPipe, TPipe],
   styleUrl: './annual-view.css',
   templateUrl: './annual-view.html',
 })
 export class AnnualView {
   private readonly store = inject(Store);
+  private readonly i18n = inject(I18n);
   private readonly today = new Date();
 
   protected readonly year = signal(this.today.getFullYear());
@@ -62,6 +50,7 @@ export class AnnualView {
    * One entry per month. Months after today have no bar; months without spend get a minimal one.
    */
   protected readonly bars = computed(() => {
+    const locale = this.i18n.locale();
     const currentYear = this.today.getFullYear();
     const currentMonth = this.today.getMonth() + 1;
     const scale = this.scaleCents();
@@ -70,7 +59,7 @@ export class AnnualView {
       const future =
         this.year() > currentYear || (this.year() === currentYear && month > currentMonth);
       return {
-        label: MONTH_LABELS[i],
+        label: new Date(2000, i, 1).toLocaleDateString(locale, { month: 'short' }),
         cents,
         future,
         current: this.year() === currentYear && month === currentMonth,
@@ -85,7 +74,7 @@ export class AnnualView {
     yearCategoryShares(this.store.categories(), this.store.transactions(), this.year()).map(
       (s) => ({
         key: s.category?.id ?? 'other',
-        name: s.category?.name ?? 'Other',
+        name: s.category?.name ?? this.i18n.t('annual.other'),
         icon: s.category?.icon ?? '…',
         color: s.category?.color ?? 'var(--color-surface-deep)',
         spentCents: s.spentCents,
@@ -95,12 +84,16 @@ export class AnnualView {
   );
 
   /** Screen-reader text with every month's figure, since the bars themselves carry no text. */
+  protected readonly chartAria = computed(() =>
+    this.i18n.t('annual.chartAria', { months: this.chartLabel() }),
+  );
+
   protected readonly chartLabel = computed(() =>
     this.bars()
       .map((b) => {
-        if (b.future) return `${b.label} no data`;
+        if (b.future) return this.i18n.t('annual.noData', { month: b.label });
         const amount = new MoneyPipe().transform(b.cents);
-        return `${b.label} ${amount}${b.current ? ' (current month)' : ''}`;
+        return `${b.label} ${amount}${b.current ? ' ' + this.i18n.t('annual.currentMonth') : ''}`;
       })
       .join(', '),
   );

@@ -150,6 +150,19 @@ describe('App', () => {
       await choose(fixture, 'en');
       expect(el.querySelector('[data-testid="month-label"]')?.textContent).toBe('March 2026');
     });
+
+    it('switches the mascot bubble text with the language', async () => {
+      const fixture = TestBed.createComponent(App);
+      await TestBed.inject(Router).navigateByUrl('/wardrobe');
+      await fixture.whenStable();
+      const bubble = () =>
+        (fixture.nativeElement as HTMLElement).querySelector('[data-testid="mascot-bubble"]')!
+          .textContent;
+      expect(bubble()).toContain('You own');
+
+      await choose(fixture, 'de');
+      expect(bubble()).toContain('Du besitzt');
+    });
   });
 
   describe('mascot', () => {
