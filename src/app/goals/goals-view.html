@@ -1,0 +1,142 @@
+<h2 class="label">NEW GOAL</h2>
+<section #form class="card" data-testid="goal-form">
+  <div class="row">
+    <input
+      #name
+      class="field"
+      data-testid="goal-name"
+      type="text"
+      placeholder="Name"
+      aria-label="Goal name"
+    />
+    <input
+      #target
+      class="field"
+      data-testid="goal-target"
+      type="text"
+      inputmode="decimal"
+      placeholder="Target in €"
+      aria-label="Target amount in euros"
+    />
+    <input
+      #date
+      class="field"
+      data-testid="goal-date"
+      type="text"
+      placeholder="Target date YYYY-MM-DD (optional)"
+      aria-label="Target date, optional"
+    />
+    <button
+      type="button"
+      data-testid="goal-add"
+      (click)="add(name.value, target.value, date.value, form)"
+    >
+      Add goal
+    </button>
+  </div>
+  @if (invalid() === 'add') {
+    <p class="error" data-testid="goal-error">
+      Enter a name, a target such as 1500 or 99,50, and a date like 2027-06-30 or none.
+    </p>
+  }
+</section>
+
+<h2 class="label">GOALS</h2>
+@for (card of cards(); track card.goal.id) {
+  <section
+    class="card"
+    data-testid="goal-card"
+    [class.completed]="card.completed"
+    [class.overdue]="card.overdue"
+  >
+    <header class="row">
+      <strong data-testid="goal-title">{{ card.goal.name }}</strong>
+      @if (card.completed) {
+        <span class="tag" data-testid="goal-done">Completed</span>
+      } @else if (card.overdue) {
+        <span class="tag" data-testid="goal-overdue">Overdue</span>
+      }
+      <span class="spacer"></span>
+      <button
+        type="button"
+        class="ghost"
+        [attr.aria-label]="'Delete goal ' + card.goal.name"
+        (click)="remove(card.goal)"
+      >
+        Delete
+      </button>
+    </header>
+    <div
+      class="bar"
+      role="progressbar"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuenow]="card.percent"
+      [attr.aria-label]="card.goal.name + ' progress'"
+    >
+      <div class="fill" data-testid="goal-fill" [style.width.%]="card.percent"></div>
+    </div>
+    <div class="row">
+      <span data-testid="goal-saved"
+        >{{ card.saved | money }} of {{ card.goal.targetCents | money }}</span
+      >
+      <span class="muted" data-testid="goal-percent">{{ card.percent }} %</span>
+    </div>
+    @if (!card.completed) {
+      <div class="row muted">
+        <span data-testid="goal-remaining">{{ card.remaining | money }} to go</span>
+        @if (card.goal.targetDate) {
+          <span data-testid="goal-date-text">by {{ card.goal.targetDate }}</span>
+          <span data-testid="goal-monthly">{{ card.monthly! | money }} per month</span>
+        }
+      </div>
+      <div class="row">
+        <input
+          #amount
+          class="field"
+          data-testid="goal-deposit-amount"
+          type="text"
+          inputmode="decimal"
+          placeholder="Amount in €"
+          [attr.aria-label]="'Amount to save for ' + card.goal.name + ' in euros'"
+          [attr.aria-invalid]="invalid() === card.goal.id"
+          (keydown.enter)="deposit(card.goal, amount.value, amount)"
+        />
+        <button
+          type="button"
+          data-testid="goal-deposit"
+          (click)="deposit(card.goal, amount.value, amount)"
+        >
+          Save
+        </button>
+      </div>
+    }
+  </section>
+} @empty {
+  <section class="card" data-testid="no-goals">
+    <p class="muted">No savings goals yet. Add one above.</p>
+  </section>
+}
+
+<h2 class="label">UNASSIGNED TRANSFERS</h2>
+<section class="card" data-testid="unassigned">
+  @for (t of unassigned(); track t.id) {
+    <div class="row" data-testid="unassigned-row">
+      <span class="muted">{{ t.date }}</span>
+      <strong>{{ t.amountCents | money }}</strong>
+      <span class="spacer"></span>
+      <select
+        data-testid="assign-select"
+        aria-label="Assign this transfer to a goal"
+        (change)="assign(t.id, $any($event.target).value)"
+      >
+        <option value="">Assign to goal…</option>
+        @for (g of goals(); track g.id) {
+          <option [value]="g.id">{{ g.name }}</option>
+        }
+      </select>
+    </div>
+  } @empty {
+    <p class="muted">Every transfer counts toward a goal.</p>
+  }
+</section>
