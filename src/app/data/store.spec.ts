@@ -229,6 +229,16 @@ describe('Store categories', () => {
     expect(store.categories()).toBe(before);
   });
 
+  it('toggles rollover and rejects an unknown id', async () => {
+    const store = await seeded();
+    const rollover = () => store.categories().find((c) => c.id === 'groceries')!.rollover;
+    expect(store.setCategoryRollover('groceries', true)).toBe(true);
+    expect(rollover()).toBe(true);
+    expect(store.setCategoryRollover('groceries', false)).toBe(true);
+    expect(rollover()).toBe(false);
+    expect(store.setCategoryRollover('nope', true)).toBe(false);
+  });
+
   it('rejects a blank name when adding or updating', async () => {
     const store = await seeded();
     const before = store.data();

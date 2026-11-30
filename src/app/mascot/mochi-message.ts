@@ -67,18 +67,18 @@ export function mochiMessage(
     }
     case 'budgets': {
       const spends = categorySpend(data.categories, data.transactions, selectedMonth);
-      const statuses = spends.map((s) => budgetStatus(s.spentCents, s.category.monthlyLimitCents));
+      const statuses = spends.map((s) => budgetStatus(s.spentCents, s.limitCents));
       const over = statuses.filter((s) => s.kind === 'over').length;
-      const almost = statuses.filter((s) => s.kind === 'almost').length;
+      const warning = statuses.filter((s) => s.kind === 'warning').length;
       if (over > 0) {
         return {
           text: `${plural(over, 'category is', 'categories are')} over the limit.`,
           mood: 'worried',
         };
       }
-      if (almost > 0) {
+      if (warning > 0) {
         return {
-          text: `${plural(almost, 'category is', 'categories are')} almost full.`,
+          text: `${plural(warning, 'category is', 'categories are')} close to the limit.`,
           mood: 'neutral',
         };
       }

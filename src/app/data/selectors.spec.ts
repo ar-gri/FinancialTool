@@ -8,6 +8,7 @@ import {
   monthTotal,
   monthlyAverage,
   recentTransactions,
+  rolloverCents,
   totalBudget,
   yearCategoryShares,
   yearMonthTotals,
@@ -51,7 +52,7 @@ describe('selectors', () => {
   it('returns zero totals and empty lists for a month without transactions', () => {
     expect(monthTotal(transactions, '2025-01')).toBe(0);
     expect(categorySpend([food], transactions, '2025-01')).toEqual([
-      { category: food, spentCents: 0, usedRatio: 0 },
+      { category: food, spentCents: 0, limitCents: 25000, rolloverCents: 0, usedRatio: 0 },
     ]);
     expect(recentTransactions([], 5)).toEqual([]);
   });
@@ -60,7 +61,13 @@ describe('selectors', () => {
     const result = categorySpend([food, rent], transactions, '2026-11');
     expect(result[0].spentCents).toBe(5120);
     expect(result[0].usedRatio).toBeCloseTo(0.2048);
-    expect(result[1]).toEqual({ category: rent, spentCents: 78000, usedRatio: null });
+    expect(result[1]).toEqual({
+      category: rent,
+      spentCents: 78000,
+      limitCents: null,
+      rolloverCents: 0,
+      usedRatio: null,
+    });
   });
 
   it('lists the newest transactions first and honors the count', () => {
@@ -75,6 +82,8 @@ describe('selectors', () => {
     const spend = (category: Category, spentCents: number) => ({
       category,
       spentCents,
+      limitCents: category.monthlyLimitCents,
+      rolloverCents: 0,
       usedRatio: category.monthlyLimitCents ? spentCents / category.monthlyLimitCents : null,
     });
 
@@ -104,19 +113,62 @@ describe('budgetStatus', () => {
     expect(budgetStatus(500, null)).toEqual({ kind: 'none' });
   });
 
-  it('is on track below 90%', () => {
-    expect(budgetStatus(8999, 10000)).toEqual({ kind: 'ok' });
+  it('is on track below 80%', () => {
+    expect(budgetStatus(7999, 10000)).toEqual({ kind: 'ok' });
     expect(budgetStatus(0, 10000)).toEqual({ kind: 'ok' });
   });
 
-  it('is almost full from 90% up to and including the limit', () => {
-    expect(budgetStatus(9000, 10000)).toEqual({ kind: 'almost' });
-    expect(budgetStatus(10000, 10000)).toEqual({ kind: 'almost' });
+  it('is in the warning state from 80% up to the limit', () => {
+    expect(budgetStatus(8000, 10000)).toEqual({ kind: 'warning' });
+    expect(budgetStatus(9999, 10000)).toEqual({ kind: 'warning' });
   });
 
-  it('is over by the excess above the limit', () => {
+  it('is over budget from 100%, with the excess above the limit', () => {
+    expect(budgetStatus(10000, 10000)).toEqual({ kind: 'over', overCents: 0 });
     expect(budgetStatus(10001, 10000)).toEqual({ kind: 'over', overCents: 1 });
     expect(budgetStatus(12550, 10000)).toEqual({ kind: 'over', overCents: 2550 });
+  });
+});
+
+describe('rollover', () => {
+  const rolling: Category = { ...food, monthlyLimitCents: 10000, rollover: true };
+  const txs = [
+    tx('a', 'food', '2026-10-05', 6000),
+    tx('b', 'food', '2026-10-20', 1500),
+    tx('c', 'other', '2026-10-06', 9000),
+    tx('d', 'food', '2026-11-03', 4000),
+  ];
+
+  it('carries what the previous month left unspent', () => {
+    expect(rolloverCents(rolling, txs, '2026-11')).toBe(2500);
+  });
+
+  it('carries nothing when the previous month was at or over the limit', () => {
+    expect(rolloverCents(rolling, [tx('a', 'food', '2026-10-05', 10000)], '2026-11')).toBe(0);
+    expect(rolloverCents(rolling, [tx('a', 'food', '2026-10-05', 12000)], '2026-11')).toBe(0);
+  });
+
+  it('carries the whole limit after a month without spend', () => {
+    expect(rolloverCents(rolling, [], '2026-11')).toBe(10000);
+  });
+
+  it('rolls over from December into January', () => {
+    expect(rolloverCents(rolling, [tx('a', 'food', '2026-12-05', 3000)], '2027-01')).toBe(7000);
+  });
+
+  it('is 0 when rollover is off or the category has no limit', () => {
+    expect(rolloverCents({ ...rolling, rollover: false }, txs, '2026-11')).toBe(0);
+    expect(rolloverCents({ ...rolling, rollover: undefined }, txs, '2026-11')).toBe(0);
+    expect(rolloverCents({ ...rolling, monthlyLimitCents: null }, txs, '2026-11')).toBe(0);
+  });
+
+  it('adds the carry to the limit in categorySpend, shifting thresholds', () => {
+    const [entry] = categorySpend([rolling], txs, '2026-11');
+    expect(entry.rolloverCents).toBe(2500);
+    expect(entry.limitCents).toBe(12500);
+    expect(entry.usedRatio).toBeCloseTo(4000 / 12500);
+    expect(budgetStatus(10000, entry.limitCents)).toEqual({ kind: 'warning' });
+    expect(budgetStatus(10000, rolling.monthlyLimitCents)).toEqual({ kind: 'over', overCents: 0 });
   });
 });
 

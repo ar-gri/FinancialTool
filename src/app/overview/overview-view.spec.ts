@@ -157,6 +157,25 @@ describe('OverviewView', () => {
     expect(text('warning')).toMatch(/is over its limit/);
   });
 
+  it('says a category is over its limit when spending exactly reaches it', async () => {
+    const { text, root } = await render(
+      withData((d) => {
+        d.categories.forEach((x) => (x.monthlyLimitCents = null));
+        d.transactions = [
+          {
+            ...d.transactions[0],
+            categoryId: d.categories[0].id,
+            amountCents: 10000,
+            date: '2026-11-05',
+          },
+        ];
+        d.categories[0].monthlyLimitCents = 10000;
+      }),
+    );
+    expect(text('warning')).toMatch(/is over its limit \(100%\)/);
+    expect(root.querySelector('[data-testid=row-percent]')?.classList).toContain('over');
+  });
+
   it('shows no warning when no category has a limit', async () => {
     const { root } = await render(
       withData((d) => {

@@ -5,6 +5,8 @@ import { monthKeyOf } from '../data/month';
 import { MoneyPipe } from '../data/money.pipe';
 import {
   budgetWarning,
+  OVER_RATIO,
+  WARNING_RATIO,
   totalBudget,
   categorySpend,
   monthOf,
@@ -77,7 +79,8 @@ export class OverviewView {
     this.spends().map((s) => ({
       ...s,
       percent: s.usedRatio === null ? null : Math.round(s.usedRatio * 100),
-      over: (s.usedRatio ?? 0) > 1,
+      over: (s.usedRatio ?? 0) >= OVER_RATIO,
+      warn: (s.usedRatio ?? 0) >= WARNING_RATIO && (s.usedRatio ?? 0) < OVER_RATIO,
     })),
   );
 
@@ -108,7 +111,7 @@ export class OverviewView {
     if (!worst) return null;
     const ratio = worst.usedRatio ?? 0;
     const percent = Math.round(ratio * 100);
-    const over = ratio > 1;
+    const over = ratio >= OVER_RATIO;
     return {
       name: worst.category.name,
       over,
