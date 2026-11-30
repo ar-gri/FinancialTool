@@ -125,7 +125,24 @@
   cursor: pointer;
 }
 
-.theme-toggle:hover {
+.language-select {
+  padding: 10px 12px;
+  border: 2px dashed currentColor;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-on-sidebar);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.language-select option {
+  color: var(--color-ink);
+}
+
+.theme-toggle:hover,
+.language-select:hover {
   background: var(--color-active-bg);
   color: var(--color-on-active);
 }

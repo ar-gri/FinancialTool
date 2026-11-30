@@ -97,6 +97,61 @@ describe('App', () => {
     expect(JSON.parse(localStorage.getItem('kakeibo')!).settings.theme).toBe('dark');
   });
 
+  describe('language', () => {
+    afterEach(() => {
+      const saved = JSON.parse(localStorage.getItem('kakeibo') ?? '{}');
+      if (saved.settings) delete saved.settings.language;
+      localStorage.setItem('kakeibo', JSON.stringify(saved));
+    });
+
+    const select = (fixture: { nativeElement: unknown }) =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLSelectElement>(
+        '[data-testid="language-select"]',
+      )!;
+    const choose = async (
+      fixture: { whenStable: () => Promise<unknown>; nativeElement: unknown },
+      value: string,
+    ) => {
+      const el = select(fixture);
+      el.value = value;
+      el.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+    };
+
+    it('offers both languages by their own names, labelled for screen readers', async () => {
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      const el = select(fixture);
+      expect(Array.from(el.options).map((o) => o.textContent?.trim())).toEqual([
+        'English',
+        'Deutsch',
+      ]);
+      expect(el.getAttribute('aria-label')).toBe('Language');
+    });
+
+    it('switches nav labels, title, month label and theme label to German and saves it', async () => {
+      const fixture = TestBed.createComponent(App);
+      const store = TestBed.inject(Store);
+      await TestBed.inject(Router).navigateByUrl('/overview');
+      store.stepMonth(-8);
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+
+      await choose(fixture, 'de');
+      expect(el.querySelector('.nav-link')?.textContent).toContain('Übersicht');
+      expect(el.querySelector('h1')?.textContent).toBe('Übersicht');
+      expect(el.querySelector('[data-testid="month-label"]')?.textContent).toBe('März 2026');
+      expect(el.querySelector('[data-testid="theme-toggle"]')?.textContent).toMatch(
+        /Design: (System|Hell|Dunkel)/,
+      );
+      expect(JSON.parse(localStorage.getItem('kakeibo')!).settings.language).toBe('de');
+      expect(select(fixture).value).toBe('de');
+
+      await choose(fixture, 'en');
+      expect(el.querySelector('[data-testid="month-label"]')?.textContent).toBe('March 2026');
+    });
+  });
+
   describe('mascot', () => {
     const bubble = (fixture: { nativeElement: unknown }) =>
       (fixture.nativeElement as HTMLElement).querySelector('[data-testid="mascot-bubble"]')!

@@ -3,7 +3,7 @@
     <span class="logo-mark">家</span>
     <div>
       <div class="logo-name">Kakeibo</div>
-      <div class="logo-tagline">expense book</div>
+      <div class="logo-tagline">{{ 'shell.tagline' | t }}</div>
     </div>
   </div>
 
@@ -11,7 +11,7 @@
     @for (entry of navEntries; track entry.path) {
       <a class="nav-link" [routerLink]="entry.path" routerLinkActive="active">
         <span class="nav-icon">{{ entry.icon }}</span>
-        {{ entry.label }}
+        {{ entry.label | t }}
       </a>
     }
   </nav>
@@ -33,11 +33,24 @@
     class="theme-toggle"
     data-testid="theme-toggle"
     (click)="theme.cycle()"
-    [attr.aria-label]="'Theme: ' + themeLabel() + '. Click to change.'"
+    [attr.aria-label]="'shell.themeAria' | t: { label: themeLabel() }"
   >
     <span class="nav-icon">{{ themeIcon() }}</span>
-    Theme: {{ themeLabel() }}
+    {{ 'shell.themeLabel' | t: { label: themeLabel() } }}
   </button>
+
+  <select
+    class="language-select"
+    data-testid="language-select"
+    [attr.aria-label]="'shell.language' | t"
+    (change)="selectLanguage($event)"
+  >
+    @for (language of languages; track language) {
+      <option [value]="language" [selected]="language === i18n.language()">
+        {{ 'language.' + language | t }}
+      </option>
+    }
+  </select>
 </aside>
 
 <main class="main">
@@ -50,7 +63,7 @@
             type="button"
             class="month-step"
             data-testid="month-prev"
-            aria-label="Previous month"
+            [attr.aria-label]="'shell.prevMonth' | t"
             (click)="store.stepMonth(-1)"
           >
             ‹
@@ -60,7 +73,7 @@
             type="button"
             class="month-step"
             data-testid="month-next"
-            aria-label="Next month"
+            [attr.aria-label]="'shell.nextMonth' | t"
             (click)="store.stepMonth(1)"
           >
             ›
@@ -68,18 +81,19 @@
         </div>
       }
       <span class="chip" data-testid="streak-chip"
-        >炎 {{ store.game().streakDays }} {{ store.game().streakDays === 1 ? 'day' : 'days' }}</span
+        >炎 {{ store.game().streakDays }}
+        {{ (store.game().streakDays === 1 ? 'shell.day' : 'shell.days') | t }}</span
       >
-      <span class="chip" data-testid="level-chip"
-        >Lv {{ store.game().level }} · {{ store.game().xp }} XP</span
-      >
+      <span class="chip" data-testid="level-chip">{{
+        'shell.level' | t: { level: store.game().level, xp: store.game().xp }
+      }}</span>
       <button
         type="button"
         class="add-expense"
         data-testid="add-expense"
         (click)="headerEvents.requestAddExpense()"
       >
-        ＋ Add expense
+        ＋ {{ 'shell.addExpense' | t }}
       </button>
     </div>
   </header>
