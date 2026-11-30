@@ -16,13 +16,15 @@
           @case ('ok') {
             <span class="tag" data-testid="status-tag">On track</span>
           }
-          @case ('almost') {
-            <span class="tag" data-testid="status-tag">Almost full</span>
+          @case ('warning') {
+            <span class="tag" data-testid="status-tag">Nearing limit</span>
           }
           @case ('over') {
-            <span class="tag" data-testid="status-tag"
-              >Over by {{ card.status.overCents | money }}</span
-            >
+            <span class="tag" data-testid="status-tag">{{
+              card.status.overCents > 0
+                ? 'Over by ' + (card.status.overCents | money)
+                : 'Limit reached'
+            }}</span>
           }
         }
       </header>
@@ -74,6 +76,25 @@
           }
         </span>
       </div>
+      @if (card.category.rollover && card.limitCents) {
+        <p class="rollover" data-testid="rollover-amount">
+          <span class="label">ROLLED OVER</span>
+          <b>+{{ card.rolloverCents | money }}</b>
+          <span class="rollover-total">
+            = {{ card.limitCents + card.rolloverCents | money }} available</span
+          >
+        </p>
+      }
+      <label class="rollover-toggle">
+        <input
+          type="checkbox"
+          data-testid="rollover-toggle"
+          [checked]="!!card.category.rollover"
+          (change)="setRollover(card.category.id, rolloverBox.checked)"
+          #rolloverBox
+        />
+        Carry unspent budget into next month
+      </label>
       @if (editingId() === card.category.id && invalid()) {
         <p class="error" data-testid="limit-error" role="alert">
           Enter an amount above 0, like 250 or 250,50, or leave it empty for no limit.

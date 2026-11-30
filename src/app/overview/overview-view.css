@@ -126,6 +126,11 @@
   color: var(--color-muted);
 }
 
+.row-percent.warn {
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
 .row-percent.over {
   font-weight: 700;
   color: var(--color-accent-dark);

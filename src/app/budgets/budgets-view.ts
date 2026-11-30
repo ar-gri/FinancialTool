@@ -18,8 +18,9 @@ export class BudgetsView {
   protected readonly cards = computed(() =>
     categorySpend(this.store.categories(), this.store.transactions(), this.month).map((c) => ({
       ...c,
+      /** The base limit the user edits; the rolled-over amount is shown on top of it. */
       limitCents: c.category.monthlyLimitCents,
-      status: budgetStatus(c.spentCents, c.category.monthlyLimitCents),
+      status: budgetStatus(c.spentCents, c.limitCents),
       /** Bar fill in percent, capped at 100. */
       fill: c.usedRatio === null ? 0 : Math.min(100, Math.floor(c.usedRatio * 100)),
     })),
@@ -51,6 +52,10 @@ export class BudgetsView {
       return;
     }
     this.cancel();
+  }
+
+  protected setRollover(id: string, on: boolean): void {
+    this.store.setCategoryRollover(id, on);
   }
 
   protected cancel(): void {

@@ -74,9 +74,13 @@
           <span class="tile" [style.background]="row.category.color">{{ row.category.icon }}</span>
           <b class="row-name">{{ row.category.name }}</b>
           <span class="row-spent">{{ row.spentCents | money }}</span>
-          <span class="row-percent" [class.over]="row.over" data-testid="row-percent">{{
-            row.percent === null ? 'no limit' : row.percent + '% of limit'
-          }}</span>
+          <span
+            class="row-percent"
+            [class.over]="row.over"
+            [class.warn]="row.warn"
+            data-testid="row-percent"
+            >{{ row.percent === null ? 'no limit' : row.percent + '% of limit' }}</span
+          >
         </li>
       }
     </ul>

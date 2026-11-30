@@ -16,6 +16,8 @@ export interface Category {
   color: string;
   /** Monthly spending limit; `null` when the category has no limit. */
   monthlyLimitCents: Cents | null;
+  /** Carry the unspent part of last month's limit into this month; missing means off. */
+  rollover?: boolean;
 }
 
 export type TransactionSource = 'manual' | 'import' | 'recurring';

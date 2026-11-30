@@ -193,6 +193,16 @@ export class Store {
     return true;
   }
 
+  /** Turns rollover of unspent budget on or off. Returns false when the id is unknown. */
+  setCategoryRollover(id: string, rollover: boolean): boolean {
+    if (!this.state().categories.some((c) => c.id === id)) return false;
+    this.update((d) => ({
+      ...d,
+      categories: d.categories.map((c) => (c.id === id ? { ...c, rollover } : c)),
+    }));
+    return true;
+  }
+
   /**
    * Deletes a category. Its transactions and recurring items move to `moveToId`, which is
    * required when any exist. Returns false, changing nothing, when the id is unknown, it is the
