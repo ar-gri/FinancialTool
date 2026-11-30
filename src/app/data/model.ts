@@ -110,11 +110,15 @@ export interface BossProgress {
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 
+export type Language = 'en' | 'de';
+
 export interface Settings {
   /** Total monthly budget across all categories. */
   monthlyBudgetCents: Cents;
   /** Color theme; missing in files saved before dark mode, which means `'system'`. */
   theme?: ThemePreference;
+  /** UI language; missing means the browser language (German if it starts with `de`, else English). */
+  language?: Language;
 }
 
 export const STORE_VERSION = 1;
