@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -7,10 +7,13 @@ import { parseMonthKey } from './data/month';
 import { Store } from './data/store';
 import { HeaderEvents } from './header-events';
 import { ThemeService } from './theme';
+import { CHEER_DURATION_MS, GameEvents } from './mascot/game-events';
+import { Mochi } from './mascot/mochi';
+import { cheerMessage, mochiMessage, MochiMessage } from './mascot/mochi-message';
 import { AddExpenseDialog } from './transactions/add-expense-dialog';
 
 @Component({
-  imports: [AddExpenseDialog, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [AddExpenseDialog, Mochi, RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -51,4 +54,29 @@ export class App {
       year: 'numeric',
     });
   });
+
+  private readonly gameEvents = inject(GameEvents);
+  private readonly cheerMs = inject(CHEER_DURATION_MS);
+  private readonly cheer = signal<MochiMessage | null>(null);
+  private cheerTimer: ReturnType<typeof setTimeout> | undefined;
+
+  /** The cheer after a game event while it lasts, otherwise the message of the current view. */
+  protected readonly bubble = computed<MochiMessage>(
+    () =>
+      this.cheer() ??
+      mochiMessage(this.entry()?.path, this.store.data(), this.store.selectedMonth(), new Date()),
+  );
+  protected readonly cheering = computed(() => this.cheer() !== null);
+  protected readonly equipped = computed(() => this.store.game().equipped);
+
+  constructor() {
+    effect(() => {
+      const event = this.gameEvents.latest();
+      if (!event) return;
+      clearTimeout(this.cheerTimer);
+      this.cheer.set(cheerMessage(event));
+      this.cheerTimer = setTimeout(() => this.cheer.set(null), this.cheerMs);
+    });
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.cheerTimer));
+  }
 }
