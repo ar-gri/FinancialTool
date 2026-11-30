@@ -11,6 +11,7 @@ import {
   StoreData,
   Transaction,
 } from './model';
+import { toggleEquipped } from '../game/items';
 import { levelForXp, XP_PER_EXPENSE } from '../game/xp';
 import { addMonths, monthKeyOf } from './month';
 import {
@@ -143,6 +144,14 @@ export class Store {
 
   update(recipe: (data: StoreData) => StoreData): void {
     this.state.update(recipe);
+  }
+
+  /** Wears or takes off an owned wardrobe item; does nothing for an item that is not owned. */
+  toggleItem(id: string): void {
+    this.update((d) => {
+      const game = toggleEquipped(d.game, id);
+      return game === d.game ? d : { ...d, game };
+    });
   }
 
   /** Appends a category and returns its id; `null` (nothing added) when the name is blank. */

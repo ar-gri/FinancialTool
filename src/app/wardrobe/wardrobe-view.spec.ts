@@ -1,0 +1,130 @@
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { App } from '../app';
+import { appConfig } from '../app.config';
+import { StoreData } from '../data/model';
+import { SEED_ENABLED } from '../data/seed';
+import { STORAGE, StorageBridge } from '../data/storage';
+import { emptyData, Store } from '../data/store';
+import { WardrobeView } from './wardrobe-view';
+
+async function render(
+  owned: string[],
+  equipped = { head: null, face: null, neck: null } as {
+    head: string | null;
+    face: string | null;
+    neck: string | null;
+  },
+) {
+  const base = emptyData();
+  const stored: StoreData = { ...base, game: { ...base.game, ownedItems: owned, equipped } };
+  const saved: StoreData[] = [];
+  const bridge: StorageBridge = {
+    seed: false,
+    load: () => Promise.resolve(stored),
+    save: (data) => {
+      saved.push(data);
+      return Promise.resolve();
+    },
+  };
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: STORAGE, useValue: bridge },
+      { provide: SEED_ENABLED, useValue: false },
+    ],
+  });
+  const store = TestBed.inject(Store);
+  await store.init();
+  const fixture = TestBed.createComponent(WardrobeView);
+  await fixture.whenStable();
+  const root = fixture.nativeElement as HTMLElement;
+  const item = (id: string) => root.querySelector<HTMLButtonElement>(`[data-testid="item-${id}"]`)!;
+  const tag = (id: string) => item(id).querySelector('[data-testid="item-tag"]')!.textContent;
+  const summary = () => root.querySelector('[data-testid="wearing-summary"]')!.textContent;
+  return { fixture, root, store, saved, item, tag, summary };
+}
+
+describe('WardrobeView', () => {
+  it('shows all six items with name and Locked tag when nothing is owned', async () => {
+    const { root, item, tag, summary } = await render([]);
+    expect(root.querySelectorAll('.item').length).toBe(6);
+    expect(item('crown').textContent).toContain('Gold crown');
+    expect(item('crown').textContent).toContain('Defeat a monthly boss');
+    expect(tag('crown')).toBe('Locked');
+    expect(summary()).toBe('Wearing nothing');
+  });
+
+  it('tags owned items Wear and worn items Wearing', async () => {
+    const { tag } = await render(['hachimaki', 'glasses'], {
+      head: 'hachimaki',
+      face: null,
+      neck: null,
+    });
+    expect(tag('hachimaki')).toBe('Wearing');
+    expect(tag('glasses')).toBe('Wear');
+    expect(tag('scarf')).toBe('Locked');
+  });
+
+  it('equips on tap, swaps within a slot and unequips on a second tap', async () => {
+    const { fixture, store, item, tag, summary } = await render(['hachimaki', 'kasa', 'glasses']);
+    item('hachimaki').click();
+    item('glasses').click();
+    await fixture.whenStable();
+    expect(summary()).toBe('Wearing Hachimaki, Round glasses');
+
+    item('kasa').click();
+    await fixture.whenStable();
+    expect(store.game().equipped.head).toBe('kasa');
+    expect(tag('hachimaki')).toBe('Wear');
+    expect(summary()).toBe('Wearing Straw kasa, Round glasses');
+
+    item('kasa').click();
+    await fixture.whenStable();
+    expect(store.game().equipped.head).toBeNull();
+    expect(summary()).toBe('Wearing Round glasses');
+  });
+
+  it('dims locked items, disables them and ignores clicks', async () => {
+    const { fixture, store, item, summary } = await render(['hachimaki']);
+    expect(item('crown').disabled).toBe(true);
+    expect(item('crown').classList).toContain('locked');
+    item('crown').click();
+    await fixture.whenStable();
+    expect(store.game().equipped.head).toBeNull();
+    expect(summary()).toBe('Wearing nothing');
+  });
+
+  it('draws the worn items on the large preview', async () => {
+    const { root } = await render(['kasa'], { head: 'kasa', face: null, neck: null });
+    expect(root.querySelector('app-mochi .kasa-edge')).toBeTruthy();
+  });
+
+  it('saves the outfit', async () => {
+    const { fixture, saved, item } = await render(['scarf']);
+    item('scarf').click();
+    await fixture.whenStable();
+    expect(saved.at(-1)?.game.equipped.neck).toBe('scarf');
+  });
+});
+
+describe('wardrobe in the sidebar', () => {
+  it('shows the outfit chosen in the wardrobe on the sidebar Mochi', async () => {
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: appConfig.providers,
+    }).compileComponents();
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    // The app initializer loads stored data, so set the owned item only after it finished.
+    TestBed.inject(Store).update((d) => ({ ...d, game: { ...d.game, ownedItems: ['crown'] } }));
+    await TestBed.inject(Router).navigateByUrl('/wardrobe');
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const sidebar = () => el.querySelector('[data-testid="mascot-slot"] app-mochi')!;
+    expect(sidebar().querySelector('.crown-edge')).toBeNull();
+
+    el.querySelector<HTMLButtonElement>('[data-testid="item-crown"]')!.click();
+    await fixture.whenStable();
+    expect(sidebar().querySelector('.crown-edge')).toBeTruthy();
+  });
+});

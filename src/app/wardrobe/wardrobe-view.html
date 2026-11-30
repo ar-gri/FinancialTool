@@ -1,0 +1,31 @@
+<section class="preview card">
+  <app-mochi
+    [size]="220"
+    [head]="equipped().head"
+    [face]="equipped().face"
+    [neck]="equipped().neck"
+  />
+  <p class="summary" data-testid="wearing-summary" aria-live="polite">{{ summary() }}</p>
+</section>
+
+<h2 class="label">ITEMS</h2>
+<div class="grid">
+  @for (item of items(); track item.id) {
+    <button
+      type="button"
+      class="card item"
+      [class.worn]="item.worn"
+      [class.locked]="!item.owned"
+      [disabled]="!item.owned"
+      [attr.aria-pressed]="item.owned ? item.worn : null"
+      [attr.data-testid]="'item-' + item.id"
+      (click)="store.toggleItem(item.id)"
+    >
+      <span class="row">
+        <strong>{{ item.name }}</strong>
+        <span class="tag" data-testid="item-tag">{{ item.tag }}</span>
+      </span>
+      <span class="muted">{{ item.owned ? 'Unlocked' : item.hint }}</span>
+    </button>
+  }
+</div>

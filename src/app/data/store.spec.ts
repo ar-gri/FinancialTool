@@ -141,6 +141,40 @@ describe('Store load failure', () => {
   });
 });
 
+describe('Store.toggleItem', () => {
+  function owning(...ids: string[]): StoreData {
+    const data = emptyData();
+    return { ...data, game: { ...data.game, ownedItems: ids } };
+  }
+
+  it('equips an owned item and saves it', async () => {
+    const { store, saved } = setup(owning('glasses'));
+    await store.init();
+    store.toggleItem('glasses');
+    TestBed.tick();
+    expect(store.game().equipped.face).toBe('glasses');
+    expect(saved.at(-1)?.game.equipped.face).toBe('glasses');
+  });
+
+  it('takes the item off when it is toggled again', async () => {
+    const { store } = setup(owning('glasses'));
+    await store.init();
+    store.toggleItem('glasses');
+    store.toggleItem('glasses');
+    expect(store.game().equipped.face).toBeNull();
+  });
+
+  it('does nothing and saves nothing for an item that is not owned', async () => {
+    const { store, saved } = setup(owning('glasses'));
+    await store.init();
+    TestBed.tick();
+    store.toggleItem('crown');
+    TestBed.tick();
+    expect(store.game().equipped).toEqual({ head: null, face: null, neck: null });
+    expect(saved).toEqual([]);
+  });
+});
+
 describe('Store seeding', () => {
   it('seeds an empty store and persists the seed when enabled', async () => {
     const { store, saved } = setup(null, true);
