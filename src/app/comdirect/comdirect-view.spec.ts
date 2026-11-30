@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { I18n } from '../i18n/i18n';
 import { COMDIRECT, ComdirectBridge, ComdirectResult, ComdirectStatus } from './comdirect-bridge';
 import { ComdirectView } from './comdirect-view';
 
@@ -117,5 +118,20 @@ describe('ComdirectView', () => {
     expect(q('error')!.textContent).toContain('not accepted');
     expect(bridge.confirmTan).toHaveBeenCalledTimes(1);
     expect(bridge.status).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('ComdirectView in German', () => {
+  afterEach(() => TestBed.inject(I18n).setLanguage('en'));
+
+  it('shows German labels and the German fallback error', async () => {
+    const bridge = fakeBridge({ state: 'no-credentials' });
+    bridge.saveCredentials.mockRejectedValue(new Error('down'));
+    const { q, root, click, fixture } = await render(bridge);
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(root.querySelector('.label')?.textContent).toBe('CLIENT-ID');
+    await click('save');
+    expect(q('error')!.textContent).toBe('Die Desktop-App hat nicht geantwortet.');
   });
 });

@@ -20,13 +20,22 @@
   </div>
   @if (forecast(); as f) {
     <div class="forecast" data-testid="forecast">
-      <span class="label">{{ f.negative ? 'FORECAST OVER BUDGET' : 'FORECAST LEFT' }}</span>
+      <span class="label">{{
+        (f.negative ? 'overview.forecastOver' : 'overview.forecastLeft') | t
+      }}</span>
       <b class="value" [class.negative]="f.negative" data-testid="forecast-value">{{
         f.absCents | money
       }}</b>
       <p class="forecast-note" data-testid="forecast-note">
-        {{ f.dailyAverageCents | money }} a day for {{ f.remainingDays }} more days, plus
-        {{ f.upcomingRecurringCents | money }} recurring still due.
+        {{
+          'overview.forecastNote'
+            | t
+              : {
+                  daily: (f.dailyAverageCents | money),
+                  days: f.remainingDays,
+                  recurring: (f.upcomingRecurringCents | money),
+                }
+        }}
       </p>
     </div>
   }
@@ -34,7 +43,7 @@
     @if (forecast(); as f) {
       @if (f.negative) {
         <p class="warning over" data-testid="forecast-warning">
-          At this pace you will end the month {{ f.absCents | money }} over budget.
+          {{ 'overview.forecastWarning' | t: { amount: (f.absCents | money) } }}
         </p>
       }
     }

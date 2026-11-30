@@ -5,6 +5,8 @@ import {
   ComdirectResult,
   ComdirectStatus,
 } from './comdirect-bridge';
+import { I18n } from '../i18n/i18n';
+import { TPipe } from '../i18n/t.pipe';
 
 const EMPTY_FORM: ComdirectCredentials = {
   clientId: '',
@@ -15,11 +17,13 @@ const EMPTY_FORM: ComdirectCredentials = {
 
 @Component({
   selector: 'app-comdirect-view',
+  imports: [TPipe],
   styleUrl: './comdirect-view.css',
   templateUrl: './comdirect-view.html',
 })
 export class ComdirectView implements OnInit {
   private readonly bridge = inject(COMDIRECT);
+  private readonly i18n = inject(I18n);
 
   protected readonly supported = this.bridge !== null;
   protected readonly status = signal<ComdirectStatus | null>(null);
@@ -86,7 +90,7 @@ export class ComdirectView implements OnInit {
         if (refreshed.ok) this.status.set(refreshed.status);
       }
     } catch {
-      this.error.set('The desktop app did not answer.');
+      this.error.set(this.i18n.t('comdirect.noAnswer'));
     } finally {
       this.busy.set(false);
     }

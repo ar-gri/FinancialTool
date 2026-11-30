@@ -295,6 +295,18 @@ describe('OverviewView in German', () => {
     expect(root.querySelector('[data-testid=tx-meta]')?.textContent).toContain('2. Nov.');
     expect(root.querySelector('.label')?.textContent).toBe('AUSGEGEBEN');
   });
+
+  it('shows the forecast in German', async () => {
+    const { text, fixture } = await render(
+      withData((d) => {
+        setBudget(d, 1000);
+      }),
+    );
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(text('forecast')).toContain('PROGNOSE ÜBER BUDGET');
+    expect(text('forecast-warning')).toMatch(/am Monatsende .+ über dem Budget\.$/);
+  });
 });
 
 describe('OverviewView derived budget', () => {
