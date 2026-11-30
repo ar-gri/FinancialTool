@@ -3,6 +3,7 @@ import { categorySpend } from '../data/selectors';
 import { MoneyPipe } from '../data/money.pipe';
 import { Store } from '../data/store';
 import { CATEGORY_COLORS, CATEGORY_GLYPHS } from './category-options';
+import { EmptyState } from '../ui/empty-state';
 
 /** The editor's working copy; `id` is `null` while creating a new category. */
 interface Draft {
@@ -14,7 +15,7 @@ interface Draft {
 
 @Component({
   selector: 'app-categories-view',
-  imports: [MoneyPipe],
+  imports: [EmptyState, MoneyPipe],
   styleUrl: './categories-view.css',
   templateUrl: './categories-view.html',
 })

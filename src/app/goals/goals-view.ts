@@ -13,10 +13,11 @@ import {
   remainingCents,
   savedCents,
 } from '../game/goals';
+import { EmptyState } from '../ui/empty-state';
 
 @Component({
   selector: 'app-goals-view',
-  imports: [MoneyPipe],
+  imports: [EmptyState, MoneyPipe],
   styleUrl: './goals-view.css',
   templateUrl: './goals-view.html',
 })

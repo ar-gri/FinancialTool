@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { App } from '../app';
 import { appConfig } from '../app.config';
 import { StoreData } from '../data/model';
@@ -29,6 +29,7 @@ async function render(
   };
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       { provide: STORAGE, useValue: bridge },
       { provide: SEED_ENABLED, useValue: false },
     ],
@@ -52,6 +53,12 @@ describe('WardrobeView', () => {
     expect(item('crown').textContent).toContain('Defeat a monthly boss');
     expect(tag('crown')).toBe('Locked');
     expect(summary()).toBe('Wearing nothing');
+    expect(root.querySelector('[data-testid=wardrobe-empty]')).not.toBeNull();
+  });
+
+  it('shows no empty state once an item is owned', async () => {
+    const { root } = await render(['crown']);
+    expect(root.querySelector('[data-testid=wardrobe-empty]')).toBeNull();
   });
 
   it('tags owned items Wear and worn items Wearing', async () => {

@@ -114,7 +114,11 @@
   </section>
 } @empty {
   <section class="card" data-testid="no-goals">
-    <p class="muted">No savings goals yet. Add one above.</p>
+    <app-empty-state
+      message="No savings goals yet."
+      actionLabel="Name your first goal"
+      (action)="name.focus()"
+    />
   </section>
 }
 

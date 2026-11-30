@@ -207,7 +207,8 @@ describe('OverviewView', () => {
         d.transactions = d.transactions.filter((t) => !t.date.startsWith('2026-11'));
       }),
     );
-    expect(text('empty')).toBe('No transactions yet this month.');
+    expect(text('empty')).toContain('No transactions yet this month.');
+    expect(text('empty')).toContain('Add your first expense');
     expect(root.querySelector('[data-testid=donut]')).toBeNull();
     expect(root.querySelectorAll('[data-testid=category-row]').length).toBe(0);
   });

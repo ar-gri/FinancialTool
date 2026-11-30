@@ -3,6 +3,22 @@
   <b class="summary-amount">{{ total() | money }}</b>
 </div>
 
+@if (cards().length === 0) {
+  <app-empty-state
+    data-testid="budgets-empty"
+    message="Limits belong to categories, and there are none yet."
+    actionLabel="Add a category"
+    link="/categories"
+  />
+} @else if (total() === 0) {
+  <app-empty-state
+    data-testid="budgets-empty"
+    message="No limits set yet."
+    actionLabel="Set your first limit"
+    (action)="startEdit(cards()[0].category.id)"
+  />
+}
+
 <div class="grid">
   @for (card of cards(); track card.category.id) {
     <section class="card" data-testid="budget-card" [attr.data-status]="card.status.kind">

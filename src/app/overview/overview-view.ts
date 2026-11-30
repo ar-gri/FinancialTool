@@ -12,15 +12,18 @@ import {
   recentTransactions,
 } from '../data/selectors';
 import { Store } from '../data/store';
+import { HeaderEvents } from '../header-events';
+import { EmptyState } from '../ui/empty-state';
 
 @Component({
   selector: 'app-overview-view',
-  imports: [DatePipe, MoneyPipe],
+  imports: [DatePipe, EmptyState, MoneyPipe],
   styleUrl: './overview-view.css',
   templateUrl: './overview-view.html',
 })
 export class OverviewView {
   private readonly store = inject(Store);
+  protected readonly headerEvents = inject(HeaderEvents);
 
   /** The month shown: the current calendar month. */
   protected readonly month = monthKeyOf(new Date());

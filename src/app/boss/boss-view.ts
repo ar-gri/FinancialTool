@@ -3,11 +3,13 @@ import { parseEuros } from '../budgets/parse-euros';
 import { Store } from '../data/store';
 import { damageEvents, daysLeftInMonth } from '../game/boss';
 import { Game } from '../game/game';
+import { EmptyState } from '../ui/empty-state';
 
 const SOURCE_LABEL = { saved: 'Under budget', transfer: 'Moved to savings' } as const;
 
 @Component({
   selector: 'app-boss-view',
+  imports: [EmptyState],
   styleUrl: './boss-view.css',
   templateUrl: './boss-view.html',
 })

@@ -145,6 +145,12 @@
       </span>
     </li>
   } @empty {
-    <li class="empty" data-testid="recurring-empty">No recurring costs yet.</li>
+    <li class="empty" data-testid="recurring-empty">
+      <app-empty-state
+        message="No recurring costs yet."
+        actionLabel="Add a recurring cost"
+        (action)="startNew()"
+      />
+    </li>
   }
 </ul>

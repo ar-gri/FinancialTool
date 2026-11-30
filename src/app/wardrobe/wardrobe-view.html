@@ -8,6 +8,15 @@
   <p class="summary" data-testid="wearing-summary" aria-live="polite">{{ summary() }}</p>
 </section>
 
+@if (!hasItems()) {
+  <app-empty-state
+    data-testid="wardrobe-empty"
+    message="Nothing to wear yet. Beat a boss to unlock your first item."
+    actionLabel="Go to the boss battle"
+    link="/boss-battle"
+  />
+}
+
 <h2 class="label">ITEMS</h2>
 <div class="grid">
   @for (item of items(); track item.id) {

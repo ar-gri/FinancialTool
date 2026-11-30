@@ -77,7 +77,11 @@
   </section>
 } @else {
   <section class="card" data-testid="no-boss">
-    <p class="muted">Set category limits in Budgets to summon this month's boss.</p>
+    <app-empty-state
+      message="Set category limits in Budgets to summon this month's boss."
+      actionLabel="Set limits"
+      link="/budgets"
+    />
   </section>
 }
 

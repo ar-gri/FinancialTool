@@ -1,3 +1,12 @@
+@if (!hasTransactions()) {
+  <app-empty-state
+    data-testid="quests-empty"
+    message="Log an expense to start your streak and unlock quests."
+    actionLabel="Add your first expense"
+    (action)="headerEvents.requestAddExpense()"
+  />
+}
+
 <section class="card" data-testid="streak-card">
   <div class="row">
     <span class="label">STREAK</span>
