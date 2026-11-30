@@ -31,9 +31,7 @@ export function findRule(
   target: RuleTarget,
   knownCategoryIds: ReadonlySet<string>,
 ): CategoryRule | null {
-  return (
-    rules.find((r) => knownCategoryIds.has(r.categoryId) && ruleMatches(r, target)) ?? null
-  );
+  return rules.find((r) => knownCategoryIds.has(r.categoryId) && ruleMatches(r, target)) ?? null;
 }
 
 /** The category id the rules assign to the booking, or `null` when no rule applies. */

@@ -70,7 +70,7 @@ describe('ImportView', () => {
     expect(text('import')).toBe('Import 0 transactions');
   });
 
-  it('imports the rows with a category, then learns and applies the rule next time', async () => {
+  it('imports the rows with a category, then applies a rule next time', async () => {
     const { store, fixture, q, text, rows, upload, choose } = await render();
     await upload('october.sta', MT940_SAMPLE);
     await choose(rows()[0].querySelector('select')!, 'food');
@@ -85,6 +85,7 @@ describe('ImportView', () => {
       source: 'import',
     });
     expect(text('done')).toBe('Imported 1 transaction.');
+    store.addRule({ field: 'payee', text: 'rewe', categoryId: 'food' });
 
     await upload('october.sta', MT940_SAMPLE);
     expect(text('summary')).toBe('2 new · 1 duplicate skipped · 1 credit skipped');

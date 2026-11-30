@@ -1,4 +1,4 @@
-import { Category, Transaction } from '../data/model';
+import { Category, CategoryRule, Transaction } from '../data/model';
 import { prepareImport, summaryLine } from './import-prep';
 
 const categories: Category[] = [
@@ -16,7 +16,7 @@ describe('prepareImport', () => {
     const result = prepareImport(
       [rewe, { date: '2026-11-05', payee: 'Arbeitgeber', amountCents: 250000 }],
       [],
-      {},
+      [],
       categories,
     );
     expect(result.rows).toEqual([
@@ -25,7 +25,6 @@ describe('prepareImport', () => {
         payee: 'REWE Markt',
         amountCents: 1250,
         categoryId: null,
-        chosenByHand: false,
       },
     ]);
     expect(result.credits).toBe(1);
@@ -36,7 +35,7 @@ describe('prepareImport', () => {
     const result = prepareImport(
       [rewe],
       [tx('2026-11-02', 1250, ' rewe   markt ')],
-      {},
+      [],
       categories,
     );
     expect(result.rows).toEqual([]);
@@ -45,34 +44,51 @@ describe('prepareImport', () => {
 
   it('does not treat a different date, amount or payee as a duplicate', () => {
     const existing = [tx('2026-11-03', 1250, 'REWE Markt'), tx('2026-11-02', 1251, 'REWE Markt')];
-    expect(prepareImport([rewe], existing, {}, categories).rows.length).toBe(1);
+    expect(prepareImport([rewe], existing, [], categories).rows.length).toBe(1);
     expect(
-      prepareImport([rewe], [tx('2026-11-02', 1250, 'Aldi')], {}, categories).rows.length,
+      prepareImport([rewe], [tx('2026-11-02', 1250, 'Aldi')], [], categories).rows.length,
     ).toBe(1);
   });
 
   it('lets each existing transaction match one row only', () => {
     const twice = [rewe, rewe];
-    expect(prepareImport(twice, [], {}, categories).rows.length).toBe(2);
-    const once = prepareImport(twice, [tx('2026-11-02', 1250, 'REWE Markt')], {}, categories);
+    expect(prepareImport(twice, [], [], categories).rows.length).toBe(2);
+    const once = prepareImport(twice, [tx('2026-11-02', 1250, 'REWE Markt')], [], categories);
     expect([once.rows.length, once.duplicates]).toEqual([1, 1]);
     const both = prepareImport(
       twice,
       [tx('2026-11-02', 1250, 'REWE Markt'), tx('2026-11-02', 1250, 'REWE Markt')],
-      {},
+      [],
       categories,
     );
     expect([both.rows.length, both.duplicates]).toEqual([0, 2]);
   });
 
   it('applies a rule and ignores one whose category is gone', () => {
-    const rules = { 'rewe markt': 'food', aldi: 'deleted' };
+    const rules: CategoryRule[] = [
+      { id: '1', field: 'payee', text: 'rewe', categoryId: 'food' },
+      { id: '2', field: 'payee', text: 'aldi', categoryId: 'deleted' },
+    ];
     const result = prepareImport([rewe, { ...rewe, payee: 'Aldi' }], [], rules, categories);
     expect(result.rows.map((r) => r.categoryId)).toEqual(['food', null]);
   });
 
+  it('matches rules on the purpose and keeps it on the row', () => {
+    const rules: CategoryRule[] = [
+      { id: '1', field: 'purpose', text: 'miete', categoryId: 'food' },
+    ];
+    const row = {
+      date: '2026-11-03',
+      payee: 'Mueller',
+      purpose: 'Miete November',
+      amountCents: -5,
+    };
+    const result = prepareImport([row], [], rules, categories);
+    expect(result.rows[0]).toMatchObject({ categoryId: 'food', purpose: 'Miete November' });
+  });
+
   it('returns an empty result for an empty file', () => {
-    expect(prepareImport([], [], {}, categories)).toEqual({ rows: [], duplicates: 0, credits: 0 });
+    expect(prepareImport([], [], [], categories)).toEqual({ rows: [], duplicates: 0, credits: 0 });
   });
 });
 

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { StoreData } from './model';
 import { defaultCategories, SEED_ENABLED, seedData } from './seed';
 import { createLocalStorageBridge, STORAGE, StorageBridge } from './storage';
-import { emptyData, normalizePayee, Store } from './store';
+import { emptyData, Store } from './store';
 
 function setup(stored: StoreData | null, seedEnabled = false) {
   const saved: StoreData[] = [];
@@ -378,15 +378,14 @@ describe('Store.importTransactions', () => {
       original(recipe);
     };
     const added = store.importTransactions([
-      { amountCents: 500, categoryId: a, date: '2026-11-01', payee: ' REWE ', chosenByHand: false },
-      { amountCents: 900, categoryId: b, date: '2026-11-02', payee: 'Shell', chosenByHand: false },
-      { amountCents: -1, categoryId: b, date: '2026-11-02', payee: 'Bad', chosenByHand: true },
+      { amountCents: 500, categoryId: a, date: '2026-11-01', payee: ' REWE ' },
+      { amountCents: 900, categoryId: b, date: '2026-11-02', payee: 'Shell' },
+      { amountCents: -1, categoryId: b, date: '2026-11-02', payee: 'Bad' },
       {
         amountCents: 100,
         categoryId: 'nope',
         date: '2026-11-02',
         payee: 'Bad',
-        chosenByHand: true,
       },
     ]);
     expect(added).toBe(2);
@@ -395,22 +394,6 @@ describe('Store.importTransactions', () => {
       ['REWE', 'import'],
       ['Shell', 'import'],
     ]);
-  });
-
-  it('learns rules only from rows chosen by hand', async () => {
-    const { store, a, b } = await ready();
-    store.importTransactions([
-      {
-        amountCents: 500,
-        categoryId: a,
-        date: '2026-11-01',
-        payee: 'REWE  Markt',
-        chosenByHand: true,
-      },
-      { amountCents: 900, categoryId: b, date: '2026-11-02', payee: 'Shell', chosenByHand: false },
-    ]);
-    expect(store.importRules()).toEqual({ 'rewe markt': a });
-    expect(normalizePayee('  REWE   Markt ')).toBe('rewe markt');
   });
 
   it('adds nothing and keeps the data when no row is valid', async () => {
@@ -422,12 +405,86 @@ describe('Store.importTransactions', () => {
 
   it('drops rules of a deleted category', async () => {
     const { store, a, b } = await ready();
-    store.importTransactions([
-      { amountCents: 500, categoryId: a, date: '2026-11-01', payee: 'REWE', chosenByHand: true },
-      { amountCents: 500, categoryId: b, date: '2026-11-01', payee: 'Shell', chosenByHand: true },
-    ]);
+    store.addRule({ field: 'payee', text: 'rewe', categoryId: a });
+    store.addRule({ field: 'payee', text: 'shell', categoryId: b });
     expect(store.deleteCategory(a, b)).toBe(true);
-    expect(store.importRules()).toEqual({ shell: b });
+    expect(store.categoryRules().map((r) => r.text)).toEqual(['shell']);
+  });
+});
+
+describe('Store category rules', () => {
+  async function ready() {
+    const { store } = setup({
+      ...emptyData(),
+      categories: [
+        { id: 'a', name: 'A', icon: 'a', color: '#fff', monthlyLimitCents: null },
+        { id: 'b', name: 'B', icon: 'b', color: '#fff', monthlyLimitCents: null },
+      ],
+    });
+    await store.init();
+    return store;
+  }
+
+  it('adds rules in order, trimming the text and refusing invalid ones', async () => {
+    const store = await ready();
+    expect(store.addRule({ field: 'payee', text: '  REWE ', categoryId: 'a' })).not.toBeNull();
+    expect(store.addRule({ field: 'any', text: 'Shell', categoryId: 'b' })).not.toBeNull();
+    expect(store.addRule({ field: 'payee', text: '  ', categoryId: 'a' })).toBeNull();
+    expect(store.addRule({ field: 'payee', text: 'x', categoryId: 'nope' })).toBeNull();
+    expect(store.categoryRules().map((r) => [r.text, r.field, r.categoryId])).toEqual([
+      ['REWE', 'payee', 'a'],
+      ['Shell', 'any', 'b'],
+    ]);
+  });
+
+  it('updates a rule in place and refuses an invalid update', async () => {
+    const store = await ready();
+    const first = store.addRule({ field: 'payee', text: 'rewe', categoryId: 'a' })!;
+    store.addRule({ field: 'payee', text: 'shell', categoryId: 'b' });
+    expect(store.updateRule(first, { field: 'purpose', text: 'edeka', categoryId: 'b' })).toBe(
+      true,
+    );
+    expect(store.updateRule(first, { field: 'purpose', text: '', categoryId: 'b' })).toBe(false);
+    expect(store.updateRule('missing', { field: 'payee', text: 'x', categoryId: 'a' })).toBe(false);
+    expect(store.categoryRules().map((r) => [r.text, r.field])).toEqual([
+      ['edeka', 'purpose'],
+      ['shell', 'payee'],
+    ]);
+  });
+
+  it('moves rules and stops at both ends', async () => {
+    const store = await ready();
+    const ids = ['x', 'y', 'z'].map((text) =>
+      store.addRule({ field: 'payee', text, categoryId: 'a' })!,
+    );
+    store.moveRule(ids[2], -1);
+    expect(store.categoryRules().map((r) => r.text)).toEqual(['x', 'z', 'y']);
+    store.moveRule(ids[0], -1);
+    store.moveRule(ids[1], 1);
+    store.moveRule('missing', 1);
+    expect(store.categoryRules().map((r) => r.text)).toEqual(['x', 'z', 'y']);
+    store.moveRule(ids[0], 1);
+    expect(store.categoryRules().map((r) => r.text)).toEqual(['z', 'x', 'y']);
+  });
+
+  it('removes a rule', async () => {
+    const store = await ready();
+    const id = store.addRule({ field: 'payee', text: 'rewe', categoryId: 'a' })!;
+    store.removeRule(id);
+    expect(store.categoryRules()).toEqual([]);
+  });
+
+  it('converts legacy import rules into payee rules on load', async () => {
+    const { store } = setup({
+      ...emptyData(),
+      categories: [{ id: 'a', name: 'A', icon: 'a', color: '#fff', monthlyLimitCents: null }],
+      importRules: { 'rewe markt': 'a' },
+    });
+    await store.init();
+    expect(store.categoryRules().map((r) => [r.field, r.text, r.categoryId])).toEqual([
+      ['payee', 'rewe markt', 'a'],
+    ]);
+    expect(store.data().importRules).toBeUndefined();
   });
 });
 

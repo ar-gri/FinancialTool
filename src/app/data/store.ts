@@ -1,6 +1,7 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import {
   Category,
+  CategoryRule,
   Cents,
   GameState,
   IsoDate,
@@ -27,6 +28,8 @@ import { STORAGE } from './storage';
 
 export type CategoryFields = Pick<Category, 'name' | 'icon' | 'color'>;
 
+export type RuleFields = Pick<CategoryRule, 'field' | 'text' | 'categoryId'>;
+
 export type ExpenseFields = Pick<
   Transaction,
   'amountCents' | 'categoryId' | 'date' | 'note' | 'receipt'
@@ -39,13 +42,27 @@ export interface ImportRow {
   date: string;
   /** The payee as shown in the statement; stored as the transaction note. */
   payee: string;
-  /** True when the user picked the category by hand; only those rows teach a rule. */
-  chosenByHand: boolean;
 }
 
 /** Lower-cases and collapses whitespace so that payees compare equal across statements. */
 export function normalizePayee(payee: string): string {
   return payee.trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+/**
+ * Turns the legacy exact-payee `importRules` into payee rules after the existing ones. The legacy
+ * field is removed; data without it is returned unchanged.
+ */
+export function withMigratedRules(data: StoreData): StoreData {
+  if (!data.importRules) return data;
+  const { importRules, ...rest } = data;
+  const migrated: CategoryRule[] = Object.entries(importRules).map(([text, categoryId]) => ({
+    id: crypto.randomUUID(),
+    field: 'payee',
+    text,
+    categoryId,
+  }));
+  return { ...rest, categoryRules: [...(data.categoryRules ?? []), ...migrated] };
 }
 
 export type RecurringFields = Pick<
@@ -94,7 +111,7 @@ export class Store {
   readonly game = computed(() => this.state().game);
   readonly settings = computed(() => this.state().settings);
   readonly savingsTransfers = computed(() => this.state().savingsTransfers ?? []);
-  readonly importRules = computed(() => this.state().importRules ?? {});
+  readonly categoryRules = computed(() => this.state().categoryRules ?? []);
 
   private readonly month = signal<MonthKey>(monthKeyOf(new Date()));
   /** The month all month-based views show. Not persisted: every start begins at the current month. */
@@ -129,7 +146,7 @@ export class Store {
       (this.seedEnabled ? seedData() : { ...emptyData(), categories: defaultCategories() });
     // Files saved before quests and badges existed lack those fields.
     const data: StoreData = stored
-      ? { ...loaded, game: { ...emptyGameState(), ...loaded.game } }
+      ? withMigratedRules({ ...loaded, game: { ...emptyGameState(), ...loaded.game } })
       : loaded;
     // A fresh store stays unpersisted so the effect writes it to disk.
     this.persisted = stored ? data : null;
@@ -205,9 +222,6 @@ export class Store {
     if (used && (!moveToId || moveToId === id || !d.categories.some((c) => c.id === moveToId))) {
       return false;
     }
-    const rules = Object.fromEntries(
-      Object.entries(d.importRules ?? {}).filter(([, categoryId]) => categoryId !== id),
-    );
     const move = <T extends { categoryId: string }>(item: T): T =>
       moveToId && item.categoryId === id ? { ...item, categoryId: moveToId } : item;
     this.update((data) => ({
@@ -215,7 +229,7 @@ export class Store {
       categories: data.categories.filter((c) => c.id !== id),
       transactions: data.transactions.map(move),
       recurring: data.recurring.map(move),
-      importRules: rules,
+      categoryRules: (data.categoryRules ?? []).filter((r) => r.categoryId !== id),
     }));
     return true;
   }
@@ -254,9 +268,8 @@ export class Store {
   }
 
   /**
-   * Adds all rows as imported expenses in one update and learns a payee rule from every row whose
-   * category was chosen by hand. Rows with a non-positive amount or an unknown category are
-   * skipped. Returns the number of transactions added.
+   * Adds all rows as imported expenses in one update. Rows with a non-positive amount or an
+   * unknown category are skipped. Returns the number of transactions added.
    */
   importTransactions(rows: readonly ImportRow[]): number {
     const known = new Set(this.state().categories.map((c) => c.id));
@@ -272,17 +285,51 @@ export class Store {
       note: r.payee.trim(),
       source: 'import',
     }));
-    const learned = Object.fromEntries(
-      valid
-        .filter((r) => r.chosenByHand && normalizePayee(r.payee))
-        .map((r) => [normalizePayee(r.payee), r.categoryId]),
-    );
+    this.update((d) => ({ ...d, transactions: [...d.transactions, ...added] }));
+    return added.length;
+  }
+
+  /** Appends a rule at the lowest priority and returns its id; `null` for blank text or an unknown category. */
+  addRule(fields: RuleFields): string | null {
+    const rule = this.validRule(fields);
+    if (!rule) return null;
+    const id = crypto.randomUUID();
+    this.update((d) => ({ ...d, categoryRules: [...(d.categoryRules ?? []), { id, ...rule }] }));
+    return id;
+  }
+
+  /** Replaces the fields of a rule, keeping its position. False, changing nothing, when invalid or unknown. */
+  updateRule(id: string, fields: RuleFields): boolean {
+    const rule = this.validRule(fields);
+    if (!rule || !this.categoryRules().some((r) => r.id === id)) return false;
     this.update((d) => ({
       ...d,
-      transactions: [...d.transactions, ...added],
-      importRules: { ...d.importRules, ...learned },
+      categoryRules: (d.categoryRules ?? []).map((r) => (r.id === id ? { id, ...rule } : r)),
     }));
-    return added.length;
+    return true;
+  }
+
+  removeRule(id: string): void {
+    this.update((d) => ({
+      ...d,
+      categoryRules: (d.categoryRules ?? []).filter((r) => r.id !== id),
+    }));
+  }
+
+  /** Moves a rule up (`-1`) or down (`1`) in the priority order; stops at the ends. */
+  moveRule(id: string, delta: -1 | 1): void {
+    const rules = [...this.categoryRules()];
+    const from = rules.findIndex((r) => r.id === id);
+    const to = from + delta;
+    if (from < 0 || to < 0 || to >= rules.length) return;
+    [rules[from], rules[to]] = [rules[to], rules[from]];
+    this.update((d) => ({ ...d, categoryRules: rules }));
+  }
+
+  private validRule(fields: RuleFields): RuleFields | null {
+    const text = fields.text.trim();
+    if (!text || !this.state().categories.some((c) => c.id === fields.categoryId)) return null;
+    return { field: fields.field, text, categoryId: fields.categoryId };
   }
 
   /** Valid fields with trimmed name and derived day and month, or `null` when anything is invalid. */
