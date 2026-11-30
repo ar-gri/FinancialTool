@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { AnnualView } from './annual/annual-view';
+import { BossView } from './boss/boss-view';
 import { BudgetsView } from './budgets/budgets-view';
 import { CategoriesView } from './categories/categories-view';
 import { ImportView } from './import/import-view';
@@ -19,6 +20,7 @@ const IMPLEMENTED = new Set([
   'import',
   'annual',
   'wardrobe',
+  'boss-battle',
 ]);
 
 export const routes: Routes = [
@@ -31,6 +33,7 @@ export const routes: Routes = [
   { path: 'recurring', component: RecurringView },
   { path: 'annual', component: AnnualView },
   { path: 'wardrobe', component: WardrobeView },
+  { path: 'boss-battle', component: BossView },
   ...NAV_ENTRIES.filter((entry) => !IMPLEMENTED.has(entry.path)).map((entry) => ({
     path: entry.path,
     component: PlaceholderView,

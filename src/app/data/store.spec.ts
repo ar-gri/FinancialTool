@@ -639,4 +639,21 @@ describe('localStorage bridge', () => {
     expect(await createLocalStorageBridge(memoryStorage('{oops')).load()).toBeNull();
     expect(await createLocalStorageBridge(memoryStorage('{"version":2}')).load()).toBeNull();
   });
+
+  describe('savings transfers', () => {
+    it('records a transfer and keeps earlier ones', () => {
+      const { store } = setup(null);
+      const id = store.addSavingsTransfer(5000, '2026-11-26');
+      store.addSavingsTransfer(100, '2026-11-27');
+      expect(id).not.toBeNull();
+      expect(store.savingsTransfers().map((t) => t.amountCents)).toEqual([5000, 100]);
+      expect(store.savingsTransfers()[0]).toEqual({ id, amountCents: 5000, date: '2026-11-26' });
+    });
+
+    it.each([0, -5, 1.5, NaN])('rejects the amount %s', (amount) => {
+      const { store } = setup(null);
+      expect(store.addSavingsTransfer(amount, '2026-11-26')).toBeNull();
+      expect(store.savingsTransfers()).toEqual([]);
+    });
+  });
 });

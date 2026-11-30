@@ -18,6 +18,8 @@ function describeEvent(event: GameEvent): string {
       return `Quest done: ${event.name} (+${event.rewardXp} XP)`;
     case 'badge':
       return `Badge unlocked: ${event.name}`;
+    case 'boss-defeated':
+      return `${event.name} defeated! Unlocked: ${event.rewardItem}`;
   }
 }
 
