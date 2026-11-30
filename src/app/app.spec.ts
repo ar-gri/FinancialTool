@@ -33,7 +33,7 @@ describe('App', () => {
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.logo-name')?.textContent).toContain('Kakeibo');
-    expect(el.querySelectorAll('.nav-link').length).toBe(10);
+    expect(el.querySelectorAll('.nav-link').length).toBe(11);
     expect(el.querySelector('[data-testid="mascot-slot"]')).toBeTruthy();
   });
 

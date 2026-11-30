@@ -1,0 +1,87 @@
+:host {
+  display: block;
+  flex: 1;
+  overflow: auto;
+  padding: 0 32px 32px;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  align-items: end;
+  gap: 12px;
+  max-width: 720px;
+  padding: 18px;
+  border: var(--border-card);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 14px;
+}
+
+.label {
+  display: block;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field input {
+  padding: 6px 10px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.error {
+  max-width: 720px;
+  margin: 0 0 12px;
+  color: var(--color-over);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+}
+
+.button {
+  padding: 6px 14px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-deep);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.button.ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.button.danger {
+  color: var(--color-over);
+}
