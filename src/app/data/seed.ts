@@ -169,8 +169,16 @@ export function seedData(): StoreData {
       badges: [],
       ownedItems: ['hachimaki', 'glasses', 'scarf', 'kasa'],
       equipped: { head: 'hachimaki', face: null, neck: 'scarf' },
-      boss: { month: '2026-11', name: 'Waste Oni', maxHp: 600, hp: 260, rewardItem: 'crown' },
+      boss: { month: '2026-11', name: 'Waste Oni', maxHp: 600, hp: 260, rewardItem: 'bell' },
+      pastBosses: [
+        { month: '2026-09', name: 'Waste Oni', maxHp: 600, defeated: true, rewardItem: 'lantern' },
+        { month: '2026-10', name: 'Waste Oni', maxHp: 600, defeated: false, rewardItem: 'mask' },
+      ],
     },
+    savingsTransfers: [
+      { id: 'sav-1', amountCents: 5000, date: '2026-11-08' },
+      { id: 'sav-2', amountCents: 10000, date: '2026-11-19' },
+    ],
     settings: { monthlyBudgetCents: 240000 },
   };
 }
