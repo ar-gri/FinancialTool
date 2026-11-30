@@ -1,0 +1,48 @@
+.guide {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 20;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  max-width: 440px;
+  padding: 20px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: var(--border-card);
+  border-radius: var(--radius-xl);
+}
+
+h2 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+
+p {
+  margin: 0 0 8px;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+
+button {
+  font: inherit;
+  font-weight: 700;
+  padding: 6px 14px;
+  border: var(--border-card);
+  border-radius: 999px;
+  background: var(--color-surface-deep);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.dismiss {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}

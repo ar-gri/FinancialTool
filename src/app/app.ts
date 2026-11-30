@@ -11,10 +11,12 @@ import { ThemeService } from './theme';
 import { CHEER_DURATION_MS, GameEvents } from './mascot/game-events';
 import { Mochi } from './mascot/mochi';
 import { cheerMessage, mochiMessage, MochiMessage } from './mascot/mochi-message';
+import { Onboarding } from './onboarding/onboarding';
+import { OnboardingGuide } from './onboarding/onboarding-guide';
 import { AddExpenseDialog } from './transactions/add-expense-dialog';
 
 @Component({
-  imports: [AddExpenseDialog, Mochi, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [AddExpenseDialog, Mochi, OnboardingGuide, RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -22,6 +24,7 @@ import { AddExpenseDialog } from './transactions/add-expense-dialog';
 export class App {
   protected readonly navEntries = NAV_ENTRIES;
   protected readonly theme = inject(ThemeService);
+  protected readonly onboarding = inject(Onboarding);
   protected readonly themeLabel = computed(
     () => ({ system: 'System', light: 'Light', dark: 'Dark' })[this.theme.preference()],
   );
