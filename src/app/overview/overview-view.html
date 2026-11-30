@@ -16,7 +16,26 @@
   <div class="bar" aria-hidden="true">
     <div class="bar-fill" [style.width.%]="budgetFill()"></div>
   </div>
+  @if (forecast(); as f) {
+    <div class="forecast" data-testid="forecast">
+      <span class="label">{{ f.negative ? 'FORECAST OVER BUDGET' : 'FORECAST LEFT' }}</span>
+      <b class="value" [class.negative]="f.negative" data-testid="forecast-value">{{
+        f.absCents | money
+      }}</b>
+      <p class="forecast-note" data-testid="forecast-note">
+        {{ f.dailyAverageCents | money }} a day for {{ f.remainingDays }} more days, plus
+        {{ f.upcomingRecurringCents | money }} recurring still due.
+      </p>
+    </div>
+  }
   <div role="status">
+    @if (forecast(); as f) {
+      @if (f.negative) {
+        <p class="warning over" data-testid="forecast-warning">
+          At this pace you will end the month {{ f.absCents | money }} over budget.
+        </p>
+      }
+    }
     @if (warning(); as w) {
       <p class="warning" [class.over]="w.over" data-testid="warning">{{ w.text }}</p>
     }
