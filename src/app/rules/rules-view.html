@@ -1,0 +1,127 @@
+<div class="top">
+  <p class="hint">
+    The first matching rule, from the top, sets the category of an imported booking. Text is matched
+    ignoring case.
+  </p>
+  <button type="button" class="button" data-testid="new-rule" (click)="startNew()">
+    ＋ New rule
+  </button>
+</div>
+
+@if (draft(); as d) {
+  <form class="editor" data-testid="editor" (submit)="$event.preventDefault(); save()">
+    <label class="field">
+      <span class="label">LOOK IN</span>
+      <select
+        data-testid="field-field"
+        [value]="d.field"
+        (change)="patch({ field: $any($event.target).value })"
+      >
+        @for (f of fields; track f[0]) {
+          <option [value]="f[0]" [selected]="f[0] === d.field">{{ f[1] }}</option>
+        }
+      </select>
+    </label>
+    <label class="field">
+      <span class="label">CONTAINS</span>
+      <input
+        data-testid="field-text"
+        type="text"
+        maxlength="60"
+        [value]="d.text"
+        (input)="patch({ text: $any($event.target).value })"
+      />
+    </label>
+    <label class="field">
+      <span class="label">CATEGORY</span>
+      <select
+        data-testid="field-category"
+        [value]="d.categoryId"
+        (change)="patch({ categoryId: $any($event.target).value })"
+      >
+        @for (c of categories(); track c.id) {
+          <option [value]="c.id" [selected]="c.id === d.categoryId">{{ c.name }}</option>
+        }
+      </select>
+    </label>
+    @if (error(); as message) {
+      <p class="error" data-testid="editor-error" role="alert">{{ message }}</p>
+    }
+    <div class="actions">
+      <button type="submit" class="button" data-testid="save-rule">Save</button>
+      <button type="button" class="button ghost" data-testid="cancel-rule" (click)="cancel()">
+        Cancel
+      </button>
+    </div>
+  </form>
+}
+
+<ol class="list">
+  @for (row of rows(); track row.rule.id; let first = $first; let last = $last) {
+    <li class="row" data-testid="rule-row">
+      <span class="tile" [style.background]="row.category?.color">{{ row.category?.icon }}</span>
+      <span class="text">
+        <b class="name" data-testid="rule-text"
+          >{{ row.fieldLabel }} contains “{{ row.rule.text }}”</b
+        >
+        <span class="target" data-testid="rule-category"
+          >→ {{ row.category?.name ?? 'missing category' }}</span
+        >
+      </span>
+      <span class="row-actions">
+        @if (confirmingId() === row.rule.id) {
+          <button
+            type="button"
+            class="button danger"
+            data-testid="confirm-delete"
+            (click)="confirmDelete(row.rule.id)"
+          >
+            Delete?
+          </button>
+          <button type="button" class="button ghost" (click)="confirmingId.set(null)">Keep</button>
+        } @else {
+          <button
+            type="button"
+            class="button ghost"
+            data-testid="rule-up"
+            [disabled]="first"
+            [attr.aria-label]="'Move rule ' + row.rule.text + ' up'"
+            (click)="move(row.rule.id, -1)"
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            class="button ghost"
+            data-testid="rule-down"
+            [disabled]="last"
+            [attr.aria-label]="'Move rule ' + row.rule.text + ' down'"
+            (click)="move(row.rule.id, 1)"
+          >
+            ↓
+          </button>
+          <button
+            type="button"
+            class="button ghost"
+            data-testid="edit-rule"
+            [attr.aria-label]="'Edit rule ' + row.rule.text"
+            (click)="edit(row.rule)"
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            class="button ghost"
+            data-testid="delete-rule"
+            [attr.aria-label]="'Delete rule ' + row.rule.text"
+            (click)="askDelete(row.rule.id)"
+          >
+            Delete
+          </button>
+        }
+      </span>
+    </li>
+  } @empty {
+    <li class="empty" data-testid="rules-empty">No rules yet.</li>
+  }
+</ol>
