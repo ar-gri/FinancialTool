@@ -93,6 +93,17 @@ export interface SavingsTransfer {
   id: string;
   amountCents: Cents;
   date: IsoDate;
+  /** Id of the savings goal this transfer counts toward; missing when unassigned. */
+  goalId?: string;
+}
+
+/** A savings goal. What has been saved is derived from the transfers assigned to it. */
+export interface Goal {
+  id: string;
+  name: string;
+  targetCents: Cents;
+  /** Day by which the target should be reached; `null` for an open-ended goal. */
+  targetDate: IsoDate | null;
 }
 
 export interface BossProgress {
@@ -134,4 +145,6 @@ export interface StoreData {
   importRules?: Record<string, string>;
   /** Savings transfers; missing in files saved before the boss battle, which means none. */
   savingsTransfers?: SavingsTransfer[];
+  /** Savings goals; missing in files saved before savings goals, which means none. */
+  goals?: Goal[];
 }
