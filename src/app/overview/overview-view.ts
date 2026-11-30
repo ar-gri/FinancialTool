@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
+import { forecastMonthEnd } from '../data/forecast';
 import { monthKeyOf } from '../data/month';
 import { MoneyPipe } from '../data/money.pipe';
 import {
@@ -35,6 +36,24 @@ export class OverviewView {
   protected readonly budgetFill = computed(() =>
     this.budgetCents() > 0 ? Math.min(100, (this.spentCents() / this.budgetCents()) * 100) : 0,
   );
+
+  /** Month-end projection; `null` without a budget, since there is nothing to project against. */
+  protected readonly forecast = computed(() => {
+    if (this.budgetCents() <= 0) return null;
+    const now = new Date();
+    const today = `${this.month}-${String(now.getDate()).padStart(2, '0')}`;
+    const f = forecastMonthEnd(
+      this.store.transactions(),
+      this.store.recurring(),
+      this.budgetCents(),
+      today,
+    );
+    return {
+      ...f,
+      negative: f.forecastCents < 0,
+      absCents: Math.abs(f.forecastCents),
+    };
+  });
 
   protected readonly hasTransactions = computed(() =>
     this.store.transactions().some((t) => monthOf(t.date) === this.month),
