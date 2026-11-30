@@ -19,21 +19,23 @@ function readFields(text: string): { tag: string; value: string }[] {
 const STATEMENT_LINE = /^(\d{2})(\d{2})(\d{2})(?:\d{4})?(R?[CD])[A-Z]?(\d+,\d{0,2})/;
 
 /**
- * Picks the payee out of a `:86:` field. German banks structure it as `NNN?20text?32name?33name`;
- * subfield 32 and 33 hold the counterparty. Without them the free text, cut to 60 characters, is used.
+ * Picks payee and purpose out of a `:86:` field. German banks structure it as
+ * `NNN?20text?32name?33name`; subfield 32 and 33 hold the counterparty and 20 to 23 the purpose.
+ * Without a name the purpose, cut to 60 characters, is the payee. Unstructured text is both.
  */
-function payeeOf(details: string): string {
+function detailsOf(details: string): { payee: string; purpose: string } {
+  const squash = (text: string) => text.replace(/\s+/g, ' ').trim();
   if (/\?\d\d/.test(details)) {
     const subfields = new Map<string, string>();
     for (const part of details.replace(/\n/g, '').split('?').slice(1)) {
       subfields.set(part.slice(0, 2), (subfields.get(part.slice(0, 2)) ?? '') + part.slice(2));
     }
-    const name = ((subfields.get('32') ?? '') + (subfields.get('33') ?? '')).trim();
-    if (name) return name.replace(/\s+/g, ' ');
-    const purpose = ['20', '21', '22', '23'].map((k) => subfields.get(k) ?? '').join(' ');
-    return purpose.replace(/\s+/g, ' ').trim().slice(0, 60);
+    const name = squash((subfields.get('32') ?? '') + (subfields.get('33') ?? ''));
+    const purpose = squash(['20', '21', '22', '23'].map((k) => subfields.get(k) ?? '').join(' '));
+    return { payee: name || purpose.slice(0, 60), purpose };
   }
-  return details.replace(/\s+/g, ' ').trim().slice(0, 60);
+  const text = squash(details);
+  return { payee: text.slice(0, 60), purpose: text };
 }
 
 /** Parses an MT940 statement into rows. Throws `StatementError` when it holds no `:61:` line. */
@@ -62,7 +64,7 @@ export function parseMt940(text: string): ParsedRow[] {
       rows.push(last);
       awaitingDetails = true;
     } else if (tag === '86' && awaitingDetails && last) {
-      last.payee = payeeOf(value);
+      Object.assign(last, detailsOf(value));
       awaitingDetails = false;
     }
   }

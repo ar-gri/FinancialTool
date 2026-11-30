@@ -23,11 +23,17 @@ export class ImportView {
 
   /** Set for CSV files; the user can change the guessed columns. */
   protected readonly table = signal<CsvTable | null>(null);
-  protected readonly mapping = signal<ColumnMapping>({ date: -1, payee: -1, amount: -1 });
+  protected readonly mapping = signal<ColumnMapping>({
+    date: -1,
+    payee: -1,
+    amount: -1,
+    purpose: -1,
+  });
   protected readonly columns: readonly { key: keyof ColumnMapping; label: string }[] = [
     { key: 'date', label: 'DATE COLUMN' },
     { key: 'payee', label: 'PAYEE COLUMN' },
     { key: 'amount', label: 'AMOUNT COLUMN' },
+    { key: 'purpose', label: 'PURPOSE COLUMN (OPTIONAL)' },
   ];
   protected readonly unreadable = signal(0);
 
