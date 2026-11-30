@@ -44,6 +44,13 @@ beforeEach(() => {
   session = createComdirectSession({ secrets, client, now: () => time });
 });
 
+const tokens = (t) => ({
+  accessToken: 'access-late',
+  refreshToken: 'refresh-late',
+  expiresAt: t + 600_000,
+  sessionExpiresAt: t + 3_600_000,
+});
+
 async function signIn() {
   await session.saveCredentials(CREDENTIALS);
   await session.startLogin();
@@ -154,5 +161,55 @@ describe('comdirect session', () => {
     await signIn();
     expect((await session.clear()).state).toBe('no-credentials');
     expect(secrets.map.size).toBe(0);
+  });
+
+  it('discards a login that finishes after the login was removed', async () => {
+    await session.saveCredentials(CREDENTIALS);
+    await session.startLogin();
+    let finish;
+    client.completeLogin.mockImplementationOnce(
+      () => new Promise((resolve) => (finish = () => resolve(tokens(time)))),
+    );
+    const confirming = session.confirmTan('1');
+    await Promise.resolve();
+    await session.clear();
+    finish();
+    await confirming;
+    expect(secrets.map.size).toBe(0);
+    expect((await session.status()).state).toBe('no-credentials');
+  });
+
+  it('does not store tokens of a refresh that finishes after the credentials changed', async () => {
+    await signIn();
+    time += 600_000;
+    let finish;
+    client.refresh.mockImplementationOnce(
+      () => new Promise((resolve) => (finish = () => resolve(tokens(time)))),
+    );
+    const token = session.getAccessToken().catch((e) => e);
+    await new Promise((r) => setTimeout(r));
+    await session.saveCredentials({ ...CREDENTIALS, username: 'other' });
+    finish();
+    expect((await token).code).toBe('SESSION_EXPIRED');
+    expect(secrets.map.has('comdirect.tokens')).toBe(false);
+  });
+
+  it('keeps the session when the refresh worked but the keychain write failed', async () => {
+    await signIn();
+    time += 600_000;
+    secrets.set = async () => {
+      throw new Error('keychain locked');
+    };
+    await expect(session.getAccessToken()).rejects.toThrow('keychain locked');
+    expect(secrets.map.has('comdirect.tokens')).toBe(true);
+    expect((await session.status()).state).toBe('active');
+  });
+
+  it('rejects tokens without an expiry', async () => {
+    await session.saveCredentials(CREDENTIALS);
+    await session.startLogin();
+    client.completeLogin.mockResolvedValueOnce({ accessToken: 'a' });
+    await expect(session.confirmTan('1')).rejects.toMatchObject({ code: 'TAN_FAILED' });
+    expect(secrets.map.has('comdirect.tokens')).toBe(false);
   });
 });

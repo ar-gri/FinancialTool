@@ -40,6 +40,8 @@ function createSecretStore(filePath, safeStorage) {
 
   async function writeEntries(entries) {
     const tmp = `${filePath}.tmp`;
+    // A leftover temp file from a crash would keep its old permissions.
+    await fs.rm(tmp, { force: true });
     await fs.writeFile(tmp, JSON.stringify({ version: VERSION, entries }), { mode: 0o600 });
     await fs.rename(tmp, filePath);
   }

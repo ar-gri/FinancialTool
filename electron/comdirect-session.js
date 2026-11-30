@@ -37,6 +37,8 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
   let challenge = null;
   let expired = false;
   let refreshing = null;
+  /** Bumped when the account changes; results of calls started before that are discarded. */
+  let generation = 0;
 
   async function readJson(key) {
     const text = await secrets.get(key);
@@ -47,6 +49,9 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
       return null;
     }
   }
+
+  const validTokens = (tokens) =>
+    typeof tokens?.accessToken === 'string' && Number.isFinite(tokens.expiresAt);
 
   const sessionOver = (tokens) =>
     typeof tokens.sessionExpiresAt === 'number' && now() >= tokens.sessionExpiresAt;
@@ -74,6 +79,7 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
       }
     }
     const clean = Object.fromEntries(CREDENTIAL_FIELDS.map((f) => [f, credentials[f].trim()]));
+    generation += 1;
     await secrets.set(CREDENTIALS_KEY, JSON.stringify(clean));
     await secrets.remove(TOKENS_KEY);
     pending = null;
@@ -83,6 +89,7 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
   }
 
   async function clear() {
+    generation += 1;
     await secrets.remove(CREDENTIALS_KEY);
     await secrets.remove(TOKENS_KEY);
     pending = null;
@@ -111,6 +118,7 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
     if (!pending)
       throw new ComdirectError('NO_PENDING_LOGIN', 'There is no login waiting for a TAN.');
     const current = pending;
+    const startedIn = generation;
     pending = null;
     challenge = null;
     let tokens;
@@ -119,6 +127,10 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
     } catch {
       throw new ComdirectError('TAN_FAILED', 'The TAN was not accepted. Start the login again.');
     }
+    if (!validTokens(tokens)) {
+      throw new ComdirectError('TAN_FAILED', 'The TAN was not accepted. Start the login again.');
+    }
+    if (startedIn !== generation) return status();
     await secrets.set(TOKENS_KEY, JSON.stringify(tokens));
     expired = false;
     return status();
@@ -131,15 +143,21 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
   }
 
   async function refresh(tokens) {
+    const startedIn = generation;
+    let next;
     try {
-      const next = await client.refresh(tokens);
-      await secrets.set(TOKENS_KEY, JSON.stringify(next));
-      return next;
+      next = await client.refresh(tokens);
+      if (!validTokens(next)) throw new Error('invalid tokens');
     } catch {
-      await secrets.remove(TOKENS_KEY);
-      expired = true;
+      if (startedIn === generation) {
+        await secrets.remove(TOKENS_KEY);
+        expired = true;
+      }
       throw SESSION_EXPIRED();
     }
+    if (startedIn !== generation) throw SESSION_EXPIRED();
+    await secrets.set(TOKENS_KEY, JSON.stringify(next));
+    return next;
   }
 
   /** For unattended sync. Never asks for a TAN; throws SESSION_EXPIRED when one is needed. */
