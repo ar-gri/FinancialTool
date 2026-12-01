@@ -393,3 +393,23 @@ describe('CategoriesView keywords', () => {
     });
   });
 });
+
+describe('CategoriesView category names', () => {
+  it('warns and blocks saving when the name belongs to another category', async () => {
+    const { root, fixture, store } = await render(seedData());
+    root.querySelector<HTMLElement>('[data-testid=new-category]')!.click();
+    await fixture.whenStable();
+    const input = root.querySelector<HTMLInputElement>('#category-name')!;
+    input.value = ' dining ';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(root.querySelector('[data-testid=name-taken]')).toBeTruthy();
+    expect(root.querySelector<HTMLButtonElement>('[data-testid=save]')!.disabled).toBe(true);
+    input.value = 'Pets';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(root.querySelector('[data-testid=name-taken]')).toBeNull();
+    expect(root.querySelector<HTMLButtonElement>('[data-testid=save]')!.disabled).toBe(false);
+    expect(store.categories().length).toBe(7);
+  });
+});

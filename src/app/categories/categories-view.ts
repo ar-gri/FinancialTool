@@ -32,7 +32,11 @@ export class CategoriesView {
   protected readonly colors = CATEGORY_COLORS;
   protected readonly glyphs = CATEGORY_GLYPHS;
   protected readonly draft = signal<Draft | null>(null);
-  protected readonly canSave = computed(() => !!this.draft()?.name.trim());
+  protected readonly nameTaken = computed(() => {
+    const draft = this.draft();
+    return !!draft && this.store.isCategoryNameTaken(draft.name, draft.id ?? undefined);
+  });
+  protected readonly canSave = computed(() => !!this.draft()?.name.trim() && !this.nameTaken());
 
   /** Set while the user picks where to move the transactions of the category being deleted. */
   protected readonly moveTarget = signal<string | null>(null);

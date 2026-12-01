@@ -238,10 +238,21 @@ export class Store {
     });
   }
 
-  /** Appends a category and returns its id; `null` (nothing added) when the name is blank. */
+  /** Whether another category (not `exceptId`) has this name, ignoring case and outer spaces. */
+  isCategoryNameTaken(name: string, exceptId?: string): boolean {
+    const wanted = name.trim().toLowerCase();
+    return this.state().categories.some(
+      (c) => c.id !== exceptId && c.name.trim().toLowerCase() === wanted,
+    );
+  }
+
+  /**
+   * Appends a category and returns its id; `null` (nothing added) when the name is blank or
+   * another category already has it.
+   */
   addCategory(fields: CategoryFields): string | null {
     const name = fields.name.trim();
-    if (!name) return null;
+    if (!name || this.isCategoryNameTaken(name)) return null;
     const id = crypto.randomUUID();
     const category: Category = { ...fields, name, id, monthlyLimitCents: null };
     this.update((d) => {
@@ -259,10 +270,14 @@ export class Store {
     return id;
   }
 
-  /** Changes name, icon and color; id and monthly limit stay. Returns false when nothing changed. */
+  /**
+   * Changes name, icon and color; id and monthly limit stay. Returns false, changing nothing,
+   * when the name is blank or another category has it, or the id is unknown.
+   */
   updateCategory(id: string, fields: CategoryFields): boolean {
     const name = fields.name.trim();
-    if (!name || !this.state().categories.some((c) => c.id === id)) return false;
+    if (!name || this.isCategoryNameTaken(name, id)) return false;
+    if (!this.state().categories.some((c) => c.id === id)) return false;
     this.update((d) => ({
       ...d,
       categories: d.categories.map((c) => (c.id === id ? { ...c, ...fields, name } : c)),

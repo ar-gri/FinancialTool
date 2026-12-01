@@ -43,6 +43,7 @@ export const en = {
   'overview.recent': 'Recent transactions',
   'overview.warningOver': '{name} is over its limit ({percent}%)',
   'overview.warningAt': '{name} is at {percent}% of its limit',
+  'categories.nameTaken': 'A category with this name already exists.',
   'categories.new': 'New category',
   'categories.newName': 'New category',
   'categories.name': 'NAME',

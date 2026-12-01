@@ -45,6 +45,7 @@ export const de: Record<keyof typeof en, string> = {
   'overview.recent': 'Letzte Buchungen',
   'overview.warningOver': '{name} liegt über dem Limit ({percent} %)',
   'overview.warningAt': '{name} hat {percent} % des Limits erreicht',
+  'categories.nameTaken': 'Eine Kategorie mit diesem Namen gibt es schon.',
   'categories.new': 'Neue Kategorie',
   'categories.newName': 'Neue Kategorie',
   'categories.name': 'NAME',

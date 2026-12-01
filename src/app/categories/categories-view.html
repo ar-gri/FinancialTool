@@ -64,6 +64,12 @@
         (input)="patch({ name: $any($event.target).value })"
       />
 
+      @if (nameTaken()) {
+        <p class="name-error" role="alert" data-testid="name-taken">
+          {{ 'categories.nameTaken' | t }}
+        </p>
+      }
+
       <div class="label">{{ 'categories.color' | t }}</div>
       <div class="swatches">
         @for (c of colors; track c.value) {

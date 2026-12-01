@@ -150,3 +150,25 @@ describe('Store.importBankTransactions with keywords', () => {
     expect(store.transactions().map((t) => t.categoryId)).toEqual(['other', 'other']);
   });
 });
+
+describe('Store category names', () => {
+  it('rejects a name another category has, ignoring case and spaces', async () => {
+    const { store } = await setup();
+    const before = store.categories().length;
+    expect(store.addCategory({ name: '  groceries ', icon: 'x', color: '#fff' })).toBeNull();
+    expect(store.categories().length).toBe(before);
+    expect(store.updateCategory('dining', { name: 'GROCERIES', icon: 'x', color: '#fff' })).toBe(
+      false,
+    );
+    expect(store.categories().find((c) => c.id === 'dining')?.name).toBe('Dining');
+  });
+
+  it('lets a category keep its own name while changing icon or color', async () => {
+    const { store } = await setup();
+    expect(store.updateCategory('dining', { name: 'dining', icon: 'y', color: '#000' })).toBe(true);
+    expect(store.categories().find((c) => c.id === 'dining')).toMatchObject({
+      name: 'dining',
+      icon: 'y',
+    });
+  });
+});
