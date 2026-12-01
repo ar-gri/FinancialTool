@@ -25,6 +25,8 @@ interface CapacitorGlobal {
   nativePromise?: (plugin: string, method: string, options: object) => Promise<unknown>;
 }
 
+const REQUEST_TIMEOUT_MS = 20_000;
+
 /** The plugin parses the request body by content type, so it gets an object, not a string. */
 function toNativeBody(body: string, headers: Record<string, string>): unknown {
   const type = Object.entries(headers).find(([k]) => k.toLowerCase() === 'content-type')?.[1];
@@ -53,15 +55,25 @@ export function nativeHttpFetch(win: object): HttpFetch | null {
       headers,
       // Text, so the client parses it and a non-JSON error page cannot fail inside the plugin.
       responseType: 'text',
+      // The native call cannot be cancelled by `signal`; these limits end it on their own.
+      connectTimeout: REQUEST_TIMEOUT_MS,
+      readTimeout: REQUEST_TIMEOUT_MS,
     };
     if (init.body !== undefined) options['data'] = toNativeBody(init.body, headers);
     const request = call.call(capacitor, 'CapacitorHttp', 'request', options) as Promise<unknown>;
+    let onAbort: (() => void) | undefined;
     const aborted = new Promise<never>((_, reject) => {
-      const abort = () => reject(new Error('aborted'));
-      if (init.signal?.aborted) abort();
-      else init.signal?.addEventListener('abort', abort, { once: true });
+      onAbort = () => reject(new Error('aborted'));
+      if (init.signal?.aborted) onAbort();
+      else init.signal?.addEventListener('abort', onAbort, { once: true });
     });
-    const result = (await Promise.race([request, aborted])) as NativeHttpResult;
+    aborted.catch(() => {});
+    let result: NativeHttpResult;
+    try {
+      result = (await Promise.race([request, aborted])) as NativeHttpResult;
+    } finally {
+      if (onAbort) init.signal?.removeEventListener('abort', onAbort);
+    }
     const received = new Map(
       Object.entries(result.headers ?? {}).map(([k, v]) => [k.toLowerCase(), String(v)]),
     );

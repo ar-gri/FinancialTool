@@ -148,12 +148,7 @@ export function createComdirectClient(deps: {
       headers: apiHeaders(first.accessToken),
       body: JSON.stringify({ identifier, sessionTanActive: true, activated2FA: true }),
     });
-    let info;
-    try {
-      info = JSON.parse(res.headers.get('x-once-authentication-info') ?? 'null');
-    } catch {
-      info = null;
-    }
+    const info = JSON.parse(res.headers.get('x-once-authentication-info') ?? 'null');
     if (!info?.id) throw new ComdirectHttpError(422);
 
     const type = TAN_TYPES[info.typ] ?? 'unknown';

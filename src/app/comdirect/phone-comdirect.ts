@@ -88,7 +88,11 @@ export function createPhoneComdirect(deps: {
           { clientId: credentials.clientId.trim(), clientSecret: credentials.clientSecret.trim() },
           masterPassword,
         );
-        if (!saved.ok) throw new ComdirectError(saved.code, saved.message);
+        if (!saved.ok)
+          throw new ComdirectError(
+            saved.code,
+            'The login could not be saved in the phone keystore.',
+          );
         // The tokens belong to the old client id; start signed out.
         session.reset(true);
         await secrets.removeToken(SESSION_TOKEN);
@@ -101,7 +105,8 @@ export function createPhoneComdirect(deps: {
         await session.revokeQuietly();
         const cleared = await secrets.clear();
         session.reset();
-        if (!cleared.ok) throw new ComdirectError(cleared.code, cleared.message);
+        if (!cleared.ok)
+          throw new ComdirectError(cleared.code, 'The stored login could not be removed.');
         return session.status();
       }),
     startLogin: (login) => withStatus(() => session.startLogin(login)),
