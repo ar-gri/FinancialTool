@@ -84,3 +84,18 @@
 .item.worn .muted {
   color: inherit;
 }
+
+@media (max-width: 767.98px) {
+  :host {
+    padding: 0 16px 16px;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .item {
+    min-height: 56px;
+  }
+}

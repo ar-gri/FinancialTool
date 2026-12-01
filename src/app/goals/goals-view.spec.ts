@@ -117,11 +117,13 @@ describe('GoalsView', () => {
   });
 
   it('rejects an invalid date', async () => {
-    const { q, store, type, click } = await render(emptyData());
-    type('goal-name', 'Bike');
-    type('goal-target', '800');
-    type('goal-date', '2027-02-30');
-    await click('goal-add');
+    const { root, fixture, q, store } = await render(emptyData());
+    // A date input drops impossible values itself, so call the handler as a script or paste would.
+    const view = fixture.componentInstance as unknown as {
+      add(name: string, target: string, date: string, form: HTMLElement): void;
+    };
+    view.add('Bike', '800', '2027-02-30', root);
+    await fixture.whenStable();
     expect(q('goal-error')).not.toBeNull();
     expect(store.goals()).toEqual([]);
   });
