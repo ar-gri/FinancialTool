@@ -6,7 +6,7 @@ import { emptyData, Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
 import { TransactionsView } from './transactions-view';
 
-function stored(withIncome = false): StoreData {
+function stored(withIncome = false, extra = 0): StoreData {
   const d = emptyData();
   d.categories = defaultCategories().slice(0, 3);
   const [a, , c] = d.categories.map((x) => x.id);
@@ -16,6 +16,15 @@ function stored(withIncome = false): StoreData {
     { ...base, id: 't2', note: 'Deutsche Bahn', amountCents: 8990, categoryId: c },
     { ...base, id: 't3', note: 'Rewe City', amountCents: 450, categoryId: a },
   ];
+  for (let i = 0; i < extra; i++)
+    d.transactions.push({
+      source: 'manual',
+      id: `x${i}`,
+      note: `Bulk ${String(i).padStart(2, '0')}`,
+      amountCents: 100,
+      categoryId: a,
+      date: '2026-10-01',
+    });
   if (withIncome)
     d.deposits = [
       { id: 'i1', amountCents: 200000, date: '2026-11-12', payee: 'Employer', categoryId: c },
@@ -24,9 +33,9 @@ function stored(withIncome = false): StoreData {
   return d;
 }
 
-async function render(withIncome = false) {
+async function render(withIncome = false, extra = 0) {
   const bridge: StorageBridge = {
-    load: () => Promise.resolve(stored(withIncome)),
+    load: () => Promise.resolve(stored(withIncome, extra)),
     save: () => Promise.resolve(),
   };
   TestBed.configureTestingModule({
@@ -264,5 +273,26 @@ describe('TransactionsView in German', () => {
     TestBed.inject(I18n).setLanguage('de');
     await type('filter-min', 'abc');
     expect(q('filter-error')!.textContent).toContain('Gib einen Betrag wie 25 oder 12,50 ein.');
+  });
+
+  it('pages the table with at most 20 rows and resets to page 1 on filtering', async () => {
+    const { all, q, click, type, notes } = await render(false, 42);
+    expect(all('tx-row')).toHaveLength(20);
+    expect(q('page-info')!.textContent).toContain('Page 1 of 3');
+    expect((q('page-prev') as HTMLButtonElement).disabled).toBe(true);
+    await click(q('page-next'));
+    await click(q('page-next'));
+    expect(all('tx-row')).toHaveLength(5);
+    expect(q('page-info')!.textContent).toContain('Page 3 of 3');
+    expect((q('page-next') as HTMLButtonElement).disabled).toBe(true);
+    await type('filter-text', 'Deutsche');
+    expect(notes()).toEqual(['Deutsche Bahn']);
+    expect(q('page-info')).toBeNull();
+    expect(q('pager')).toBeNull();
+  });
+
+  it('shows no pager for a single page', async () => {
+    const { q } = await render();
+    expect(q('pager')).toBeNull();
   });
 });
