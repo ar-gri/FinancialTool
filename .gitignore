@@ -32,3 +32,9 @@ yarn-error.log*
 /mobile/android/.gradle/
 /mobile/android/local.properties
 /mobile/android/capacitor-cordova-android-plugins/
+/mobile/android/app/release/
+
+# Signing material (the real files live outside the repo)
+*.jks
+*.keystore
+keystore.properties
