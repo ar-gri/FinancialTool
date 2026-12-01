@@ -276,6 +276,7 @@ describe('capacitor receipts and export', () => {
   it('writes the export to the cache and shares its URI', async () => {
     const { api } = fakeFilesystem();
     const write = vi.spyOn(api, 'writeFile').mockResolvedValue({ uri: 'file:///cache/x.json' });
+    const del = vi.spyOn(api, 'deleteFile').mockResolvedValue();
     const share: ShareApi = { share: vi.fn().mockResolvedValue({}) };
     const bridge = createCapacitorBridge(api, share);
     expect(await bridge.exportFile!('x.json', '{}')).toBe(true);
@@ -286,6 +287,7 @@ describe('capacitor receipts and export', () => {
       encoding: 'utf8',
     });
     expect(share.share).toHaveBeenCalledWith({ title: 'x.json', files: ['file:///cache/x.json'] });
+    expect(del).toHaveBeenCalledWith({ path: 'x.json', directory: 'CACHE' });
   });
 
   it('returns false when the user closes the share sheet and rethrows other errors', async () => {

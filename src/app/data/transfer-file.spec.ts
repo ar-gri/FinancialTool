@@ -90,4 +90,19 @@ describe('transfer file', () => {
     const bad = { ...file, receipts: { r: { mimeType: 'text/html', base64: 'AA==' } } };
     expect(parseExport(JSON.stringify(bad))).toEqual({ ok: false, reason: 'invalid-receipt' });
   });
+
+  it('rejects records that are null or lack an id or category', async () => {
+    const { file } = await buildExport(emptyData(), undefined);
+    for (const data of [
+      { ...file.data, transactions: [null] },
+      { ...file.data, transactions: [{ id: 'a' }] },
+      { ...file.data, categories: [{ name: 'x' }] },
+      { ...file.data, recurring: [{ id: 'r' }] },
+    ]) {
+      expect(parseExport(JSON.stringify({ ...file, data }))).toEqual({
+        ok: false,
+        reason: 'invalid',
+      });
+    }
+  });
 });

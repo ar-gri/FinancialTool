@@ -115,6 +115,17 @@ export function parseExport(text: string): ParseResult {
   ) {
     return { ok: false, reason: 'invalid' };
   }
+  // Every record must at least have the ids the app looks records and categories up by.
+  const hasId = (v: unknown) => isObject(v) && typeof v['id'] === 'string';
+  const hasCategory = (v: unknown) =>
+    hasId(v) && typeof (v as { categoryId?: unknown }).categoryId === 'string';
+  if (
+    !(data['categories'] as unknown[]).every(hasId) ||
+    !(data['transactions'] as unknown[]).every(hasCategory) ||
+    !(data['recurring'] as unknown[]).every(hasCategory)
+  ) {
+    return { ok: false, reason: 'invalid' };
+  }
   const receipts = raw['receipts'] as Record<string, unknown>;
   for (const value of Object.values(receipts)) {
     if (

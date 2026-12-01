@@ -164,7 +164,8 @@ export function createCapacitorBridge(fs: FilesystemApi, share?: ShareApi): Stor
   async function readReceipt(path: string): Promise<{ bytes: Uint8Array; mimeType: string }> {
     // Only the shape `saveReceipt` produces, so a crafted value cannot read another file.
     const match = new RegExp(`^${RECEIPT_DIR}/[0-9a-f-]{36}\\.([a-z]+)$`).exec(path);
-    const mimeType = match && MIME_BY_EXTENSION[match[1]];
+    const mimeType =
+      match && Object.hasOwn(MIME_BY_EXTENSION, match[1]) ? MIME_BY_EXTENSION[match[1]] : null;
     if (!mimeType) throw new Error('Not a receipt path');
     // No encoding: the plugin returns the binary file as base64.
     const { data } = await fs.readFile({ path, directory: DATA });
@@ -187,6 +188,9 @@ export function createCapacitorBridge(fs: FilesystemApi, share?: ShareApi): Stor
       // The plugin rejects when the user closes the sheet.
       if (/cancel/i.test(String((err as Error)?.message ?? err))) return false;
       throw err;
+    } finally {
+      // The file holds the whole financial history; do not leave it in the cache.
+      await fs.deleteFile({ path: name, directory: CACHE }).catch(() => {});
     }
   }
 

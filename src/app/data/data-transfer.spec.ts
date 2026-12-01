@@ -47,10 +47,14 @@ describe('DataTransfer', () => {
     const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');
     const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    vi.useFakeTimers();
     expect((await transfer.export()).done).toBe(true);
     expect(create).toHaveBeenCalledOnce();
     expect(click).toHaveBeenCalledOnce();
+    expect(revoke).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(10_000);
     expect(revoke).toHaveBeenCalledWith('blob:x');
+    vi.useRealTimers();
   });
 
   it('merges imported transactions, stores their receipts under new paths and keeps local data', async () => {
@@ -103,5 +107,22 @@ describe('DataTransfer', () => {
     const file = { data: { ...emptyData(), transactions: [tx('z')] }, receipts: {} } as never;
     await transfer.apply(file, 'replace');
     expect(store.transactions().map((t) => t.id)).toEqual(['z']);
+  });
+
+  it('keeps a change made while receipts are being stored', async () => {
+    let store!: Store;
+    const saveReceipt = vi.fn(async () => {
+      store.update((d) => ({ ...d, transactions: [...d.transactions, tx('late')] }));
+      return 'receipts/new.png';
+    });
+    const setupResult = await setup(emptyData(), { saveReceipt });
+    store = setupResult.store;
+    const file = {
+      data: { ...emptyData(), transactions: [tx('b', { receipt: 'r' })] },
+      receipts: { r: { mimeType: 'image/png', base64: 'AQ==' } },
+    } as never;
+    await setupResult.transfer.apply(file, 'merge');
+    expect(store.transactions().map((t) => t.id)).toEqual(['late', 'b']);
+    expect(store.transactions()[1].receipt).toBe('receipts/new.png');
   });
 });

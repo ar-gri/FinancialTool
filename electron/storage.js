@@ -101,7 +101,8 @@ function createReceiptStore(dir) {
   async function read(value) {
     const [folder, name, ...rest] = String(value).split('/');
     const match = /^[0-9a-f-]{36}\.([a-z]+)$/.exec(name ?? '');
-    const mimeType = match && MIME_BY_EXTENSION[match[1]];
+    const mimeType =
+      match && Object.hasOwn(MIME_BY_EXTENSION, match[1]) ? MIME_BY_EXTENSION[match[1]] : null;
     if (folder !== path.basename(dir) || rest.length > 0 || !mimeType) {
       throw new Error('Not a receipt path');
     }

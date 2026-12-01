@@ -50,30 +50,31 @@ export class DataTransfer {
   }
 
   /**
-   * Applies the import. The plan is made again from the current data, so changes made since the
-   * preview are kept. Receipts of imported transactions are stored under new names first.
+   * Applies the import. Receipts of the transactions to import are stored under new names first.
+   * The plan is then made again from the data as it is by then and applied in the same tick, so
+   * changes made while the receipts were written (a sync, an edit) are kept.
    */
   async apply(file: ExportFile, mode: ImportMode): Promise<ImportOutcome> {
+    const keys = new Set<string>();
+    const first = this.preview(file, mode);
+    const wanted = new Set(first.importedTransactionIds);
+    for (const tx of first.data.transactions) {
+      if (wanted.has(tx.id) && tx.receipt) keys.add(tx.receipt);
+    }
+    const stored = new Map<string, string | null>();
+    for (const key of keys) stored.set(key, await this.storeReceipt(file, key));
+
     const plan = this.preview(file, mode);
     const imported = new Set(plan.importedTransactionIds);
-    const stored = new Map<string, string | null>();
     let lostReceipts = 0;
-    const transactions = [];
-    for (const tx of plan.data.transactions) {
-      if (!imported.has(tx.id) || !tx.receipt) {
-        transactions.push(tx);
-        continue;
-      }
-      const key = tx.receipt;
-      if (!stored.has(key)) stored.set(key, await this.storeReceipt(file, key));
-      const path = stored.get(key);
-      if (path) transactions.push({ ...tx, receipt: path });
-      else {
-        lostReceipts++;
-        const { receipt: _dropped, ...rest } = tx;
-        transactions.push(rest);
-      }
-    }
+    const transactions = plan.data.transactions.map((tx) => {
+      if (!imported.has(tx.id) || !tx.receipt) return tx;
+      const path = stored.get(tx.receipt);
+      if (path) return { ...tx, receipt: path };
+      lostReceipts++;
+      const { receipt: _dropped, ...rest } = tx;
+      return rest;
+    });
     this.store.replaceData({ ...plan.data, transactions });
     return { lostReceipts };
   }
@@ -95,7 +96,8 @@ export class DataTransfer {
     link.href = url;
     link.download = name;
     link.click();
-    URL.revokeObjectURL(url);
+    // Revoked later: some browsers cancel the download when the URL goes away at once.
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
     return true;
   }
 }
