@@ -1,5 +1,6 @@
 import { Category, Cents, IsoDate, Transaction } from '../data/model';
-import { en, TextKey } from '../i18n/en';
+import { TextKey } from '../i18n/en';
+import { englishTranslate, Translate } from '../i18n/translate';
 import { normalizePayee } from '../data/store';
 import { ParsedRow } from './statement';
 
@@ -70,17 +71,12 @@ export function prepareImport(
   return result;
 }
 
-export type Translate = (key: TextKey, params?: Record<string, string | number>) => string;
-
-const english: Translate = (key, params) =>
-  en[key].replace(/\{(\w+)\}/g, (match, name: string) => String(params?.[name] ?? match));
-
 /** `38 new · 4 duplicates skipped`; credits are mentioned only when there are some. */
 export function summaryLine(
   newCount: number,
   duplicates: number,
   credits: number,
-  t: Translate = english,
+  t: Translate = englishTranslate,
 ): string {
   const parts = [
     t('import.summaryNew', { count: newCount }),

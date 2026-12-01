@@ -2,6 +2,7 @@ import { StoreData } from '../data/model';
 import { emptyData } from '../data/store';
 import { de } from '../i18n/de';
 import { TextKey } from '../i18n/en';
+import { interpolate } from '../i18n/translate';
 import { cheerMessage, mochiMessage } from './mochi-message';
 
 const TODAY = new Date(2026, 10, 26); // 26 November 2026, four days left
@@ -85,7 +86,7 @@ describe('mochiMessage', () => {
 
   describe('in German', () => {
     const t = (key: TextKey, params?: Record<string, string | number>) =>
-      de[key].replace(/\{(\w+)\}/g, (m, name: string) => String(params?.[name] ?? m));
+      interpolate(de[key], params);
 
     it('translates the overview message with its day plural', () => {
       const text = mochiMessage('overview', data(50000, 12000), MONTH, TODAY, t).text;

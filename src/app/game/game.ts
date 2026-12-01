@@ -3,9 +3,9 @@ import { Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
 import { TextKey } from '../i18n/en';
 import { GameEvents } from '../mascot/game-events';
-import { englishTranslate } from '../mascot/mochi-message';
+import { englishTranslate, Translate } from '../i18n/translate';
 import { isoDay } from './days';
-import { WARDROBE_ITEMS, Translate } from './items';
+import { WARDROBE_ITEMS } from './items';
 import { GameEvent, reconcileGame } from './reconcile';
 
 /** The clock; tests replace it. */

@@ -6,6 +6,7 @@ import { emptyData, Store } from '../data/store';
 import { GameEvents } from '../mascot/game-events';
 import { de } from '../i18n/de';
 import { TextKey } from '../i18n/en';
+import { interpolate } from '../i18n/translate';
 import { describeEvent, Game, NOW } from './game';
 import { reconcileGame } from './reconcile';
 
@@ -214,7 +215,7 @@ describe('Game', () => {
 
 describe('describeEvent', () => {
   const t = (key: TextKey, params?: Record<string, string | number>) =>
-    de[key].replace(/\{(\w+)\}/g, (m, name: string) => String(params?.[name] ?? m));
+    interpolate(de[key], params);
 
   it('defaults to English', () => {
     expect(describeEvent({ kind: 'level-up', level: 4 })).toBe('Level up! You are now level 4.');

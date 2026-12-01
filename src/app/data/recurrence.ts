@@ -1,20 +1,11 @@
 import { Cents, IsoDate, RecurringItem } from './model';
-import type { I18n } from '../i18n/i18n';
+import type { Translate } from '../i18n/translate';
 
-const MONTH_NAMES = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
+/** The part of `I18n` that `scheduleText` needs. */
+export interface ScheduleI18n {
+  t: Translate;
+  locale: () => string;
+}
 
 export const MAX_EVERY_MONTHS = 24;
 
@@ -92,21 +83,9 @@ function ordinal(n: number): string {
   return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`;
 }
 
-/** `1st of every month`, `every 3 months · 9 Dec`, `yearly · 3 Mar`. */
-export function scheduleText(item: RecurringItem, i18n?: Pick<I18n, 't' | 'locale'>): string {
+/** `1st of every month`, `every 3 months · 9 Dec`, `yearly · 3 Mar`, in the language of `i18n`. */
+export function scheduleText(item: RecurringItem, i18n: ScheduleI18n): string {
   const months = intervalMonths(item);
-  if (i18n) return translatedScheduleText(item, months, i18n);
-  if (months === 1) return `${ordinal(item.dayOfMonth)} of every month`;
-  const { month } = parseIsoDate(item.nextDue);
-  const when = `${item.dayOfMonth} ${MONTH_NAMES[month - 1]}`;
-  return months === 12 ? `yearly · ${when}` : `every ${months} months · ${when}`;
-}
-
-function translatedScheduleText(
-  item: RecurringItem,
-  months: number,
-  i18n: Pick<I18n, 't' | 'locale'>,
-): string {
   if (months === 1) {
     return i18n.t('recurring.scheduleMonthly', {
       day: item.dayOfMonth,

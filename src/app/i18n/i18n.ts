@@ -3,6 +3,7 @@ import { Language } from '../data/model';
 import { Store } from '../data/store';
 import { de } from './de';
 import { en, TextKey } from './en';
+import { interpolate } from './translate';
 
 const DICTIONARIES: Record<Language, Record<string, string>> = { en, de };
 const LOCALES: Record<Language, string> = { en: 'en-US', de: 'de-DE' };
@@ -24,10 +25,7 @@ export class I18n {
   /** Looks up `key` in the current language, then English, then returns the key itself. */
   t(key: TextKey | (string & {}), params?: Record<string, string | number>): string {
     const text = DICTIONARIES[this.language()][key] ?? en[key as TextKey] ?? key;
-    if (!params) return text;
-    return text.replace(/\{(\w+)\}/g, (match, name: string) =>
-      name in params ? String(params[name]) : match,
-    );
+    return interpolate(text, params);
   }
 
   setLanguage(language: Language): void {

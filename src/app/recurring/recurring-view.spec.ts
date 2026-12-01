@@ -183,8 +183,8 @@ describe('RecurringView in German', () => {
     expect(root.querySelector('[data-testid=new-recurring]')?.textContent).toContain(
       'Neue Fixkosten',
     );
-    expect(root.querySelector('[data-testid=recurring-schedule]')?.textContent).toMatch(
-      /^am \d+\. jedes Monats$|^(alle \d+ Monate|jährlich) · \d+\. /,
-    );
+    expect(text(row(root, 'Gym'), 'recurring-schedule')).toBe('alle 3 Monate · 9. Dez');
+    expect(text(row(root, 'Cloud'), 'recurring-schedule')).toBe('jährlich · 3. Mär');
+    expect(text(row(root, 'Rent'), 'recurring-schedule')).toBe('am 1. jedes Monats');
   });
 });

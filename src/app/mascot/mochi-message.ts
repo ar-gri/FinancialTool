@@ -2,8 +2,8 @@ import { MoneyPipe } from '../data/money.pipe';
 import { StoreData } from '../data/model';
 import { monthKeyOf } from '../data/month';
 import { budgetStatus, categorySpend, monthTotal, totalBudget } from '../data/selectors';
-import { en, TextKey } from '../i18n/en';
-import { Translate } from '../game/items';
+import { TextKey } from '../i18n/en';
+import { englishTranslate, Translate } from '../i18n/translate';
 import { GameEvent } from './game-events';
 import { MochiMood } from './mochi';
 
@@ -13,10 +13,6 @@ export interface MochiMessage {
 }
 
 const money = new MoneyPipe();
-
-/** English output, used when no translate function is passed. */
-export const englishTranslate: Translate = (key, params) =>
-  en[key].replace(/\{(\w+)\}/g, (match, name: string) => String(params?.[name] ?? match));
 
 const FIXED = ['recurring', 'import', 'annual', 'boss-battle'];
 
