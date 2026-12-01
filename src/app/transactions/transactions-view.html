@@ -150,30 +150,38 @@
   </div>
 </section>
 
-<section class="card table" data-testid="tx-table">
-  <div class="tx tx-head" aria-hidden="true">
-    <span></span>
-    <span>{{ 'transactions.colDate' | t }}</span>
-    <span>{{ 'transactions.colNote' | t }}</span>
-    <span>{{ 'transactions.colCategory' | t }}</span>
-    <span class="num">{{ 'transactions.colAmount' | t }}</span>
+<section
+  class="card table"
+  data-testid="tx-table"
+  role="table"
+  [attr.aria-label]="'transactions.title' | t"
+>
+  <div class="tx tx-head" role="row">
+    <span role="presentation"></span>
+    <span role="columnheader">{{ 'transactions.colDate' | t }}</span>
+    <span role="columnheader">{{ 'transactions.colNote' | t }}</span>
+    <span role="columnheader">{{ 'transactions.colCategory' | t }}</span>
+    <span class="num" role="columnheader">{{ 'transactions.colAmount' | t }}</span>
   </div>
   @for (t of rows(); track t.id) {
-    <div class="tx tx-row" data-testid="tx-row" [class.selected]="selection().has(t.id)">
+    <div class="tx tx-row" role="row" data-testid="tx-row" [class.selected]="selection().has(t.id)">
       <input
         type="checkbox"
+        role="cell"
         data-testid="tx-select"
         [attr.aria-label]="'transactions.selectRow' | t: { note: t.note }"
         [checked]="selection().has(t.id)"
         (change)="toggle(t.id)"
       />
-      <span class="muted">{{ t.date }}</span>
-      <span class="note" data-testid="tx-note">{{ t.note || ('transactions.noNote' | t) }}</span>
-      <span class="tag" data-testid="tx-category">
+      <span class="muted" role="cell">{{ t.date }}</span>
+      <span class="note" role="cell" data-testid="tx-note">{{
+        t.note || ('transactions.noNote' | t)
+      }}</span>
+      <span class="tag" role="cell" data-testid="tx-category">
         {{ categoryOf(t.categoryId)?.icon }}
         {{ categoryOf(t.categoryId)?.name ?? ('transactions.unknown' | t) }}
       </span>
-      <strong class="num" data-testid="tx-amount">{{ t.amountCents | money }}</strong>
+      <strong class="num" role="cell" data-testid="tx-amount">{{ t.amountCents | money }}</strong>
     </div>
   } @empty {
     <div data-testid="no-transactions">
