@@ -316,7 +316,6 @@ export const en = {
   'goals.nameLabel': 'Goal name',
   'goals.targetPlaceholder': 'Target in €',
   'goals.targetLabel': 'Target amount in euros',
-  'goals.datePlaceholder': 'Target date YYYY-MM-DD (optional)',
   'goals.dateLabel': 'Target date, optional',
   'goals.add': 'Add goal',
   'goals.addError':
