@@ -23,6 +23,7 @@ const SESSION_EXPIRED = () =>
  *   startLogin(credentials)      -> { pending, challenge: { type, hint } }
  *   completeLogin(pending, tan)  -> tokens
  *   refresh(tokens)              -> tokens; rejects when the session no longer allows it
+ *   revoke(tokens)               -> void; ends the session at the bank (used by `clear`)
  * Tokens are `{ accessToken, refreshToken, expiresAt, sessionExpiresAt? }` with epoch-ms times.
  *
  * States: `no-credentials`, `signed-out`, `awaiting-tan`, `active`, `expired`.
@@ -88,8 +89,25 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
     return status();
   }
 
+  /**
+   * Ends the session at the bank as far as possible. Runs before the credentials are deleted,
+   * because an expired access token must be refreshed first. Failures are ignored: removing
+   * the login must work offline, and the tokens expire at the bank on their own.
+   */
+  async function revokeQuietly() {
+    try {
+      let tokens = await readJson(TOKENS_KEY);
+      if (!tokens) return;
+      if (now() >= tokens.expiresAt - EXPIRY_SKEW_MS) tokens = await client.refresh(tokens);
+      await client.revoke(tokens);
+    } catch {
+      // see above
+    }
+  }
+
   async function clear() {
     generation += 1;
+    await revokeQuietly();
     await secrets.remove(CREDENTIALS_KEY);
     await secrets.remove(TOKENS_KEY);
     pending = null;

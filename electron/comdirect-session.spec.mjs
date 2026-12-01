@@ -40,6 +40,7 @@ beforeEach(() => {
       expiresAt: time + 600_000,
       sessionExpiresAt: time + 3_600_000,
     })),
+    revoke: vi.fn(async () => {}),
   };
   session = createComdirectSession({ secrets, client, now: () => time });
 });
@@ -175,6 +176,32 @@ describe('comdirect session', () => {
     expect((await session.confirmTan('1')).state).toBe('active');
   });
 
+  it('revokes the tokens at the bank before removing the login', async () => {
+    await signIn();
+    await session.clear();
+    expect(client.revoke).toHaveBeenCalledTimes(1);
+    expect(client.revoke.mock.calls[0][0]).toMatchObject({ accessToken: 'access-1' });
+    expect(client.refresh).not.toHaveBeenCalled();
+  });
+
+  it('refreshes an expired access token before revoking it', async () => {
+    await signIn();
+    time += 600_000;
+    await session.clear();
+    expect(client.refresh).toHaveBeenCalledTimes(1);
+    expect(client.revoke.mock.calls[0][0]).toMatchObject({ accessToken: 'access-2' });
+  });
+
+  it('removes the login even when the revoke fails or nothing is signed in', async () => {
+    await signIn();
+    client.revoke.mockRejectedValueOnce(new Error('offline'));
+    expect((await session.clear()).state).toBe('no-credentials');
+    expect(secrets.map.size).toBe(0);
+    await session.saveCredentials(CREDENTIALS);
+    await session.clear();
+    expect(client.revoke).toHaveBeenCalledTimes(1);
+  });
+
   it('removes everything on clear', async () => {
     await signIn();
     expect((await session.clear()).state).toBe('no-credentials');
@@ -283,7 +310,8 @@ describe('comdirect session', () => {
     await session.clear();
     release();
     expect((await token).code).toBe('SIGNED_OUT');
-    expect(client.refresh).not.toHaveBeenCalled();
+    // Only clear() refreshed, to revoke the expired token; the interrupted getAccessToken did not.
+    expect(client.refresh).toHaveBeenCalledTimes(1);
     expect(secrets.map.size).toBe(0);
   });
 });
