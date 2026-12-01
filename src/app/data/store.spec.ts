@@ -807,6 +807,14 @@ describe('Store.importBankTransactions', () => {
     expect(store.importBankTransactions([buy('r3', -1), buy('r3', -1)]).purchases).toBe(1);
   });
 
+  it('does not book a deleted bank purchase again', async () => {
+    const { store } = await ready();
+    store.importBankTransactions([buy('r1', -500)]);
+    store.deleteTransactions([store.transactions()[0].id]);
+    expect(store.importBankTransactions([buy('r1', -500)]).purchases).toBe(0);
+    expect(store.transactions()).toHaveLength(0);
+  });
+
   it('prefers a payee rule over Other and ignores a rule for a deleted category', async () => {
     const { store, a, other } = await ready();
     store.importTransactions([

@@ -296,7 +296,21 @@ export class Store {
     const wanted = new Set(ids);
     const count = this.state().transactions.filter((t) => wanted.has(t.id)).length;
     if (count === 0) return 0;
-    this.update((d) => ({ ...d, transactions: d.transactions.filter((t) => !wanted.has(t.id)) }));
+    this.update((d) => {
+      const refs = d.transactions.filter((t) => wanted.has(t.id) && t.externalId);
+      return {
+        ...d,
+        transactions: d.transactions.filter((t) => !wanted.has(t.id)),
+        ...(refs.length > 0
+          ? {
+              dismissedBankRefs: [
+                ...(d.dismissedBankRefs ?? []),
+                ...refs.map((t) => t.externalId!),
+              ],
+            }
+          : {}),
+      };
+    });
     return count;
   }
 
@@ -407,7 +421,7 @@ export class Store {
 
   /**
    * Books synced bank rows in one update: negative amounts become imported expenses, positive
-   * ones deposits. Rows whose `reference` is already stored are skipped, so overlapping syncs are
+   * ones deposits. Rows whose `reference` is already stored or was deleted by the user are skipped, so overlapping syncs are
    * safe. A purchase takes its category from the payee rule, else from a category named `Other`;
    * with neither it is left out and counted in `needCategory`, and the next sync offers it again.
    */
@@ -416,6 +430,7 @@ export class Store {
     const seen = new Set([
       ...data.transactions.map((t) => t.externalId),
       ...(data.deposits ?? []).map((d) => d.externalId),
+      ...(data.dismissedBankRefs ?? []),
     ]);
     const other = data.categories.find((c) => c.name.trim().toLowerCase() === 'other')?.id;
     const known = new Set(data.categories.map((c) => c.id));

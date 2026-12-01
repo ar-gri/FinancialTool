@@ -172,4 +172,6 @@ export interface StoreData {
   goals?: Goal[];
   /** Deposits synced from the bank; missing in files saved before the comdirect sync, which means none. */
   deposits?: Deposit[];
+  /** Bank references of synced purchases the user deleted; the sync does not book them again. */
+  dismissedBankRefs?: string[];
 }
