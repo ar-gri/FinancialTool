@@ -177,6 +177,12 @@ export interface StoreData {
    * before the import, which means no rules.
    */
   importRules?: Record<string, string>;
+  /**
+   * Keywords per category id that categorize imported payees when no import rule matches. Ids of
+   * deleted categories stay until the user resolves them. Missing in files saved before keywords,
+   * which means the built-in defaults.
+   */
+  categoryKeywords?: Record<string, string[]>;
   /** Savings transfers; missing in files saved before the boss battle, which means none. */
   savingsTransfers?: SavingsTransfer[];
   /** Savings goals; missing in files saved before savings goals, which means none. */

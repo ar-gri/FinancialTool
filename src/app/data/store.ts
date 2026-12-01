@@ -25,6 +25,7 @@ import {
   nextOccurrence,
   parseIsoDate,
 } from './recurrence';
+import { defaultKeywords, normalizeKeyword } from './keywords';
 import { STORAGE } from './storage';
 
 export type CategoryFields = Pick<Category, 'name' | 'icon' | 'color'>;
@@ -153,6 +154,17 @@ export class Store {
     () => this.state().settings.comdirectWindowDays ?? DEFAULT_COMDIRECT_WINDOW,
   );
   readonly importRules = computed(() => this.state().importRules ?? {});
+  /** Keywords per category id; the built-in defaults until the user first changes them. */
+  readonly categoryKeywords = computed(
+    () => this.state().categoryKeywords ?? defaultKeywords(this.state().categories),
+  );
+  /** Keywords whose category was deleted, waiting for the user to remove or reassign them. */
+  readonly orphanKeywords = computed(() => {
+    const known = new Set(this.state().categories.map((c) => c.id));
+    return Object.entries(this.categoryKeywords())
+      .filter(([id]) => !known.has(id))
+      .flatMap(([, words]) => words);
+  });
 
   private readonly month = signal<MonthKey>(monthKeyOf(new Date()));
   /** The month all month-based views show. Not persisted: every start begins at the current month. */
@@ -232,7 +244,18 @@ export class Store {
     if (!name) return null;
     const id = crypto.randomUUID();
     const category: Category = { ...fields, name, id, monthlyLimitCents: null };
-    this.update((d) => ({ ...d, categories: [...d.categories, category] }));
+    this.update((d) => {
+      if (!d.categoryKeywords) return { ...d, categories: [...d.categories, category] };
+      // Once the keywords are stored, a new category gets the defaults of its name too.
+      const taken = new Set(Object.values(d.categoryKeywords).flat());
+      const fresh = (defaultKeywords([category])[id] ?? []).filter((w) => !taken.has(w));
+      return {
+        ...d,
+        categories: [...d.categories, category],
+        categoryKeywords:
+          fresh.length > 0 ? { ...d.categoryKeywords, [id]: fresh } : d.categoryKeywords,
+      };
+    });
     return id;
   }
 
@@ -300,8 +323,115 @@ export class Store {
       recurring: data.recurring.map(move),
       ...(data.deposits ? { deposits: data.deposits.map(move) } : {}),
       importRules: rules,
+      // The keywords stay under the deleted id; `orphanKeywords` lists them for the user.
+      categoryKeywords: data.categoryKeywords ?? defaultKeywords(data.categories),
     }));
     return true;
+  }
+
+  /**
+   * Adds a keyword to a category. Returns false, changing nothing, when the word is blank, the
+   * category is unknown, or the word already belongs to a category (also a deleted one).
+   */
+  addKeyword(categoryId: string, word: string): boolean {
+    const w = normalizeKeyword(word);
+    if (!w || !this.state().categories.some((c) => c.id === categoryId)) return false;
+    if (this.hasKeyword(w)) return false;
+    this.setKeywords((k) => ({ ...k, [categoryId]: [...(k[categoryId] ?? []), w] }));
+    return true;
+  }
+
+  /**
+   * Replaces a keyword of a category in place. Returns false, changing nothing, when the old word
+   * is not in the category, the new one is blank, or the new one already belongs to another entry.
+   */
+  updateKeyword(categoryId: string, oldWord: string, newWord: string): boolean {
+    const from = normalizeKeyword(oldWord);
+    const to = normalizeKeyword(newWord);
+    if (!to || !(this.categoryKeywords()[categoryId] ?? []).includes(from)) return false;
+    if (to !== from && this.hasKeyword(to)) return false;
+    this.setKeywords((k) => ({
+      ...k,
+      [categoryId]: k[categoryId].map((w) => (w === from ? to : w)),
+    }));
+    return true;
+  }
+
+  /** Removes a keyword from a category; false when it is not there. */
+  removeKeyword(categoryId: string, word: string): boolean {
+    const w = normalizeKeyword(word);
+    if (!(this.categoryKeywords()[categoryId] ?? []).includes(w)) return false;
+    this.setKeywords((k) => ({ ...k, [categoryId]: k[categoryId].filter((x) => x !== w) }));
+    return true;
+  }
+
+  /** Deletes all keywords of deleted categories. Returns how many were removed. */
+  removeOrphanKeywords(): number {
+    const count = this.orphanKeywords().length;
+    if (count > 0) this.setKeywords((k) => this.withoutOrphans(k));
+    return count;
+  }
+
+  /**
+   * Moves all keywords of deleted categories to `categoryId`. Returns how many moved; 0, changing
+   * nothing, when the category is unknown.
+   */
+  moveOrphanKeywords(categoryId: string): number {
+    const moved = this.orphanKeywords();
+    if (moved.length === 0 || !this.state().categories.some((c) => c.id === categoryId)) return 0;
+    this.setKeywords((k) => ({
+      ...this.withoutOrphans(k),
+      [categoryId]: [...(k[categoryId] ?? []), ...moved],
+    }));
+    return moved.length;
+  }
+
+  /**
+   * Takes one keyword of a deleted category out of the list: into `categoryId`, or removed when
+   * that is `null`. Returns false, changing nothing, when the word is not an orphan or the
+   * category is unknown.
+   */
+  assignOrphanKeyword(word: string, categoryId: string | null): boolean {
+    const w = normalizeKeyword(word);
+    if (!this.orphanKeywords().includes(w)) return false;
+    if (categoryId !== null && !this.state().categories.some((c) => c.id === categoryId)) {
+      return false;
+    }
+    const known = new Set(this.state().categories.map((c) => c.id));
+    this.setKeywords((k) => {
+      const next = Object.fromEntries(
+        Object.entries(k)
+          .map(([id, words]) => [id, known.has(id) ? words : words.filter((x) => x !== w)] as const)
+          .filter(([id, words]) => known.has(id) || words.length > 0),
+      );
+      return categoryId ? { ...next, [categoryId]: [...(next[categoryId] ?? []), w] } : next;
+    });
+    return true;
+  }
+
+  private hasKeyword(word: string): boolean {
+    return Object.values(this.categoryKeywords()).some((words) => words.includes(word));
+  }
+
+  private withoutOrphans(keywords: Record<string, string[]>): Record<string, string[]> {
+    const known = new Set(this.state().categories.map((c) => c.id));
+    return Object.fromEntries(Object.entries(keywords).filter(([id]) => known.has(id)));
+  }
+
+  private setKeywords(
+    recipe: (current: Record<string, string[]>) => Record<string, string[]>,
+  ): void {
+    this.update((d) => ({
+      ...d,
+      categoryKeywords: recipe(
+        Object.fromEntries(
+          Object.entries(d.categoryKeywords ?? defaultKeywords(d.categories)).map(([id, w]) => [
+            id,
+            [...w],
+          ]),
+        ),
+      ),
+    }));
   }
 
   /**
