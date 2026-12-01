@@ -19,6 +19,8 @@ export class ComdirectSync {
   private readonly store = inject(Store);
 
   private timer: ReturnType<typeof setInterval> | undefined;
+  /** A sync was asked for while one ran, for example after a window change. */
+  private again = false;
   private readonly running = signal(false);
   private readonly finishedAt = signal<number | null>(null);
   private readonly failure = signal<{ code: string; message: string } | null>(null);
@@ -53,9 +55,13 @@ export class ComdirectSync {
     await this.sync();
   }
 
-  /** One sync; skipped while another is running. Also the "Sync now" button. */
+  /** One sync; a call during a running sync queues one follow-up. Also the "Sync now" button. */
   async sync(): Promise<void> {
-    if (!this.bridge || this.running()) return;
+    if (!this.bridge) return;
+    if (this.running()) {
+      this.again = true;
+      return;
+    }
     this.running.set(true);
     try {
       const result = await this.bridge.fetchTransactions(this.store.comdirectWindowDays());
@@ -74,6 +80,11 @@ export class ComdirectSync {
     } finally {
       this.running.set(false);
     }
+    if (this.again && !this.signInNeeded()) {
+      this.again = false;
+      await this.sync();
+    }
+    this.again = false;
   }
 
   private stop(): void {

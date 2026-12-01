@@ -106,9 +106,19 @@ describe('ComdirectSync', () => {
     expect(sync.syncing()).toBe(false);
   });
 
-  it('skips a sync while another one runs', async () => {
+  it('runs one follow-up when a sync is asked for during a running sync', async () => {
+    const { sync, store, fetchTransactions } = await setup();
+    const first = sync.sync();
+    store.setComdirectWindowDays(365);
+    await Promise.all([sync.sync(), sync.sync(), first]);
+    expect(fetchTransactions.mock.calls.map((c) => c[0])).toEqual([90, 365]);
+  });
+
+  it('drops the queued follow-up when the session is gone', async () => {
     const { sync, fetchTransactions } = await setup();
+    fetchTransactions.mockResolvedValueOnce({ ok: false, code: 'SIGNED_OUT', message: '' });
     await Promise.all([sync.sync(), sync.sync()]);
     expect(fetchTransactions).toHaveBeenCalledTimes(1);
+    expect(sync.needsSignIn()).toBe(true);
   });
 });
