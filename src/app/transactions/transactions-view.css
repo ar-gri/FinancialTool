@@ -37,14 +37,6 @@
   color: inherit;
 }
 
-.tag {
-  padding: 2px 8px;
-  border: var(--border-card);
-  border-radius: var(--radius-sm);
-  font-size: 12px;
-  font-weight: 700;
-}
-
 .ghost {
   background: none;
 }
@@ -187,7 +179,7 @@
   white-space: nowrap;
 }
 
-.tx .tag {
+.tx .category-cell {
   justify-self: start;
   max-width: 100%;
   overflow: hidden;
@@ -229,7 +221,7 @@
     grid-row: 2;
   }
 
-  .tx .tag {
+  .tx .category-cell {
     grid-column: 2;
     grid-row: 3;
   }
@@ -241,10 +233,65 @@
 }
 
 .row-category {
+  /* The border comes from .field; the cell has none. */
   max-width: 100%;
-  padding: 2px 4px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
   font-size: 12px;
   font-weight: 700;
+  cursor: pointer;
+}
+
+.row-category:focus-visible {
+  /* The cell clips overflow, so the ring must stay inside the select. */
+  outline-offset: -2px;
+}
+
+.row-category:hover {
+  background-color: var(--color-surface-deep);
+}
+
+@supports (appearance: base-select) {
+  .row-category,
+  .row-category::picker(select) {
+    appearance: base-select;
+  }
+
+  .row-category::picker-icon {
+    color: var(--color-muted);
+  }
+
+  .row-category::picker(select) {
+    min-width: anchor-size(width);
+    margin-top: 6px;
+    padding: 6px;
+    border: var(--border-card);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: 0 8px 24px rgb(58 32 48 / 18%);
+  }
+
+  .row-category option {
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .row-category option:hover,
+  .row-category option:focus-visible {
+    background: var(--color-surface-deep);
+  }
+
+  .row-category option:checked {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .row-category option::checkmark {
+    display: none;
+  }
 }
 
 .pager {
