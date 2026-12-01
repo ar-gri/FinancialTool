@@ -1,30 +1,35 @@
 import { InjectionToken } from '@angular/core';
 import { ComdirectBridge } from '../comdirect/comdirect-bridge';
+import { electronBridge } from '../platform/preload-bridge';
 import { STORE_VERSION, StoreData } from './model';
 
-/** What the Electron preload script exposes as `window.kakeibo`. */
-export interface StorageBridge {
+/** Loads and saves the whole data set, and deletes it again. */
+export interface StorageApi {
   load(): Promise<StoreData | null>;
   save(data: StoreData): Promise<void>;
-  /**
-   * Stores a receipt image and returns the value for `Transaction.receipt`: a path relative to
-   * the data directory in Electron, a data URL in the browser. Rejects for unsupported types.
-   * Optional so that test doubles need not implement it.
-   */
-  saveReceipt?(bytes: Uint8Array, mimeType: string): Promise<string>;
   /**
    * Deletes everything stored: the data, the receipts and, in Electron, the comdirect login.
    * Optional so that test doubles need not implement it.
    */
   reset?(): Promise<void>;
-  /** Comdirect login held in the OS keychain; absent in a plain browser. */
-  comdirect?: ComdirectBridge;
 }
 
-declare global {
-  interface Window {
-    kakeibo?: StorageBridge;
-  }
+/** Receipt images. Optional on `StorageBridge` so that test doubles need not implement it. */
+export interface ReceiptApi {
+  /**
+   * Stores a receipt image and returns the value for `Transaction.receipt`: a path relative to
+   * the data directory in Electron, a data URL in the browser. Rejects for unsupported types.
+   */
+  saveReceipt(bytes: Uint8Array, mimeType: string): Promise<string>;
+}
+
+/**
+ * Everything the renderer needs from the platform it runs on. Electron implements it through the
+ * preload script (`platform/preload-bridge.ts`); the browser fallback is below.
+ */
+export interface StorageBridge extends StorageApi, Partial<ReceiptApi> {
+  /** Comdirect login held in the OS keychain; absent in a plain browser. */
+  comdirect?: ComdirectBridge;
 }
 
 const LOCAL_STORAGE_KEY = 'kakeibo';
@@ -64,5 +69,5 @@ export function createLocalStorageBridge(storage: Storage): StorageBridge {
 
 export const STORAGE = new InjectionToken<StorageBridge>('STORAGE', {
   providedIn: 'root',
-  factory: () => window.kakeibo ?? createLocalStorageBridge(localStorage),
+  factory: () => electronBridge() ?? createLocalStorageBridge(localStorage),
 });
