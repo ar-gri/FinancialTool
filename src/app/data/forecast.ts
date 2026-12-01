@@ -1,11 +1,11 @@
-import { Cents, IsoDate, RecurringItem, Transaction } from './model';
+import { Category, Cents, IsoDate, RecurringItem, Transaction } from './model';
 import { daysInMonth, formatIsoDate, nextOccurrence, parseIsoDate } from './recurrence';
-import { monthOf } from './selectors';
+import { isVariableCategory, monthOf } from './selectors';
 
 export interface MonthForecast {
   /** Everything booked so far this month. */
   spentCents: Cents;
-  /** Non-recurring spend per elapsed day, including today. */
+  /** Variable-category spend that is not a recurring booking, per elapsed day, including today. */
   dailyAverageCents: Cents;
   remainingDays: number;
   /** Active recurring items due in the rest of the month that are not booked yet. */
@@ -31,10 +31,12 @@ export function upcomingRecurring(items: readonly RecurringItem[], today: IsoDat
 
 /**
  * Projects the month-end balance: the budget minus what is booked, minus the recurring costs still
- * due, minus the average daily variable spend carried over the remaining days.
+ * due, minus the average daily variable spend carried over the remaining days. Only categories
+ * marked variable feed the daily average, so a rent payment early in the month does not inflate it.
  */
 export function forecastMonthEnd(
   transactions: readonly Transaction[],
+  categories: readonly Category[],
   recurring: readonly RecurringItem[],
   budgetCents: Cents,
   today: IsoDate,
@@ -43,8 +45,9 @@ export function forecastMonthEnd(
   const { year, month, day } = parseIsoDate(today);
   const inMonth = transactions.filter((t) => monthOf(t.date) === key);
   const spentCents = inMonth.reduce((sum, t) => sum + t.amountCents, 0);
+  const fixedIds = new Set(categories.filter((c) => !isVariableCategory(c)).map((c) => c.id));
   const variableCents = inMonth
-    .filter((t) => t.source !== 'recurring')
+    .filter((t) => t.source !== 'recurring' && !fixedIds.has(t.categoryId))
     .reduce((sum, t) => sum + t.amountCents, 0);
   const remainingDays = daysInMonth(year, month) - day;
   const dailyAverageCents = Math.round(variableCents / day);

@@ -93,6 +93,96 @@ describe('OverviewView', () => {
     });
   });
 
+  describe('pocket money spends', () => {
+    const pocket = [{ id: 'a', name: 'Anna', amountCents: 2000 }];
+    const type = (root: HTMLElement, testid: string, value: string) => {
+      const input = root.querySelector<HTMLInputElement>(`[data-testid=${testid}]`)!;
+      input.value = value;
+    };
+
+    it('shows no card without pocket money', async () => {
+      const { root } = await render(withData(() => undefined));
+      expect(root.querySelector('[data-testid=pocket-card]')).toBeNull();
+    });
+
+    it('lowers the pocket money left when a spend is added, without touching transactions', async () => {
+      const { store, fixture, root, text } = await render(
+        withData((d) => {
+          d.pocketMoney = pocket;
+          d.pocketSpends = [];
+        }),
+      );
+      const transactionCount = store.transactions().length;
+      expect(text('pocket-left')).toBe('20 €');
+      type(root, 'pocket-spend-amount-input', '7,50');
+      type(root, 'pocket-spend-note-input', 'Game X');
+      root.querySelector<HTMLElement>('[data-testid=pocket-spend-add]')!.click();
+      fixture.detectChanges();
+      expect(text('pocket-left')).toBe('12,50 €');
+      expect(text('pocket-spend-note')).toBe('Game X');
+      expect(store.pocketSpends()[0]).toMatchObject({ amountCents: 750, date: '2026-11-26' });
+      expect(store.transactions().length).toBe(transactionCount);
+    });
+
+    it('rejects an invalid amount', async () => {
+      const { store, fixture, root } = await render(withData((d) => (d.pocketMoney = pocket)));
+      type(root, 'pocket-spend-amount-input', 'abc');
+      root.querySelector<HTMLElement>('[data-testid=pocket-spend-add]')!.click();
+      fixture.detectChanges();
+      expect(root.querySelector('[data-testid=pocket-spend-error]')).not.toBeNull();
+      expect(store.pocketSpends()).toEqual([]);
+    });
+
+    it('counts only the selected month and removes a spend', async () => {
+      const { store, fixture, root, text } = await render(
+        withData((d) => {
+          d.pocketMoney = pocket;
+          d.pocketSpends = [
+            { id: 's1', amountCents: 500, date: '2026-11-05', note: 'Sticker' },
+            { id: 's2', amountCents: 900, date: '2026-10-05', note: 'Old' },
+          ];
+        }),
+      );
+      expect(text('pocket-left')).toBe('15 €');
+      expect(root.querySelectorAll('[data-testid=pocket-spend]').length).toBe(1);
+      root.querySelector<HTMLElement>('[data-testid=pocket-spend-remove]')!.click();
+      fixture.detectChanges();
+      expect(text('pocket-left')).toBe('20 €');
+      expect(store.pocketSpends().map((s) => s.id)).toEqual(['s2']);
+    });
+
+    it('shows how much it is over when more was spent than the month gives', async () => {
+      const { root, text } = await render(
+        withData((d) => {
+          d.pocketMoney = pocket;
+          d.pocketSpends = [{ id: 's1', amountCents: 2500, date: '2026-11-05', note: '' }];
+        }),
+      );
+      expect(text('pocket-left')).toBe('5 €');
+      expect(root.querySelector('[data-testid=pocket-card]')!.textContent).toContain('OVER');
+    });
+  });
+
+  it('keeps fixed-category spend out of the forecast average', async () => {
+    const { text } = await render(
+      withData((d) => {
+        setBudget(d, 100000000);
+        d.recurring = [];
+        d.transactions = [
+          {
+            id: 'r',
+            amountCents: 100000,
+            categoryId: 'rent',
+            date: '2026-11-01',
+            note: '',
+            source: 'import',
+          },
+        ];
+      }),
+    );
+    expect(text('forecast-note')).toContain('0 € a day');
+  });
+
   it('shows spent, budget and remaining for the month', async () => {
     const { text } = await render(
       withData((d) => {

@@ -179,3 +179,97 @@
   margin: 0;
   color: var(--color-muted);
 }
+
+.pocket {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 18px;
+  border: var(--border-card);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.pocket-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.pocket-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.pocket-left {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+}
+
+.pocket-sub,
+.pocket-error {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.pocket-error {
+  color: var(--color-accent-dark);
+}
+
+.pocket-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pocket-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pocket-note-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pocket-remove,
+.pocket-add {
+  padding: 4px 12px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pocket-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pocket-input {
+  flex: 1;
+  min-width: 140px;
+  padding: 6px 10px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: inherit;
+}

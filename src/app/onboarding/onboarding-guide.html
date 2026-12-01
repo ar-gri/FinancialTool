@@ -47,6 +47,15 @@
           [value]="customName()"
           (input)="customName.set($any($event.target).value)"
         />
+        <label class="fixed-choice">
+          <input
+            type="checkbox"
+            data-testid="guide-custom-fixed"
+            [checked]="customFixed()"
+            (change)="customFixed.set($any($event.target).checked)"
+          />
+          {{ 'guide.customFixed' | t }}
+        </label>
         <button type="submit" data-testid="guide-add-custom" [disabled]="!customName().trim()">
           {{ 'guide.addCustom' | t }}
         </button>

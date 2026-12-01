@@ -6,6 +6,7 @@ import {
   GameState,
   Goal,
   PocketMoneyEntry,
+  PocketMoneySpend,
   IsoDate,
   MonthKey,
   RecurringItem,
@@ -28,7 +29,7 @@ import {
 import { defaultKeywords, keywordMatcher, normalizeKeyword } from './keywords';
 import { STORAGE } from './storage';
 
-export type CategoryFields = Pick<Category, 'name' | 'icon' | 'color'>;
+export type CategoryFields = Pick<Category, 'name' | 'icon' | 'color' | 'variable'>;
 
 export type ExpenseFields = Pick<
   Transaction,
@@ -149,6 +150,7 @@ export class Store {
   readonly savingsTransfers = computed(() => this.state().savingsTransfers ?? []);
   readonly goals = computed(() => this.state().goals ?? []);
   readonly pocketMoney = computed(() => this.state().pocketMoney ?? []);
+  readonly pocketSpends = computed(() => this.state().pocketSpends ?? []);
   readonly deposits = computed(() => this.state().deposits ?? []);
   readonly comdirectWindowDays = computed(
     () => this.state().settings.comdirectWindowDays ?? DEFAULT_COMDIRECT_WINDOW,
@@ -284,7 +286,7 @@ export class Store {
   }
 
   /**
-   * Changes name, icon and color; id and monthly limit stay. Returns false, changing nothing,
+   * Changes name, icon, color and cost type; id and monthly limit stay. Returns false, changing nothing,
    * when the name is blank or another category has it, or the id is unknown.
    */
   updateCategory(id: string, fields: CategoryFields): boolean {
@@ -661,6 +663,26 @@ export class Store {
   removePocketMoney(id: string): boolean {
     if (!this.pocketMoney().some((e) => e.id === id)) return false;
     this.update((d) => ({ ...d, pocketMoney: (d.pocketMoney ?? []).filter((e) => e.id !== id) }));
+    return true;
+  }
+
+  /**
+   * Records an amount spent from the pocket money and returns its id. Returns `null`, adding
+   * nothing, when the amount is not a positive whole number of cents or the date is not `YYYY-MM-DD`.
+   */
+  addPocketSpend(amountCents: Cents, note: string, date: IsoDate): string | null {
+    if (!Number.isSafeInteger(amountCents) || amountCents <= 0) return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    const id = crypto.randomUUID();
+    const spend: PocketMoneySpend = { id, amountCents, date, note: note.trim() };
+    this.update((d) => ({ ...d, pocketSpends: [...(d.pocketSpends ?? []), spend] }));
+    return id;
+  }
+
+  /** Deletes a pocket money spend. Returns false for an unknown id. */
+  removePocketSpend(id: string): boolean {
+    if (!this.pocketSpends().some((s) => s.id === id)) return false;
+    this.update((d) => ({ ...d, pocketSpends: (d.pocketSpends ?? []).filter((s) => s.id !== id) }));
     return true;
   }
 

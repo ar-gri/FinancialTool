@@ -3,11 +3,13 @@ import {
   budgetLimits,
   budgetStatus,
   budgetWarning,
+  isVariableCategory,
   categorySpend,
   monthOf,
   monthTotal,
   monthlyAverage,
   pocketMoneyTotal,
+  pocketSpentTotal,
   recentTransactions,
   rolloverCents,
   totalBudget,
@@ -256,5 +258,32 @@ describe('pocketMoneyTotal', () => {
         { id: 'b', name: 'Ben', amountCents: 1550 },
       ]),
     ).toBe(3550);
+  });
+});
+
+describe('isVariableCategory', () => {
+  it('uses the explicit choice first', () => {
+    expect(isVariableCategory({ ...rent, variable: true })).toBe(true);
+    expect(isVariableCategory({ ...food, variable: false })).toBe(false);
+  });
+
+  it('is fixed for the default names Rent and Subscriptions without a choice, variable otherwise', () => {
+    expect(isVariableCategory(rent)).toBe(false);
+    expect(isVariableCategory({ ...rent, name: ' Miete ' })).toBe(false);
+    expect(isVariableCategory({ ...rent, name: 'Subscriptions' })).toBe(false);
+    expect(isVariableCategory({ ...rent, name: 'Abos' })).toBe(false);
+    expect(isVariableCategory(food)).toBe(true);
+  });
+});
+
+describe('pocketSpentTotal', () => {
+  it('sums the spends of one month only', () => {
+    const spends = [
+      { id: 'a', amountCents: 2500, date: '2026-11-03', note: 'Game X' },
+      { id: 'b', amountCents: 500, date: '2026-11-20', note: '' },
+      { id: 'c', amountCents: 900, date: '2026-10-31', note: '' },
+    ];
+    expect(pocketSpentTotal(spends, '2026-11')).toBe(3000);
+    expect(pocketSpentTotal([], '2026-11')).toBe(0);
   });
 });

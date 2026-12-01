@@ -1,4 +1,4 @@
-import { RecurringItem, Transaction } from './model';
+import { Category, RecurringItem, Transaction } from './model';
 import { forecastMonthEnd, upcomingRecurring } from './forecast';
 
 function tx(
@@ -9,6 +9,25 @@ function tx(
 ): Transaction {
   return { id, amountCents, categoryId: 'food', date, note: '', source };
 }
+
+const cats: Category[] = [
+  {
+    id: 'food',
+    name: 'Food',
+    icon: 'cart',
+    color: '#fff',
+    monthlyLimitCents: null,
+    variable: true,
+  },
+  {
+    id: 'rent',
+    name: 'Rent',
+    icon: 'home',
+    color: '#fff',
+    monthlyLimitCents: null,
+    variable: false,
+  },
+];
 
 function item(patch: Partial<RecurringItem>): RecurringItem {
   return {
@@ -49,6 +68,7 @@ describe('forecastMonthEnd', () => {
   it('projects the average daily spend over the remaining days plus recurring costs', () => {
     const f = forecastMonthEnd(
       [tx('a', '2026-11-02', 6000), tx('b', '2026-11-08', 4000)],
+      cats,
       [item({})],
       100000,
       '2026-11-10',
@@ -63,6 +83,7 @@ describe('forecastMonthEnd', () => {
   it('keeps booked recurring transactions out of the daily average', () => {
     const f = forecastMonthEnd(
       [tx('a', '2026-11-01', 5000, 'recurring'), tx('b', '2026-11-05', 1000)],
+      cats,
       [],
       50000,
       '2026-11-10',
@@ -73,19 +94,32 @@ describe('forecastMonthEnd', () => {
   });
 
   it('ignores transactions of other months', () => {
-    const f = forecastMonthEnd([tx('a', '2026-10-31', 9999)], [], 1000, '2026-11-10');
+    const f = forecastMonthEnd([tx('a', '2026-10-31', 9999)], cats, [], 1000, '2026-11-10');
     expect(f.spentCents).toBe(0);
     expect(f.forecastCents).toBe(1000);
   });
 
   it('is negative when the projection exceeds the budget', () => {
-    const f = forecastMonthEnd([tx('a', '2026-11-01', 5000)], [], 10000, '2026-11-02');
+    const f = forecastMonthEnd([tx('a', '2026-11-01', 5000)], cats, [], 10000, '2026-11-02');
     expect(f.forecastCents).toBeLessThan(0);
   });
 
   it('is the budget minus spend on the last day', () => {
-    const f = forecastMonthEnd([tx('a', '2026-11-30', 3000)], [], 10000, '2026-11-30');
+    const f = forecastMonthEnd([tx('a', '2026-11-30', 3000)], cats, [], 10000, '2026-11-30');
     expect(f.remainingDays).toBe(0);
     expect(f.forecastCents).toBe(7000);
+  });
+
+  it('keeps fixed-category spend out of the daily average but counts it as spent', () => {
+    const rent = { ...tx('r', '2026-11-01', 100000), categoryId: 'rent' };
+    const f = forecastMonthEnd([rent, tx('b', '2026-11-05', 1000)], cats, [], 500000, '2026-11-10');
+    expect(f.dailyAverageCents).toBe(100);
+    expect(f.spentCents).toBe(101000);
+    expect(f.forecastCents).toBe(500000 - 101000 - 2000);
+  });
+
+  it('treats a transaction of an unknown category as variable', () => {
+    const lost = { ...tx('x', '2026-11-05', 1000), categoryId: 'gone' };
+    expect(forecastMonthEnd([lost], cats, [], 50000, '2026-11-10').dailyAverageCents).toBe(100);
   });
 });

@@ -127,10 +127,30 @@ describe('CategoriesView', () => {
       await typeName(fixture, root, 'Pets');
       root.querySelectorAll<HTMLElement>('[data-testid=glyph]')[10].click();
       await fixture.whenStable();
+      expect((q(root, 'save') as HTMLButtonElement).disabled).toBe(true);
+      q(root, 'cost-fixed').click();
+      await fixture.whenStable();
+      expect((q(root, 'save') as HTMLButtonElement).disabled).toBe(false);
       q(root, 'save').click();
       await fixture.whenStable();
-      expect(store.categories().at(-1)).toMatchObject({ name: 'Pets', icon: 'paw' });
+      expect(store.categories().at(-1)).toMatchObject({
+        name: 'Pets',
+        icon: 'paw',
+        variable: false,
+      });
       expect(store.categories().length).toBe(8);
+    });
+
+    it('shows the cost type of an existing category and saves a change', async () => {
+      const { store, fixture, root } = await render(seedData());
+      root.querySelectorAll<HTMLElement>('[data-testid=category-card]')[1].click();
+      await fixture.whenStable();
+      expect(q(root, 'cost-variable').getAttribute('aria-pressed')).toBe('true');
+      q(root, 'cost-fixed').click();
+      await fixture.whenStable();
+      q(root, 'save').click();
+      await fixture.whenStable();
+      expect(store.categories()[1].variable).toBe(false);
     });
 
     it('cancel discards the draft', async () => {
@@ -414,6 +434,9 @@ describe('CategoriesView category names', () => {
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     expect(root.querySelector('[data-testid=name-taken]')).toBeNull();
+    expect(root.querySelector<HTMLButtonElement>('[data-testid=save]')!.disabled).toBe(true);
+    root.querySelector<HTMLElement>('[data-testid=cost-variable]')!.click();
+    await fixture.whenStable();
     expect(root.querySelector<HTMLButtonElement>('[data-testid=save]')!.disabled).toBe(false);
     expect(store.categories().length).toBe(7);
   });
