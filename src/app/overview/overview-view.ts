@@ -29,13 +29,15 @@ export class OverviewView {
   private readonly i18n = inject(I18n);
   protected readonly headerEvents = inject(HeaderEvents);
 
-  /** The month shown: the current calendar month. */
-  protected readonly month = monthKeyOf(new Date());
+  /** The month shown: the one picked in the header. */
+  protected readonly month = this.store.selectedMonth;
   protected readonly spends = computed(() =>
-    categorySpend(this.store.categories(), this.store.transactions(), this.month),
+    categorySpend(this.store.categories(), this.store.transactions(), this.month()),
   );
 
-  protected readonly spentCents = computed(() => monthTotal(this.store.transactions(), this.month));
+  protected readonly spentCents = computed(() =>
+    monthTotal(this.store.transactions(), this.month()),
+  );
   protected readonly budgetCents = computed(() => totalBudget(this.store.categories()));
   /** Negative when the month is over budget. */
   protected readonly remainingCents = computed(() => this.budgetCents() - this.spentCents());
@@ -44,11 +46,14 @@ export class OverviewView {
     this.budgetCents() > 0 ? Math.min(100, (this.spentCents() / this.budgetCents()) * 100) : 0,
   );
 
-  /** Month-end projection; `null` without a budget, since there is nothing to project against. */
+  /**
+   * Month-end projection; `null` without a budget, since there is nothing to project against,
+   * and for any month but the current one.
+   */
   protected readonly forecast = computed(() => {
-    if (this.budgetCents() <= 0) return null;
     const now = new Date();
-    const today = `${this.month}-${String(now.getDate()).padStart(2, '0')}`;
+    if (this.budgetCents() <= 0 || this.month() !== monthKeyOf(now)) return null;
+    const today = `${this.month()}-${String(now.getDate()).padStart(2, '0')}`;
     const f = forecastMonthEnd(
       this.store.transactions(),
       this.store.recurring(),
@@ -63,7 +68,7 @@ export class OverviewView {
   });
 
   protected readonly hasTransactions = computed(() =>
-    this.store.transactions().some((t) => monthOf(t.date) === this.month),
+    this.store.transactions().some((t) => monthOf(t.date) === this.month()),
   );
 
   /** Donut segments in category order; categories without spend are left out. */
@@ -93,7 +98,7 @@ export class OverviewView {
   protected readonly recent = computed(() => {
     const categories = new Map(this.store.categories().map((c) => [c.id, c]));
     return recentTransactions(
-      this.store.transactions().filter((t) => monthOf(t.date) === this.month),
+      this.store.transactions().filter((t) => monthOf(t.date) === this.month()),
       5,
     ).flatMap((t) => {
       const category = categories.get(t.categoryId);

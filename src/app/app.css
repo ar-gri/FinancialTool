@@ -186,12 +186,6 @@
   font-weight: 700;
 }
 
-.month-label {
-  min-width: 130px;
-  text-align: center;
-  white-space: nowrap;
-}
-
 .month-step {
   width: 30px;
   height: 30px;
@@ -204,6 +198,22 @@
 }
 
 .month-step:hover {
+  background: var(--color-active-bg);
+  color: var(--color-on-active);
+}
+
+.month-today {
+  padding: 8px 12px;
+  border: var(--border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.month-today:hover {
   background: var(--color-active-bg);
   color: var(--color-on-active);
 }

@@ -165,6 +165,11 @@ export class Store {
     this.month.update((key) => addMonths(key, delta));
   }
 
+  /** Jumps to `key`, e.g. from the month picker or back to the current month. */
+  selectMonth(key: MonthKey): void {
+    this.month.set(key);
+  }
+
   update(recipe: (data: StoreData) => StoreData): void {
     this.state.update(recipe);
   }

@@ -353,4 +353,38 @@ describe('OverviewView derived budget', () => {
     fixture.detectChanges();
     expect(text('budget')).toBe('2.110 €');
   });
+
+  it('follows the month selected in the header and drops the forecast outside the current month', async () => {
+    const { store, fixture, root } = await render(
+      withData((d) => {
+        setBudget(d, 100000);
+        d.transactions = [
+          {
+            ...d.transactions[0],
+            id: 'sep',
+            date: '2026-09-02',
+            note: 'September one',
+            amountCents: 4000,
+          },
+          {
+            ...d.transactions[0],
+            id: 'nov',
+            date: '2026-11-05',
+            note: 'November one',
+            amountCents: 1000,
+          },
+        ];
+      }),
+    );
+    const names = () =>
+      Array.from(root.querySelectorAll('[data-testid=tx-name]')).map((e) => e.textContent);
+    expect(names()).toEqual(['November one']);
+    expect(root.querySelector('[data-testid=forecast]')).not.toBeNull();
+
+    store.stepMonth(-2);
+    fixture.detectChanges();
+    expect(names()).toEqual(['September one']);
+    expect(root.querySelector('[data-testid=forecast]')).toBeNull();
+    expect(root.querySelector('[data-testid=spent]')?.textContent).toContain('40');
+  });
 });

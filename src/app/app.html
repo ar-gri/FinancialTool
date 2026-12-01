@@ -73,7 +73,7 @@
           >
             ‹
           </button>
-          <span class="month-label" data-testid="month-label">{{ monthLabel() }}</span>
+          <app-month-picker />
           <button
             type="button"
             class="month-step"
@@ -84,6 +84,16 @@
             ›
           </button>
         </div>
+        @if (!isCurrentMonth()) {
+          <button
+            type="button"
+            class="month-today"
+            data-testid="month-today"
+            (click)="showCurrentMonth()"
+          >
+            {{ 'shell.currentMonth' | t }}
+          </button>
+        }
       }
       <span class="chip" data-testid="streak-chip"
         >炎 {{ store.game().streakDays }}
