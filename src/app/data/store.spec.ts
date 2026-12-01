@@ -803,7 +803,7 @@ describe('Store.importBankTransactions', () => {
       original(recipe);
     };
     const result = store.importBankTransactions([buy('r1', -1250), buy('r2', 200000, 'Employer')]);
-    expect(result).toEqual({ purchases: 1, deposits: 1, needCategory: 0 });
+    expect(result).toEqual({ purchases: 1, deposits: 1, needCategory: 0, conflicts: [] });
     expect(updates).toBe(1);
     expect(store.transactions().at(-1)).toMatchObject({
       amountCents: 1250,
@@ -822,7 +822,7 @@ describe('Store.importBankTransactions', () => {
     store.importBankTransactions([buy('r1', -500), buy('r2', 900)]);
     const before = store.data();
     const result = store.importBankTransactions([buy('r1', -500), buy('r2', 900)]);
-    expect(result).toEqual({ purchases: 0, deposits: 0, needCategory: 0 });
+    expect(result).toEqual({ purchases: 0, deposits: 0, needCategory: 0, conflicts: [] });
     expect(store.data()).toBe(before);
     expect(store.importBankTransactions([buy('r3', -1), buy('r3', -1)]).purchases).toBe(1);
   });
@@ -851,7 +851,7 @@ describe('Store.importBankTransactions', () => {
     const { store, other } = await ready();
     store.deleteCategory(other, store.categories()[0].id);
     const first = store.importBankTransactions([buy('r1', -500)]);
-    expect(first).toEqual({ purchases: 0, deposits: 0, needCategory: 1 });
+    expect(first).toEqual({ purchases: 0, deposits: 0, needCategory: 1, conflicts: [] });
     expect(store.transactions()).toHaveLength(0);
     store.addCategory({ name: 'other', icon: '他', color: '#888888' });
     expect(store.importBankTransactions([buy('r1', -500)]).purchases).toBe(1);
@@ -872,7 +872,7 @@ describe('Store.importBankTransactions', () => {
       buy('', -5),
       buy('f', -0.5),
     ]);
-    expect(result).toEqual({ purchases: 0, deposits: 0, needCategory: 0 });
+    expect(result).toEqual({ purchases: 0, deposits: 0, needCategory: 0, conflicts: [] });
     expect(store.deposits()).toEqual([]);
   });
 });
@@ -886,5 +886,91 @@ describe('Store.setComdirectWindowDays', () => {
     expect(store.comdirectWindowDays()).toBe(365);
     expect(store.setComdirectWindowDays(45)).toBe(false);
     expect(store.comdirectWindowDays()).toBe(365);
+  });
+});
+
+describe('Store bank conflicts', () => {
+  const row = (reference: string, amountCents: number, bookingDate = '2026-11-30') => ({
+    reference,
+    bookingDate,
+    amountCents,
+    payee: 'REWE',
+  });
+
+  async function ready() {
+    const { store } = setup(withCategories());
+    await store.init();
+    const category = store.categories()[0].id;
+    store.addTransaction({
+      amountCents: 1250,
+      categoryId: category,
+      date: '2026-11-28',
+      note: 'food',
+    });
+    return { store, category, entryId: store.transactions()[0].id };
+  }
+
+  it('holds back a purchase that matches an own entry by amount and date', async () => {
+    const { store, entryId } = await ready();
+    const result = store.importBankTransactions([row('r1', -1250)]);
+    expect(result.purchases).toBe(0);
+    expect(result.conflicts).toEqual([{ row: row('r1', -1250), entryId }]);
+    expect(store.transactions()).toHaveLength(1);
+  });
+
+  it('ignores other amounts, dates beyond the tolerance and already synced entries', async () => {
+    const { store } = await ready();
+    expect(store.importBankTransactions([row('r1', -1251)]).conflicts).toEqual([]);
+    expect(store.importBankTransactions([row('r2', -1250, '2026-12-02')]).conflicts).toEqual([]);
+    expect(store.transactions()[0].externalId).toBeUndefined();
+  });
+
+  it('pairs one entry with one row only', async () => {
+    const { store } = await ready();
+    const result = store.importBankTransactions([row('r1', -1250), row('r2', -1250)]);
+    expect(result.conflicts).toHaveLength(1);
+    expect(result.needCategory + result.purchases).toBe(1);
+  });
+
+  it('keep-entry attaches the reference so the row never comes again', async () => {
+    const { store, entryId } = await ready();
+    expect(store.resolveBankConflict(row('r1', -1250), entryId, 'keep-entry')).toBe(true);
+    expect(store.transactions()[0]).toMatchObject({
+      externalId: 'r1',
+      note: 'food',
+      date: '2026-11-28',
+    });
+    expect(store.importBankTransactions([row('r1', -1250)])).toMatchObject({
+      purchases: 0,
+      conflicts: [],
+    });
+  });
+
+  it('use-bank takes the bank data but keeps category', async () => {
+    const { store, entryId, category } = await ready();
+    expect(store.resolveBankConflict(row('r1', -1250), entryId, 'use-bank')).toBe(true);
+    expect(store.transactions()).toHaveLength(1);
+    expect(store.transactions()[0]).toMatchObject({
+      date: '2026-11-30',
+      note: 'REWE',
+      categoryId: category,
+      source: 'import',
+      externalId: 'r1',
+    });
+  });
+
+  it('keep-both books the bank purchase as a new entry', async () => {
+    const { store, entryId } = await ready();
+    expect(store.resolveBankConflict(row('r1', -1250), entryId, 'keep-both')).toBe(true);
+    expect(store.transactions()).toHaveLength(2);
+    expect(store.transactions()[0].externalId).toBeUndefined();
+    expect(store.transactions()[1].externalId).toBe('r1');
+  });
+
+  it('refuses when the entry is gone or the reference is known', async () => {
+    const { store, entryId } = await ready();
+    expect(store.resolveBankConflict(row('r1', -1250), 'missing', 'keep-both')).toBe(false);
+    store.resolveBankConflict(row('r1', -1250), entryId, 'keep-entry');
+    expect(store.resolveBankConflict(row('r1', -1250), entryId, 'keep-both')).toBe(false);
   });
 });

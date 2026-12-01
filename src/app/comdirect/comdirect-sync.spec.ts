@@ -51,7 +51,7 @@ describe('ComdirectSync', () => {
     await sync.start();
     expect(fetchTransactions).toHaveBeenCalledWith(90);
     expect(store.transactions()).toHaveLength(1);
-    expect(sync.lastResult()).toEqual({ purchases: 1, deposits: 0, needCategory: 0 });
+    expect(sync.lastResult()).toEqual({ purchases: 1, deposits: 0, needCategory: 0, conflicts: [] });
     expect(sync.lastSyncAt()).not.toBeNull();
   });
 
