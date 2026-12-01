@@ -37,15 +37,17 @@ describe('createStorageBridge', () => {
 
   it('uses the Filesystem plugin in Capacitor', async () => {
     const files = new Map<string, string>();
-    const plugin = {
-      writeFile: async (o: { path: string; data: string }) => void files.set(o.path, o.data),
-      rename: async (o: { from: string; to: string }) => {
-        files.set(o.to, files.get(o.from)!);
-        files.delete(o.from);
-      },
+    const nativePromise = async (_plugin: string, method: string, o: Record<string, string>) => {
+      if (method === 'readdir') return { files: [...files.keys()].map((name) => ({ name })) };
+      if (method === 'writeFile') files.set(o['path'], o['data']);
+      if (method === 'rename') {
+        files.set(o['to'], files.get(o['from'])!);
+        files.delete(o['from']);
+      }
+      return {};
     };
     const win = {
-      Capacitor: { isNativePlatform: () => true, registerPlugin: () => plugin },
+      Capacitor: { isNativePlatform: () => true, nativePromise },
       localStorage: fakeStorage,
     };
     const bridge = createStorageBridge(win as never);
@@ -54,7 +56,7 @@ describe('createStorageBridge', () => {
     expect(localStorage.has('kakeibo')).toBe(false);
   });
 
-  it('falls back to localStorage when Capacitor offers no plugin registry', async () => {
+  it('falls back to localStorage when Capacitor offers no native bridge', async () => {
     const win = { Capacitor: { isNativePlatform: () => true }, localStorage: fakeStorage };
     await createStorageBridge(win as never).save({ version: 1 } as never);
     expect(localStorage.get('kakeibo')).toContain('"version":1');

@@ -18,7 +18,9 @@ export interface FilesystemApi {
 }
 
 interface CapacitorWindow {
-  Capacitor?: { registerPlugin?: <T>(name: string) => T };
+  Capacitor?: {
+    nativePromise?: (plugin: string, method: string, options: object) => Promise<unknown>;
+  };
 }
 
 /** `Directory.Data` of the plugin: the app-private files folder, the counterpart of Electron's userData. */
@@ -39,13 +41,26 @@ const RECEIPT_EXTENSIONS: Record<string, string> = {
  * Storage for the Android app. It writes the same `kakeibo.json` and `receipts/<uuid>.<ext>`
  * layout as `electron/storage.js`, so the files can be moved between desktop and phone.
  *
- * The plugin comes from `registerPlugin` on the native `Capacitor` global, so `src/` needs no
- * import from `@capacitor/filesystem`; the plugin is installed in `mobile/package.json`.
+ * The plugin is called through `Capacitor.nativePromise`, which the Android shell injects, so
+ * `src/` needs neither `@capacitor/core` nor `@capacitor/filesystem`. The plugin itself is
+ * installed in `mobile/package.json`; `cap sync` registers it in the native project.
  */
 export function capacitorBridge(win: object = window): StorageBridge | null {
   const capacitor = (win as CapacitorWindow).Capacitor;
-  if (!capacitor?.registerPlugin) return null;
-  return createCapacitorBridge(capacitor.registerPlugin<FilesystemApi>('Filesystem'));
+  const call = capacitor?.nativePromise;
+  if (!call) return null;
+  const method =
+    <T>(name: string) =>
+    (options: object) =>
+      call.call(capacitor, 'Filesystem', name, options) as Promise<T>;
+  return createCapacitorBridge({
+    readFile: method('readFile'),
+    writeFile: method('writeFile'),
+    rename: method('rename'),
+    deleteFile: method('deleteFile'),
+    readdir: method('readdir'),
+    rmdir: method('rmdir'),
+  });
 }
 
 export function createCapacitorBridge(fs: FilesystemApi): StorageBridge {
@@ -57,13 +72,10 @@ export function createCapacitorBridge(fs: FilesystemApi): StorageBridge {
     return result;
   };
 
-  const names = async (path = ''): Promise<string[]> => {
-    try {
-      return (await fs.readdir({ path, directory: DATA })).files.map((f) => f.name);
-    } catch {
-      return []; // the folder does not exist yet
-    }
-  };
+  // Lists the data folder itself, which always exists; a failure here is a real error and must
+  // not look like an empty folder, or the next save would overwrite data that is still there.
+  const names = async (): Promise<string[]> =>
+    (await fs.readdir({ path: '', directory: DATA })).files.map((f) => f.name);
 
   const read = async (path: string): Promise<unknown> => {
     const { data } = await fs.readFile({ path, directory: DATA, encoding: 'utf8' });
@@ -116,7 +128,8 @@ export function createCapacitorBridge(fs: FilesystemApi): StorageBridge {
       } catch (err) {
         // Where rename does not replace an existing file, remove the old one first. The temp
         // file is already complete, so `load` can still recover from a crash in between.
-        if (!(await names()).includes(FILE)) throw err;
+        const present = await names();
+        if (!present.includes(FILE) || !present.includes(TMP)) throw err;
         await fs.deleteFile({ path: FILE, directory: DATA });
         await fs.rename({ from: TMP, to: FILE, directory: DATA });
       }

@@ -27,7 +27,6 @@ function fakeFilesystem(options: { renameReplaces?: boolean } = {}) {
       for (const key of files.keys()) {
         if (key.startsWith(prefix)) names.add(key.slice(prefix.length).split('/')[0]);
       }
-      if (path && names.size === 0) throw missing();
       return { files: [...names].map((name) => ({ name })) };
     },
     rmdir: async ({ path }) => {
@@ -43,11 +42,14 @@ describe('capacitorBridge', () => {
     expect(capacitorBridge({ Capacitor: {} })).toBeNull();
   });
 
-  it('registers the Filesystem plugin by name', () => {
-    const { api } = fakeFilesystem();
-    const registerPlugin = vi.fn().mockReturnValue(api);
-    expect(capacitorBridge({ Capacitor: { registerPlugin } })).not.toBeNull();
-    expect(registerPlugin).toHaveBeenCalledWith('Filesystem');
+  it('calls the Filesystem plugin through nativePromise', async () => {
+    const nativePromise = vi.fn().mockResolvedValue({ files: [] });
+    const bridge = capacitorBridge({ Capacitor: { nativePromise } })!;
+    expect(await bridge.load()).toBeNull();
+    expect(nativePromise).toHaveBeenCalledWith('Filesystem', 'readdir', {
+      path: '',
+      directory: 'DATA',
+    });
   });
 });
 
@@ -93,6 +95,24 @@ describe('capacitor storage', () => {
     await bridge.save({ version: 1, n: 2 } as never);
     expect([...files.keys()]).toEqual(['kakeibo.json']);
     expect(((await bridge.load()) as never as { n: number }).n).toBe(2);
+  });
+
+  it('does not mistake a failed directory listing for an empty folder', async () => {
+    const { api } = fakeFilesystem();
+    vi.spyOn(api, 'readdir').mockRejectedValue(new Error('I/O error'));
+    const bridge = createCapacitorBridge(api);
+    await expect(bridge.load()).rejects.toThrow('I/O error');
+    await expect(bridge.reset!()).rejects.toThrow('I/O error');
+  });
+
+  it('keeps the data file when the temp file is gone and rename fails', async () => {
+    const { api, files } = fakeFilesystem({ renameReplaces: false });
+    const bridge = createCapacitorBridge(api);
+    await bridge.save({ version: 1, n: 1 } as never);
+    vi.spyOn(api, 'writeFile').mockResolvedValue(undefined); // the temp file never appears
+    vi.spyOn(api, 'rename').mockRejectedValue(new Error('rename failed'));
+    await expect(bridge.save({ version: 1, n: 2 } as never)).rejects.toThrow('rename failed');
+    expect(files.has('kakeibo.json')).toBe(true);
   });
 
   it('keeps writes in call order when saves overlap', async () => {
