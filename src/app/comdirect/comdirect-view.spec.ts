@@ -1,6 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { I18n } from '../i18n/i18n';
-import { COMDIRECT, ComdirectBridge, ComdirectResult, ComdirectStatus } from './comdirect-bridge';
+import {
+  COMDIRECT,
+  ComdirectBridge,
+  ComdirectFetchResult,
+  ComdirectResult,
+  ComdirectStatus,
+} from './comdirect-bridge';
 import { ComdirectView } from './comdirect-view';
 
 const ok = (status: ComdirectStatus): ComdirectResult => ({ ok: true, status });
@@ -15,7 +21,10 @@ function fakeBridge(initial: ComdirectStatus) {
     ),
     confirmTan: vi.fn(async () => ok({ state: 'active', sessionExpiresAt: null })),
     cancelLogin: vi.fn(async () => ok({ state: 'signed-out' })),
-    fetchTransactions: vi.fn(async () => ({ ok: true as const, rows: [] })),
+    fetchTransactions: vi.fn(async (_days: number): Promise<ComdirectFetchResult> => ({
+      ok: true,
+      rows: [],
+    })),
   } satisfies ComdirectBridge;
   return bridge;
 }
@@ -155,5 +164,98 @@ describe('ComdirectView in German', () => {
     bridge.startLogin.mockResolvedValueOnce({ ok: false, code: 'NEW_CODE', message: 'Raw text.' });
     await click('sign-in');
     expect(q('error')!.textContent).toBe('Raw text.');
+  });
+
+  describe('sync', () => {
+    const active: ComdirectStatus = { state: 'active', sessionExpiresAt: null };
+
+    it('offers the window and a sync button on an active session', async () => {
+      const bridge = fakeBridge(active);
+      const { q, click } = await render(bridge);
+      expect((q('window') as HTMLSelectElement).value).toBe('90');
+      expect(bridge.fetchTransactions).not.toHaveBeenCalled();
+      await click('sync-now');
+      expect(bridge.fetchTransactions).toHaveBeenCalledWith(90);
+      expect(q('sync-status')?.textContent).toContain('Last synced');
+    });
+
+    it('syncs with a changed window right away', async () => {
+      const bridge = fakeBridge(active);
+      const { q, fixture } = await render(bridge);
+      const select = q('window') as HTMLSelectElement;
+      select.value = '365';
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      expect(bridge.fetchTransactions).toHaveBeenCalledWith(365);
+    });
+
+    it('starts the sync after a fresh sign-in but not when the view opens', async () => {
+      const bridge = fakeBridge({ state: 'awaiting-tan', challenge: { type: 'push', hint: 'x' } });
+      const { click } = await render(bridge);
+      expect(bridge.fetchTransactions).not.toHaveBeenCalled();
+      await click('confirm-tan');
+      expect(bridge.fetchTransactions).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows the image of a photoTAN challenge', async () => {
+      const hint = 'data:image/png;base64,QUJD';
+      const { q } = await render(
+        fakeBridge({ state: 'awaiting-tan', challenge: { type: 'photo', hint } }),
+      );
+      expect((q('tan-image') as HTMLImageElement).src).toBe(hint);
+      expect(q('tan-hint')).toBeNull();
+    });
+
+    it('lists deposits and the purchases that need a category', async () => {
+      const bridge = fakeBridge(active);
+      bridge.fetchTransactions.mockResolvedValue({
+        ok: true,
+        rows: [
+          {
+            reference: 'd1',
+            bookingDate: '2026-11-30',
+            amountCents: 200000,
+            payee: 'Employer',
+            text: '',
+          },
+          {
+            reference: 'p1',
+            bookingDate: '2026-11-30',
+            amountCents: -500,
+            payee: 'REWE',
+            text: '',
+          },
+        ],
+      });
+      const { q, click } = await render(bridge);
+      await click('sync-now');
+      expect(q('deposits')?.textContent).toContain('Employer');
+      expect(q('need-category')?.textContent).toContain('1 purchases');
+    });
+
+    it('shows the sign-in prompt when a sync finds the session gone', async () => {
+      const bridge = fakeBridge(active);
+      bridge.fetchTransactions.mockResolvedValue({
+        ok: false,
+        code: 'SESSION_EXPIRED',
+        message: '',
+      });
+      bridge.status.mockResolvedValueOnce(ok(active)).mockResolvedValue(ok({ state: 'expired' }));
+      const { q, click } = await render(bridge);
+      await click('sync-now');
+      expect(q('expired')).not.toBeNull();
+    });
+
+    it('shows a failed fetch as an error', async () => {
+      const bridge = fakeBridge(active);
+      bridge.fetchTransactions.mockResolvedValue({
+        ok: false,
+        code: 'SYNC_FAILED',
+        message: 'raw',
+      });
+      const { q, click } = await render(bridge);
+      await click('sync-now');
+      expect(q('error')?.textContent).toContain('Could not fetch');
+    });
   });
 });

@@ -129,7 +129,16 @@
             data-testid="tan-form"
             (submit)="$event.preventDefault(); confirmTan()"
           >
-            <p class="note" data-testid="tan-hint">{{ s.challenge.hint }}</p>
+            @if (isPhotoTan(s.challenge.hint)) {
+              <img
+                class="photo-tan"
+                data-testid="tan-image"
+                [src]="s.challenge.hint"
+                [alt]="'comdirect.photoTanAlt' | t"
+              />
+            } @else {
+              <p class="note" data-testid="tan-hint">{{ s.challenge.hint }}</p>
+            }
             @if (s.challenge.type !== 'push') {
               <label class="field">
                 <span class="label">{{ 'comdirect.tan' | t }}</span>
@@ -166,7 +175,57 @@
     @case ('active') {
       <div class="card" data-testid="active">
         <p class="note">{{ 'comdirect.activeNote' | t }}</p>
+        <label class="field">
+          <span class="label">{{ 'comdirect.window' | t }}</span>
+          <select
+            data-testid="window"
+            [value]="windowDays()"
+            [disabled]="busy() || sync.syncing()"
+            (change)="setWindow($any($event.target).value)"
+          >
+            @for (days of windows; track days) {
+              <option [value]="days" [selected]="days === windowDays()">
+                {{ 'comdirect.windowDays' | t: { days } }}
+              </option>
+            }
+          </select>
+        </label>
+        <p class="note" data-testid="sync-status">
+          @if (sync.syncing()) {
+            {{ 'comdirect.syncing' | t }}
+          } @else if (lastSyncTime(); as time) {
+            {{ 'comdirect.lastSync' | t: { time } }}
+            @if (sync.lastResult(); as r) {
+              {{ 'comdirect.lastResult' | t: { purchases: r.purchases, deposits: r.deposits } }}
+            }
+          } @else {
+            {{ 'comdirect.neverSynced' | t }}
+          }
+        </p>
+        @if (sync.lastResult(); as r) {
+          @if (r.needCategory > 0) {
+            <p class="note" data-testid="need-category">
+              {{ 'comdirect.needCategory' | t: { count: r.needCategory } }}
+            </p>
+          }
+        }
+        @if (recentDeposits().length > 0) {
+          <ul class="deposits" data-testid="deposits">
+            @for (d of recentDeposits(); track d.id) {
+              <li>{{ d.date }} · {{ d.payee }} · {{ d.amountCents | money: 'auto' }}</li>
+            }
+          </ul>
+        }
         <div class="actions">
+          <button
+            type="button"
+            class="button"
+            data-testid="sync-now"
+            [disabled]="busy() || sync.syncing()"
+            (click)="syncNow()"
+          >
+            {{ 'comdirect.syncNow' | t }}
+          </button>
           <button
             type="button"
             class="button ghost danger"

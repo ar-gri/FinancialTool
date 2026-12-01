@@ -324,6 +324,19 @@ export const en = {
   'comdirect.error.TAN_FAILED': 'The TAN was not accepted. Start the login again.',
   'comdirect.error.SIGNED_OUT': 'Sign in to comdirect first.',
   'comdirect.error.UNEXPECTED': 'Something went wrong.',
+  'comdirect.window': 'HISTORY TO FETCH',
+  'comdirect.windowDays': 'Last {days} days',
+  'comdirect.syncNow': 'Sync now',
+  'comdirect.syncing': 'Syncing with comdirect …',
+  'comdirect.lastSync': 'Last synced at {time}.',
+  'comdirect.lastResult': '{purchases} purchases and {deposits} deposits were new.',
+  'comdirect.neverSynced':
+    'Not synced yet. The app fetches new transactions every hour while it is open.',
+  'comdirect.needCategory':
+    '{count} purchases need a category. Create a category named Other or import them once to teach a payee rule.',
+  'comdirect.photoTanAlt': 'photoTAN image',
+  'comdirect.error.SYNC_FAILED': 'Could not fetch transactions from comdirect.',
+  'comdirect.error.INVALID_WINDOW': 'Choose a supported history length.',
   'overview.forecastOver': 'FORECAST OVER BUDGET',
   'overview.forecastLeft': 'FORECAST LEFT',
   'overview.forecastNote':

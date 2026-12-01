@@ -85,3 +85,25 @@
 .button.danger {
   color: var(--color-over);
 }
+
+.field select {
+  padding: 6px 10px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.photo-tan {
+  grid-column: 1 / -1;
+  max-width: 100%;
+  image-rendering: pixelated;
+}
+
+.deposits {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
