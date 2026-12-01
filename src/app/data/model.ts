@@ -32,6 +32,19 @@ export interface Transaction {
   /** Path of the receipt file, if one was attached. */
   receipt?: string;
   source: TransactionSource;
+  /** Bank reference of a synced transaction; used to skip it when it comes again. */
+  externalId?: string;
+}
+
+/** Money received on the bank account. Kept apart from expenses: budgets ignore it. */
+export interface Deposit {
+  id: string;
+  amountCents: Cents;
+  date: IsoDate;
+  /** Sender as shown in the statement. */
+  payee: string;
+  /** Bank reference; used to skip the deposit when it comes again. */
+  externalId: string;
 }
 
 /** `months` repeats every `everyMonths` months; `quarterly` is the same as every 3 months. */
@@ -155,4 +168,6 @@ export interface StoreData {
   savingsTransfers?: SavingsTransfer[];
   /** Savings goals; missing in files saved before savings goals, which means none. */
   goals?: Goal[];
+  /** Deposits synced from the bank; missing in files saved before the comdirect sync, which means none. */
+  deposits?: Deposit[];
 }
