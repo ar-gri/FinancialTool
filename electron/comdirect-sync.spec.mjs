@@ -35,8 +35,8 @@ describe('fetchTransactions', () => {
   it('merges accounts and keeps rows inside the window', async () => {
     const rows = await sync.fetchTransactions(30);
     expect(rows.map((r) => r.reference)).toEqual(['r1', 'r3']);
-    expect(client.listTransactions).toHaveBeenCalledWith('token', 'a');
-    expect(client.listTransactions).toHaveBeenCalledWith('token', 'b');
+    expect(client.listTransactions).toHaveBeenCalledWith('token', 'a', '2026-11-01');
+    expect(client.listTransactions).toHaveBeenCalledWith('token', 'b', '2026-11-01');
   });
 
   it('includes the cutoff day itself', async () => {
