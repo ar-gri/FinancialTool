@@ -204,12 +204,12 @@
             @for (p of pairs(); track p.conflict.row.reference) {
               <div class="conflict" data-testid="conflict">
                 <p>
-                  {{ 'comdirect.conflictMine' | t }}: {{ p.entry.date }} · {{ p.entry.note }} ·
-                  {{ p.entry.amountCents | money }}
+                  {{ 'comdirect.conflictMine' | t }}: {{ p.date }} · {{ p.label }} ·
+                  {{ p.amountCents | money }}
                 </p>
                 <p>
                   {{ 'comdirect.conflictBank' | t }}: {{ p.conflict.row.bookingDate }} ·
-                  {{ p.conflict.row.payee }} · {{ -p.conflict.row.amountCents | money }}
+                  {{ p.conflict.row.payee }} · {{ p.bankAmountCents | money }}
                 </p>
                 <div class="actions">
                   <button

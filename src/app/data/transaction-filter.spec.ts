@@ -4,6 +4,7 @@ import {
   EMPTY_FILTER,
   filterTransactions,
   isFilterActive,
+  toRows,
   TransactionFilter,
 } from './transaction-filter';
 
@@ -107,5 +108,31 @@ describe('activeCriteria', () => {
       'text',
       'categoryId',
     ]);
+  });
+});
+
+describe('toRows', () => {
+  it('signs expenses negative, keeps income positive and maps a missing category to null', () => {
+    const rows = toRows(
+      [tx('e', { amountCents: 1250, note: 'Lunch' })],
+      [
+        { id: 'i', amountCents: 5000, date: '2026-11-04', payee: 'Gift' },
+        { id: 'j', amountCents: 100, date: '2026-11-04', payee: 'X', categoryId: 'food' },
+      ],
+    );
+    expect(rows.map((r) => [r.id, r.kind, r.amountCents, r.categoryId, r.note])).toEqual([
+      ['e', 'expense', -1250, 'food', 'Lunch'],
+      ['i', 'income', 5000, null, 'Gift'],
+      ['j', 'income', 100, 'food', 'X'],
+    ]);
+  });
+
+  it('compares amount bounds by size, so expenses and income filter alike', () => {
+    const rows = toRows(
+      [tx('e', { amountCents: 1250 })],
+      [{ id: 'i', amountCents: 5000, date: '2026-11-04', payee: '' }],
+    );
+    const hit = filterTransactions(rows, filter({ minCents: 1000, maxCents: 2000 }));
+    expect(hit.map((r) => r.id)).toEqual(['e']);
   });
 });

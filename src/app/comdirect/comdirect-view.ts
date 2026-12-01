@@ -45,12 +45,25 @@ export class ComdirectView implements OnInit {
   protected readonly recentDeposits = computed(() =>
     [...this.store.deposits()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5),
   );
-  /** Each held bank purchase next to the user's entry it probably duplicates. */
+  /** Each held bank row next to the user's entry it probably duplicates, as display fields. */
   protected readonly pairs = computed(() => {
-    const entries = new Map(this.store.transactions().map((t) => [t.id, t]));
+    const expenses = new Map(this.store.transactions().map((t) => [t.id, t]));
+    const incomes = new Map(this.store.deposits().map((d) => [d.id, d]));
     return this.sync.conflicts().flatMap((conflict) => {
-      const entry = entries.get(conflict.entryId);
-      return entry ? [{ conflict, entry }] : [];
+      const entry =
+        conflict.kind === 'income' ? incomes.get(conflict.entryId) : expenses.get(conflict.entryId);
+      if (!entry) return [];
+      const label = 'payee' in entry ? entry.payee : entry.note;
+      const sign = conflict.kind === 'income' ? 1 : -1;
+      return [
+        {
+          conflict,
+          date: entry.date,
+          label,
+          amountCents: entry.amountCents,
+          bankAmountCents: sign * conflict.row.amountCents,
+        },
+      ];
     });
   });
   protected readonly isPhotoTan = (hint: string) => hint.startsWith('data:image/png;base64,');

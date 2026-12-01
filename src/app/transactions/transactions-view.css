@@ -200,6 +200,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.num.income {
+  color: var(--color-positive);
+}
+
 .empty {
   margin: 0;
   padding: 24px 16px;

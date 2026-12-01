@@ -33,6 +33,12 @@ export type ExpenseFields = Pick<
   'amountCents' | 'categoryId' | 'date' | 'note' | 'receipt'
 >;
 
+export type IncomeFields = Pick<Deposit, 'amountCents' | 'date'> & {
+  categoryId: string | null;
+  /** Shown as the payee; may be empty. */
+  note: string;
+};
+
 /** A row accepted in the import preview. */
 export interface ImportRow {
   amountCents: Cents;
@@ -62,9 +68,11 @@ export interface BankImportResult {
   conflicts: BankConflict[];
 }
 
-/** A bank purchase that matches an entry without a bank reference (typed by hand or from a file). */
+/** A bank row that matches an entry without a bank reference (typed by hand or from a file). */
 export interface BankConflict {
   row: BankRow;
+  /** Whether the entry is an expense (negative bank row) or income (positive bank row). */
+  kind: 'purchase' | 'income';
   /** Id of the user's entry it probably duplicates. */
   entryId: string;
 }
@@ -128,6 +136,7 @@ export class Store {
   /** The data object last loaded from or written to storage; used to skip redundant saves. */
   private persisted: StoreData | null = null;
   private loaded = false;
+  private paused = false;
 
   readonly data = this.state.asReadonly();
   readonly categories = computed(() => this.state().categories);
@@ -151,7 +160,7 @@ export class Store {
     // Effects run once per change-detection flush, so several updates in a row cause one save.
     effect(() => {
       const data = this.state();
-      if (!this.loaded || data === this.persisted) return;
+      if (!this.loaded || this.paused || data === this.persisted) return;
       this.persisted = data;
       this.storage.save(data).catch((err) => console.error('Saving failed', err));
     });
@@ -179,6 +188,18 @@ export class Store {
     this.persisted = stored ? data : null;
     this.state.set(data);
     this.loaded = true;
+  }
+
+  /** Stops writing to storage, for example while the stored data is being deleted. */
+  pauseSaving(): void {
+    this.paused = true;
+  }
+
+  /** Writes the current data again after `pauseSaving`, including changes made meanwhile. */
+  resumeSaving(): void {
+    this.paused = false;
+    this.persisted = null;
+    this.state.update((d) => ({ ...d }));
   }
 
   /** Moves the selected month by `delta` months; years roll over (2026-12 + 1 = 2027-01). */
@@ -260,20 +281,22 @@ export class Store {
     if (d.categories.length < 2 || !d.categories.some((c) => c.id === id)) return false;
     const used =
       d.transactions.some((t) => t.categoryId === id) ||
-      d.recurring.some((r) => r.categoryId === id);
+      d.recurring.some((r) => r.categoryId === id) ||
+      (d.deposits ?? []).some((x) => x.categoryId === id);
     if (used && (!moveToId || moveToId === id || !d.categories.some((c) => c.id === moveToId))) {
       return false;
     }
     const rules = Object.fromEntries(
       Object.entries(d.importRules ?? {}).filter(([, categoryId]) => categoryId !== id),
     );
-    const move = <T extends { categoryId: string }>(item: T): T =>
+    const move = <T extends { categoryId?: string }>(item: T): T =>
       moveToId && item.categoryId === id ? { ...item, categoryId: moveToId } : item;
     this.update((data) => ({
       ...data,
       categories: data.categories.filter((c) => c.id !== id),
       transactions: data.transactions.map(move),
       recurring: data.recurring.map(move),
+      ...(data.deposits ? { deposits: data.deposits.map(move) } : {}),
       importRules: rules,
     }));
     return true;
@@ -301,39 +324,72 @@ export class Store {
   }
 
   /**
-   * Moves the transactions with these ids to `categoryId` in one update. Returns the number of
-   * transactions that changed; 0, changing nothing, when the category is unknown.
+   * Appends manual income and returns its id. Returns `null`, adding nothing, when the amount is
+   * not a positive whole number of cents, the date is not `YYYY-MM-DD`, or a given category does
+   * not exist. Income earns no XP and counts toward no budget.
+   */
+  addIncome(fields: IncomeFields): string | null {
+    const { amountCents, categoryId, date, note } = fields;
+    if (!Number.isSafeInteger(amountCents) || amountCents <= 0) return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    if (categoryId !== null && !this.state().categories.some((c) => c.id === categoryId)) {
+      return null;
+    }
+    const id = crypto.randomUUID();
+    const deposit: Deposit = {
+      id,
+      amountCents,
+      date,
+      payee: note.trim(),
+      ...(categoryId !== null ? { categoryId } : {}),
+    };
+    this.update((d) => ({ ...d, deposits: [...(d.deposits ?? []), deposit] }));
+    return id;
+  }
+
+  /**
+   * Moves the transactions and income with these ids to `categoryId` in one update. Returns the
+   * number of entries that changed; 0, changing nothing, when the category is unknown.
    */
   setTransactionsCategory(ids: readonly string[], categoryId: string): number {
     if (!this.state().categories.some((c) => c.id === categoryId)) return 0;
     const wanted = new Set(ids);
-    const hit = (t: Transaction) => wanted.has(t.id) && t.categoryId !== categoryId;
-    const count = this.state().transactions.filter(hit).length;
+    const hit = (t: { id: string; categoryId?: string }) =>
+      wanted.has(t.id) && t.categoryId !== categoryId;
+    const data = this.state();
+    const count = data.transactions.filter(hit).length + (data.deposits ?? []).filter(hit).length;
     if (count === 0) return 0;
     this.update((d) => ({
       ...d,
       transactions: d.transactions.map((t) => (hit(t) ? { ...t, categoryId } : t)),
+      ...(d.deposits
+        ? { deposits: d.deposits.map((x) => (hit(x) ? { ...x, categoryId } : x)) }
+        : {}),
     }));
     return count;
   }
 
-  /** Deletes the transactions with these ids in one update and returns how many were removed. */
+  /**
+   * Deletes the transactions and income with these ids in one update and returns how many were
+   * removed. Bank references of deleted synced entries are remembered so the sync skips them.
+   */
   deleteTransactions(ids: readonly string[]): number {
     const wanted = new Set(ids);
-    const count = this.state().transactions.filter((t) => wanted.has(t.id)).length;
+    const data = this.state();
+    const count =
+      data.transactions.filter((t) => wanted.has(t.id)).length +
+      (data.deposits ?? []).filter((x) => wanted.has(x.id)).length;
     if (count === 0) return 0;
     this.update((d) => {
-      const refs = d.transactions.filter((t) => wanted.has(t.id) && t.externalId);
+      const refs = [...d.transactions, ...(d.deposits ?? [])]
+        .filter((t) => wanted.has(t.id) && t.externalId)
+        .map((t) => t.externalId!);
       return {
         ...d,
         transactions: d.transactions.filter((t) => !wanted.has(t.id)),
+        ...(d.deposits ? { deposits: d.deposits.filter((x) => !wanted.has(x.id)) } : {}),
         ...(refs.length > 0
-          ? {
-              dismissedBankRefs: [
-                ...(d.dismissedBankRefs ?? []),
-                ...refs.map((t) => t.externalId!),
-              ],
-            }
+          ? { dismissedBankRefs: [...(d.dismissedBankRefs ?? []), ...refs] }
           : {}),
       };
     });
@@ -478,6 +534,12 @@ export class Store {
       seen.add(row.reference);
       const payee = row.payee.trim();
       if (row.amountCents > 0) {
+        const income = this.findOwnEntry(data.deposits ?? [], row.amountCents, row, claimed);
+        if (income) {
+          claimed.add(income.id);
+          conflicts.push({ row, kind: 'income', entryId: income.id });
+          continue;
+        }
         deposits.push({
           id: crypto.randomUUID(),
           amountCents: row.amountCents,
@@ -487,10 +549,10 @@ export class Store {
         });
         continue;
       }
-      const entry = this.findOwnEntry(data.transactions, row, claimed);
+      const entry = this.findOwnEntry(data.transactions, -row.amountCents, row, claimed);
       if (entry) {
         claimed.add(entry.id);
-        conflicts.push({ row, entryId: entry.id });
+        conflicts.push({ row, kind: 'purchase', entryId: entry.id });
         continue;
       }
       const ruled = data.importRules?.[normalizePayee(payee)];
@@ -520,17 +582,20 @@ export class Store {
     return { purchases: purchases.length, deposits: deposits.length, needCategory, conflicts };
   }
 
-  /** The unclaimed entry without bank reference with the same amount and the nearest date, if close enough. */
-  private findOwnEntry(
-    transactions: readonly Transaction[],
+  /** The unclaimed entry without bank reference with `amountCents` and the nearest date, if close enough. */
+  private findOwnEntry<
+    T extends { id: string; date: string; amountCents: number; externalId?: string },
+  >(
+    entries: readonly T[],
+    amountCents: number,
     row: BankRow,
     claimed: ReadonlySet<string>,
-  ): Transaction | undefined {
+  ): T | undefined {
     const rowDay = dayNumber(row.bookingDate);
-    let best: Transaction | undefined;
+    let best: T | undefined;
     let bestGap = DUPLICATE_DAY_TOLERANCE + 1;
-    for (const t of transactions) {
-      if (t.externalId || claimed.has(t.id) || t.amountCents !== -row.amountCents) continue;
+    for (const t of entries) {
+      if (t.externalId || claimed.has(t.id) || t.amountCents !== amountCents) continue;
       const gap = Math.abs(dayNumber(t.date) - rowDay);
       if (gap < bestGap) {
         best = t;
@@ -541,21 +606,45 @@ export class Store {
   }
 
   /**
-   * Settles a held-back bank purchase against the user's entry `entryId`. `keep-entry` marks the
-   * entry as synced with the bank reference; `use-bank` also takes the bank's date, amount and
-   * payee but keeps the user's category and receipt; `keep-both` books the bank purchase as new.
+   * Settles a held-back bank row against the user's entry `conflict.entryId`. `keep-entry` marks
+   * the entry as synced with the bank reference; `use-bank` also takes the bank's date, amount and
+   * payee but keeps the user's category and receipt; `keep-both` books the bank row as new.
    * Returns `false` when the entry is gone or already synced, or the reference is already known.
    */
-  resolveBankConflict(row: BankRow, entryId: string, choice: BankConflictChoice): boolean {
+  resolveBankConflict(conflict: BankConflict, choice: BankConflictChoice): boolean {
+    const { row, entryId, kind } = conflict;
     const data = this.state();
-    const entry = data.transactions.find((t) => t.id === entryId);
     const known = new Set([
       ...data.transactions.map((t) => t.externalId),
+      ...(data.deposits ?? []).map((x) => x.externalId),
       ...(data.dismissedBankRefs ?? []),
     ]);
-    if (!entry || entry.externalId || known.has(row.reference) || row.amountCents >= 0) {
-      return false;
+    if (known.has(row.reference)) return false;
+    const payee = row.payee.trim();
+    if (kind === 'income') {
+      const entry = (data.deposits ?? []).find((x) => x.id === entryId);
+      if (!entry || entry.externalId || row.amountCents <= 0) return false;
+      const patch: Deposit =
+        choice === 'keep-entry'
+          ? { ...entry, externalId: row.reference }
+          : {
+              ...entry,
+              amountCents: row.amountCents,
+              date: row.bookingDate,
+              payee,
+              externalId: row.reference,
+            };
+      this.update((d) => ({
+        ...d,
+        deposits:
+          choice === 'keep-both'
+            ? [...(d.deposits ?? []), { ...patch, id: crypto.randomUUID() }]
+            : (d.deposits ?? []).map((x) => (x.id === entryId ? patch : x)),
+      }));
+      return true;
     }
+    const entry = data.transactions.find((t) => t.id === entryId);
+    if (!entry || entry.externalId || row.amountCents >= 0) return false;
     if (choice === 'keep-entry') {
       this.update((d) => ({
         ...d,
@@ -572,7 +661,7 @@ export class Store {
                 ...t,
                 amountCents: -row.amountCents,
                 date: row.bookingDate,
-                note: row.payee.trim(),
+                note: payee,
                 source: t.source === 'manual' ? 'import' : t.source,
                 externalId: row.reference,
               }
@@ -589,7 +678,7 @@ export class Store {
             amountCents: -row.amountCents,
             categoryId: entry.categoryId,
             date: row.bookingDate,
-            note: row.payee.trim(),
+            note: payee,
             source: 'import',
             externalId: row.reference,
           },

@@ -112,6 +112,12 @@ export const de: Record<keyof typeof en, string> = {
   'budgets.errorLimit':
     'Gib einen Betrag über 0 ein, z. B. 250 oder 250,50, oder lass das Feld leer für kein Limit.',
   'expense.title': 'Neue Ausgabe',
+  'expense.titleIncome': 'Neue Einnahme',
+  'expense.kind': 'Art',
+  'expense.kindExpense': 'Ausgabe',
+  'expense.kindIncome': 'Einnahme',
+  'expense.noCategory': 'Keine Kategorie',
+  'expense.saveIncome': 'Einnahme speichern',
   'expense.close': 'Schließen',
   'expense.amountLabel': 'Betrag in Euro',
   'expense.errorAmount': 'Gib einen Betrag über 0 ein, z. B. 12,50.',
@@ -452,6 +458,7 @@ export const de: Record<keyof typeof en, string> = {
   'transactions.delete': 'Auswahl löschen',
   'transactions.selectRow': '{note} auswählen',
   'transactions.noNote': '(keine Notiz)',
+  'transactions.noCategory': 'Keine Kategorie',
   'transactions.unknown': 'Unbekannt',
   'transactions.unknownLower': 'unbekannt',
   'transactions.noMatch': 'Keine Buchungen gefunden.',
@@ -461,4 +468,13 @@ export const de: Record<keyof typeof en, string> = {
   'transactions.chipMax': 'Bis {amount}',
   'transactions.chipFrom': 'Seit {date}',
   'transactions.chipTo': 'Bis {date}',
+  'reset.button': 'App zurücksetzen',
+  'reset.title': 'Alle Daten löschen?',
+  'reset.body':
+    'Das löscht alle Buchungen, Budgets, Kategorien, Ziele und den gesamten Spielfortschritt, die gespeicherten Belege und deine comdirect-Anmeldung. Die comdirect-Verbindung musst du danach neu einrichten. Das lässt sich nicht rückgängig machen.',
+  'reset.cancel': 'Abbrechen',
+  'reset.confirm': 'Alles löschen',
+  'reset.working': 'Wird gelöscht …',
+  'reset.failed':
+    'Es konnte nicht alles gelöscht werden. Versuche es erneut oder starte die App neu.',
 };

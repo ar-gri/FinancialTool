@@ -319,4 +319,34 @@ describe('AddExpenseDialog in German', () => {
     await type('amount', 'abc');
     expect(q('amount-error')?.textContent).toContain('Gib einen Betrag über 0 ein');
   });
+
+  it('saves income without a category, with no receipt zone and no XP', async () => {
+    const { q, type, open, store, fixture } = await render(() => Promise.resolve('r'));
+    await open();
+    q<HTMLButtonElement>('kind-income')!.click();
+    await fixture.whenStable();
+    expect(q('drop-zone')).toBeNull();
+    q<HTMLButtonElement>('chip-none')!.click();
+    await type('amount', '120,50');
+    const xp = store.game().xp;
+    q<HTMLButtonElement>('save')!.click();
+    await fixture.whenStable();
+    expect(store.deposits()).toMatchObject([{ amountCents: 12050, date: '2026-11-26' }]);
+    expect(store.deposits()[0].categoryId).toBeUndefined();
+    expect(store.transactions()).toEqual([]);
+    expect(store.game().xp).toBe(xp);
+    expect(q('expense-dialog')).toBeNull();
+  });
+
+  it('saves income with a chosen category', async () => {
+    const { q, root, type, open, store, fixture } = await render();
+    await open();
+    q<HTMLButtonElement>('kind-income')!.click();
+    await fixture.whenStable();
+    root.querySelectorAll<HTMLButtonElement>('[data-testid="chip"]')[1].click();
+    await type('amount', '10');
+    q<HTMLButtonElement>('save')!.click();
+    await fixture.whenStable();
+    expect(store.deposits()[0].categoryId).toBe(store.categories()[1].id);
+  });
 });

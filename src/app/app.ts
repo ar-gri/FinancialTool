@@ -16,6 +16,7 @@ import { Mochi } from './mascot/mochi';
 import { cheerMessage, mochiMessage, MochiMessage } from './mascot/mochi-message';
 import { Onboarding } from './onboarding/onboarding';
 import { OnboardingGuide } from './onboarding/onboarding-guide';
+import { ResetControl } from './reset/reset-control';
 import { AddExpenseDialog } from './transactions/add-expense-dialog';
 import { MonthPicker } from './ui/month-picker';
 
@@ -27,6 +28,7 @@ import { MonthPicker } from './ui/month-picker';
     OnboardingGuide,
     RouterLink,
     RouterLinkActive,
+    ResetControl,
     RouterOutlet,
     TPipe,
   ],

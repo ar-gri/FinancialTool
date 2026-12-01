@@ -110,6 +110,12 @@ export const en = {
   'budgets.errorLimit':
     'Enter an amount above 0, like 250 or 250,50, or leave it empty for no limit.',
   'expense.title': 'New expense',
+  'expense.titleIncome': 'New income',
+  'expense.kind': 'Type',
+  'expense.kindExpense': 'Expense',
+  'expense.kindIncome': 'Income',
+  'expense.noCategory': 'No category',
+  'expense.saveIncome': 'Save income',
   'expense.close': 'Close',
   'expense.amountLabel': 'Amount in euros',
   'expense.errorAmount': 'Enter an amount above 0, like 12,50.',
@@ -360,7 +366,7 @@ export const en = {
   'comdirect.needCategory':
     '{count} purchases need a category. Create a category named Other or import them once to teach a payee rule.',
   'comdirect.conflictsIntro':
-    'These bank purchases look like entries you made yourself (same amount, within 3 days). Nothing is booked until you choose.',
+    'These bank bookings look like entries you made yourself (same amount, within 3 days). Nothing is booked until you choose.',
   'comdirect.conflictMine': 'Your entry',
   'comdirect.conflictBank': 'Bank',
   'comdirect.keepEntry': 'Keep mine',
@@ -445,6 +451,7 @@ export const en = {
   'transactions.delete': 'Delete selected',
   'transactions.selectRow': 'Select {note}',
   'transactions.noNote': '(no note)',
+  'transactions.noCategory': 'No category',
   'transactions.unknown': 'Unknown',
   'transactions.unknownLower': 'unknown',
   'transactions.noMatch': 'No transactions match.',
@@ -454,6 +461,14 @@ export const en = {
   'transactions.chipMax': 'Up to {amount}',
   'transactions.chipFrom': 'Since {date}',
   'transactions.chipTo': 'Until {date}',
+  'reset.button': 'Reset app',
+  'reset.title': 'Delete all data?',
+  'reset.body':
+    'This deletes every transaction, budget, category, goal and all game progress, the saved receipts and your comdirect login. You will have to set up the comdirect connection again. This cannot be undone.',
+  'reset.cancel': 'Cancel',
+  'reset.confirm': 'Delete everything',
+  'reset.working': 'Deleting…',
+  'reset.failed': 'Not everything could be deleted. Try again or restart the app.',
 } satisfies Record<string, string>;
 
 export type TextKey = keyof typeof en;

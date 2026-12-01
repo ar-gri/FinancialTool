@@ -12,6 +12,11 @@ export interface StorageBridge {
    * Optional so that test doubles need not implement it.
    */
   saveReceipt?(bytes: Uint8Array, mimeType: string): Promise<string>;
+  /**
+   * Deletes everything stored: the data, the receipts and, in Electron, the comdirect login.
+   * Optional so that test doubles need not implement it.
+   */
+  reset?(): Promise<void>;
   /** Comdirect login held in the OS keychain; absent in a plain browser. */
   comdirect?: ComdirectBridge;
 }
@@ -42,6 +47,10 @@ export function createLocalStorageBridge(storage: Storage): StorageBridge {
     },
     async save(data) {
       storage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data));
+    },
+    // Everything the app keeps in the browser sits under this one key; a new key must be removed here too.
+    async reset() {
+      storage.removeItem(LOCAL_STORAGE_KEY);
     },
     async saveReceipt(bytes, mimeType) {
       if (!RECEIPT_TYPES.includes(mimeType))

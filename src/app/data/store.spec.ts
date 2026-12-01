@@ -79,6 +79,20 @@ describe('Store', () => {
     expect(saved.length).toBe(1);
   });
 
+  it('does not save while saving is paused and saves the latest data on resume', async () => {
+    const { store, saved } = setup(emptyData());
+    await store.init();
+    TestBed.tick();
+    store.pauseSaving();
+    store.update((d) => ({ ...d, settings: { ...d.settings, monthlyBudgetCents: 5 } }));
+    TestBed.tick();
+    expect(saved).toEqual([]);
+    store.resumeSaving();
+    TestBed.tick();
+    expect(saved.length).toBe(1);
+    expect(saved[0].settings.monthlyBudgetCents).toBe(5);
+  });
+
   it('exposes stored data as signals without writing it back', async () => {
     const stored = { ...emptyData(), settings: { monthlyBudgetCents: 240000 } };
     const { store, saved } = setup(stored);
@@ -616,6 +630,7 @@ describe('localStorage bridge', () => {
     return {
       getItem: (k) => map.get(k) ?? null,
       setItem: (k, v) => void map.set(k, v),
+      removeItem: (k) => void map.delete(k),
     } as Storage;
   }
 
@@ -624,6 +639,13 @@ describe('localStorage bridge', () => {
     expect(await bridge.load()).toBeNull();
     await bridge.save(emptyData());
     expect(await bridge.load()).toEqual(emptyData());
+  });
+
+  it('forgets the stored data on reset', async () => {
+    const bridge = createLocalStorageBridge(memoryStorage());
+    await bridge.save(emptyData());
+    await bridge.reset?.();
+    expect(await bridge.load()).toBeNull();
   });
 
   it('returns a data URL for a receipt image and rejects other types', async () => {
@@ -914,7 +936,7 @@ describe('Store bank conflicts', () => {
     const { store, entryId } = await ready();
     const result = store.importBankTransactions([row('r1', -1250)]);
     expect(result.purchases).toBe(0);
-    expect(result.conflicts).toEqual([{ row: row('r1', -1250), entryId }]);
+    expect(result.conflicts).toEqual([{ row: row('r1', -1250), kind: 'purchase', entryId }]);
     expect(store.transactions()).toHaveLength(1);
   });
 
@@ -934,7 +956,12 @@ describe('Store bank conflicts', () => {
 
   it('keep-entry attaches the reference so the row never comes again', async () => {
     const { store, entryId } = await ready();
-    expect(store.resolveBankConflict(row('r1', -1250), entryId, 'keep-entry')).toBe(true);
+    expect(
+      store.resolveBankConflict(
+        { row: row('r1', -1250), kind: 'purchase', entryId: entryId },
+        'keep-entry',
+      ),
+    ).toBe(true);
     expect(store.transactions()[0]).toMatchObject({
       externalId: 'r1',
       note: 'food',
@@ -948,7 +975,12 @@ describe('Store bank conflicts', () => {
 
   it('use-bank takes the bank data but keeps category', async () => {
     const { store, entryId, category } = await ready();
-    expect(store.resolveBankConflict(row('r1', -1250), entryId, 'use-bank')).toBe(true);
+    expect(
+      store.resolveBankConflict(
+        { row: row('r1', -1250), kind: 'purchase', entryId: entryId },
+        'use-bank',
+      ),
+    ).toBe(true);
     expect(store.transactions()).toHaveLength(1);
     expect(store.transactions()[0]).toMatchObject({
       date: '2026-11-30',
@@ -961,7 +993,12 @@ describe('Store bank conflicts', () => {
 
   it('keep-both books the bank purchase as a new entry', async () => {
     const { store, entryId } = await ready();
-    expect(store.resolveBankConflict(row('r1', -1250), entryId, 'keep-both')).toBe(true);
+    expect(
+      store.resolveBankConflict(
+        { row: row('r1', -1250), kind: 'purchase', entryId: entryId },
+        'keep-both',
+      ),
+    ).toBe(true);
     expect(store.transactions()).toHaveLength(2);
     expect(store.transactions()[0].externalId).toBeUndefined();
     expect(store.transactions()[1].externalId).toBe('r1');
@@ -969,9 +1006,22 @@ describe('Store bank conflicts', () => {
 
   it('refuses when the entry is gone or the reference is known', async () => {
     const { store, entryId } = await ready();
-    expect(store.resolveBankConflict(row('r1', -1250), 'missing', 'keep-both')).toBe(false);
-    store.resolveBankConflict(row('r1', -1250), entryId, 'keep-entry');
-    expect(store.resolveBankConflict(row('r1', -1250), entryId, 'keep-both')).toBe(false);
+    expect(
+      store.resolveBankConflict(
+        { row: row('r1', -1250), kind: 'purchase', entryId: 'missing' },
+        'keep-both',
+      ),
+    ).toBe(false);
+    store.resolveBankConflict(
+      { row: row('r1', -1250), kind: 'purchase', entryId: entryId },
+      'keep-entry',
+    );
+    expect(
+      store.resolveBankConflict(
+        { row: row('r1', -1250), kind: 'purchase', entryId: entryId },
+        'keep-both',
+      ),
+    ).toBe(false);
   });
 
   it('holds a repeated reference in one batch only once', async () => {
@@ -992,7 +1042,136 @@ describe('Store bank conflicts', () => {
       ...d,
       transactions: d.transactions.map((t) => ({ ...t, source: 'recurring' as const })),
     }));
-    store.resolveBankConflict(row('r1', -1250), entryId, 'use-bank');
+    store.resolveBankConflict(
+      { row: row('r1', -1250), kind: 'purchase', entryId: entryId },
+      'use-bank',
+    );
     expect(store.transactions()[0].source).toBe('recurring');
+  });
+});
+
+describe('Store income', () => {
+  async function ready() {
+    const { store } = setup(withCategories());
+    await store.init();
+    const [a, b] = store.categories();
+    return { store, a: a.id, b: b.id };
+  }
+
+  it('adds manual income with an optional category and no XP', async () => {
+    const { store, a } = await ready();
+    const xp = store.game().xp;
+    const withCat = store.addIncome({
+      amountCents: 5000,
+      categoryId: a,
+      date: '2026-11-05',
+      note: ' Gift ',
+    });
+    const without = store.addIncome({
+      amountCents: 700,
+      categoryId: null,
+      date: '2026-11-06',
+      note: '',
+    });
+    expect(withCat).not.toBeNull();
+    expect(without).not.toBeNull();
+    expect(store.deposits()).toMatchObject([
+      { amountCents: 5000, categoryId: a, payee: 'Gift', date: '2026-11-05' },
+      { amountCents: 700, payee: '' },
+    ]);
+    expect(store.deposits()[1].categoryId).toBeUndefined();
+    expect(store.game().xp).toBe(xp);
+  });
+
+  it('rejects income with a bad amount, date or unknown category', async () => {
+    const { store, a } = await ready();
+    const ok = { amountCents: 100, categoryId: a, date: '2026-11-05', note: '' };
+    expect(store.addIncome({ ...ok, amountCents: 0 })).toBeNull();
+    expect(store.addIncome({ ...ok, amountCents: -5 })).toBeNull();
+    expect(store.addIncome({ ...ok, amountCents: 1.5 })).toBeNull();
+    expect(store.addIncome({ ...ok, date: '5.11.2026' })).toBeNull();
+    expect(store.addIncome({ ...ok, categoryId: 'gone' })).toBeNull();
+    expect(store.deposits()).toEqual([]);
+  });
+
+  it('recategorizes and deletes income together with expenses', async () => {
+    const { store, a, b } = await ready();
+    const tid = store.addTransaction({
+      amountCents: 100,
+      categoryId: a,
+      date: '2026-11-01',
+      note: '',
+    })!;
+    const iid = store.addIncome({
+      amountCents: 900,
+      categoryId: null,
+      date: '2026-11-02',
+      note: 'Pay',
+    })!;
+    expect(store.setTransactionsCategory([tid, iid], b)).toBe(2);
+    expect(store.deposits()[0].categoryId).toBe(b);
+    expect(store.deleteTransactions([tid, iid])).toBe(2);
+    expect(store.deposits()).toEqual([]);
+    expect(store.transactions()).toEqual([]);
+  });
+
+  it('does not book a deleted synced deposit again', async () => {
+    const { store } = await ready();
+    const row = {
+      reference: 'd1',
+      bookingDate: '2026-11-30',
+      amountCents: 200000,
+      payee: 'Employer',
+    };
+    store.importBankTransactions([row]);
+    store.deleteTransactions([store.deposits()[0].id]);
+    expect(store.importBankTransactions([row]).deposits).toBe(0);
+    expect(store.deposits()).toEqual([]);
+  });
+
+  it('moves income to the new category when a category is deleted', async () => {
+    const { store, a, b } = await ready();
+    store.addIncome({ amountCents: 900, categoryId: a, date: '2026-11-02', note: '' });
+    expect(store.deleteCategory(a)).toBe(false);
+    expect(store.deleteCategory(a, b)).toBe(true);
+    expect(store.deposits()[0].categoryId).toBe(b);
+  });
+});
+
+describe('Store income conflicts', () => {
+  const income = (reference: string) => ({
+    reference,
+    bookingDate: '2026-11-30',
+    amountCents: 200000,
+    payee: 'Employer',
+  });
+
+  async function ready() {
+    const { store } = setup(withCategories());
+    await store.init();
+    store.addIncome({ amountCents: 200000, date: '2026-11-29', note: 'salary', categoryId: null });
+    return { store, entryId: store.deposits()[0].id };
+  }
+
+  it('holds back a deposit that matches manual income and resolves it', async () => {
+    const { store, entryId } = await ready();
+    const result = store.importBankTransactions([income('r1')]);
+    expect(result.deposits).toBe(0);
+    expect(result.conflicts).toEqual([{ row: income('r1'), kind: 'income', entryId }]);
+    expect(store.resolveBankConflict(result.conflicts[0], 'use-bank')).toBe(true);
+    expect(store.deposits()).toHaveLength(1);
+    expect(store.deposits()[0]).toMatchObject({
+      payee: 'Employer',
+      date: '2026-11-30',
+      externalId: 'r1',
+    });
+  });
+
+  it('keeps both incomes on request', async () => {
+    const { store } = await ready();
+    const { conflicts } = store.importBankTransactions([income('r1')]);
+    expect(store.resolveBankConflict(conflicts[0], 'keep-both')).toBe(true);
+    expect(store.deposits()).toHaveLength(2);
+    expect(store.deposits()[0].externalId).toBeUndefined();
   });
 });

@@ -97,7 +97,7 @@ export class ComdirectSync {
 
   /** Applies the user's choice to one held purchase; it leaves the list even when the entry is gone. */
   resolve(conflict: BankConflict, choice: BankConflictChoice): boolean {
-    const done = this.store.resolveBankConflict(conflict.row, conflict.entryId, choice);
+    const done = this.store.resolveBankConflict(conflict, choice);
     this.held.update((list) => list.filter((c) => c !== conflict));
     return done;
   }

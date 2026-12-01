@@ -1,0 +1,71 @@
+import { TestBed } from '@angular/core/testing';
+import { AppReset } from '../data/app-reset';
+import { ResetControl } from './reset-control';
+
+function setup(run: () => Promise<void>) {
+  TestBed.configureTestingModule({ providers: [{ provide: AppReset, useValue: { run } }] });
+  const fixture = TestBed.createComponent(ResetControl);
+  const el = fixture.nativeElement as HTMLElement;
+  const q = (id: string) => el.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+  const click = async (id: string) => {
+    q(id)!.click();
+    await fixture.whenStable();
+  };
+  return { fixture, q, click };
+}
+
+describe('ResetControl', () => {
+  it('asks first and deletes nothing until the user confirms', async () => {
+    const run = vi.fn().mockResolvedValue(undefined);
+    const { fixture, q, click } = setup(run);
+    await fixture.whenStable();
+    expect(q('reset-dialog')).toBeNull();
+    await click('reset-open');
+    expect(q('reset-dialog')).not.toBeNull();
+    expect(run).not.toHaveBeenCalled();
+    await click('reset-confirm');
+    expect(run).toHaveBeenCalledOnce();
+  });
+
+  it('closes on cancel without resetting', async () => {
+    const run = vi.fn();
+    const { fixture, q, click } = setup(run);
+    await fixture.whenStable();
+    await click('reset-open');
+    await click('reset-cancel');
+    expect(q('reset-dialog')).toBeNull();
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('closes on Escape, but not while the deletion runs', async () => {
+    let finish!: () => void;
+    const run = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)));
+    const { fixture, q, click } = setup(run);
+    await fixture.whenStable();
+    await click('reset-open');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(q('reset-dialog')).toBeNull();
+
+    await click('reset-open');
+    await click('reset-confirm');
+    expect(q('reset-confirm')!.hasAttribute('disabled')).toBe(true);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(q('reset-dialog')).not.toBeNull();
+    finish();
+  });
+
+  it('shows an error and allows another try when the reset fails', async () => {
+    const run = vi.fn().mockRejectedValueOnce(new Error('disk')).mockResolvedValue(undefined);
+    const { fixture, q, click } = setup(run);
+    await fixture.whenStable();
+    await click('reset-open');
+    await click('reset-confirm');
+    expect(q('reset-error')).not.toBeNull();
+    expect(q('reset-confirm')!.hasAttribute('disabled')).toBe(false);
+    await click('reset-confirm');
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(q('reset-error')).toBeNull();
+  });
+});

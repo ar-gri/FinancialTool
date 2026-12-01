@@ -36,15 +36,17 @@ export interface Transaction {
   externalId?: string;
 }
 
-/** Money received on the bank account. Kept apart from expenses: budgets ignore it. */
+/** Money received, synced from the bank or added by hand. Kept apart from expenses: budgets ignore it. */
 export interface Deposit {
   id: string;
   amountCents: Cents;
   date: IsoDate;
   /** Sender as shown in the statement. */
   payee: string;
-  /** Bank reference; used to skip the deposit when it comes again. */
-  externalId: string;
+  /** Bank reference; used to skip the deposit when it comes again. Missing on manual income. */
+  externalId?: string;
+  /** Category the user gave the income; missing when it has none. */
+  categoryId?: string;
 }
 
 /** `months` repeats every `everyMonths` months; `quarterly` is the same as every 3 months. */

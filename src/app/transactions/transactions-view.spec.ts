@@ -6,7 +6,7 @@ import { emptyData, Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
 import { TransactionsView } from './transactions-view';
 
-function stored(): StoreData {
+function stored(withIncome = false): StoreData {
   const d = emptyData();
   d.categories = defaultCategories().slice(0, 3);
   const [a, , c] = d.categories.map((x) => x.id);
@@ -16,12 +16,17 @@ function stored(): StoreData {
     { ...base, id: 't2', note: 'Deutsche Bahn', amountCents: 8990, categoryId: c },
     { ...base, id: 't3', note: 'Rewe City', amountCents: 450, categoryId: a },
   ];
+  if (withIncome)
+    d.deposits = [
+      { id: 'i1', amountCents: 200000, date: '2026-11-12', payee: 'Employer', categoryId: c },
+      { id: 'i2', amountCents: 500, date: '2026-11-02', payee: 'Refund' },
+    ];
   return d;
 }
 
-async function render() {
+async function render(withIncome = false) {
   const bridge: StorageBridge = {
-    load: () => Promise.resolve(stored()),
+    load: () => Promise.resolve(stored(withIncome)),
     save: () => Promise.resolve(),
   };
   TestBed.configureTestingModule({
@@ -50,6 +55,34 @@ async function render() {
 }
 
 describe('TransactionsView', () => {
+  it('shows expenses with a minus sign and income with a plus sign', async () => {
+    const { all } = await render(true);
+    const amounts = all('tx-amount').map((e) => e.textContent!.replace(/\s/g, ' ').trim());
+    expect(amounts[0]).toMatch(/^\+2\.000/);
+    expect(amounts[1]).toMatch(/^-89,90/);
+    expect(amounts[4]).toMatch(/^\+5 /);
+  });
+
+  it('shows the income category, or a note when it has none', async () => {
+    const { all } = await render(true);
+    const cats = all('tx-category').map((e) => e.textContent!.trim());
+    expect(cats[0]).toContain(defaultCategories()[2].name);
+    expect(cats[4]).toBe('No category');
+  });
+
+  it('bulk-deletes income together with expenses', async () => {
+    const { all, click, q, store } = await render(true);
+    await click(all('tx-select')[0]);
+    await click(q('bulk-delete'));
+    await click(q('bulk-delete-confirm'));
+    expect(store.deposits().map((d) => d.id)).toEqual(['i2']);
+  });
+
+  it('lists income among the expenses, newest first', async () => {
+    const { notes } = await render(true);
+    expect(notes()).toEqual(['Employer', 'Deutsche Bahn', 'Rewe City', 'REWE Markt', 'Refund']);
+  });
+
   it('lists all transactions newest first', async () => {
     const { notes, q } = await render();
     expect(notes()).toEqual(['Deutsche Bahn', 'Rewe City', 'REWE Markt']);
