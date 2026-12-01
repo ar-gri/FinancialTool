@@ -35,11 +35,11 @@ The mockup is `Mockups/Expense Tracker Mobile.dc.html`. Navigation is a bottom b
 | --- | --- | --- | --- |
 | overview | kept | Home | The main screen: left-this-month, forecast teaser, categories, recent. |
 | annual | merged | Home, second swipe card | Twelve bars fit one card; a separate screen adds a tap for little content. |
-| transactions | kept | Transactions tab | Search and category filter stay; the table becomes a list. |
+| transactions | kept | Transactions tab | Search and category filter stay; the table becomes a list. The mockup draws the filter chips; the search field is shown but does not filter. |
 | budgets | kept | Budgets tab | One card per category with bar and status; the forecast opens from the top card. |
-| categories | merged | Budgets | Limit, colour and icon are edited from the category's budget card, so one list serves both. |
-| recurring | simplified | More | List and next due date; editing a rule opens a form instead of a table row. |
-| comdirect | simplified | More | Status and sync button; credentials and TAN approval each open as a sheet. |
+| categories | merged | Budgets | Tapping a budget card opens a sheet with limit, colour and icon, so one list serves both. Adding or deleting a category is not drawn. |
+| recurring | simplified | More | List with next due date and an add button. The add/edit form is not drawn; it reuses the desktop fields in a sheet. |
+| comdirect | simplified | More | One screen with three states (signed out, waiting for TAN, connected). Entering credentials is not drawn; it opens as a sheet before the first sign-in. |
 | quests, goals, boss-battle, wardrobe | merged | More, Mochi screen | Four game views become one screen with Mochi on top and a section per topic. |
 | import | left out | desktop only | CSV and MT940 need file handling that suits a desktop; comdirect sync replaces it on the phone. |
 
