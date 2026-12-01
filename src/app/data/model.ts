@@ -75,6 +75,15 @@ export interface BudgetLimit {
   limitCents: Cents;
 }
 
+/** A person's fixed monthly pocket money. All entries together count as one spending category. */
+export interface PocketMoneyEntry {
+  id: string;
+  /** Who gets it, for example `Anna`. */
+  name: string;
+  /** Paid every month. */
+  amountCents: Cents;
+}
+
 export type EquipSlot = 'head' | 'face' | 'neck';
 
 export interface GameState {
@@ -174,6 +183,8 @@ export interface StoreData {
   goals?: Goal[];
   /** Deposits synced from the bank; missing in files saved before the comdirect sync, which means none. */
   deposits?: Deposit[];
+  /** Monthly pocket money per person; missing in files saved before pocket money, which means none. */
+  pocketMoney?: PocketMoneyEntry[];
   /** Bank references of synced purchases the user deleted; the sync does not book them again. */
   dismissedBankRefs?: string[];
 }

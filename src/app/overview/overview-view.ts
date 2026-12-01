@@ -10,6 +10,7 @@ import {
   categorySpend,
   monthOf,
   monthTotal,
+  pocketMoneyTotal,
   recentTransactions,
 } from '../data/selectors';
 import { Store } from '../data/store';
@@ -17,6 +18,9 @@ import { HeaderEvents } from '../header-events';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { EmptyState } from '../ui/empty-state';
+
+/** Look of the pocket money row and donut segment; it is not a user category. */
+const POCKET_MONEY = { id: 'pocket-money', icon: '銭', color: '#c9b8e8' };
 
 @Component({
   selector: 'app-overview-view',
@@ -35,8 +39,10 @@ export class OverviewView {
     categorySpend(this.store.categories(), this.store.transactions(), this.month()),
   );
 
-  protected readonly spentCents = computed(() =>
-    monthTotal(this.store.transactions(), this.month()),
+  /** Pocket money is paid every month and counts as spent, like a category. Entries have no history: a changed amount applies to every month shown. */
+  protected readonly pocketCents = computed(() => pocketMoneyTotal(this.store.pocketMoney()));
+  protected readonly spentCents = computed(
+    () => monthTotal(this.store.transactions(), this.month()) + this.pocketCents(),
   );
   protected readonly budgetCents = computed(() => totalBudget(this.store.categories()));
   /** Negative when the month is over budget. */
@@ -57,7 +63,7 @@ export class OverviewView {
     const f = forecastMonthEnd(
       this.store.transactions(),
       this.store.recurring(),
-      this.budgetCents(),
+      this.budgetCents() - this.pocketCents(),
       today,
     );
     return {
@@ -71,19 +77,32 @@ export class OverviewView {
     this.store.transactions().some((t) => monthOf(t.date) === this.month()),
   );
 
-  /** Donut segments in category order; categories without spend are left out. */
+  /** The breakdown shows when there is anything to break down: expenses or pocket money. */
+  protected readonly hasSpend = computed(() => this.hasTransactions() || this.pocketCents() > 0);
+
+  /** Donut segments in category order, pocket money last; entries without spend are left out. */
   protected readonly segments = computed(() => {
     const total = this.spentCents();
+    const parts = this.spends().map((s) => ({
+      id: s.category.id,
+      color: s.category.color,
+      spentCents: s.spentCents,
+    }));
+    parts.push({ id: POCKET_MONEY.id, color: POCKET_MONEY.color, spentCents: this.pocketCents() });
     let offset = 0;
-    return this.spends()
-      .filter((s) => s.spentCents > 0)
-      .map((s) => {
-        const share = (s.spentCents / total) * 100;
-        const segment = { id: s.category.id, color: s.category.color, share, offset };
+    return parts
+      .filter((p) => p.spentCents > 0)
+      .map((p) => {
+        const share = (p.spentCents / total) * 100;
+        const segment = { id: p.id, color: p.color, share, offset };
         offset += share;
         return segment;
       });
   });
+
+  protected readonly pocketRow = computed(() =>
+    this.pocketCents() > 0 ? { ...POCKET_MONEY, spentCents: this.pocketCents() } : null,
+  );
 
   protected readonly rows = computed(() =>
     this.spends().map((s) => ({

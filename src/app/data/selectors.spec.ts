@@ -7,6 +7,7 @@ import {
   monthOf,
   monthTotal,
   monthlyAverage,
+  pocketMoneyTotal,
   recentTransactions,
   rolloverCents,
   totalBudget,
@@ -243,5 +244,17 @@ describe('year selectors', () => {
       2026,
     );
     expect(shares.map((s) => s.category?.id)).toEqual(['big', 'a']);
+  });
+});
+
+describe('pocketMoneyTotal', () => {
+  it('sums all entries and is 0 without entries', () => {
+    expect(pocketMoneyTotal([])).toBe(0);
+    expect(
+      pocketMoneyTotal([
+        { id: 'a', name: 'Anna', amountCents: 2000 },
+        { id: 'b', name: 'Ben', amountCents: 1550 },
+      ]),
+    ).toBe(3550);
   });
 });

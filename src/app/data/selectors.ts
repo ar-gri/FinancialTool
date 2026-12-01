@@ -1,4 +1,12 @@
-import { BudgetLimit, Category, Cents, IsoDate, MonthKey, Transaction } from './model';
+import {
+  BudgetLimit,
+  Category,
+  Cents,
+  IsoDate,
+  MonthKey,
+  PocketMoneyEntry,
+  Transaction,
+} from './model';
 import { addMonths } from './month';
 
 export interface CategorySpend {
@@ -66,6 +74,11 @@ export function categorySpend(
       usedRatio: limitCents ? spentCents / limitCents : null,
     };
   });
+}
+
+/** Pocket money paid out per month: the sum over all persons. */
+export function pocketMoneyTotal(entries: readonly PocketMoneyEntry[]): Cents {
+  return entries.reduce((sum, e) => sum + e.amountCents, 0);
 }
 
 /** Newest first; same-day transactions keep their stored order reversed (latest added first). */
