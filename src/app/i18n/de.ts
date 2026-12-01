@@ -329,7 +329,6 @@ export const de: Record<keyof typeof en, string> = {
   'goals.nameLabel': 'Name des Ziels',
   'goals.targetPlaceholder': 'Zielbetrag in €',
   'goals.targetLabel': 'Zielbetrag in Euro',
-  'goals.datePlaceholder': 'Zieldatum JJJJ-MM-TT (optional)',
   'goals.dateLabel': 'Zieldatum, optional',
   'goals.add': 'Ziel hinzufügen',
   'goals.addError':

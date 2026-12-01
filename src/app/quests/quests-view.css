@@ -123,3 +123,18 @@
 .badge-icon {
   font-size: 28px;
 }
+
+@media (max-width: 767.98px) {
+  :host {
+    padding: 0 16px 16px;
+  }
+
+  .week {
+    gap: 4px;
+  }
+
+  .badges {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+}

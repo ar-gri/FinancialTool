@@ -74,3 +74,33 @@
   margin: 0;
   color: var(--color-over);
 }
+
+@media (max-width: 767.98px) {
+  :host {
+    padding: 0 16px 16px;
+  }
+
+  .field,
+  button,
+  select {
+    min-height: 44px;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+
+  .row > .field {
+    flex: 1 1 100%;
+  }
+
+  .row > button {
+    padding: 0 16px;
+  }
+
+  .row > button {
+    flex: none;
+  }
+
+  .row > .field.amount {
+    flex: 1 1 0;
+  }
+}

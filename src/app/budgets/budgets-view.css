@@ -262,3 +262,42 @@
   flex: 0 1 140px;
   text-align: right;
 }
+
+@media (max-width: 767.98px) {
+  :host {
+    padding: 0 16px 16px;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card,
+  .pocket {
+    padding: 16px;
+  }
+
+  .limit-button {
+    min-height: 44px;
+  }
+
+  .limit-input,
+  .pocket-input {
+    min-height: 44px;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+
+  .pocket-input {
+    min-width: 0;
+  }
+
+  .pocket-row {
+    flex-wrap: wrap;
+  }
+
+  .pocket-remove,
+  .pocket-add {
+    min-height: 44px;
+  }
+}
