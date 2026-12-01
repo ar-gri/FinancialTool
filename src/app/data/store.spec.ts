@@ -888,3 +888,91 @@ describe('Store.setComdirectWindowDays', () => {
     expect(store.comdirectWindowDays()).toBe(365);
   });
 });
+
+describe('Store income', () => {
+  async function ready() {
+    const { store } = setup(withCategories());
+    await store.init();
+    const [a, b] = store.categories();
+    return { store, a: a.id, b: b.id };
+  }
+
+  it('adds manual income with an optional category and no XP', async () => {
+    const { store, a } = await ready();
+    const xp = store.game().xp;
+    const withCat = store.addIncome({
+      amountCents: 5000,
+      categoryId: a,
+      date: '2026-11-05',
+      note: ' Gift ',
+    });
+    const without = store.addIncome({
+      amountCents: 700,
+      categoryId: null,
+      date: '2026-11-06',
+      note: '',
+    });
+    expect(withCat).not.toBeNull();
+    expect(without).not.toBeNull();
+    expect(store.deposits()).toMatchObject([
+      { amountCents: 5000, categoryId: a, payee: 'Gift', date: '2026-11-05' },
+      { amountCents: 700, payee: '' },
+    ]);
+    expect(store.deposits()[1].categoryId).toBeUndefined();
+    expect(store.game().xp).toBe(xp);
+  });
+
+  it('rejects income with a bad amount, date or unknown category', async () => {
+    const { store, a } = await ready();
+    const ok = { amountCents: 100, categoryId: a, date: '2026-11-05', note: '' };
+    expect(store.addIncome({ ...ok, amountCents: 0 })).toBeNull();
+    expect(store.addIncome({ ...ok, amountCents: -5 })).toBeNull();
+    expect(store.addIncome({ ...ok, amountCents: 1.5 })).toBeNull();
+    expect(store.addIncome({ ...ok, date: '5.11.2026' })).toBeNull();
+    expect(store.addIncome({ ...ok, categoryId: 'gone' })).toBeNull();
+    expect(store.deposits()).toEqual([]);
+  });
+
+  it('recategorizes and deletes income together with expenses', async () => {
+    const { store, a, b } = await ready();
+    const tid = store.addTransaction({
+      amountCents: 100,
+      categoryId: a,
+      date: '2026-11-01',
+      note: '',
+    })!;
+    const iid = store.addIncome({
+      amountCents: 900,
+      categoryId: null,
+      date: '2026-11-02',
+      note: 'Pay',
+    })!;
+    expect(store.setTransactionsCategory([tid, iid], b)).toBe(2);
+    expect(store.deposits()[0].categoryId).toBe(b);
+    expect(store.deleteTransactions([tid, iid])).toBe(2);
+    expect(store.deposits()).toEqual([]);
+    expect(store.transactions()).toEqual([]);
+  });
+
+  it('does not book a deleted synced deposit again', async () => {
+    const { store } = await ready();
+    const row = {
+      reference: 'd1',
+      bookingDate: '2026-11-30',
+      amountCents: 200000,
+      payee: 'Employer',
+    };
+    store.importBankTransactions([row]);
+    store.deleteTransactions([store.deposits()[0].id]);
+    expect(store.importBankTransactions([row]).deposits).toBe(0);
+    expect(store.deposits()).toEqual([]);
+  });
+
+  it('moves income to the new category when a category is deleted', async () => {
+    const { store, a, b } = await ready();
+    store.addIncome({ amountCents: 900, categoryId: a, date: '2026-11-02', note: '' });
+    expect(store.deleteCategory(a)).toBe(false);
+    expect(store.deleteCategory(a, b)).toBe(true);
+    expect(store.deposits()[0].categoryId).toBe(b);
+  });
+});

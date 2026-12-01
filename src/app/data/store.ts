@@ -33,6 +33,12 @@ export type ExpenseFields = Pick<
   'amountCents' | 'categoryId' | 'date' | 'note' | 'receipt'
 >;
 
+export type IncomeFields = Pick<Deposit, 'amountCents' | 'date'> & {
+  categoryId: string | null;
+  /** Shown as the payee; may be empty. */
+  note: string;
+};
+
 /** A row accepted in the import preview. */
 export interface ImportRow {
   amountCents: Cents;
@@ -241,20 +247,22 @@ export class Store {
     if (d.categories.length < 2 || !d.categories.some((c) => c.id === id)) return false;
     const used =
       d.transactions.some((t) => t.categoryId === id) ||
-      d.recurring.some((r) => r.categoryId === id);
+      d.recurring.some((r) => r.categoryId === id) ||
+      (d.deposits ?? []).some((x) => x.categoryId === id);
     if (used && (!moveToId || moveToId === id || !d.categories.some((c) => c.id === moveToId))) {
       return false;
     }
     const rules = Object.fromEntries(
       Object.entries(d.importRules ?? {}).filter(([, categoryId]) => categoryId !== id),
     );
-    const move = <T extends { categoryId: string }>(item: T): T =>
+    const move = <T extends { categoryId?: string }>(item: T): T =>
       moveToId && item.categoryId === id ? { ...item, categoryId: moveToId } : item;
     this.update((data) => ({
       ...data,
       categories: data.categories.filter((c) => c.id !== id),
       transactions: data.transactions.map(move),
       recurring: data.recurring.map(move),
+      ...(data.deposits ? { deposits: data.deposits.map(move) } : {}),
       importRules: rules,
     }));
     return true;
@@ -282,39 +290,72 @@ export class Store {
   }
 
   /**
-   * Moves the transactions with these ids to `categoryId` in one update. Returns the number of
-   * transactions that changed; 0, changing nothing, when the category is unknown.
+   * Appends manual income and returns its id. Returns `null`, adding nothing, when the amount is
+   * not a positive whole number of cents, the date is not `YYYY-MM-DD`, or a given category does
+   * not exist. Income earns no XP and counts toward no budget.
+   */
+  addIncome(fields: IncomeFields): string | null {
+    const { amountCents, categoryId, date, note } = fields;
+    if (!Number.isSafeInteger(amountCents) || amountCents <= 0) return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    if (categoryId !== null && !this.state().categories.some((c) => c.id === categoryId)) {
+      return null;
+    }
+    const id = crypto.randomUUID();
+    const deposit: Deposit = {
+      id,
+      amountCents,
+      date,
+      payee: note.trim(),
+      ...(categoryId !== null ? { categoryId } : {}),
+    };
+    this.update((d) => ({ ...d, deposits: [...(d.deposits ?? []), deposit] }));
+    return id;
+  }
+
+  /**
+   * Moves the transactions and income with these ids to `categoryId` in one update. Returns the
+   * number of entries that changed; 0, changing nothing, when the category is unknown.
    */
   setTransactionsCategory(ids: readonly string[], categoryId: string): number {
     if (!this.state().categories.some((c) => c.id === categoryId)) return 0;
     const wanted = new Set(ids);
-    const hit = (t: Transaction) => wanted.has(t.id) && t.categoryId !== categoryId;
-    const count = this.state().transactions.filter(hit).length;
+    const hit = (t: { id: string; categoryId?: string }) =>
+      wanted.has(t.id) && t.categoryId !== categoryId;
+    const data = this.state();
+    const count = data.transactions.filter(hit).length + (data.deposits ?? []).filter(hit).length;
     if (count === 0) return 0;
     this.update((d) => ({
       ...d,
       transactions: d.transactions.map((t) => (hit(t) ? { ...t, categoryId } : t)),
+      ...(d.deposits
+        ? { deposits: d.deposits.map((x) => (hit(x) ? { ...x, categoryId } : x)) }
+        : {}),
     }));
     return count;
   }
 
-  /** Deletes the transactions with these ids in one update and returns how many were removed. */
+  /**
+   * Deletes the transactions and income with these ids in one update and returns how many were
+   * removed. Bank references of deleted synced entries are remembered so the sync skips them.
+   */
   deleteTransactions(ids: readonly string[]): number {
     const wanted = new Set(ids);
-    const count = this.state().transactions.filter((t) => wanted.has(t.id)).length;
+    const data = this.state();
+    const count =
+      data.transactions.filter((t) => wanted.has(t.id)).length +
+      (data.deposits ?? []).filter((x) => wanted.has(x.id)).length;
     if (count === 0) return 0;
     this.update((d) => {
-      const refs = d.transactions.filter((t) => wanted.has(t.id) && t.externalId);
+      const refs = [...d.transactions, ...(d.deposits ?? [])]
+        .filter((t) => wanted.has(t.id) && t.externalId)
+        .map((t) => t.externalId!);
       return {
         ...d,
         transactions: d.transactions.filter((t) => !wanted.has(t.id)),
+        ...(d.deposits ? { deposits: d.deposits.filter((x) => !wanted.has(x.id)) } : {}),
         ...(refs.length > 0
-          ? {
-              dismissedBankRefs: [
-                ...(d.dismissedBankRefs ?? []),
-                ...refs.map((t) => t.externalId!),
-              ],
-            }
+          ? { dismissedBankRefs: [...(d.dismissedBankRefs ?? []), ...refs] }
           : {}),
       };
     });

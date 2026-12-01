@@ -41,6 +41,7 @@ export class AddExpenseDialog {
   protected readonly dragging = signal(false);
   protected readonly saving = signal(false);
 
+  protected readonly kind = signal<'expense' | 'income'>('expense');
   protected readonly amount = signal('');
   protected readonly categoryId = signal<string | null>(null);
   protected readonly date = signal('');
@@ -54,7 +55,7 @@ export class AddExpenseDialog {
   protected readonly canSave = computed(
     () =>
       this.amountCents() !== null &&
-      this.categoryId() !== null &&
+      (this.kind() === 'income' || this.categoryId() !== null) &&
       this.date() !== '' &&
       !this.saving(),
   );
@@ -68,6 +69,7 @@ export class AddExpenseDialog {
     effect(() => {
       if (!this.dialog.isOpen()) return;
       untracked(() => {
+        this.kind.set('expense');
         this.amount.set('');
         this.note.set('');
         this.date.set(isoDateOf(new Date()));
@@ -128,7 +130,18 @@ export class AddExpenseDialog {
   protected async save(): Promise<void> {
     const amountCents = this.amountCents();
     const categoryId = this.categoryId();
-    if (!this.canSave() || amountCents === null || categoryId === null) return;
+    if (!this.canSave() || amountCents === null) return;
+    if (this.kind() === 'income') {
+      const id = this.store.addIncome({
+        amountCents,
+        categoryId,
+        date: this.date(),
+        note: this.note(),
+      });
+      if (id) this.dialog.hide();
+      return;
+    }
+    if (categoryId === null) return;
     this.saving.set(true);
     try {
       const file = this.receipt();

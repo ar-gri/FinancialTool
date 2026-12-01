@@ -9,7 +9,9 @@
       (submit)="$event.preventDefault(); save()"
     >
       <div class="head">
-        <b id="expense-title" class="title">{{ 'expense.title' | t }}</b>
+        <b id="expense-title" class="title">{{
+          (kind() === 'income' ? 'expense.titleIncome' : 'expense.title') | t
+        }}</b>
         <button
           type="button"
           class="close"
@@ -18,6 +20,31 @@
           (click)="close()"
         >
           ✕
+        </button>
+      </div>
+
+      <div class="chips" role="radiogroup" [attr.aria-label]="'expense.kind' | t">
+        <button
+          type="button"
+          class="chip"
+          role="radio"
+          data-testid="kind-expense"
+          [attr.aria-checked]="kind() === 'expense'"
+          [class.chosen]="kind() === 'expense'"
+          (click)="kind.set('expense')"
+        >
+          {{ 'expense.kindExpense' | t }}
+        </button>
+        <button
+          type="button"
+          class="chip"
+          role="radio"
+          data-testid="kind-income"
+          [attr.aria-checked]="kind() === 'income'"
+          [class.chosen]="kind() === 'income'"
+          (click)="kind.set('income')"
+        >
+          {{ 'expense.kindIncome' | t }}
         </button>
       </div>
 
@@ -42,12 +69,25 @@
         </p>
       }
 
-      @if (store.categories().length === 0) {
+      @if (kind() === 'expense' && store.categories().length === 0) {
         <p class="error" data-testid="no-categories" role="alert">
           {{ 'expense.noCategories' | t }}
         </p>
       }
       <div class="chips" role="radiogroup" [attr.aria-label]="'expense.category' | t">
+        @if (kind() === 'income') {
+          <button
+            type="button"
+            class="chip"
+            role="radio"
+            data-testid="chip-none"
+            [attr.aria-checked]="categoryId() === null"
+            [class.chosen]="categoryId() === null"
+            (click)="categoryId.set(null)"
+          >
+            {{ 'expense.noCategory' | t }}
+          </button>
+        }
         @for (c of store.categories(); track c.id) {
           <button
             type="button"
@@ -87,7 +127,7 @@
         </label>
       </div>
 
-      @if (canAttachReceipt) {
+      @if (canAttachReceipt && kind() === 'expense') {
         <div
           class="drop"
           data-testid="drop-zone"
@@ -126,7 +166,7 @@
       }
 
       <button type="submit" class="save" data-testid="save" [disabled]="!canSave()">
-        {{ 'expense.save' | t }}
+        {{ (kind() === 'income' ? 'expense.saveIncome' : 'expense.save') | t }}
       </button>
     </form>
   </div>
