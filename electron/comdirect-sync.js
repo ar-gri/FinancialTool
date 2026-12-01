@@ -1,0 +1,57 @@
+const { ComdirectError } = require('./comdirect-session');
+
+const MAX_WINDOW_DAYS = 365;
+const DAY_MS = 86_400_000;
+
+const isoDate = (ms) => {
+  const d = new Date(ms);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
+/**
+ * Fetches booked transactions for the checking accounts, for the renderer to book.
+ *
+ * The comdirect API has no date filter, so every call returns the full list and this service
+ * keeps rows booked within the last `windowDays` days. Overlap between calls is harmless:
+ * the store deduplicates by `reference`.
+ *
+ * The token always comes from `session.getAccessToken()`. `SIGNED_OUT` and `SESSION_EXPIRED`
+ * pass through unchanged so the caller can stop and leave the sign-in to the UI; there is no
+ * retry and no TAN request here. Concurrent calls for the same window share one fetch.
+ */
+function createComdirectSync({ session, client, now = Date.now }) {
+  const inflight = new Map();
+
+  async function run(windowDays) {
+    const accessToken = await session.getAccessToken();
+    const cutoff = isoDate(now() - windowDays * DAY_MS);
+    try {
+      const accounts = await client.listAccounts(accessToken);
+      const lists = [];
+      for (const { accountId } of accounts) {
+        lists.push(await client.listTransactions(accessToken, accountId));
+      }
+      return lists.flat().filter((row) => row.bookingDate >= cutoff);
+    } catch {
+      throw new ComdirectError('SYNC_FAILED', 'Could not fetch transactions from comdirect.');
+    }
+  }
+
+  function fetchTransactions(windowDays) {
+    if (!Number.isInteger(windowDays) || windowDays < 1 || windowDays > MAX_WINDOW_DAYS) {
+      return Promise.reject(
+        new ComdirectError('INVALID_WINDOW', `Choose 1 to ${MAX_WINDOW_DAYS} days.`),
+      );
+    }
+    const running = inflight.get(windowDays);
+    if (running) return running;
+    const promise = run(windowDays).finally(() => inflight.delete(windowDays));
+    inflight.set(windowDays, promise);
+    return promise;
+  }
+
+  return { fetchTransactions };
+}
+
+module.exports = { createComdirectSync, MAX_WINDOW_DAYS };
