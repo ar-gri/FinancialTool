@@ -1,0 +1,57 @@
+<button
+  type="button"
+  class="trigger"
+  data-testid="month-picker-toggle"
+  aria-haspopup="dialog"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="'shell.pickMonth' | t"
+  (click)="toggle()"
+>
+  <span class="month-label" data-testid="month-label">{{ label() }}</span>
+  <span class="caret" aria-hidden="true">▾</span>
+</button>
+@if (open()) {
+  <div
+    class="popover"
+    role="dialog"
+    data-testid="month-picker"
+    [attr.aria-label]="'shell.pickMonth' | t"
+  >
+    <div class="year-row">
+      <button
+        type="button"
+        class="year-step"
+        data-testid="picker-year-prev"
+        [attr.aria-label]="'shell.prevYear' | t"
+        (click)="stepYear(-1)"
+      >
+        ‹
+      </button>
+      <span class="year" data-testid="picker-year">{{ year() }}</span>
+      <button
+        type="button"
+        class="year-step"
+        data-testid="picker-year-next"
+        [attr.aria-label]="'shell.nextYear' | t"
+        (click)="stepYear(1)"
+      >
+        ›
+      </button>
+    </div>
+    <div class="grid">
+      @for (m of months(); track m.key) {
+        <button
+          type="button"
+          class="cell"
+          [class.selected]="m.selected"
+          [class.current]="m.current"
+          [attr.data-testid]="'picker-month-' + m.number"
+          [attr.aria-pressed]="m.selected"
+          (click)="pick(m.key)"
+        >
+          {{ m.name }}
+        </button>
+      }
+    </div>
+  </div>
+}

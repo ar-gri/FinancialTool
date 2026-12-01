@@ -186,12 +186,6 @@
   font-weight: 700;
 }
 
-.month-label {
-  min-width: 130px;
-  text-align: center;
-  white-space: nowrap;
-}
-
 .month-step {
   width: 30px;
   height: 30px;

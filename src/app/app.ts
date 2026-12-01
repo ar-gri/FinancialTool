@@ -4,7 +4,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map } from 'rxjs';
 import { NAV_ENTRIES } from './nav';
 import { Language } from './data/model';
-import { monthKeyOf, parseMonthKey } from './data/month';
+import { monthKeyOf } from './data/month';
 import { Store } from './data/store';
 import { I18n } from './i18n/i18n';
 import { TPipe } from './i18n/t.pipe';
@@ -17,11 +17,13 @@ import { cheerMessage, mochiMessage, MochiMessage } from './mascot/mochi-message
 import { Onboarding } from './onboarding/onboarding';
 import { OnboardingGuide } from './onboarding/onboarding-guide';
 import { AddExpenseDialog } from './transactions/add-expense-dialog';
+import { MonthPicker } from './ui/month-picker';
 
 @Component({
   imports: [
     AddExpenseDialog,
     Mochi,
+    MonthPicker,
     OnboardingGuide,
     RouterLink,
     RouterLinkActive,
@@ -67,10 +69,6 @@ export class App {
   /** Injected so its effect keeps streak, quests and badges current. */
   protected readonly game = inject(Game);
   protected readonly headerEvents = inject(HeaderEvents);
-  protected readonly monthLabel = computed(() => {
-    const { year, month } = parseMonthKey(this.store.selectedMonth());
-    return this.i18n.formatMonthYear(year, month);
-  });
 
   protected readonly isCurrentMonth = computed(
     () => this.store.selectedMonth() === monthKeyOf(new Date()),
