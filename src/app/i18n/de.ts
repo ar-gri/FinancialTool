@@ -454,4 +454,13 @@ export const de: Record<keyof typeof en, string> = {
   'transactions.chipMax': 'Bis {amount}',
   'transactions.chipFrom': 'Seit {date}',
   'transactions.chipTo': 'Bis {date}',
+  'reset.button': 'App zurücksetzen',
+  'reset.title': 'Alle Daten löschen?',
+  'reset.body':
+    'Das löscht alle Buchungen, Budgets, Kategorien, Ziele und den gesamten Spielfortschritt, die gespeicherten Belege und deine comdirect-Anmeldung. Die comdirect-Verbindung musst du danach neu einrichten. Das lässt sich nicht rückgängig machen.',
+  'reset.cancel': 'Abbrechen',
+  'reset.confirm': 'Alles löschen',
+  'reset.working': 'Wird gelöscht …',
+  'reset.failed':
+    'Es konnte nicht alles gelöscht werden. Versuche es erneut oder starte die App neu.',
 };

@@ -1,0 +1,38 @@
+<button type="button" class="reset-button" data-testid="reset-open" (click)="show()">
+  <span class="nav-icon">消</span>
+  {{ 'reset.button' | t }}
+</button>
+
+@if (open()) {
+  <div class="backdrop" data-testid="reset-backdrop" (click)="cancel()">
+    <div
+      class="panel"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="reset-title"
+      aria-describedby="reset-body"
+      data-testid="reset-dialog"
+      (click)="$event.stopPropagation()"
+    >
+      <b id="reset-title" class="title">{{ 'reset.title' | t }}</b>
+      <p id="reset-body">{{ 'reset.body' | t }}</p>
+      @if (failed()) {
+        <p class="error" role="alert" data-testid="reset-error">{{ 'reset.failed' | t }}</p>
+      }
+      <div class="actions">
+        <button type="button" data-testid="reset-cancel" [disabled]="working()" (click)="cancel()">
+          {{ 'reset.cancel' | t }}
+        </button>
+        <button
+          type="button"
+          class="danger"
+          data-testid="reset-confirm"
+          [disabled]="working()"
+          (click)="confirm()"
+        >
+          {{ (working() ? 'reset.working' : 'reset.confirm') | t }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
