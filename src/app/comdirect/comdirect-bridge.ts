@@ -39,11 +39,10 @@ export interface ComdirectLogin {
 }
 
 /**
- * What the Electron preload script exposes as `window.kakeibo.comdirect`. Credentials go in and
- * never come back; the main process keeps them and the tokens in a vault that the OS keychain and the master password protect.
+ * Keeps the bank client credentials. They go in and never come back; the platform holds them in
+ * a vault that the OS keychain and the master password protect.
  */
-export interface ComdirectBridge {
-  status(): Promise<ComdirectResult>;
+export interface SecretsApi {
   /** The first save also sets the master password; later saves ignore it. */
   saveCredentials(
     credentials: ComdirectCredentials,
@@ -52,6 +51,11 @@ export interface ComdirectBridge {
   /** Opens the vault after an app start; a wrong password fails with `WRONG_PASSWORD`. */
   unlock(masterPassword: string): Promise<ComdirectResult>;
   clear(): Promise<ComdirectResult>;
+}
+
+/** The comdirect session: status, the login with its TAN step, and the transaction fetch. */
+export interface ComdirectBridge extends SecretsApi {
+  status(): Promise<ComdirectResult>;
   startLogin(login: ComdirectLogin): Promise<ComdirectResult>;
   confirmTan(tan: string): Promise<ComdirectResult>;
   cancelLogin(): Promise<ComdirectResult>;
