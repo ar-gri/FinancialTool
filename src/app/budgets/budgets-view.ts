@@ -5,10 +5,11 @@ import { budgetStatus, categorySpend, pocketMoneyTotal, totalBudget } from '../d
 import { Store } from '../data/store';
 import { parseEuros } from './parse-euros';
 import { EmptyState } from '../ui/empty-state';
+import { Icon } from '../ui/icon';
 
 @Component({
   selector: 'app-budgets-view',
-  imports: [EmptyState, MoneyPipe, TPipe],
+  imports: [Icon, EmptyState, MoneyPipe, TPipe],
   styleUrl: './budgets-view.css',
   templateUrl: './budgets-view.html',
 })

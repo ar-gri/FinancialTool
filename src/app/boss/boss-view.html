@@ -1,9 +1,9 @@
 @if (boss(); as boss) {
   <section class="card boss" [class.defeated]="defeated()" data-testid="boss-card">
     <div class="oni" aria-hidden="true">
-      <span class="face">鬼</span>
+      <span class="face"><app-icon name="skull" /></span>
       @if (defeated()) {
-        <span class="stamp" data-testid="stamp">撃破</span>
+        <span class="stamp" data-testid="stamp">{{ 'boss.defeated' | t }}</span>
       }
     </div>
     <div class="info">
@@ -95,7 +95,9 @@
     >
       <strong>{{ p.month }}</strong>
       <span class="muted">{{ bossName(p.name) }}</span>
-      <span>{{ p.defeated ? '撃破 · ' + p.rewardItem : ('boss.escaped' | t) }}</span>
+      <span>{{
+        p.defeated ? ('boss.defeated' | t) + ' · ' + p.rewardItem : ('boss.escaped' | t)
+      }}</span>
     </article>
   } @empty {
     <p class="muted">{{ 'boss.noPast' | t }}</p>

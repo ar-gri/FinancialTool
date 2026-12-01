@@ -23,7 +23,9 @@
   @for (card of cards(); track card.category.id) {
     <section class="card" data-testid="budget-card" [attr.data-status]="card.status.kind">
       <header class="card-head">
-        <span class="tile" [style.background]="card.category.color">{{ card.category.icon }}</span>
+        <span class="tile" [style.background]="card.category.color"
+          ><app-icon [name]="card.category.icon"
+        /></span>
         <b class="card-name">{{ card.category.name }}</b>
         @switch (card.status.kind) {
           @case ('none') {

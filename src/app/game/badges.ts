@@ -46,21 +46,21 @@ export const BADGES: readonly BadgeDefinition[] = [
     id: 'first-log',
     name: 'First log',
     description: 'Log your first expense.',
-    icon: '初',
+    icon: 'flag',
     unlocked: (data) => data.transactions.length > 0,
   },
   {
     id: 'streak-7',
     name: '7-day streak',
     description: 'Log an expense on 7 days in a row.',
-    icon: '炎',
+    icon: 'flame',
     unlocked: (data) => longestStreak(loggedDays(data.transactions)) >= 7,
   },
   {
     id: 'saved-100',
     name: '100 € saved',
     description: 'Stay 100 € below your budget over finished months.',
-    icon: '貯',
+    icon: 'piggy',
     unlocked: (data, today) =>
       completedMonthSavings(data, today)
         .filter((m) => m.hasExpenses)
@@ -70,7 +70,7 @@ export const BADGES: readonly BadgeDefinition[] = [
     id: 'budget-keeper',
     name: 'Budget keeper',
     description: 'Finish a month within your total budget.',
-    icon: '守',
+    icon: 'shield',
     unlocked: (data, today) =>
       completedMonthSavings(data, today).some((m) => m.hasExpenses && m.savedCents >= 0),
   },
@@ -78,7 +78,7 @@ export const BADGES: readonly BadgeDefinition[] = [
     id: 'trip-ready',
     name: 'Trip ready',
     description: 'Set a monthly limit for a Travel category.',
-    icon: '旅',
+    icon: 'plane',
     unlocked: (data) =>
       data.categories.some((c) => TRIP_CATEGORY.test(c.name) && (c.monthlyLimitCents ?? 0) > 0),
   },
@@ -86,7 +86,7 @@ export const BADGES: readonly BadgeDefinition[] = [
     id: 'level-10',
     name: 'Level 10',
     description: 'Reach level 10.',
-    icon: '十',
+    icon: 'trophy',
     unlocked: (data) => levelForXp(data.game.xp) >= 10,
   },
 ];

@@ -34,7 +34,7 @@ describe('CategoriesView', () => {
     const cards = root.querySelectorAll<HTMLElement>('[data-testid=category-card]');
     expect(cards.length).toBe(7);
     const groceries = cards[1];
-    expect(groceries.textContent).toContain('菜');
+    expect(groceries.querySelector('app-icon')!.getAttribute('data-icon')).toBe('cart');
     expect(groceries.textContent).toContain('Groceries');
     expect(groceries.textContent).toContain('412');
     expect(groceries.querySelector<HTMLElement>('.tile')!.style.background).toBe(
@@ -96,7 +96,9 @@ describe('CategoriesView', () => {
       root.querySelectorAll<HTMLElement>('[data-testid=swatch]')[5].click();
       await fixture.whenStable();
       expect(q(root, 'preview-name').textContent).toBe('Food');
-      expect(q(root, 'preview-icon').textContent).toBe('家');
+      expect(q(root, 'preview-icon').querySelector('app-icon')!.getAttribute('data-icon')).toBe(
+        'home',
+      );
       expect(q(root, 'preview-icon').style.background).toBe('rgb(158, 214, 238)');
     });
 
@@ -110,7 +112,7 @@ describe('CategoriesView', () => {
       expect(store.categories()[1].name).toBe('Groceries');
       q(root, 'save').click();
       await fixture.whenStable();
-      expect(store.categories()[1]).toMatchObject({ id: 'groceries', name: 'Food', icon: '家' });
+      expect(store.categories()[1]).toMatchObject({ id: 'groceries', name: 'Food', icon: 'home' });
       expect(root.querySelector('[data-testid=editor]')).toBeNull();
     });
 
@@ -124,7 +126,7 @@ describe('CategoriesView', () => {
       await fixture.whenStable();
       q(root, 'save').click();
       await fixture.whenStable();
-      expect(store.categories().at(-1)).toMatchObject({ name: 'Pets', icon: '猫' });
+      expect(store.categories().at(-1)).toMatchObject({ name: 'Pets', icon: 'paw' });
       expect(store.categories().length).toBe(8);
     });
 

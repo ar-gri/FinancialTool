@@ -68,7 +68,7 @@
       [class.locked]="!badge.isUnlocked"
       [attr.data-testid]="'badge-' + badge.id"
     >
-      <span class="badge-icon">{{ badge.isUnlocked ? badge.icon : '？' }}</span>
+      <span class="badge-icon"><app-icon [name]="badge.isUnlocked ? badge.icon : 'lock'" /></span>
       <strong>{{ 'badge.' + badge.id + '.name' | t }}</strong>
       <span class="muted small">{{
         badge.isUnlocked ? ('quests.unlocked' | t) : ('badge.' + badge.id + '.description' | t)

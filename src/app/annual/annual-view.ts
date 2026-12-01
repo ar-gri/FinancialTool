@@ -11,10 +11,11 @@ import { HeaderEvents } from '../header-events';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { EmptyState } from '../ui/empty-state';
+import { Icon } from '../ui/icon';
 
 @Component({
   selector: 'app-annual-view',
-  imports: [EmptyState, MoneyPipe, TPipe],
+  imports: [Icon, EmptyState, MoneyPipe, TPipe],
   styleUrl: './annual-view.css',
   templateUrl: './annual-view.html',
 })
@@ -78,7 +79,7 @@ export class AnnualView {
       (s) => ({
         key: s.category?.id ?? 'other',
         name: s.category?.name ?? this.i18n.t('annual.other'),
-        icon: s.category?.icon ?? '…',
+        icon: s.category?.icon ?? 'more',
         color: s.category?.color ?? 'var(--color-surface-deep)',
         spentCents: s.spentCents,
         percent: Math.round(s.share * 100),

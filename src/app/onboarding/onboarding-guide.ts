@@ -17,12 +17,13 @@ import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { Mochi } from '../mascot/mochi';
 import { Onboarding } from './onboarding';
+import { Icon } from '../ui/icon';
 
 /** The first-run guide: Mochi offers categories, then points to the first expense, budget and import. */
 @Component({
   selector: 'app-onboarding-guide',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Mochi, TPipe],
+  imports: [Icon, Mochi, TPipe],
   styleUrl: './onboarding-guide.css',
   templateUrl: './onboarding-guide.html',
 })
@@ -78,7 +79,7 @@ export class OnboardingGuide {
       .some((c) => c.name.trim().toLowerCase() === name.toLowerCase());
     if (!name || exists) return;
     const color = CATEGORY_COLORS[this.store.categories().length % CATEGORY_COLORS.length].value;
-    this.store.addCategory({ name, icon: '他', color });
+    this.store.addCategory({ name, icon: 'more', color });
     this.customName.set('');
   }
 

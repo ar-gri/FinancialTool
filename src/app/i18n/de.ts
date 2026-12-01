@@ -242,6 +242,7 @@ export const de: Record<keyof typeof en, string> = {
   'boss.none': 'Lege Kategorielimits unter Budgets fest, um den Boss dieses Monats zu beschwören.',
   'boss.past': 'FRÜHERE BOSSE',
   'boss.escaped': 'Entkommen',
+  'boss.defeated': 'Besiegt',
   'boss.noPast': 'Noch keine früheren Bosse.',
   'item.hachimaki.name': 'Hachimaki',
   'item.hachimaki.hint': 'Erreiche Level 3',

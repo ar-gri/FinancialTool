@@ -31,7 +31,9 @@
         [class.selected]="draft()?.id === card.category.id"
         (click)="edit(card.category.id)"
       >
-        <span class="tile" [style.background]="card.category.color">{{ card.category.icon }}</span>
+        <span class="tile" [style.background]="card.category.color"
+          ><app-icon [name]="card.category.icon"
+        /></span>
         <span class="card-text">
           <b class="card-name">{{ card.category.name }}</b>
           <span class="card-spent" data-testid="category-spent">{{ card.spentCents | money }}</span>
@@ -46,9 +48,9 @@
   @if (draft(); as d) {
     <form class="editor" data-testid="editor" (submit)="$event.preventDefault(); save()">
       <div class="preview" data-testid="preview">
-        <span class="preview-tile" [style.background]="d.color" data-testid="preview-icon">{{
-          d.icon
-        }}</span>
+        <span class="preview-tile" [style.background]="d.color" data-testid="preview-icon"
+          ><app-icon [name]="d.icon"
+        /></span>
         <b class="preview-name" data-testid="preview-name">{{
           d.name.trim() || ('categories.newName' | t)
         }}</b>
@@ -93,11 +95,11 @@
             type="button"
             class="glyph"
             data-testid="glyph"
-            [class.chosen]="g === d.icon"
-            [attr.aria-pressed]="g === d.icon"
+            [class.chosen]="g === resolveIcon(d.icon)"
+            [attr.aria-pressed]="g === resolveIcon(d.icon)"
             (click)="patch({ icon: g })"
           >
-            {{ g }}
+            <app-icon [name]="g" />
           </button>
         }
       </div>
@@ -123,7 +125,7 @@
             (change)="moveTarget.set($any($event.target).value)"
           >
             @for (o of moveOptions(); track o.id) {
-              <option [value]="o.id" [selected]="o.id === target">{{ o.icon }} {{ o.name }}</option>
+              <option [value]="o.id" [selected]="o.id === target">{{ o.name }}</option>
             }
           </select>
           <div class="actions">

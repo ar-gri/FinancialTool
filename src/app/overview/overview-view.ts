@@ -18,13 +18,14 @@ import { HeaderEvents } from '../header-events';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { EmptyState } from '../ui/empty-state';
+import { Icon } from '../ui/icon';
 
 /** Look of the pocket money row and donut segment; it is not a user category. */
-const POCKET_MONEY = { id: 'pocket-money', icon: '銭', color: '#c9b8e8' };
+const POCKET_MONEY = { id: 'pocket-money', icon: 'coin', color: '#c9b8e8' };
 
 @Component({
   selector: 'app-overview-view',
-  imports: [EmptyState, MoneyPipe, TPipe],
+  imports: [Icon, EmptyState, MoneyPipe, TPipe],
   styleUrl: './overview-view.css',
   templateUrl: './overview-view.html',
 })

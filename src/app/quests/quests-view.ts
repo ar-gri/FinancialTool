@@ -8,10 +8,11 @@ import { loggedDays, weekIndicator } from '../game/streak';
 import { levelProgress } from '../game/xp';
 import { EmptyState } from '../ui/empty-state';
 import { HeaderEvents } from '../header-events';
+import { Icon } from '../ui/icon';
 
 @Component({
   selector: 'app-quests-view',
-  imports: [EmptyState, TPipe],
+  imports: [Icon, EmptyState, TPipe],
   styleUrl: './quests-view.css',
   templateUrl: './quests-view.html',
 })

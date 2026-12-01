@@ -87,7 +87,9 @@
     <ul class="rows">
       @for (row of rows(); track row.category.id) {
         <li class="row" data-testid="category-row">
-          <span class="tile" [style.background]="row.category.color">{{ row.category.icon }}</span>
+          <span class="tile" [style.background]="row.category.color"
+            ><app-icon [name]="row.category.icon"
+          /></span>
           <b class="row-name">{{ row.category.name }}</b>
           <span class="row-spent">{{ row.spentCents | money }}</span>
           <span
@@ -105,7 +107,9 @@
       }
       @if (pocketRow(); as pocket) {
         <li class="row" data-testid="pocket-row">
-          <span class="tile" [style.background]="pocket.color">{{ pocket.icon }}</span>
+          <span class="tile" [style.background]="pocket.color"
+            ><app-icon [name]="pocket.icon"
+          /></span>
           <b class="row-name">{{ 'pocket.category' | t }}</b>
           <span class="row-spent" data-testid="pocket-spent">{{ pocket.spentCents | money }}</span>
           <span class="row-percent">{{ 'overview.pocketMonthly' | t }}</span>
@@ -120,7 +124,9 @@
       <ul class="rows">
         @for (t of recent(); track t.id) {
           <li class="tx" data-testid="transaction">
-            <span class="tile" [style.background]="t.category.color">{{ t.category.icon }}</span>
+            <span class="tile" [style.background]="t.category.color"
+              ><app-icon [name]="t.category.icon"
+            /></span>
             <span class="tx-text">
               <b data-testid="tx-name">{{ t.name }}</b>
               <span class="tx-meta" data-testid="tx-meta"

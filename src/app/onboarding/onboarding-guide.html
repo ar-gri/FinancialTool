@@ -21,7 +21,9 @@
                 [checked]="selected().has(option.id)"
                 (change)="toggle(option.id)"
               />
-              <span class="tile" [style.background]="option.color">{{ option.icon }}</span>
+              <span class="tile" [style.background]="option.color"
+                ><app-icon [name]="option.icon"
+              /></span>
               {{ option.label }}
             </label>
           }
@@ -52,7 +54,7 @@
       @if (categories().length > 0) {
         <ul class="mine" data-testid="guide-mine" [attr.aria-label]="'guide.yours' | t">
           @for (c of categories(); track c.id) {
-            <li [style.background]="c.color">{{ c.icon }} {{ c.name }}</li>
+            <li [style.background]="c.color"><app-icon [name]="c.icon" /> {{ c.name }}</li>
           }
         </ul>
       }

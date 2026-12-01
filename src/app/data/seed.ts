@@ -10,33 +10,33 @@ const COLORS = {
 };
 
 const baseCategories: Category[] = [
-  { id: 'rent', name: 'Rent', icon: '家', color: COLORS.cherry, monthlyLimitCents: null },
+  { id: 'rent', name: 'Rent', icon: 'home', color: COLORS.cherry, monthlyLimitCents: null },
   {
     id: 'groceries',
     name: 'Groceries',
-    icon: '菜',
+    icon: 'cart',
     color: COLORS.apricot,
     monthlyLimitCents: null,
   },
-  { id: 'dining', name: 'Dining', icon: '食', color: COLORS.sakura, monthlyLimitCents: null },
+  { id: 'dining', name: 'Dining', icon: 'utensils', color: COLORS.sakura, monthlyLimitCents: null },
   {
     id: 'transport',
     name: 'Transport',
-    icon: '駅',
+    icon: 'train',
     color: COLORS.matcha,
     monthlyLimitCents: null,
   },
   {
     id: 'subscriptions',
     name: 'Subscriptions',
-    icon: '録',
+    icon: 'tv',
     color: COLORS.wisteria,
     monthlyLimitCents: null,
   },
-  { id: 'leisure', name: 'Leisure', icon: '遊', color: COLORS.sky, monthlyLimitCents: null },
-  { id: 'health', name: 'Health', icon: '薬', color: COLORS.sky, monthlyLimitCents: null },
+  { id: 'leisure', name: 'Leisure', icon: 'gamepad', color: COLORS.sky, monthlyLimitCents: null },
+  { id: 'health', name: 'Health', icon: 'heart', color: COLORS.sky, monthlyLimitCents: null },
   // Comdirect sync files purchases without a payee rule under a category named Other.
-  { id: 'other', name: 'Other', icon: '他', color: COLORS.matcha, monthlyLimitCents: null },
+  { id: 'other', name: 'Other', icon: 'more', color: COLORS.matcha, monthlyLimitCents: null },
 ];
 
 /**

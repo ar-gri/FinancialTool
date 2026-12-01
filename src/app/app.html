@@ -10,7 +10,7 @@
   <nav class="nav">
     @for (entry of navEntries; track entry.path) {
       <a class="nav-link" [routerLink]="entry.path" routerLinkActive="active">
-        <span class="nav-icon">{{ entry.icon }}</span>
+        <span class="nav-icon"><app-icon [name]="entry.icon" /></span>
         {{ entry.label | t }}
       </a>
     }
@@ -29,7 +29,7 @@
   </div>
 
   <button type="button" class="theme-toggle" data-testid="guide-reopen" (click)="onboarding.open()">
-    <span class="nav-icon">助</span>
+    <span class="nav-icon"><app-icon name="help" /></span>
     {{ 'shell.help' | t }}
   </button>
 
@@ -40,7 +40,7 @@
     (click)="theme.cycle()"
     [attr.aria-label]="'shell.themeAria' | t: { label: themeLabel() }"
   >
-    <span class="nav-icon">{{ themeIcon() }}</span>
+    <span class="nav-icon"><app-icon [name]="themeIcon()" /></span>
     {{ 'shell.themeLabel' | t: { label: themeLabel() } }}
   </button>
 
@@ -98,7 +98,7 @@
         }
       }
       <span class="chip" data-testid="streak-chip"
-        >炎 {{ store.game().streakDays }}
+        ><app-icon name="flame" /> {{ store.game().streakDays }}
         {{ (store.game().streakDays === 1 ? 'shell.day' : 'shell.days') | t }}</span
       >
       <span class="chip" data-testid="level-chip">{{

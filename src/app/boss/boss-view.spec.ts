@@ -67,12 +67,12 @@ describe('BossView', () => {
     expect(q('stamp')).toBeNull();
   });
 
-  it('shows the grayscale boss with the 撃破 stamp when defeated', async () => {
+  it('shows the grayscale boss with the Defeated stamp when defeated', async () => {
     const data = budgeted();
     data.savingsTransfers = [{ id: 's', amountCents: 100000, date: '2026-11-03' }];
     const { q, root } = await render(data);
     expect(root.querySelector('.boss')!.classList).toContain('defeated');
-    expect(q('stamp')!.textContent).toBe('撃破');
+    expect(q('stamp')!.textContent).toBe('Defeated');
     expect(q('hp-text')!.textContent).toBe('0 / 600 HP');
     expect(q('reward')!.textContent).toContain('unlocked');
   });
@@ -138,7 +138,7 @@ describe('BossView', () => {
       const cards = root.querySelectorAll('[data-testid="past-bosses"] .past-boss');
       expect(cards[0].textContent).toContain('2026-10');
       expect(cards[0].textContent).toContain('Escaped');
-      expect(q('past-2026-09')!.textContent).toContain('撃破 · lantern');
+      expect(q('past-2026-09')!.textContent).toContain('Defeated · lantern');
     });
 
     it('says so when there are none', async () => {

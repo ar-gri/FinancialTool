@@ -238,6 +238,7 @@ export const en = {
   'boss.none': "Set category limits in Budgets to summon this month's boss.",
   'boss.past': 'PAST BOSSES',
   'boss.escaped': 'Escaped',
+  'boss.defeated': 'Defeated',
   'boss.noPast': 'No earlier bosses yet.',
   'item.hachimaki.name': 'Hachimaki',
   'item.hachimaki.hint': 'Reach level 3',
