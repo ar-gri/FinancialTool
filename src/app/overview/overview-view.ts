@@ -39,7 +39,7 @@ export class OverviewView {
     categorySpend(this.store.categories(), this.store.transactions(), this.month()),
   );
 
-  /** Pocket money is paid every month and counts as spent, like a category. */
+  /** Pocket money is paid every month and counts as spent, like a category. Entries have no history: a changed amount applies to every month shown. */
   protected readonly pocketCents = computed(() => pocketMoneyTotal(this.store.pocketMoney()));
   protected readonly spentCents = computed(
     () => monthTotal(this.store.transactions(), this.month()) + this.pocketCents(),
