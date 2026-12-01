@@ -3,7 +3,6 @@ import { MoneyPipe } from '../data/money.pipe';
 import { TPipe } from '../i18n/t.pipe';
 import { budgetStatus, categorySpend, totalBudget } from '../data/selectors';
 import { Store } from '../data/store';
-import { monthKeyOf } from '../data/month';
 import { parseEuros } from './parse-euros';
 import { EmptyState } from '../ui/empty-state';
 
@@ -16,9 +15,9 @@ import { EmptyState } from '../ui/empty-state';
 export class BudgetsView {
   private readonly store = inject(Store);
 
-  protected readonly month = monthKeyOf(new Date());
+  protected readonly month = this.store.selectedMonth;
   protected readonly cards = computed(() =>
-    categorySpend(this.store.categories(), this.store.transactions(), this.month).map((c) => ({
+    categorySpend(this.store.categories(), this.store.transactions(), this.month()).map((c) => ({
       ...c,
       /** The base limit the user edits; the rolled-over amount is shown on top of it. */
       limitCents: c.category.monthlyLimitCents,

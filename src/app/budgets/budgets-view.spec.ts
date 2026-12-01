@@ -216,4 +216,25 @@ describe('BudgetsView in German', () => {
       card(root, 'Groceries').querySelector('[data-testid=status-tag]')!.textContent,
     ).toContain('Limit erreicht');
   });
+
+  it('shows the spend of the month selected in the header', async () => {
+    const data = structuredClone(seedData());
+    data.transactions = [
+      {
+        ...data.transactions[0],
+        id: 'sep',
+        categoryId: 'groceries',
+        date: '2026-09-02',
+        amountCents: 7700,
+      },
+    ];
+    const { store, root, fixture } = await render(data);
+    const spent = () =>
+      card(root, 'Groceries').querySelector('[data-testid=budget-spent]')!.textContent;
+    expect(spent()).not.toContain('77');
+
+    store.stepMonth(-2);
+    fixture.detectChanges();
+    expect(spent()).toContain('77');
+  });
 });
