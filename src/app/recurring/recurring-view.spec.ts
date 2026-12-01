@@ -3,6 +3,7 @@ import { StoreData } from '../data/model';
 import { SEED_ENABLED, seedData } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { Store } from '../data/store';
+import { I18n } from '../i18n/i18n';
 import { RecurringView } from './recurring-view';
 
 async function render(stored: StoreData) {
@@ -166,5 +167,24 @@ describe('RecurringView editing', () => {
     click(ctx.root, '[data-testid=confirm-delete]');
     await ctx.fixture.whenStable();
     expect(ctx.store.recurring().some((r) => r.id === 'rec-gym')).toBe(false);
+  });
+});
+
+describe('RecurringView in German', () => {
+  afterEach(() => TestBed.inject(I18n).setLanguage('en'));
+
+  it('shows German texts and a German schedule', async () => {
+    const { root, fixture } = await render(seedData());
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid=fixed-total] .label')?.textContent).toBe(
+      'FIXKOSTEN / MONAT',
+    );
+    expect(root.querySelector('[data-testid=new-recurring]')?.textContent).toContain(
+      'Neue Fixkosten',
+    );
+    expect(text(row(root, 'Gym'), 'recurring-schedule')).toBe('alle 3 Monate · 9. Dez');
+    expect(text(row(root, 'Cloud'), 'recurring-schedule')).toBe('jährlich · 3. Mär');
+    expect(text(row(root, 'Rent'), 'recurring-schedule')).toBe('am 1. jedes Monats');
   });
 });

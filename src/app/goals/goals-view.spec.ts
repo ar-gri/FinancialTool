@@ -4,6 +4,7 @@ import { SEED_ENABLED } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
 import { NOW } from '../game/game';
+import { I18n } from '../i18n/i18n';
 import { GoalsView } from './goals-view';
 
 function withGoal(): StoreData {
@@ -135,5 +136,18 @@ describe('GoalsView', () => {
     expect(store.goals()).toEqual([]);
     expect(q('no-goals')).not.toBeNull();
     expect(root.querySelectorAll('[data-testid=unassigned-row]').length).toBe(2);
+  });
+});
+
+describe('GoalsView in German', () => {
+  afterEach(() => TestBed.inject(I18n).setLanguage('en'));
+
+  it('shows a German heading and German progress text', async () => {
+    const { root, q, fixture } = await render(withGoal());
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(root.querySelector('.label')?.textContent).toBe('NEUES ZIEL');
+    expect(q('goal-remaining')!.textContent).toMatch(/noch 600\s€/);
+    expect(q('goal-monthly')!.textContent).toMatch(/150\s€ pro Monat/);
   });
 });

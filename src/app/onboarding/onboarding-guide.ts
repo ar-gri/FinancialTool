@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { HeaderEvents } from '../header-events';
+import { TPipe } from '../i18n/t.pipe';
 import { Mochi } from '../mascot/mochi';
 import { Onboarding } from './onboarding';
 
@@ -15,7 +16,7 @@ import { Onboarding } from './onboarding';
 @Component({
   selector: 'app-onboarding-guide',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Mochi],
+  imports: [Mochi, TPipe],
   styleUrl: './onboarding-guide.css',
   templateUrl: './onboarding-guide.html',
 })

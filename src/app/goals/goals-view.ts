@@ -13,17 +13,20 @@ import {
   remainingCents,
   savedCents,
 } from '../game/goals';
+import { I18n } from '../i18n/i18n';
+import { TPipe } from '../i18n/t.pipe';
 import { EmptyState } from '../ui/empty-state';
 
 @Component({
   selector: 'app-goals-view',
-  imports: [EmptyState, MoneyPipe],
+  imports: [EmptyState, MoneyPipe, TPipe],
   styleUrl: './goals-view.css',
   templateUrl: './goals-view.html',
 })
 export class GoalsView {
   private readonly store = inject(Store);
   private readonly clock = inject(Game);
+  private readonly i18n = inject(I18n);
 
   protected readonly goals = computed(() => this.store.goals());
   protected readonly invalid = signal<string | null>(null);
@@ -64,6 +67,10 @@ export class GoalsView {
     }
     this.invalid.set(null);
     form.querySelectorAll('input').forEach((input) => (input.value = ''));
+  }
+
+  protected shortDate(isoDate: string): string {
+    return this.i18n.formatShortDate(isoDate);
   }
 
   protected remove(goal: Goal): void {

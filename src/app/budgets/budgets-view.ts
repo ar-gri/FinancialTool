@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MoneyPipe } from '../data/money.pipe';
+import { TPipe } from '../i18n/t.pipe';
 import { budgetStatus, categorySpend, totalBudget } from '../data/selectors';
 import { Store } from '../data/store';
 import { monthKeyOf } from '../data/month';
@@ -8,7 +9,7 @@ import { EmptyState } from '../ui/empty-state';
 
 @Component({
   selector: 'app-budgets-view',
-  imports: [EmptyState, MoneyPipe],
+  imports: [EmptyState, MoneyPipe, TPipe],
   styleUrl: './budgets-view.css',
   templateUrl: './budgets-view.html',
 })

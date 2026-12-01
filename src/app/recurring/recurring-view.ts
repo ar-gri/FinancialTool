@@ -1,5 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MoneyPipe } from '../data/money.pipe';
+import { I18n } from '../i18n/i18n';
+import { TPipe } from '../i18n/t.pipe';
 import { RecurrenceInterval, RecurringItem } from '../data/model';
 import { intervalMonths, MAX_EVERY_MONTHS, monthlyTotal, scheduleText } from '../data/recurrence';
 import { RecurringFields, Store } from '../data/store';
@@ -22,12 +24,13 @@ interface Draft {
 
 @Component({
   selector: 'app-recurring-view',
-  imports: [EmptyState, MoneyPipe],
+  imports: [EmptyState, MoneyPipe, TPipe],
   styleUrl: './recurring-view.css',
   templateUrl: './recurring-view.html',
 })
 export class RecurringView {
   private readonly store = inject(Store);
+  private readonly i18n = inject(I18n);
 
   protected readonly categories = this.store.categories;
   protected readonly maxEveryMonths = MAX_EVERY_MONTHS;
@@ -39,7 +42,7 @@ export class RecurringView {
       .map((item) => ({
         item,
         category: categories.get(item.categoryId),
-        schedule: scheduleText(item),
+        schedule: scheduleText(item, this.i18n),
       }))
       .sort((a, b) => a.item.nextDue.localeCompare(b.item.nextDue));
   });
@@ -85,7 +88,7 @@ export class RecurringView {
     if (!d) return;
     const amountCents = parseAmount(d.amount);
     if (amountCents === null) {
-      this.error.set('Enter an amount above 0, like 49 or 49,90.');
+      this.error.set(this.i18n.t('recurring.errorAmount'));
       return;
     }
     const interval: RecurrenceInterval = d.repeat;
@@ -101,7 +104,7 @@ export class RecurringView {
       ? this.store.updateRecurring(d.id, fields)
       : this.store.addRecurring(fields) !== null;
     if (!ok) {
-      this.error.set(`Check name, date and the number of months (2 to ${MAX_EVERY_MONTHS}).`);
+      this.error.set(this.i18n.t('recurring.errorFields', { max: MAX_EVERY_MONTHS }));
       return;
     }
     // A start date in the past is booked right away, like missed dates at app start.

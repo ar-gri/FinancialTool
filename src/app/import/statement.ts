@@ -1,4 +1,5 @@
 import { Cents, IsoDate } from '../data/model';
+import { TextKey } from '../i18n/en';
 
 /** One booking read from a statement file. `amountCents` is negative for money that left the account. */
 export interface ParsedRow {
@@ -7,5 +8,16 @@ export interface ParsedRow {
   amountCents: Cents;
 }
 
-/** Thrown by the parsers with a message that can be shown to the user. */
-export class StatementError extends Error {}
+/**
+ * Thrown by the parsers. `message` is the English text; the view translates `key` with `params`
+ * when present.
+ */
+export class StatementError extends Error {
+  constructor(
+    message: string,
+    readonly key?: TextKey,
+    readonly params?: Record<string, string | number>,
+  ) {
+    super(message);
+  }
+}

@@ -1,17 +1,17 @@
 <div class="top">
   <div class="summary" data-testid="fixed-total">
-    <span class="label">FIXED COSTS / MONTH</span>
+    <span class="label">{{ 'recurring.fixedPerMonth' | t }}</span>
     <b class="summary-amount">{{ total() | money }}</b>
   </div>
   <button type="button" class="button" data-testid="new-recurring" (click)="startNew()">
-    ＋ New recurring cost
+    {{ 'recurring.new' | t }}
   </button>
 </div>
 
 @if (draft(); as d) {
   <form class="editor" data-testid="editor" (submit)="$event.preventDefault(); save()">
     <label class="field">
-      <span class="label">NAME</span>
+      <span class="label">{{ 'recurring.name' | t }}</span>
       <input
         data-testid="field-name"
         type="text"
@@ -21,7 +21,7 @@
       />
     </label>
     <label class="field">
-      <span class="label">AMOUNT (€)</span>
+      <span class="label">{{ 'recurring.amount' | t }}</span>
       <input
         data-testid="field-amount"
         type="text"
@@ -31,7 +31,7 @@
       />
     </label>
     <label class="field">
-      <span class="label">CATEGORY</span>
+      <span class="label">{{ 'recurring.category' | t }}</span>
       <select
         data-testid="field-category"
         [value]="d.categoryId"
@@ -43,20 +43,26 @@
       </select>
     </label>
     <label class="field">
-      <span class="label">REPEATS</span>
+      <span class="label">{{ 'recurring.repeats' | t }}</span>
       <select
         data-testid="field-repeat"
         [value]="d.repeat"
         (change)="patch({ repeat: $any($event.target).value })"
       >
-        <option value="monthly" [selected]="d.repeat === 'monthly'">Every month</option>
-        <option value="months" [selected]="d.repeat === 'months'">Every N months</option>
-        <option value="yearly" [selected]="d.repeat === 'yearly'">Every year</option>
+        <option value="monthly" [selected]="d.repeat === 'monthly'">
+          {{ 'recurring.everyMonth' | t }}
+        </option>
+        <option value="months" [selected]="d.repeat === 'months'">
+          {{ 'recurring.everyNMonths' | t }}
+        </option>
+        <option value="yearly" [selected]="d.repeat === 'yearly'">
+          {{ 'recurring.everyYear' | t }}
+        </option>
       </select>
     </label>
     @if (d.repeat === 'months') {
       <label class="field">
-        <span class="label">EVERY (MONTHS)</span>
+        <span class="label">{{ 'recurring.everyMonthsLabel' | t }}</span>
         <input
           data-testid="field-every"
           type="number"
@@ -68,7 +74,7 @@
       </label>
     }
     <label class="field">
-      <span class="label">NEXT DUE</span>
+      <span class="label">{{ 'recurring.nextDue' | t }}</span>
       <input
         data-testid="field-date"
         type="date"
@@ -80,9 +86,11 @@
       <p class="error" data-testid="editor-error" role="alert">{{ message }}</p>
     }
     <div class="actions">
-      <button type="submit" class="button" data-testid="save-recurring">Save</button>
+      <button type="submit" class="button" data-testid="save-recurring">
+        {{ 'recurring.save' | t }}
+      </button>
       <button type="button" class="button ghost" data-testid="cancel-recurring" (click)="cancel()">
-        Cancel
+        {{ 'recurring.cancel' | t }}
       </button>
     </div>
   </form>
@@ -97,9 +105,9 @@
         <span class="schedule" data-testid="recurring-schedule">{{ row.schedule }}</span>
       </span>
       @if (row.item.paused) {
-        <span class="tag" data-testid="recurring-tag">paused</span>
+        <span class="tag" data-testid="recurring-tag">{{ 'recurring.paused' | t }}</span>
       } @else {
-        <span class="tag" data-testid="recurring-tag">auto</span>
+        <span class="tag" data-testid="recurring-tag">{{ 'recurring.auto' | t }}</span>
       }
       <b class="amount" data-testid="recurring-amount">{{ row.item.amountCents | money }}</b>
       <span class="row-actions">
@@ -110,36 +118,41 @@
             data-testid="confirm-delete"
             (click)="confirmDelete(row.item.id)"
           >
-            Delete?
+            {{ 'recurring.deleteConfirm' | t }}
           </button>
-          <button type="button" class="button ghost" (click)="confirmingId.set(null)">Keep</button>
+          <button type="button" class="button ghost" (click)="confirmingId.set(null)">
+            {{ 'recurring.keep' | t }}
+          </button>
         } @else {
           <button
             type="button"
             class="button ghost"
             data-testid="edit-recurring"
-            [attr.aria-label]="'Edit ' + row.item.name"
+            [attr.aria-label]="'recurring.editAria' | t: { name: row.item.name }"
             (click)="edit(row.item)"
           >
-            Edit
+            {{ 'recurring.edit' | t }}
           </button>
           <button
             type="button"
             class="button ghost"
             data-testid="pause-recurring"
-            [attr.aria-label]="(row.item.paused ? 'Resume ' : 'Pause ') + row.item.name"
+            [attr.aria-label]="
+              (row.item.paused ? 'recurring.resumeAria' : 'recurring.pauseAria')
+                | t: { name: row.item.name }
+            "
             (click)="togglePause(row.item)"
           >
-            {{ row.item.paused ? 'Resume' : 'Pause' }}
+            {{ (row.item.paused ? 'recurring.resume' : 'recurring.pause') | t }}
           </button>
           <button
             type="button"
             class="button ghost"
             data-testid="delete-recurring"
-            [attr.aria-label]="'Delete ' + row.item.name"
+            [attr.aria-label]="'recurring.deleteAria' | t: { name: row.item.name }"
             (click)="askDelete(row.item.id)"
           >
-            Delete
+            {{ 'recurring.delete' | t }}
           </button>
         }
       </span>
@@ -147,8 +160,8 @@
   } @empty {
     <li class="empty" data-testid="recurring-empty">
       <app-empty-state
-        message="No recurring costs yet."
-        actionLabel="Add a recurring cost"
+        [message]="'recurring.empty' | t"
+        [actionLabel]="'recurring.emptyAction' | t"
         (action)="startNew()"
       />
     </li>

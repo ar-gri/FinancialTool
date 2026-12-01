@@ -9,12 +9,12 @@
       (submit)="$event.preventDefault(); save()"
     >
       <div class="head">
-        <b id="expense-title" class="title">New expense</b>
+        <b id="expense-title" class="title">{{ 'expense.title' | t }}</b>
         <button
           type="button"
           class="close"
           data-testid="close"
-          aria-label="Close"
+          [attr.aria-label]="'expense.close' | t"
           (click)="close()"
         >
           ✕
@@ -22,7 +22,7 @@
       </div>
 
       <label class="amount-row">
-        <span class="visually-hidden">Amount in euros</span>
+        <span class="visually-hidden">{{ 'expense.amountLabel' | t }}</span>
         <input
           class="amount"
           data-testid="amount"
@@ -38,11 +38,11 @@
       </label>
       @if (amountInvalid()) {
         <p class="error" data-testid="amount-error" role="alert">
-          Enter an amount above 0, like 12,50.
+          {{ 'expense.errorAmount' | t }}
         </p>
       }
 
-      <div class="chips" role="radiogroup" aria-label="Category">
+      <div class="chips" role="radiogroup" [attr.aria-label]="'expense.category' | t">
         @for (c of store.categories(); track c.id) {
           <button
             type="button"
@@ -61,7 +61,7 @@
 
       <div class="fields">
         <label class="field">
-          <span class="label">DATE</span>
+          <span class="label">{{ 'expense.date' | t }}</span>
           <input
             type="date"
             data-testid="date"
@@ -70,12 +70,12 @@
           />
         </label>
         <label class="field">
-          <span class="label">NOTE (OPTIONAL)</span>
+          <span class="label">{{ 'expense.note' | t }}</span>
           <input
             type="text"
             data-testid="note"
             maxlength="120"
-            placeholder="Lunch with Anna"
+            [placeholder]="'expense.notePlaceholder' | t"
             [value]="note()"
             (input)="note.set($any($event.target).value)"
           />
@@ -99,12 +99,12 @@
               data-testid="receipt-remove"
               (click)="removeReceipt()"
             >
-              Remove
+              {{ 'expense.remove' | t }}
             </button>
           } @else {
-            <span class="drop-text">Drop a receipt photo (optional) or</span>
+            <span class="drop-text">{{ 'expense.dropReceipt' | t }}</span>
             <label class="link">
-              choose a file
+              {{ 'expense.chooseFile' | t }}
               <input
                 class="visually-hidden"
                 type="file"
@@ -121,7 +121,7 @@
       }
 
       <button type="submit" class="save" data-testid="save" [disabled]="!canSave()">
-        Save expense
+        {{ 'expense.save' | t }}
       </button>
     </form>
   </div>

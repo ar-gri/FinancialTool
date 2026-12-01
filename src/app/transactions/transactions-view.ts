@@ -8,17 +8,20 @@ import {
   filterTransactions,
   TransactionFilter,
 } from '../data/transaction-filter';
+import { I18n } from '../i18n/i18n';
+import { TPipe } from '../i18n/t.pipe';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 @Component({
   selector: 'app-transactions-view',
-  imports: [MoneyPipe],
+  imports: [MoneyPipe, TPipe],
   styleUrl: './transactions-view.css',
   templateUrl: './transactions-view.html',
 })
 export class TransactionsView {
   private readonly store = inject(Store);
+  private readonly i18n = inject(I18n);
 
   protected readonly categories = this.store.categories;
   protected readonly filter = signal<TransactionFilter>(EMPTY_FILTER);
@@ -51,12 +54,14 @@ export class TransactionsView {
     const money = new MoneyPipe();
     const names = new Map(this.categories().map((c) => [c.id, c.name]));
     const label: Record<keyof TransactionFilter, string> = {
-      text: `Text: ${f.text.trim()}`,
-      categoryId: `Category: ${names.get(f.categoryId ?? '') ?? 'unknown'}`,
-      minCents: `From ${money.transform(f.minCents ?? 0)}`,
-      maxCents: `Up to ${money.transform(f.maxCents ?? 0)}`,
-      from: `Since ${f.from}`,
-      to: `Until ${f.to}`,
+      text: this.i18n.t('transactions.chipText', { value: f.text.trim() }),
+      categoryId: this.i18n.t('transactions.chipCategory', {
+        name: names.get(f.categoryId ?? '') ?? this.i18n.t('transactions.unknownLower'),
+      }),
+      minCents: this.i18n.t('transactions.chipMin', { amount: money.transform(f.minCents ?? 0) }),
+      maxCents: this.i18n.t('transactions.chipMax', { amount: money.transform(f.maxCents ?? 0) }),
+      from: this.i18n.t('transactions.chipFrom', { date: f.from ?? '' }),
+      to: this.i18n.t('transactions.chipTo', { date: f.to ?? '' }),
     };
     return activeCriteria(f).map((key) => ({ key, label: label[key] }));
   });

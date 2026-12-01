@@ -3,6 +3,7 @@ import { StoreData } from '../data/model';
 import { SEED_ENABLED, seedData } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { Store } from '../data/store';
+import { I18n } from '../i18n/i18n';
 import { CategoriesView } from './categories-view';
 
 async function render(stored: StoreData) {
@@ -229,5 +230,18 @@ describe('CategoriesView', () => {
       await open(fixture, root, 0);
       expect((q(root, 'delete') as HTMLButtonElement).disabled).toBe(true);
     });
+  });
+});
+
+describe('CategoriesView in German', () => {
+  afterEach(() => TestBed.inject(I18n).setLanguage('en'));
+
+  it('shows German texts', async () => {
+    const { root, fixture } = await render(seedData());
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid=new-category]')?.textContent).toContain(
+      'Neue Kategorie',
+    );
   });
 });

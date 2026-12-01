@@ -1,6 +1,6 @@
 @if (!supported) {
   <p class="note" data-testid="unsupported">
-    The comdirect login is stored in the OS keychain, so it works in the desktop app only.
+    {{ 'comdirect.unsupported' | t }}
   </p>
 } @else {
   @if (error(); as message) {
@@ -10,8 +10,7 @@
   @switch (status()?.state) {
     @case ('keychain-unavailable') {
       <p class="note" data-testid="keychain-unavailable">
-        No OS keychain is available, so the login is not stored. On Linux, start a keyring such as
-        GNOME Keyring or KWallet and restart the app.
+        {{ 'comdirect.keychainUnavailable' | t }}
       </p>
     }
     @case ('no-credentials') {
@@ -21,10 +20,10 @@
         (submit)="$event.preventDefault(); saveCredentials()"
       >
         <p class="note">
-          Credentials are stored in the OS keychain and never shown again after saving.
+          {{ 'comdirect.credentialsNote' | t }}
         </p>
         <label class="field">
-          <span class="label">CLIENT ID</span>
+          <span class="label">{{ 'comdirect.clientId' | t }}</span>
           <input
             data-testid="field-client-id"
             type="text"
@@ -34,7 +33,7 @@
           />
         </label>
         <label class="field">
-          <span class="label">CLIENT SECRET</span>
+          <span class="label">{{ 'comdirect.clientSecret' | t }}</span>
           <input
             data-testid="field-client-secret"
             type="password"
@@ -44,7 +43,7 @@
           />
         </label>
         <label class="field">
-          <span class="label">ZUGANGSNUMMER</span>
+          <span class="label">{{ 'comdirect.username' | t }}</span>
           <input
             data-testid="field-username"
             type="text"
@@ -54,7 +53,7 @@
           />
         </label>
         <label class="field">
-          <span class="label">PIN</span>
+          <span class="label">{{ 'comdirect.pin' | t }}</span>
           <input
             data-testid="field-password"
             type="password"
@@ -64,13 +63,15 @@
           />
         </label>
         <div class="actions">
-          <button type="submit" class="button" data-testid="save" [disabled]="busy()">Save</button>
+          <button type="submit" class="button" data-testid="save" [disabled]="busy()">
+            {{ 'comdirect.save' | t }}
+          </button>
         </div>
       </form>
     }
     @case ('signed-out') {
       <div class="card" data-testid="signed-out">
-        <p class="note">Sign in once per session. comdirect asks you to approve it with a TAN.</p>
+        <p class="note">{{ 'comdirect.signedOutNote' | t }}</p>
         <div class="actions">
           <button
             type="button"
@@ -79,7 +80,7 @@
             [disabled]="busy()"
             (click)="startLogin()"
           >
-            Sign in
+            {{ 'comdirect.signIn' | t }}
           </button>
           <button
             type="button"
@@ -88,7 +89,7 @@
             [disabled]="busy()"
             (click)="remove()"
           >
-            Remove login
+            {{ 'comdirect.remove' | t }}
           </button>
         </div>
       </div>
@@ -96,8 +97,7 @@
     @case ('expired') {
       <div class="card" data-testid="expired">
         <p class="note">
-          The comdirect session expired. Automatic fetching is paused until you approve a new
-          session with a TAN.
+          {{ 'comdirect.expiredNote' | t }}
         </p>
         <div class="actions">
           <button
@@ -107,7 +107,7 @@
             [disabled]="busy()"
             (click)="startLogin()"
           >
-            Sign in again
+            {{ 'comdirect.signInAgain' | t }}
           </button>
           <button
             type="button"
@@ -116,7 +116,7 @@
             [disabled]="busy()"
             (click)="remove()"
           >
-            Remove login
+            {{ 'comdirect.remove' | t }}
           </button>
         </div>
       </div>
@@ -132,7 +132,7 @@
             <p class="note" data-testid="tan-hint">{{ s.challenge.hint }}</p>
             @if (s.challenge.type !== 'push') {
               <label class="field">
-                <span class="label">TAN</span>
+                <span class="label">{{ 'comdirect.tan' | t }}</span>
                 <input
                   data-testid="field-tan"
                   type="text"
@@ -145,7 +145,9 @@
             }
             <div class="actions">
               <button type="submit" class="button" data-testid="confirm-tan" [disabled]="busy()">
-                {{ s.challenge.type === 'push' ? 'I approved it' : 'Confirm TAN' }}
+                {{
+                  (s.challenge.type === 'push' ? 'comdirect.approved' : 'comdirect.confirmTan') | t
+                }}
               </button>
               <button
                 type="button"
@@ -154,7 +156,7 @@
                 [disabled]="busy()"
                 (click)="cancelLogin()"
               >
-                Cancel
+                {{ 'comdirect.cancel' | t }}
               </button>
             </div>
           </form>
@@ -163,7 +165,7 @@
     }
     @case ('active') {
       <div class="card" data-testid="active">
-        <p class="note">Signed in. Automatic fetching can run until the session ends.</p>
+        <p class="note">{{ 'comdirect.activeNote' | t }}</p>
         <div class="actions">
           <button
             type="button"
@@ -172,7 +174,7 @@
             [disabled]="busy()"
             (click)="remove()"
           >
-            Remove login
+            {{ 'comdirect.remove' | t }}
           </button>
         </div>
       </div>

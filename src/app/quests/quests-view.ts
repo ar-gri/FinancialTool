@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { TPipe } from '../i18n/t.pipe';
 import { Store } from '../data/store';
 import { badgeStatuses } from '../game/badges';
 import { Game } from '../game/game';
@@ -10,7 +11,7 @@ import { HeaderEvents } from '../header-events';
 
 @Component({
   selector: 'app-quests-view',
-  imports: [EmptyState],
+  imports: [EmptyState, TPipe],
   styleUrl: './quests-view.css',
   templateUrl: './quests-view.html',
 })

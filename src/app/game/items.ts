@@ -1,4 +1,6 @@
 import { EquipSlot, GameState } from '../data/model';
+import { TextKey } from '../i18n/en';
+import { englishTranslate, Translate } from '../i18n/translate';
 
 export interface WardrobeItem {
   /** Matches the id the `Mochi` component draws. */
@@ -30,9 +32,15 @@ export function toggleEquipped(game: GameState, id: string): GameState {
 }
 
 /** `Wearing Hachimaki, Round glasses` in slot order, or `Wearing nothing`. */
-export function wearingSummary(equipped: GameState['equipped']): string {
+export function wearingSummary(
+  equipped: GameState['equipped'],
+  t: Translate = englishTranslate,
+): string {
   const names = (['head', 'face', 'neck'] as const)
-    .map((slot) => WARDROBE_ITEMS.find((i) => i.id === equipped[slot])?.name)
-    .filter((name): name is string => !!name);
-  return names.length ? `Wearing ${names.join(', ')}` : 'Wearing nothing';
+    .map((slot) => WARDROBE_ITEMS.find((i) => i.id === equipped[slot])?.id)
+    .filter((id): id is string => !!id)
+    .map((id) => t(`item.${id}.name` as TextKey));
+  return names.length
+    ? t('wardrobe.wearing', { items: names.join(', ') })
+    : t('wardrobe.wearingNothing');
 }

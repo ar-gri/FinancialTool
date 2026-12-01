@@ -3,6 +3,7 @@ import { StoreData } from '../data/model';
 import { SEED_ENABLED, seedData } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { Store } from '../data/store';
+import { I18n } from '../i18n/i18n';
 import { BudgetsView } from './budgets-view';
 
 async function render(stored: StoreData) {
@@ -159,5 +160,64 @@ describe('BudgetsView', () => {
     store.setCategoryLimit('rent', 80000);
     fixture.detectChanges();
     expect(total()).toContain('2.110');
+  });
+});
+
+describe('BudgetsView in German', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-26T12:00:00'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    TestBed.inject(I18n).setLanguage('en');
+  });
+
+  it('shows German texts and a German validation message', async () => {
+    const { root, fixture } = await render(seedData());
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(root.querySelector('.summary .label')?.textContent).toBe('GESAMTBUDGET PRO MONAT');
+    card(root, 'Groceries').querySelector<HTMLElement>('[data-testid=limit-button]')!.click();
+    fixture.detectChanges();
+    const input = root.querySelector<HTMLInputElement>('[data-testid=limit-input]')!;
+    input.value = 'abc';
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid=limit-error]')?.textContent).toContain(
+      'Gib einen Betrag über 0 ein',
+    );
+  });
+
+  it('shows the empty state, rollover and nearing-limit texts in German', async () => {
+    const { store, root, fixture } = await render(
+      (() => {
+        const data = structuredClone(seedData());
+        data.categories.forEach((c) => (c.monthlyLimitCents = null));
+        return data;
+      })(),
+    );
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    const empty = root.querySelector('[data-testid=budgets-empty]')!;
+    expect(empty.textContent).toContain('Noch keine Limits festgelegt.');
+    expect(empty.textContent).toContain('Erstes Limit festlegen');
+
+    store.setCategoryLimit('groceries', 100000);
+    store.setCategoryRollover('groceries', true);
+    fixture.detectChanges();
+    expect(card(root, 'Groceries').textContent).toContain(
+      'Nicht ausgegebenes Budget in den nächsten Monat übertragen',
+    );
+    expect(
+      card(root, 'Groceries').querySelector('[data-testid=rollover-amount]')!.textContent,
+    ).toContain('ÜBERTRAGEN');
+
+    store.setCategoryRollover('groceries', false);
+    store.setCategoryLimit('groceries', 41200);
+    fixture.detectChanges();
+    expect(
+      card(root, 'Groceries').querySelector('[data-testid=status-tag]')!.textContent,
+    ).toContain('Limit erreicht');
   });
 });

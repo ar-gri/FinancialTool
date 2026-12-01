@@ -1,4 +1,4 @@
-<h2 class="label">NEW GOAL</h2>
+<h2 class="label">{{ 'goals.newGoal' | t }}</h2>
 <section #form class="card" data-testid="goal-form">
   <div class="row">
     <input
@@ -6,8 +6,8 @@
       class="field"
       data-testid="goal-name"
       type="text"
-      placeholder="Name"
-      aria-label="Goal name"
+      [attr.placeholder]="'goals.namePlaceholder' | t"
+      [attr.aria-label]="'goals.nameLabel' | t"
     />
     <input
       #target
@@ -15,33 +15,33 @@
       data-testid="goal-target"
       type="text"
       inputmode="decimal"
-      placeholder="Target in €"
-      aria-label="Target amount in euros"
+      [attr.placeholder]="'goals.targetPlaceholder' | t"
+      [attr.aria-label]="'goals.targetLabel' | t"
     />
     <input
       #date
       class="field"
       data-testid="goal-date"
       type="text"
-      placeholder="Target date YYYY-MM-DD (optional)"
-      aria-label="Target date, optional"
+      [attr.placeholder]="'goals.datePlaceholder' | t"
+      [attr.aria-label]="'goals.dateLabel' | t"
     />
     <button
       type="button"
       data-testid="goal-add"
       (click)="add(name.value, target.value, date.value, form)"
     >
-      Add goal
+      {{ 'goals.add' | t }}
     </button>
   </div>
   @if (invalid() === 'add') {
     <p class="error" data-testid="goal-error">
-      Enter a name, a target such as 1500 or 99,50, and a date like 2027-06-30 or none.
+      {{ 'goals.addError' | t }}
     </p>
   }
 </section>
 
-<h2 class="label">GOALS</h2>
+<h2 class="label">{{ 'goals.heading' | t }}</h2>
 @for (card of cards(); track card.goal.id) {
   <section
     class="card"
@@ -52,18 +52,18 @@
     <header class="row">
       <strong data-testid="goal-title">{{ card.goal.name }}</strong>
       @if (card.completed) {
-        <span class="tag" data-testid="goal-done">Completed</span>
+        <span class="tag" data-testid="goal-done">{{ 'goals.completed' | t }}</span>
       } @else if (card.overdue) {
-        <span class="tag" data-testid="goal-overdue">Overdue</span>
+        <span class="tag" data-testid="goal-overdue">{{ 'goals.overdue' | t }}</span>
       }
       <span class="spacer"></span>
       <button
         type="button"
         class="ghost"
-        [attr.aria-label]="'Delete goal ' + card.goal.name"
+        [attr.aria-label]="'goals.deleteLabel' | t: { name: card.goal.name }"
         (click)="remove(card.goal)"
       >
-        Delete
+        {{ 'goals.delete' | t }}
       </button>
     </header>
     <div
@@ -72,22 +72,29 @@
       aria-valuemin="0"
       aria-valuemax="100"
       [attr.aria-valuenow]="card.percent"
-      [attr.aria-label]="card.goal.name + ' progress'"
+      [attr.aria-label]="'goals.progressLabel' | t: { name: card.goal.name }"
     >
       <div class="fill" data-testid="goal-fill" [style.width.%]="card.percent"></div>
     </div>
     <div class="row">
-      <span data-testid="goal-saved"
-        >{{ card.saved | money }} of {{ card.goal.targetCents | money }}</span
-      >
+      <span data-testid="goal-saved">{{
+        'goals.savedOf'
+          | t: { saved: (card.saved | money), target: (card.goal.targetCents | money) }
+      }}</span>
       <span class="muted" data-testid="goal-percent">{{ card.percent }} %</span>
     </div>
     @if (!card.completed) {
       <div class="row muted">
-        <span data-testid="goal-remaining">{{ card.remaining | money }} to go</span>
+        <span data-testid="goal-remaining">{{
+          'goals.toGo' | t: { amount: (card.remaining | money) }
+        }}</span>
         @if (card.goal.targetDate) {
-          <span data-testid="goal-date-text">by {{ card.goal.targetDate }}</span>
-          <span data-testid="goal-monthly">{{ card.monthly! | money }} per month</span>
+          <span data-testid="goal-date-text">{{
+            'goals.by' | t: { date: card.goal.targetDate }
+          }}</span>
+          <span data-testid="goal-monthly">{{
+            'goals.perMonth' | t: { amount: (card.monthly! | money) }
+          }}</span>
         }
       </div>
       <div class="row">
@@ -97,8 +104,8 @@
           data-testid="goal-deposit-amount"
           type="text"
           inputmode="decimal"
-          placeholder="Amount in €"
-          [attr.aria-label]="'Amount to save for ' + card.goal.name + ' in euros'"
+          [attr.placeholder]="'goals.amountPlaceholder' | t"
+          [attr.aria-label]="'goals.amountLabel' | t: { name: card.goal.name }"
           [attr.aria-invalid]="invalid() === card.goal.id"
           (keydown.enter)="deposit(card.goal, amount.value, amount)"
         />
@@ -107,7 +114,7 @@
           data-testid="goal-deposit"
           (click)="deposit(card.goal, amount.value, amount)"
         >
-          Save
+          {{ 'goals.save' | t }}
         </button>
       </div>
     }
@@ -115,32 +122,32 @@
 } @empty {
   <section class="card" data-testid="no-goals">
     <app-empty-state
-      message="No savings goals yet."
-      actionLabel="Name your first goal"
+      [message]="'goals.empty' | t"
+      [actionLabel]="'goals.emptyAction' | t"
       (action)="name.focus()"
     />
   </section>
 }
 
-<h2 class="label">UNASSIGNED TRANSFERS</h2>
+<h2 class="label">{{ 'goals.unassigned' | t }}</h2>
 <section class="card" data-testid="unassigned">
   @for (t of unassigned(); track t.id) {
     <div class="row" data-testid="unassigned-row">
-      <span class="muted">{{ t.date }}</span>
+      <span class="muted">{{ shortDate(t.date) }}</span>
       <strong>{{ t.amountCents | money }}</strong>
       <span class="spacer"></span>
       <select
         data-testid="assign-select"
-        aria-label="Assign this transfer to a goal"
+        [attr.aria-label]="'goals.assignLabel' | t"
         (change)="assign(t.id, $any($event.target).value)"
       >
-        <option value="">Assign to goal…</option>
+        <option value="">{{ 'goals.assignOption' | t }}</option>
         @for (g of goals(); track g.id) {
           <option [value]="g.id">{{ g.name }}</option>
         }
       </select>
     </div>
   } @empty {
-    <p class="muted">Every transfer counts toward a goal.</p>
+    <p class="muted">{{ 'goals.allAssigned' | t }}</p>
   }
 </section>

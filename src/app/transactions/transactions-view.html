@@ -1,23 +1,23 @@
-<h2 class="label">FILTER</h2>
+<h2 class="label">{{ 'transactions.filter' | t }}</h2>
 <section class="card" data-testid="filter-form">
   <div class="row">
     <input
       class="field wide"
       data-testid="filter-text"
       type="search"
-      placeholder="Search payee or purpose"
-      aria-label="Search payee or purpose"
+      [placeholder]="'transactions.search' | t"
+      [attr.aria-label]="'transactions.search' | t"
       [value]="filter().text"
       (input)="setText($any($event.target).value)"
     />
     <select
       class="field"
       data-testid="filter-category"
-      aria-label="Category"
+      [attr.aria-label]="'transactions.category' | t"
       [value]="filter().categoryId ?? ''"
       (change)="setCategory($any($event.target).value)"
     >
-      <option value="">All categories</option>
+      <option value="">{{ 'transactions.allCategories' | t }}</option>
       @for (c of categories(); track c.id) {
         <option [value]="c.id" [selected]="filter().categoryId === c.id">{{ c.name }}</option>
       }
@@ -29,8 +29,8 @@
       data-testid="filter-min"
       type="text"
       inputmode="decimal"
-      placeholder="Min in €"
-      aria-label="Minimum amount in euros"
+      [placeholder]="'transactions.minPlaceholder' | t"
+      [attr.aria-label]="'transactions.minAria' | t"
       [value]="minText()"
       [attr.aria-invalid]="invalidAmount() === 'min'"
       (input)="setAmount('min', $any($event.target).value)"
@@ -40,8 +40,8 @@
       data-testid="filter-max"
       type="text"
       inputmode="decimal"
-      placeholder="Max in €"
-      aria-label="Maximum amount in euros"
+      [placeholder]="'transactions.maxPlaceholder' | t"
+      [attr.aria-label]="'transactions.maxAria' | t"
       [value]="maxText()"
       [attr.aria-invalid]="invalidAmount() === 'max'"
       (input)="setAmount('max', $any($event.target).value)"
@@ -50,7 +50,7 @@
       class="field"
       data-testid="filter-from"
       type="date"
-      aria-label="From date"
+      [attr.aria-label]="'transactions.fromAria' | t"
       [value]="filter().from ?? ''"
       (input)="setDay('from', $any($event.target).value)"
     />
@@ -58,14 +58,14 @@
       class="field"
       data-testid="filter-to"
       type="date"
-      aria-label="To date"
+      [attr.aria-label]="'transactions.toAria' | t"
       [value]="filter().to ?? ''"
       (input)="setDay('to', $any($event.target).value)"
     />
   </div>
   @if (invalidAmount()) {
     <p class="error" data-testid="filter-error">
-      Enter an amount such as 25 or 12,50. The invalid bound is ignored.
+      {{ 'transactions.invalidAmount' | t }}
     </p>
   }
   @if (chips().length > 0) {
@@ -77,7 +77,7 @@
             type="button"
             class="ghost"
             data-testid="chip-clear"
-            [attr.aria-label]="'Clear ' + chip.label"
+            [attr.aria-label]="'transactions.clearChip' | t: { label: chip.label }"
             (click)="clear(chip.key)"
           >
             ×
@@ -85,13 +85,13 @@
         </span>
       }
       <button type="button" class="ghost" data-testid="clear-all" (click)="clearAll()">
-        Clear all
+        {{ 'transactions.clearAll' | t }}
       </button>
     </div>
   }
 </section>
 
-<h2 class="label">TRANSACTIONS</h2>
+<h2 class="label">{{ 'transactions.title' | t }}</h2>
 <section class="card" data-testid="bulk-bar">
   <div class="row">
     <label class="row">
@@ -102,10 +102,10 @@
         [disabled]="rows().length === 0"
         (change)="toggleAll()"
       />
-      Select all
+      {{ 'transactions.selectAll' | t }}
     </label>
     <span class="muted" data-testid="result-count">
-      {{ rows().length }} found, {{ selectedIds().length }} selected
+      {{ 'transactions.count' | t: { found: rows().length, selected: selectedIds().length } }}
     </span>
     <span class="spacer"></span>
     @if (selectedIds().length > 0) {
@@ -113,23 +113,25 @@
         #target
         class="field"
         data-testid="bulk-category"
-        aria-label="Change category of the selected transactions"
+        [attr.aria-label]="'transactions.bulkCategoryAria' | t"
         (change)="recategorize(target.value, target)"
       >
-        <option value="">Change category…</option>
+        <option value="">{{ 'transactions.bulkCategory' | t }}</option>
         @for (c of categories(); track c.id) {
           <option [value]="c.id">{{ c.name }}</option>
         }
       </select>
       @if (confirming()) {
         <button type="button" data-testid="bulk-delete-confirm" (click)="deleteSelected()">
-          Delete {{ selectedIds().length }} for good
+          {{ 'transactions.deleteConfirm' | t: { count: selectedIds().length } }}
         </button>
         <button type="button" class="ghost" data-testid="bulk-delete-cancel" (click)="cancel()">
-          Cancel
+          {{ 'transactions.cancel' | t }}
         </button>
       } @else {
-        <button type="button" data-testid="bulk-delete" (click)="arm()">Delete selected</button>
+        <button type="button" data-testid="bulk-delete" (click)="arm()">
+          {{ 'transactions.delete' | t }}
+        </button>
       }
     }
   </div>
@@ -140,20 +142,21 @@
     <input
       type="checkbox"
       data-testid="tx-select"
-      [attr.aria-label]="'Select ' + t.note"
+      [attr.aria-label]="'transactions.selectRow' | t: { note: t.note }"
       [checked]="selection().has(t.id)"
       (change)="toggle(t.id)"
     />
     <span class="muted">{{ t.date }}</span>
-    <span data-testid="tx-note">{{ t.note || '(no note)' }}</span>
+    <span data-testid="tx-note">{{ t.note || ('transactions.noNote' | t) }}</span>
     <span class="tag" data-testid="tx-category">
-      {{ categoryOf(t.categoryId)?.icon }} {{ categoryOf(t.categoryId)?.name ?? 'Unknown' }}
+      {{ categoryOf(t.categoryId)?.icon }}
+      {{ categoryOf(t.categoryId)?.name ?? ('transactions.unknown' | t) }}
     </span>
     <span class="spacer"></span>
     <strong data-testid="tx-amount">{{ t.amountCents | money }}</strong>
   </section>
 } @empty {
   <section class="card" data-testid="no-transactions">
-    <p class="muted">No transactions match.</p>
+    <p class="muted">{{ 'transactions.noMatch' | t }}</p>
   </section>
 }

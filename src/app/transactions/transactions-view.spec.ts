@@ -3,6 +3,7 @@ import { StoreData } from '../data/model';
 import { defaultCategories, SEED_ENABLED } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
+import { I18n } from '../i18n/i18n';
 import { TransactionsView } from './transactions-view';
 
 function stored(): StoreData {
@@ -180,5 +181,46 @@ describe('TransactionsView', () => {
     await click(q('bulk-delete'));
     await click(q('bulk-delete-confirm'));
     expect(store.transactions().map((t) => t.id)).toEqual(['t1', 't3']);
+  });
+});
+
+describe('TransactionsView in German', () => {
+  afterEach(() => TestBed.inject(I18n).setLanguage('en'));
+
+  it('shows German labels, chips, counts and the delete confirmation', async () => {
+    const { q, all, type, click, fixture } = await render();
+    TestBed.inject(I18n).setLanguage('de');
+    await type('filter-text', 'rewe');
+    await type('filter-min', '1');
+    await type('filter-from', '2026-11-04');
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('h2.label')?.textContent).toBe('FILTER');
+    expect(q('filter-text')!.getAttribute('placeholder')).toBe(
+      'Empfänger oder Verwendungszweck suchen',
+    );
+    expect(q('filter-category')!.textContent).toContain('Alle Kategorien');
+    const chips = all('filter-chip').map((c) => c.textContent!.replace(/\s+/g, ' '));
+    expect(chips[0]).toContain('Text: rewe');
+    expect(chips[1]).toContain('Ab 1 €');
+    expect(chips[2]).toContain('Seit 2026-11-04');
+    expect(q('result-count')!.textContent).toContain('1 gefunden, 0 ausgewählt');
+
+    await click(all('tx-select')[0]);
+    expect(q('result-count')!.textContent).toContain('1 gefunden, 1 ausgewählt');
+    expect(q('bulk-category')!.textContent).toContain('Kategorie ändern…');
+    await click(q('bulk-delete'));
+    expect(q('bulk-delete-confirm')!.textContent).toContain('1 endgültig löschen');
+    expect(q('bulk-delete-cancel')!.textContent).toContain('Abbrechen');
+    await click(q('clear-all'));
+
+    await type('filter-text', 'zzz');
+    expect(q('no-transactions')!.textContent).toContain('Keine Buchungen gefunden.');
+  });
+
+  it('shows the German amount error', async () => {
+    const { q, type } = await render();
+    TestBed.inject(I18n).setLanguage('de');
+    await type('filter-min', 'abc');
+    expect(q('filter-error')!.textContent).toContain('Gib einen Betrag wie 25 oder 12,50 ein.');
   });
 });

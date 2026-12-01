@@ -4,7 +4,10 @@ import { defaultCategories, SEED_ENABLED } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
 import { GameEvents } from '../mascot/game-events';
-import { Game, NOW } from './game';
+import { de } from '../i18n/de';
+import { TextKey } from '../i18n/en';
+import { interpolate } from '../i18n/translate';
+import { describeEvent, Game, NOW } from './game';
 import { reconcileGame } from './reconcile';
 
 let n = 0;
@@ -31,7 +34,7 @@ describe('reconcileGame', () => {
     const { game, events } = reconcileGame(data, '2026-11-26');
     expect(game.streakDays).toBe(2);
     expect(game.badges).toEqual(['first-log']);
-    expect(events).toEqual([{ kind: 'badge', name: 'First log' }]);
+    expect(events).toEqual([{ kind: 'badge', id: 'first-log', name: 'First log' }]);
   });
 
   it('pays a quest reward once and levels up', () => {
@@ -42,7 +45,12 @@ describe('reconcileGame', () => {
     expect(first.game.xp).toBe(100);
     expect(first.game.level).toBe(3);
     expect(first.game.completedQuests).toEqual(['log-5-days']);
-    expect(first.events).toContainEqual({ kind: 'quest', name: 'Five in a row', rewardXp: 50 });
+    expect(first.events).toContainEqual({
+      kind: 'quest',
+      id: 'log-5-days',
+      name: 'Five in a row',
+      rewardXp: 50,
+    });
     expect(first.events).toContainEqual({ kind: 'level-up', level: 3 });
 
     const second = reconcileGame({ ...data, game: first.game }, '2026-11-26');
@@ -202,5 +210,32 @@ describe('Game', () => {
     add(store);
     TestBed.tick();
     expect(game.message().match(/Level up! You are now level 10\./g)).toHaveLength(1);
+  });
+});
+
+describe('describeEvent', () => {
+  const t = (key: TextKey, params?: Record<string, string | number>) =>
+    interpolate(de[key], params);
+
+  it('defaults to English', () => {
+    expect(describeEvent({ kind: 'level-up', level: 4 })).toBe('Level up! You are now level 4.');
+    expect(
+      describeEvent({ kind: 'quest', id: 'log-5-days', name: 'Five in a row', rewardXp: 50 }),
+    ).toBe('Quest done: Five in a row (+50 XP)');
+  });
+
+  it('writes German lines with translated quest, badge and item names', () => {
+    expect(describeEvent({ kind: 'level-up', level: 4 }, t)).toBe(
+      'Level-up! Du bist jetzt Level 4.',
+    );
+    expect(
+      describeEvent({ kind: 'quest', id: 'log-5-days', name: 'Five in a row', rewardXp: 50 }, t),
+    ).toBe('Quest geschafft: Fünf am Stück (+50 XP)');
+    expect(describeEvent({ kind: 'badge', id: 'first-log', name: 'First log' }, t)).toContain(
+      'Abzeichen freigeschaltet: ',
+    );
+    expect(
+      describeEvent({ kind: 'boss-defeated', name: 'Waste Oni', rewardItem: 'crown' }, t),
+    ).toBe('Waste Oni besiegt! Freigeschaltet: Goldkrone');
   });
 });
