@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The secure-storage values are encrypted with a Keystore key that does not move to a new device. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="cap_sec.xml" />
+</full-backup-content>

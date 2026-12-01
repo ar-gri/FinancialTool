@@ -128,6 +128,21 @@ describe('createStorageBridge on Capacitor', () => {
     expect(entries.size).toBe(0);
   });
 
+  it('reset rejects when the keystore cannot be cleared', async () => {
+    const failing = {
+      Capacitor: {
+        isNativePlatform: () => true,
+        registerPlugin: () => ({
+          keys: async () => {
+            throw new Error('Keystore locked');
+          },
+        }),
+      },
+      localStorage: { removeItem: () => {} },
+    };
+    await expect(createStorageBridge(failing as never).reset!()).rejects.toThrow('Keystore locked');
+  });
+
   it('has no secrets without the plugin', () => {
     const win = { Capacitor: { isNativePlatform: () => true }, localStorage: {} };
     expect(createStorageBridge(win as never).secrets).toBeUndefined();
