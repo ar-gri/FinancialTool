@@ -297,7 +297,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 20;
+    z-index: 4;
     background: rgb(35 24 32 / 45%);
   }
 
@@ -308,9 +308,9 @@
   .sidebar.open {
     position: fixed;
     right: 0;
-    bottom: calc(64px + env(safe-area-inset-bottom));
+    bottom: calc(58px + env(safe-area-inset-bottom));
     left: 0;
-    z-index: 30;
+    z-index: 5;
     width: auto;
     max-height: 70dvh;
     overflow-y: auto;
@@ -342,7 +342,7 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-around;
-    z-index: 40;
+    z-index: 6;
     padding: 6px calc(env(safe-area-inset-right) + 6px) env(safe-area-inset-bottom)
       calc(env(safe-area-inset-left) + 6px);
     background: var(--color-sidebar);
@@ -355,7 +355,8 @@
     align-items: center;
     justify-content: center;
     gap: 2px;
-    min-width: 64px;
+    flex: 1;
+    min-width: 0;
     min-height: 52px;
     padding: 4px 6px;
     box-sizing: border-box;
@@ -364,8 +365,11 @@
     background: transparent;
     color: inherit;
     font: inherit;
+    overflow: hidden;
     font-size: 10px;
     font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
   }
@@ -380,6 +384,7 @@
   }
 
   .tab-gap {
+    flex: none;
     width: 58px;
   }
 
