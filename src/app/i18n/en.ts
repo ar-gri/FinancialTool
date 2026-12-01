@@ -324,6 +324,8 @@ export const en = {
   'comdirect.error.TAN_FAILED': 'The TAN was not accepted. Start the login again.',
   'comdirect.error.SIGNED_OUT': 'Sign in to comdirect first.',
   'comdirect.error.UNEXPECTED': 'Something went wrong.',
+  'comdirect.error.BANK_UNREACHABLE':
+    'comdirect could not be reached. Nothing was counted as a failed attempt.',
   'comdirect.error.LOGIN_BLOCKED':
     'Too many sign-in attempts without success. Check your comdirect access, then restart the app.',
   'comdirect.error.LOGIN_TOO_SOON': 'Wait a moment before signing in again.',

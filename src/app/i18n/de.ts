@@ -328,6 +328,8 @@ export const de: Record<keyof typeof en, string> = {
   'comdirect.error.TAN_FAILED': 'Die TAN wurde nicht akzeptiert. Starte die Anmeldung neu.',
   'comdirect.error.SIGNED_OUT': 'Melde dich zuerst bei comdirect an.',
   'comdirect.error.UNEXPECTED': 'Etwas ist schiefgelaufen.',
+  'comdirect.error.BANK_UNREACHABLE':
+    'comdirect war nicht erreichbar. Es wurde kein Fehlversuch gezählt.',
   'comdirect.error.LOGIN_BLOCKED':
     'Zu viele Anmeldeversuche ohne Erfolg. Prüfe deinen comdirect-Zugang und starte die App dann neu.',
   'comdirect.error.LOGIN_TOO_SOON': 'Warte einen Moment, bevor du dich erneut anmeldest.',

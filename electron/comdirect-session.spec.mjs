@@ -185,6 +185,9 @@ describe('comdirect session', () => {
       await session.startLogin(LOGIN);
       session.cancelLogin();
     }
+    const reject = () => client.startLogin.mockRejectedValueOnce(new Error('bad pin'));
+    const offline = () =>
+      client.startLogin.mockRejectedValueOnce(Object.assign(new Error('off'), { transient: true }));
 
     it('makes the caller wait 30 seconds between login starts', async () => {
       await session.saveCredentials(CREDENTIALS, MASTER);
@@ -197,40 +200,81 @@ describe('comdirect session', () => {
       expect(client.startLogin).toHaveBeenCalledTimes(2);
     });
 
-    it('blocks the fourth start without a success, however long ago the others were', async () => {
+    it('blocks the fifth challenge without a success, however long ago the others were', async () => {
       await session.saveCredentials(CREDENTIALS, MASTER);
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 4; i++) {
         await start();
         time += 3_600_000;
       }
       await expect(session.startLogin(LOGIN)).rejects.toMatchObject({ code: 'LOGIN_BLOCKED' });
-      expect(client.startLogin).toHaveBeenCalledTimes(3);
+      expect(client.startLogin).toHaveBeenCalledTimes(4);
     });
 
-    it('counts rejected logins and wrong TANs as attempts', async () => {
+    it('blocks the third attempt after two rejected entries, so the bank never sees a third', async () => {
       await session.saveCredentials(CREDENTIALS, MASTER);
-      client.startLogin.mockRejectedValueOnce(new Error('bad pin'));
+      reject();
+      await session.startLogin(LOGIN).catch(() => {});
+      time += 30_000;
+      reject();
+      await session.startLogin(LOGIN).catch(() => {});
+      time += 30_000;
+      await expect(session.startLogin(LOGIN)).rejects.toMatchObject({ code: 'LOGIN_BLOCKED' });
+      expect(client.startLogin).toHaveBeenCalledTimes(2);
+    });
+
+    it('counts a wrong TAN together with a rejected PIN', async () => {
+      await session.saveCredentials(CREDENTIALS, MASTER);
+      reject();
       await session.startLogin(LOGIN).catch(() => {});
       time += 30_000;
       await session.startLogin(LOGIN);
       client.completeLogin.mockRejectedValueOnce(new Error('bad tan'));
       await session.confirmTan('000000').catch(() => {});
       time += 30_000;
-      await start();
-      time += 30_000;
       await expect(session.startLogin(LOGIN)).rejects.toMatchObject({ code: 'LOGIN_BLOCKED' });
     });
 
-    it('starts counting again after a successful TAN', async () => {
+    it('lets the user cancel and retry without counting that as a failure', async () => {
       await session.saveCredentials(CREDENTIALS, MASTER);
       await start();
       time += 30_000;
       await start();
       time += 30_000;
-      await session.startLogin(LOGIN);
-      await session.confirmTan('123456');
+      await start();
+      time += 30_000;
       await session.startLogin(LOGIN);
       expect(client.startLogin).toHaveBeenCalledTimes(4);
+    });
+
+    it('starts counting again after a successful TAN', async () => {
+      await session.saveCredentials(CREDENTIALS, MASTER);
+      reject();
+      await session.startLogin(LOGIN).catch(() => {});
+      time += 30_000;
+      await session.startLogin(LOGIN);
+      await session.confirmTan('123456');
+      reject();
+      await session.startLogin(LOGIN).catch(() => {});
+      time += 30_000;
+      reject();
+      await session.startLogin(LOGIN).catch(() => {});
+      expect(client.startLogin).toHaveBeenCalledTimes(4);
+    });
+
+    it('does not count attempts that never reached the bank', async () => {
+      await session.saveCredentials(CREDENTIALS, MASTER);
+      for (let i = 0; i < 6; i++) {
+        offline();
+        await expect(session.startLogin(LOGIN)).rejects.toMatchObject({ code: 'BANK_UNREACHABLE' });
+      }
+      await session.startLogin(LOGIN);
+      client.completeLogin.mockRejectedValueOnce(
+        Object.assign(new Error('off'), { transient: true }),
+      );
+      await expect(session.confirmTan('1')).rejects.toMatchObject({ code: 'BANK_UNREACHABLE' });
+      time += 30_000;
+      await session.startLogin(LOGIN);
+      expect(client.startLogin).toHaveBeenCalledTimes(8);
     });
 
     it('does not let two concurrent starts both reach the bank', async () => {
@@ -243,19 +287,33 @@ describe('comdirect session', () => {
       expect(client.startLogin).toHaveBeenCalledTimes(1);
     });
 
-    it('resets on a new login and after a restart', async () => {
+    it('is not reset by saving the credentials again, only by a new vault', async () => {
       await session.saveCredentials(CREDENTIALS, MASTER);
-      for (let i = 0; i < 3; i++) {
-        await start();
-        time += 30_000;
-      }
+      reject();
+      await session.startLogin(LOGIN).catch(() => {});
+      time += 30_000;
+      reject();
+      await session.startLogin(LOGIN).catch(() => {});
+      await session.saveCredentials(CREDENTIALS, MASTER);
+      await session.saveCredentials({ ...CREDENTIALS, clientId: 'other' }, MASTER);
+      time += 30_000;
+      await expect(session.startLogin(LOGIN)).rejects.toMatchObject({ code: 'LOGIN_BLOCKED' });
       await session.clear();
       await session.saveCredentials(CREDENTIALS, MASTER);
-      await start();
+      await session.startLogin(LOGIN);
+      expect(client.startLogin).toHaveBeenCalledTimes(3);
+    });
+
+    it('resets after a restart', async () => {
+      await session.saveCredentials(CREDENTIALS, MASTER);
+      reject();
+      await session.startLogin(LOGIN).catch(() => {});
       time += 30_000;
+      reject();
+      await session.startLogin(LOGIN).catch(() => {});
       const restarted = createComdirectSession({ secrets, client, now: () => time });
       await restarted.startLogin(LOGIN);
-      expect(client.startLogin).toHaveBeenCalledTimes(5);
+      expect(client.startLogin).toHaveBeenCalledTimes(3);
     });
 
     it('does not count input errors or a locked vault as attempts', async () => {
