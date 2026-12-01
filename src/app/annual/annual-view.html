@@ -65,7 +65,12 @@
 <section class="by-category">
   <h2 class="section-title">{{ 'annual.byCategory' | t }}</h2>
   @if (categoryRows().length === 0) {
-    <p class="empty" data-testid="empty">{{ 'annual.empty' | t: { year: year() } }}</p>
+    <app-empty-state
+      data-testid="empty"
+      [message]="'annual.empty' | t: { year: year() }"
+      [actionLabel]="'empty.addExpense' | t"
+      (action)="headerEvents.requestAddExpense()"
+    />
   } @else {
     <ul class="rows">
       @for (row of categoryRows(); track row.key) {

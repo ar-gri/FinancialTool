@@ -28,6 +28,11 @@
     />
   </div>
 
+  <button type="button" class="theme-toggle" data-testid="guide-reopen" (click)="onboarding.open()">
+    <span class="nav-icon">助</span>
+    {{ 'shell.help' | t }}
+  </button>
+
   <button
     type="button"
     class="theme-toggle"
@@ -101,3 +106,4 @@
 </main>
 
 <app-add-expense-dialog />
+<app-onboarding-guide />

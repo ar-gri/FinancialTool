@@ -1,9 +1,14 @@
 import { BudgetLimit, Category, Cents, IsoDate, MonthKey, Transaction } from './model';
+import { addMonths } from './month';
 
 export interface CategorySpend {
   category: Category;
   spentCents: Cents;
-  /** `spentCents / limit`; `null` when the category has no limit. */
+  /** Base limit plus the rolled-over amount; `null` when the category has no limit. */
+  limitCents: Cents | null;
+  /** Unspent budget carried in from the previous month; 0 unless the category rolls over. */
+  rolloverCents: Cents;
+  /** `spentCents / limitCents`; `null` when the category has no limit. */
   usedRatio: number | null;
 }
 
@@ -15,6 +20,25 @@ export function monthTotal(transactions: readonly Transaction[], month: MonthKey
   return transactions
     .filter((t) => monthOf(t.date) === month)
     .reduce((sum, t) => sum + t.amountCents, 0);
+}
+
+/**
+ * Budget carried into `month` for a category with rollover: what the previous month's base limit
+ * left unspent, never negative. Only one month is carried, so a rolled-over amount does not
+ * itself roll over again. 0 without rollover or without a limit.
+ */
+export function rolloverCents(
+  category: Category,
+  transactions: readonly Transaction[],
+  month: MonthKey,
+): Cents {
+  const limit = category.monthlyLimitCents;
+  if (!category.rollover || !limit) return 0;
+  const previous = addMonths(month, -1);
+  const spent = transactions
+    .filter((t) => t.categoryId === category.id && monthOf(t.date) === previous)
+    .reduce((sum, t) => sum + t.amountCents, 0);
+  return Math.max(0, limit - spent);
 }
 
 /** One entry per category, in category order, including categories with no spend. */
@@ -31,8 +55,16 @@ export function categorySpend(
   }
   return categories.map((category) => {
     const spentCents = spent.get(category.id) ?? 0;
-    const limit = category.monthlyLimitCents;
-    return { category, spentCents, usedRatio: limit ? spentCents / limit : null };
+    const base = category.monthlyLimitCents;
+    const rollover = rolloverCents(category, transactions, month);
+    const limitCents = base ? base + rollover : null;
+    return {
+      category,
+      spentCents,
+      limitCents,
+      rolloverCents: rollover,
+      usedRatio: limitCents ? spentCents / limitCents : null,
+    };
   });
 }
 
@@ -54,26 +86,30 @@ export function budgetLimits(categories: readonly Category[]): BudgetLimit[] {
   );
 }
 
-/** Share of the limit from which a category counts as almost full. */
-export const ALMOST_FULL_RATIO = 0.9;
+/** Share of the limit from which a category is in the warning state. */
+export const WARNING_RATIO = 0.8;
+
+/** Share of the limit from which a category is over budget; reaching the limit counts. */
+export const OVER_RATIO = 1;
 
 export type BudgetStatus =
-  { kind: 'none' } | { kind: 'ok' } | { kind: 'almost' } | { kind: 'over'; overCents: Cents };
+  { kind: 'none' } | { kind: 'ok' } | { kind: 'warning' } | { kind: 'over'; overCents: Cents };
 
-/** Spending exactly at the limit is "almost" full; "over" starts at the first cent above it. */
+/**
+ * `warning` from 80% of the limit, `over` from 100%. `overCents` is 0 when spending exactly
+ * reaches the limit.
+ */
 export function budgetStatus(spentCents: Cents, limitCents: Cents | null): BudgetStatus {
   if (!limitCents || limitCents <= 0) return { kind: 'none' };
-  if (spentCents > limitCents) return { kind: 'over', overCents: spentCents - limitCents };
-  return spentCents / limitCents >= ALMOST_FULL_RATIO ? { kind: 'almost' } : { kind: 'ok' };
+  const ratio = spentCents / limitCents;
+  if (ratio >= OVER_RATIO) return { kind: 'over', overCents: spentCents - limitCents };
+  return ratio >= WARNING_RATIO ? { kind: 'warning' } : { kind: 'ok' };
 }
 
-/** Total monthly budget: the sum of all category limits. */
+/** Total monthly budget: the sum of all base category limits, without rollover. */
 export function totalBudget(categories: readonly Category[]): Cents {
   return categories.reduce((sum, c) => sum + (c.monthlyLimitCents ?? 0), 0);
 }
-
-/** Share of its limit at which a category triggers the overview warning. */
-export const WARNING_RATIO = 0.8;
 
 /** The limited category with the highest `usedRatio`, if that ratio reaches `WARNING_RATIO`. */
 export function budgetWarning(spends: readonly CategorySpend[]): CategorySpend | null {

@@ -19,6 +19,13 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     usesMonth: true,
   },
   {
+    path: 'transactions',
+    label: 'nav.transactions',
+    icon: '帳',
+    title: 'nav.transactions',
+    usesMonth: false,
+  },
+  {
     path: 'recurring',
     label: 'nav.recurring',
     icon: '↻',

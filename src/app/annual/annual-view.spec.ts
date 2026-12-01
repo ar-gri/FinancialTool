@@ -72,7 +72,7 @@ describe('AnnualView', () => {
     const { root, text } = await render(data([], [cat('food', 1000)]), 'de');
     expect(root.querySelector('.section-title')!.textContent).toBe('Nach Kategorie');
     expect(root.querySelector('.stat .label')!.textContent).toBe('GESAMT');
-    expect(text('empty')).toMatch(/^Keine Buchungen in \d{4}\.$/);
+    expect(text('empty')).toMatch(/^Keine Buchungen in \d{4}\. Ausgabe hinzufügen$/);
     expect(root.querySelector('[data-testid=prev-year]')!.getAttribute('aria-label')).toBe(
       'Vorheriges Jahr',
     );

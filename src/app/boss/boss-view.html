@@ -77,7 +77,11 @@
   </section>
 } @else {
   <section class="card" data-testid="no-boss">
-    <p class="muted">{{ 'boss.none' | t }}</p>
+    <app-empty-state
+      [message]="'boss.none' | t"
+      [actionLabel]="'empty.setLimits' | t"
+      link="/budgets"
+    />
   </section>
 }
 

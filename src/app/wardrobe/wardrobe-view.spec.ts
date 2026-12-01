@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { App } from '../app';
 import { appConfig } from '../app.config';
 import { StoreData } from '../data/model';
@@ -30,6 +30,7 @@ async function render(
   };
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       { provide: STORAGE, useValue: bridge },
       { provide: SEED_ENABLED, useValue: false },
     ],
@@ -53,6 +54,12 @@ describe('WardrobeView', () => {
     expect(item('crown').textContent).toContain('Defeat a monthly boss');
     expect(tag('crown')).toBe('Locked');
     expect(summary()).toBe('Wearing nothing');
+    expect(root.querySelector('[data-testid=wardrobe-empty]')).not.toBeNull();
+  });
+
+  it('shows no empty state once an item is owned', async () => {
+    const { root } = await render(['crown']);
+    expect(root.querySelector('[data-testid=wardrobe-empty]')).toBeNull();
   });
 
   it('tags owned items Wear and worn items Wearing', async () => {
@@ -146,5 +153,15 @@ describe('WardrobeView in German', () => {
     expect(item('crown').textContent).toContain('Goldkrone');
     expect(item('crown').textContent).toContain('Besiege einen Monatsboss');
     expect(summary()).toBe('Trägt Hachimaki, Runde Brille');
+  });
+
+  it('shows the empty state in German', async () => {
+    const { fixture, root } = await render([]);
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    const empty = root.querySelector('[data-testid=wardrobe-empty]')!;
+    expect(empty.textContent).toContain('Noch nichts zum Anziehen.');
+    expect(empty.querySelector('a')!.textContent).toContain('Zum Bosskampf');
+    expect(root.querySelector('h2.label')?.textContent).toBe('GEGENSTÄNDE');
   });
 });

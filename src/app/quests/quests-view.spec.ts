@@ -80,4 +80,14 @@ describe('QuestsView in German', () => {
     expect(q('badge-first-log').textContent).toContain('Erfasse deine erste Ausgabe.');
     expect(root.querySelectorAll('h2.label')[1].textContent).toBe('ABZEICHEN');
   });
+
+  it('shows the empty state in German', async () => {
+    const { q, fixture } = await render(emptyData());
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(q('quests-empty').textContent).toContain(
+      'Erfasse eine Ausgabe, um deine Serie zu starten und Quests freizuschalten.',
+    );
+    expect(q('empty-cta').textContent).toContain('Erste Ausgabe hinzufügen');
+  });
 });

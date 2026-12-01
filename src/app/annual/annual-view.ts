@@ -7,18 +7,21 @@ import {
   yearMonthTotals,
 } from '../data/selectors';
 import { Store } from '../data/store';
+import { HeaderEvents } from '../header-events';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
+import { EmptyState } from '../ui/empty-state';
 
 @Component({
   selector: 'app-annual-view',
-  imports: [MoneyPipe, TPipe],
+  imports: [EmptyState, MoneyPipe, TPipe],
   styleUrl: './annual-view.css',
   templateUrl: './annual-view.html',
 })
 export class AnnualView {
   private readonly store = inject(Store);
   private readonly i18n = inject(I18n);
+  protected readonly headerEvents = inject(HeaderEvents);
   private readonly today = new Date();
 
   protected readonly year = signal(this.today.getFullYear());

@@ -158,6 +158,25 @@ describe('OverviewView', () => {
     expect(text('warning')).toMatch(/is over its limit/);
   });
 
+  it('says a category is over its limit when spending exactly reaches it', async () => {
+    const { text, root } = await render(
+      withData((d) => {
+        d.categories.forEach((x) => (x.monthlyLimitCents = null));
+        d.transactions = [
+          {
+            ...d.transactions[0],
+            categoryId: d.categories[0].id,
+            amountCents: 10000,
+            date: '2026-11-05',
+          },
+        ];
+        d.categories[0].monthlyLimitCents = 10000;
+      }),
+    );
+    expect(text('warning')).toMatch(/is over its limit \(100%\)/);
+    expect(root.querySelector('[data-testid=row-percent]')?.classList).toContain('over');
+  });
+
   it('shows no warning when no category has a limit', async () => {
     const { root } = await render(
       withData((d) => {
@@ -208,7 +227,8 @@ describe('OverviewView', () => {
         d.transactions = d.transactions.filter((t) => !t.date.startsWith('2026-11'));
       }),
     );
-    expect(text('empty')).toBe('No transactions yet this month.');
+    expect(text('empty')).toContain('No transactions yet this month.');
+    expect(text('empty')).toContain('Add your first expense');
     expect(root.querySelector('[data-testid=donut]')).toBeNull();
     expect(root.querySelectorAll('[data-testid=category-row]').length).toBe(0);
   });
@@ -294,6 +314,20 @@ describe('OverviewView in German', () => {
     expect(root.querySelector('.recent-title')?.textContent).toBe('Letzte Buchungen');
     expect(root.querySelector('[data-testid=tx-meta]')?.textContent).toContain('2. Nov.');
     expect(root.querySelector('.label')?.textContent).toBe('AUSGEGEBEN');
+  });
+
+  it('shows the empty state in German', async () => {
+    const { text, root, fixture } = await render(
+      withData((d) => {
+        d.transactions = [];
+      }),
+    );
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(text('empty')).toContain('In diesem Monat gibt es noch keine Buchungen.');
+    expect(root.querySelector('[data-testid=empty-cta]')?.textContent).toContain(
+      'Erste Ausgabe hinzufügen',
+    );
   });
 
   it('shows the forecast in German', async () => {

@@ -4,8 +4,9 @@ import { App } from './app';
 import { appConfig } from './app.config';
 import { Transaction } from './data/model';
 import { parseMonthKey } from './data/month';
-import { Store } from './data/store';
+import { emptyData, Store } from './data/store';
 import { HeaderEvents } from './header-events';
+import { Onboarding } from './onboarding/onboarding';
 import { CHEER_DURATION_MS, GameEvents } from './mascot/game-events';
 
 const tx: Transaction = {
@@ -34,7 +35,7 @@ describe('App', () => {
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.logo-name')?.textContent).toContain('Kakeibo');
-    expect(el.querySelectorAll('.nav-link').length).toBe(11);
+    expect(el.querySelectorAll('.nav-link').length).toBe(12);
     expect(el.querySelector('[data-testid="mascot-slot"]')).toBeTruthy();
   });
 
@@ -164,6 +165,70 @@ describe('App', () => {
 
       await choose(fixture, 'de');
       expect(bubble()).toContain('Du besitzt');
+    });
+  });
+
+  describe('first-run guide', () => {
+    beforeEach(() => localStorage.removeItem('kakeibo'));
+
+    const guide = (el: HTMLElement) => el.querySelector('[data-testid="onboarding-guide"]');
+    const click = (el: HTMLElement, id: string) =>
+      el.querySelector<HTMLButtonElement>(`[data-testid="${id}"]`)!.click();
+
+    it('shows on first start, stays dismissed after "Got it", and reopens from the sidebar', async () => {
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      expect(guide(el)).not.toBeNull();
+
+      click(el, 'guide-dismiss');
+      await fixture.whenStable();
+      expect(guide(el)).toBeNull();
+      expect(JSON.parse(localStorage.getItem('kakeibo')!).settings.onboardingDismissed).toBe(true);
+
+      click(el, 'guide-reopen');
+      await fixture.whenStable();
+      expect(guide(el)).not.toBeNull();
+
+      el.querySelector('[data-testid="onboarding-guide"]')!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape' }),
+      );
+      await fixture.whenStable();
+      expect(guide(el)).toBeNull();
+    });
+
+    it('stays hidden when it was dismissed in an earlier session', async () => {
+      const data = emptyData();
+      data.settings.onboardingDismissed = true;
+      localStorage.setItem('kakeibo', JSON.stringify(data));
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      expect(guide(fixture.nativeElement)).toBeNull();
+    });
+
+    it('opens the add-expense dialog from its first step and closes itself', async () => {
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      click(el, 'guide-expense');
+      await fixture.whenStable();
+      expect(guide(el)).toBeNull();
+      expect(el.querySelector('[data-testid="expense-dialog"]')).toBeTruthy();
+    });
+
+    it('opens Budgets and Import from the other steps', async () => {
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      const router = TestBed.inject(Router);
+      click(el, 'guide-budget');
+      await fixture.whenStable();
+      expect(router.url).toBe('/budgets');
+      TestBed.inject(Onboarding).open();
+      await fixture.whenStable();
+      click(el, 'guide-import');
+      await fixture.whenStable();
+      expect(router.url).toBe('/import');
     });
   });
 

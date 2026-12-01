@@ -121,7 +121,11 @@
   </section>
 } @empty {
   <section class="card" data-testid="no-goals">
-    <p class="muted">{{ 'goals.empty' | t }}</p>
+    <app-empty-state
+      [message]="'goals.empty' | t"
+      [actionLabel]="'goals.emptyAction' | t"
+      (action)="name.focus()"
+    />
   </section>
 }
 

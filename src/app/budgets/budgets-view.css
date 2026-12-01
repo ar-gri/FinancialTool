@@ -41,7 +41,7 @@
   background: var(--color-surface);
 }
 
-.card[data-status='almost'] {
+.card[data-status='warning'] {
   --status: var(--color-warning);
 }
 
@@ -146,4 +146,25 @@
   color: var(--color-over);
   font-size: 13px;
   font-weight: 700;
+}
+
+.rollover {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.rollover-total {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.rollover-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
 }

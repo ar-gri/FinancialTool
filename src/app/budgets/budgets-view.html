@@ -3,6 +3,22 @@
   <b class="summary-amount">{{ total() | money }}</b>
 </div>
 
+@if (cards().length === 0) {
+  <app-empty-state
+    data-testid="budgets-empty"
+    [message]="'budgets.emptyNoCategories' | t"
+    [actionLabel]="'empty.addCategory' | t"
+    link="/categories"
+  />
+} @else if (total() === 0) {
+  <app-empty-state
+    data-testid="budgets-empty"
+    [message]="'budgets.emptyNoLimits' | t"
+    [actionLabel]="'budgets.emptyAction' | t"
+    (action)="startEdit(cards()[0].category.id)"
+  />
+}
+
 <div class="grid">
   @for (card of cards(); track card.category.id) {
     <section class="card" data-testid="budget-card" [attr.data-status]="card.status.kind">
@@ -16,12 +32,14 @@
           @case ('ok') {
             <span class="tag" data-testid="status-tag">{{ 'budgets.statusOk' | t }}</span>
           }
-          @case ('almost') {
-            <span class="tag" data-testid="status-tag">{{ 'budgets.statusAlmost' | t }}</span>
+          @case ('warning') {
+            <span class="tag" data-testid="status-tag">{{ 'budgets.statusWarning' | t }}</span>
           }
           @case ('over') {
             <span class="tag" data-testid="status-tag">{{
-              'budgets.statusOver' | t: { amount: (card.status.overCents | money) }
+              card.status.overCents > 0
+                ? ('budgets.statusOver' | t: { amount: (card.status.overCents | money) })
+                : ('budgets.statusReached' | t)
             }}</span>
           }
         }
@@ -74,6 +92,28 @@
           }
         </span>
       </div>
+      @if (card.category.rollover && card.limitCents) {
+        <p class="rollover" data-testid="rollover-amount">
+          <span class="label">{{ 'budgets.rolledOver' | t }}</span>
+          <b>+{{ card.rolloverCents | money }}</b>
+          <span class="rollover-total">
+            {{
+              'budgets.rolloverAvailable'
+                | t: { amount: card.limitCents + card.rolloverCents | money }
+            }}</span
+          >
+        </p>
+      }
+      <label class="rollover-toggle">
+        <input
+          type="checkbox"
+          data-testid="rollover-toggle"
+          [checked]="!!card.category.rollover"
+          (change)="setRollover(card.category.id, rolloverBox.checked)"
+          #rolloverBox
+        />
+        {{ 'budgets.rolloverToggle' | t }}
+      </label>
       @if (editingId() === card.category.id && invalid()) {
         <p class="error" data-testid="limit-error" role="alert">
           {{ 'budgets.errorLimit' | t }}

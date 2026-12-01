@@ -193,6 +193,16 @@ export class Store {
     return true;
   }
 
+  /** Turns rollover of unspent budget on or off. Returns false when the id is unknown. */
+  setCategoryRollover(id: string, rollover: boolean): boolean {
+    if (!this.state().categories.some((c) => c.id === id)) return false;
+    this.update((d) => ({
+      ...d,
+      categories: d.categories.map((c) => (c.id === id ? { ...c, rollover } : c)),
+    }));
+    return true;
+  }
+
   /**
    * Deletes a category. Its transactions and recurring items move to `moveToId`, which is
    * required when any exist. Returns false, changing nothing, when the id is unknown, it is the
@@ -241,6 +251,32 @@ export class Store {
       };
     });
     return id;
+  }
+
+  /**
+   * Moves the transactions with these ids to `categoryId` in one update. Returns the number of
+   * transactions that changed; 0, changing nothing, when the category is unknown.
+   */
+  setTransactionsCategory(ids: readonly string[], categoryId: string): number {
+    if (!this.state().categories.some((c) => c.id === categoryId)) return 0;
+    const wanted = new Set(ids);
+    const hit = (t: Transaction) => wanted.has(t.id) && t.categoryId !== categoryId;
+    const count = this.state().transactions.filter(hit).length;
+    if (count === 0) return 0;
+    this.update((d) => ({
+      ...d,
+      transactions: d.transactions.map((t) => (hit(t) ? { ...t, categoryId } : t)),
+    }));
+    return count;
+  }
+
+  /** Deletes the transactions with these ids in one update and returns how many were removed. */
+  deleteTransactions(ids: readonly string[]): number {
+    const wanted = new Set(ids);
+    const count = this.state().transactions.filter((t) => wanted.has(t.id)).length;
+    if (count === 0) return 0;
+    this.update((d) => ({ ...d, transactions: d.transactions.filter((t) => !wanted.has(t.id)) }));
+    return count;
   }
 
   /**

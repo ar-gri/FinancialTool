@@ -15,10 +15,11 @@ import {
 } from '../game/goals';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
+import { EmptyState } from '../ui/empty-state';
 
 @Component({
   selector: 'app-goals-view',
-  imports: [MoneyPipe, TPipe],
+  imports: [EmptyState, MoneyPipe, TPipe],
   styleUrl: './goals-view.css',
   templateUrl: './goals-view.html',
 })

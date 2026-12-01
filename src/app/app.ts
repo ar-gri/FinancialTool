@@ -14,10 +14,20 @@ import { ThemeService } from './theme';
 import { CHEER_DURATION_MS, GameEvents } from './mascot/game-events';
 import { Mochi } from './mascot/mochi';
 import { cheerMessage, mochiMessage, MochiMessage } from './mascot/mochi-message';
+import { Onboarding } from './onboarding/onboarding';
+import { OnboardingGuide } from './onboarding/onboarding-guide';
 import { AddExpenseDialog } from './transactions/add-expense-dialog';
 
 @Component({
-  imports: [AddExpenseDialog, Mochi, RouterLink, RouterLinkActive, RouterOutlet, TPipe],
+  imports: [
+    AddExpenseDialog,
+    Mochi,
+    OnboardingGuide,
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+    TPipe,
+  ],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -28,6 +38,7 @@ export class App {
   protected readonly i18n = inject(I18n);
   protected readonly languages: readonly Language[] = ['en', 'de'];
   protected readonly themeLabel = computed(() => this.i18n.t(`theme.${this.theme.preference()}`));
+  protected readonly onboarding = inject(Onboarding);
   protected readonly themeIcon = computed(
     () => ({ system: '自', light: '日', dark: '月' })[this.theme.preference()],
   );

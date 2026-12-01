@@ -1,3 +1,12 @@
+@if (!hasTransactions()) {
+  <app-empty-state
+    data-testid="quests-empty"
+    [message]="'quests.empty' | t"
+    [actionLabel]="'overview.emptyAction' | t"
+    (action)="headerEvents.requestAddExpense()"
+  />
+}
+
 <section class="card" data-testid="streak-card">
   <div class="row">
     <span class="label">{{ 'quests.streak' | t }}</span>

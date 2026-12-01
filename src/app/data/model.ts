@@ -16,6 +16,8 @@ export interface Category {
   color: string;
   /** Monthly spending limit; `null` when the category has no limit. */
   monthlyLimitCents: Cents | null;
+  /** Carry the unspent part of last month's limit into this month; missing means off. */
+  rollover?: boolean;
 }
 
 export type TransactionSource = 'manual' | 'import' | 'recurring';
@@ -130,6 +132,8 @@ export interface Settings {
   theme?: ThemePreference;
   /** UI language; missing means the browser language (German if it starts with `de`, else English). */
   language?: Language;
+  /** Whether the user dismissed the first-run guide; missing in older files, which means not yet. */
+  onboardingDismissed?: boolean;
 }
 
 export const STORE_VERSION = 1;

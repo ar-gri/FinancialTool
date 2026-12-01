@@ -54,7 +54,12 @@
 </section>
 
 @if (!hasTransactions()) {
-  <p class="empty" data-testid="empty">{{ 'overview.empty' | t }}</p>
+  <app-empty-state
+    data-testid="empty"
+    [message]="'overview.empty' | t"
+    [actionLabel]="'overview.emptyAction' | t"
+    (action)="headerEvents.requestAddExpense()"
+  />
 } @else {
   <section class="breakdown">
     <svg
@@ -85,11 +90,17 @@
           <span class="tile" [style.background]="row.category.color">{{ row.category.icon }}</span>
           <b class="row-name">{{ row.category.name }}</b>
           <span class="row-spent">{{ row.spentCents | money }}</span>
-          <span class="row-percent" [class.over]="row.over" data-testid="row-percent">{{
-            row.percent === null
-              ? ('overview.noLimit' | t)
-              : ('overview.percentOfLimit' | t: { percent: row.percent })
-          }}</span>
+          <span
+            class="row-percent"
+            [class.over]="row.over"
+            [class.warn]="row.warn"
+            data-testid="row-percent"
+            >{{
+              row.percent === null
+                ? ('overview.noLimit' | t)
+                : ('overview.percentOfLimit' | t: { percent: row.percent })
+            }}</span
+          >
         </li>
       }
     </ul>

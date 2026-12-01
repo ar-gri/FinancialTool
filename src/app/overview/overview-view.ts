@@ -4,6 +4,8 @@ import { monthKeyOf } from '../data/month';
 import { MoneyPipe } from '../data/money.pipe';
 import {
   budgetWarning,
+  OVER_RATIO,
+  WARNING_RATIO,
   totalBudget,
   categorySpend,
   monthOf,
@@ -11,18 +13,21 @@ import {
   recentTransactions,
 } from '../data/selectors';
 import { Store } from '../data/store';
+import { HeaderEvents } from '../header-events';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
+import { EmptyState } from '../ui/empty-state';
 
 @Component({
   selector: 'app-overview-view',
-  imports: [MoneyPipe, TPipe],
+  imports: [EmptyState, MoneyPipe, TPipe],
   styleUrl: './overview-view.css',
   templateUrl: './overview-view.html',
 })
 export class OverviewView {
   private readonly store = inject(Store);
   private readonly i18n = inject(I18n);
+  protected readonly headerEvents = inject(HeaderEvents);
 
   /** The month shown: the current calendar month. */
   protected readonly month = monthKeyOf(new Date());
@@ -79,7 +84,8 @@ export class OverviewView {
     this.spends().map((s) => ({
       ...s,
       percent: s.usedRatio === null ? null : Math.round(s.usedRatio * 100),
-      over: (s.usedRatio ?? 0) > 1,
+      over: (s.usedRatio ?? 0) >= OVER_RATIO,
+      warn: (s.usedRatio ?? 0) >= WARNING_RATIO && (s.usedRatio ?? 0) < OVER_RATIO,
     })),
   );
 
@@ -110,7 +116,7 @@ export class OverviewView {
     if (!worst) return null;
     const ratio = worst.usedRatio ?? 0;
     const percent = Math.round(ratio * 100);
-    const over = ratio > 1;
+    const over = ratio >= OVER_RATIO;
     return {
       name: worst.category.name,
       over,

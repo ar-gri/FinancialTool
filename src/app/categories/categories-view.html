@@ -1,3 +1,12 @@
+@if (cards().length === 0) {
+  <app-empty-state
+    data-testid="categories-empty"
+    [message]="'categories.empty' | t"
+    [actionLabel]="'empty.addCategory' | t"
+    (action)="startNew()"
+  />
+}
+
 <div class="layout" [class.with-editor]="draft()">
   <div class="grid">
     @for (card of cards(); track card.category.id) {

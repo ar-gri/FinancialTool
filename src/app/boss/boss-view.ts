@@ -5,12 +5,13 @@ import { I18n } from '../i18n/i18n';
 import { Store } from '../data/store';
 import { BOSS_NAME, damageEvents, daysLeftInMonth } from '../game/boss';
 import { Game } from '../game/game';
+import { EmptyState } from '../ui/empty-state';
 
 const SOURCE_LABEL = { saved: 'boss.damageSaved', transfer: 'boss.damageTransfer' } as const;
 
 @Component({
   selector: 'app-boss-view',
-  imports: [TPipe],
+  imports: [EmptyState, TPipe],
   styleUrl: './boss-view.css',
   templateUrl: './boss-view.html',
 })

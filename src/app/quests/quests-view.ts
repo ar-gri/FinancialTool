@@ -6,15 +6,19 @@ import { Game } from '../game/game';
 import { questStatuses } from '../game/quests';
 import { loggedDays, weekIndicator } from '../game/streak';
 import { levelProgress } from '../game/xp';
+import { EmptyState } from '../ui/empty-state';
+import { HeaderEvents } from '../header-events';
 
 @Component({
   selector: 'app-quests-view',
-  imports: [TPipe],
+  imports: [EmptyState, TPipe],
   styleUrl: './quests-view.css',
   templateUrl: './quests-view.html',
 })
 export class QuestsView {
   private readonly store = inject(Store);
+  protected readonly headerEvents = inject(HeaderEvents);
+  protected readonly hasTransactions = computed(() => this.store.transactions().length > 0);
   private readonly clock = inject(Game);
 
   protected readonly game = this.store.game;

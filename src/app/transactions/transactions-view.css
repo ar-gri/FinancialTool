@@ -1,0 +1,60 @@
+:host {
+  display: block;
+  flex: 1;
+  overflow: auto;
+  padding: 0 32px 32px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  border: var(--border-card);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.field {
+  min-width: 0;
+  flex: 1;
+  padding: 6px 10px;
+  border: var(--border-card);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: inherit;
+}
+
+.tag {
+  padding: 2px 8px;
+  border: var(--border-card);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ghost {
+  background: none;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-over);
+}
+
+.wide {
+  flex: 2;
+  min-width: 200px;
+}

@@ -158,6 +158,12 @@
       </span>
     </li>
   } @empty {
-    <li class="empty" data-testid="recurring-empty">{{ 'recurring.empty' | t }}</li>
+    <li class="empty" data-testid="recurring-empty">
+      <app-empty-state
+        [message]="'recurring.empty' | t"
+        [actionLabel]="'recurring.emptyAction' | t"
+        (action)="startNew()"
+      />
+    </li>
   }
 </ul>
