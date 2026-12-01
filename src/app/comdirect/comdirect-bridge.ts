@@ -7,7 +7,7 @@ export interface TanChallenge {
 }
 
 export type ComdirectStatus =
-  | { state: 'keychain-unavailable' | 'no-credentials' | 'signed-out' | 'expired' }
+  | { state: 'keychain-unavailable' | 'no-credentials' | 'locked' | 'signed-out' | 'expired' }
   | { state: 'awaiting-tan'; challenge: TanChallenge }
   | { state: 'active'; sessionExpiresAt: number | null };
 
