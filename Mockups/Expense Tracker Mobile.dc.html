@@ -41,17 +41,99 @@
 <span style="font-size:20px;font-weight:900;color:#7a7264">›</span>
 </div>
 
-<div style="background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:14px;display:flex;align-items:center;gap:16px">
+<div style="flex:none;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory">
+<div style="flex:none;width:100%;box-sizing:border-box;scroll-snap-align:start;background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:14px;display:flex;align-items:center;gap:16px">
 <div style="width:84px;height:84px;border-radius:50%;background:{{ donut }};position:relative;flex:none"><div style="position:absolute;inset:22px;border-radius:50%;background:#fffaf0"></div></div>
 <div style="flex:1;display:flex;flex-direction:column;gap:6px">
 <sc-for list="{{ topCats }}" as="c" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700"><span style="width:12px;height:12px;border-radius:4px;background:{{ c.color }}"></span><span style="flex:1">{{ c.name }}</span><b>{{ c.spent }}</b></div></sc-for>
 </div>
 </div>
+<div style="flex:none;width:100%;box-sizing:border-box;scroll-snap-align:start;background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:14px">
+<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:900"><span>2026 at a glance</span><span style="color:#7a7264">21.318 € so far</span></div>
+<div style="display:flex;align-items:flex-end;gap:5px;height:66px;margin-top:10px">
+<sc-for list="{{ yearBars }}" as="m" hint-placeholder-count="12"><div style="flex:1;height:{{ m.h }};background:{{ m.c }};border-radius:4px 4px 0 0"></div></sc-for>
+</div>
+<div style="display:flex;gap:5px;margin-top:4px;font-size:9px;font-weight:700;color:#7a7264">
+<sc-for list="{{ yearBars }}" as="m" hint-placeholder-count="12"><span style="flex:1;text-align:center">{{ m.l }}</span></sc-for>
+</div>
+</div>
+</div>
+<div style="display:flex;justify-content:center;gap:6px;margin-top:-4px"><span style="width:6px;height:6px;border-radius:50%;background:#23201d"></span><span style="width:6px;height:6px;border-radius:50%;background:#c9bfa8"></span></div>
 
 <div style="background:#fffaf0;border-radius:20px;padding:4px 14px;border:2px solid #23201d">
 <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 4px;font-size:13px;font-weight:900"><span>Recent</span><span onClick="{{ goTransactions }}" style="cursor:pointer;color:#d9432a">See all</span></div>
 <sc-for list="{{ recent }}" as="t" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed #d6ccb6;font-size:13px"><span style="width:32px;height:32px;border-radius:10px;background:{{ t.color }};display:flex;align-items:center;justify-content:center;font-weight:900">{{ t.icon }}</span><div style="flex:1"><b>{{ t.name }}</b><div style="font-size:11px;color:#7a7264">{{ t.cat }} · {{ t.date }}</div></div><b>{{ t.amt }}</b></div></sc-for>
 </div>
+</sc-if>
+
+<!-- transactions -->
+<sc-if value="{{ isTx }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:24px;font-weight:900;padding-top:4px">Transactions</div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:99px;padding:10px 16px;font-size:14px;color:#7a7264;display:flex;gap:8px"><b>検</b>Search payee or note</div>
+<div style="display:flex;gap:8px;overflow-x:auto;flex:none">
+<sc-for list="{{ txChips }}" as="c" hint-placeholder-count="5"><div onClick="{{ c.pick }}" style="cursor:pointer;flex:none;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:700;background:{{ c.bg }};border:2px solid {{ c.bd }}">{{ c.name }}</div></sc-for>
+</div>
+<div style="background:#fffaf0;border-radius:20px;padding:4px 14px;border:2px solid #23201d">
+<sc-for list="{{ txList }}" as="t" hint-placeholder-count="7"><div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #d6ccb6;font-size:13px"><span style="width:32px;height:32px;border-radius:10px;background:{{ t.color }};display:flex;align-items:center;justify-content:center;font-weight:900">{{ t.icon }}</span><div style="flex:1"><b>{{ t.name }}</b><div style="font-size:11px;color:#7a7264">{{ t.cat }} · {{ t.date }}</div></div><b>{{ t.amt }}</b></div></sc-for>
+</div>
+</sc-if>
+
+<!-- budgets -->
+<sc-if value="{{ isBudgets }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px"><div style="font-size:24px;font-weight:900">Budgets</div><span style="background:#fffaf0;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700">‹ Nov 2026 ›</span></div>
+<div onClick="{{ goForecast }}" style="cursor:pointer;background:#2b3f6b;color:#f6f0e4;border-radius:22px;padding:14px 18px;box-shadow:0 4px 0 #1b2a4b;display:flex;align-items:center;gap:12px">
+<div style="flex:1"><div style="font-size:12px;font-weight:700;opacity:.75">1.843 € of 2.400 € spent</div><div style="font-size:20px;font-weight:900">Forecast: 283 € left</div></div><span style="font-size:22px;font-weight:900">›</span></div>
+<sc-for list="{{ budgets }}" as="b" hint-placeholder-count="6"><div style="background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:12px 14px">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:34px;height:34px;border-radius:10px;background:{{ b.color }};display:flex;align-items:center;justify-content:center;font-weight:900">{{ b.icon }}</span><div style="flex:1"><b style="font-size:14px">{{ b.name }}</b><div style="font-size:12px;color:#7a7264">{{ b.spent }} of {{ b.limit }}</div></div><span style="padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;background:{{ b.tbg }}">{{ b.status }}</span></div>
+<div style="height:8px;border-radius:99px;background:#ebe3d0;margin-top:10px;overflow:hidden"><div style="width:{{ b.pct }};height:100%;background:{{ b.bar }};border-radius:99px"></div></div>
+</div></sc-for>
+</sc-if>
+
+<!-- forecast -->
+<sc-if value="{{ isForecast }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:10px;padding-top:4px"><span onClick="{{ goBudgets }}" style="cursor:pointer;width:32px;height:32px;border-radius:50%;background:#ebe3d0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900">‹</span><div style="font-size:22px;font-weight:900">Month-end forecast</div></div>
+<sc-if value="{{ fcEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="background:#fffaf0;border:2px dashed #23201d;border-radius:22px;padding:24px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+<dc-import name="Mascot" size="96" head="{{ eq.head }}" face="{{ eq.face }}" neck="{{ eq.neck }}" cheer="false" hint-size="96px,96px"></dc-import>
+<div style="font-size:16px;font-weight:900">No expenses this month yet</div>
+<div style="font-size:13px;color:#7a7264;line-height:1.5">Add one expense and I will start the forecast from your recurring costs and daily average.</div>
+<div onClick="{{ goAdd }}" style="cursor:pointer;background:#d9432a;color:#fff;font-weight:900;font-size:14px;padding:11px 20px;border-radius:99px;box-shadow:0 4px 0 #a82f1b">＋ Add expense</div>
+</div>
+</sc-if>
+<sc-if value="{{ fcFilled }}" hint-placeholder-val="{{ true }}">
+<div style="background:{{ fc.bg }};border:2px solid #23201d;border-radius:22px;padding:14px 18px">
+<div style="font-size:12px;font-weight:700;color:#7a7264">{{ fc.label }}</div>
+<div style="font-size:38px;font-weight:900;line-height:1.15">{{ fc.value }}</div>
+<div style="font-size:12px;font-weight:700;line-height:1.5">{{ fc.note }}</div>
+</div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:12px 10px 8px">
+<svg viewBox="0 0 334 140" style="width:100%;display:block">
+<line x1="8" x2="326" y1="{{ fc.budgetY }}" y2="{{ fc.budgetY }}" stroke="#d9432a" stroke-width="2" stroke-dasharray="5 4"></line>
+<text x="10" y="{{ fc.budgetLabelY }}" font-size="10" font-weight="700" fill="#d9432a">Budget 2.400 €</text>
+<line x1="{{ fc.todayX }}" x2="{{ fc.todayX }}" y1="6" y2="132" stroke="#c9bfa8" stroke-width="1.5"></line>
+<polyline points="{{ fc.actual }}" fill="none" stroke="#2b3f6b" stroke-width="3" stroke-linejoin="round"></polyline>
+<polyline points="{{ fc.projected }}" fill="none" stroke="#2b3f6b" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"></polyline>
+<circle cx="{{ fc.todayX }}" cy="{{ fc.todayY }}" r="5" fill="#d9432a" stroke="#23201d" stroke-width="2"></circle>
+</svg>
+<div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#7a7264;padding:0 4px"><span>1 Nov</span><span>Today · 24 Nov</span><span>30 Nov</span></div>
+</div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:4px 14px">
+<sc-for list="{{ fc.rows }}" as="r" hint-placeholder-count="4"><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed #d6ccb6;font-size:13px"><span style="font-weight:700">{{ r.label }}<span style="display:block;font-size:11px;color:#7a7264;font-weight:400">{{ r.sub }}</span></span><b>{{ r.val }}</b></div></sc-for>
+</div>
+</sc-if>
+</sc-if>
+
+<!-- more -->
+<sc-if value="{{ isMore }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:24px;font-weight:900;padding-top:4px">More</div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:20px;padding:12px 14px;display:flex;align-items:center;gap:12px">
+<dc-import name="Mascot" size="64" head="{{ eq.head }}" face="{{ eq.face }}" neck="{{ eq.neck }}" cheer="false" hint-size="64px,64px"></dc-import>
+<div style="flex:1"><div style="font-size:16px;font-weight:900">Mochi · Lv 9</div><div style="font-size:12px;color:#7a7264;line-height:1.5">4 quests active · Dec boss 260 / 600 HP</div></div><span style="font-size:20px;font-weight:900;color:#7a7264">›</span>
+</div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:20px;padding:2px 14px">
+<sc-for list="{{ moreRows }}" as="r" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed #d6ccb6"><span style="width:34px;height:34px;border-radius:10px;background:{{ r.color }};display:flex;align-items:center;justify-content:center;font-weight:900">{{ r.icon }}</span><div style="flex:1"><b style="font-size:14px">{{ r.title }}</b><div style="font-size:12px;color:#7a7264">{{ r.sub }}</div></div><span style="font-size:18px;font-weight:900;color:#7a7264">›</span></div></sc-for>
+</div>
+<div style="font-size:12px;color:#7a7264;line-height:1.5;padding:0 6px">Statement import (CSV, MT940) stays on the desktop. On the phone, comdirect sync brings new transactions in.</div>
 </sc-if>
 
 </div>
@@ -120,11 +202,13 @@
 <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#7a7264">Mockup only · camera permission
 <span onClick="{{ camAllow }}" style="cursor:pointer;padding:5px 12px;border-radius:99px;font-weight:900;background:{{ allowBg }}">Allowed</span>
 <span onClick="{{ camDeny }}" style="cursor:pointer;padding:5px 12px;border-radius:99px;font-weight:900;background:{{ denyBg }}">Denied</span></div>
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#7a7264">Mockup only · forecast month
+<sc-for list="{{ scenarios }}" as="s" hint-placeholder-count="3"><span onClick="{{ s.pick }}" style="cursor:pointer;padding:5px 12px;border-radius:99px;font-weight:900;background:{{ s.bg }}">{{ s.name }}</span></sc-for></div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { view: 'home', cheer: '', amount: '31,48', cat: 'Groceries', receipt: false, sheet: false, cam: 'allowed', eq: { head: 'hachimaki', face: 'none', neck: 'scarf' } };
+  state = { view: 'home', cheer: '', amount: '31,48', cat: 'Groceries', receipt: false, sheet: false, cam: 'allowed', scenario: 'normal', txFilter: 'All', eq: { head: 'hachimaki', face: 'none', neck: 'scarf' } };
   renderVals() {
     const v = this.state.view;
     const P = { red:'#e0674f', gold:'#e3a63a', matcha:'#a9c46f', sakura:'#f3b6c2', indigo:'#9db0dd', sky:'#8fd0d6' };
@@ -176,8 +260,66 @@ class Component extends DCLogic {
       cancelAdd: () => this.setState({ view: 'home', sheet: false }),
       saveAdd: () => this.setState({ view: 'home', sheet: false, receipt: false, amount: '31,48', cheer: 'Logged! +10 XP' })
     };
+    const budgetRows = [['Dining','食',P.sakura,'95%','237 €','250 €','Almost full','#f3b6c2','#d9432a'],['Health','薬',P.sky,'100%','118 €','100 €','Over by 18 €','#f6c4b8','#d9432a'],['Groceries','菜',P.gold,'82%','412 €','500 €','On track','#e7efd6','#8fae5a'],['Transport','駅',P.matcha,'59%','119 €','200 €','On track','#e7efd6','#8fae5a'],['Leisure','遊',P.sky,'42%','84 €','200 €','On track','#e7efd6','#8fae5a'],['Subscriptions','録','#d2b8ec','78%','47 €','60 €','On track','#e7efd6','#8fae5a']]
+      .map(([name, icon, color, pct, spent, limit, status, tbg, bar]) => ({ name, icon, color, pct, spent, limit, status, tbg, bar }));
+    const yearVals = [88,79,92,81,85,77,90,83,74,86,77,0];
+    const yearBars = yearVals.map((x, i) => ({ h: Math.max(x * .7, 3) + 'px', c: i === 10 ? '#d9432a' : (i === 11 ? '#ebe3d0' : '#9db0dd'), l: 'JFMAMJJASOND'[i] }));
+    const allTx = [
+      { name:'REWE Markt', cat:'Groceries', icon:'菜', color:P.gold, date:'24 Nov', amt:'−31,48 €' },
+      { name:'Deutsche Bahn', cat:'Transport', icon:'駅', color:P.matcha, date:'22 Nov', amt:'−54,90 €' },
+      { name:'Spotify', cat:'Subscriptions', icon:'録', color:'#d2b8ec', date:'21 Nov', amt:'−10,99 €' },
+      { name:'Trattoria Luna', cat:'Dining', icon:'食', color:P.sakura, date:'20 Nov', amt:'−46,20 €' },
+      { name:'Apotheke am Markt', cat:'Health', icon:'薬', color:P.sky, date:'18 Nov', amt:'−12,35 €' },
+      { name:'Miete November', cat:'Rent', icon:'家', color:P.indigo, date:'01 Nov', amt:'−780,00 €' }
+    ];
+    const txFilter = this.state.txFilter;
+    const txChips = ['All','Groceries','Dining','Transport','Health'].map(name => ({
+      name, bg: txFilter === name ? '#2b3f6b' : '#fffaf0', bd: txFilter === name ? '#2b3f6b' : '#23201d',
+      pick: () => this.setState({ txFilter: name })
+    }));
+    // Forecast numbers follow forecastMonthEnd in src/app/data/forecast.ts: variable spend per day
+    // times the remaining days, plus recurring items still due, against the monthly budget.
+    const sc = this.state.scenario, perDay = sc === 'over' ? 52 : 35, budget = 2400, today = 24, last = 30, upcoming = 64;
+    const recurringTo = d => 969 + (d >= 12 ? 13.99 : 0) + (d >= 15 ? 19.99 : 0);
+    const actualAt = d => recurringTo(d) + perDay * d;
+    const projectedAt = d => actualAt(today) + perDay * (d - today) + (d >= 28 ? upcoming : 0);
+    const X = d => 8 + (d - 1) * (318 / 29), Y = val => 132 - Math.min(val, 2800) / 2800 * 124;
+    const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    const pts = (days, f) => days.map(d => X(d).toFixed(1) + ',' + Y(f(d)).toFixed(1)).join(' ');
+    const spent = actualAt(today), projected = projectedAt(last), left = budget - projected;
+    const eur = n => Math.round(Math.abs(n)).toLocaleString('de-DE') + ' €';
+    const fc = {
+      bg: left >= 0 ? '#e7efd6' : '#f6c4b8',
+      label: left >= 0 ? 'Left at month end' : 'Over budget at month end',
+      value: eur(left),
+      note: left >= 0 ? 'Projected spend ' + eur(projected) + ' of ' + eur(budget) + '.' : 'Projected spend ' + eur(projected) + ' against ' + eur(budget) + '. Cut ' + eur(perDay - 35 > 0 ? left / (last - today) : 0) + ' a day to land on budget.',
+      budgetY: Y(budget), budgetLabelY: Y(budget) - 5, todayX: X(today), todayY: Y(spent),
+      actual: pts(range(1, today), actualAt), projected: pts(range(today, last), projectedAt),
+      rows: [
+        { label:'Booked so far', sub:'Day ' + today + ' of ' + last, val: eur(spent) },
+        { label:'Recurring still due', sub:'Insurance · 28 Nov', val: eur(upcoming) },
+        { label:'Daily average', sub: (last - today) + ' days left, recurring excluded', val: eur(perDay) + ' / day' },
+        { label:'Projected month spend', sub:'Booked + recurring + average × days left', val: eur(projected) }
+      ]
+    };
+    const scenarios = [['normal','Normal'],['over','Over budget'],['empty','No data']].map(([id, name]) => ({
+      name, bg: sc === id ? '#a9c46f' : '#ebe3d0', pick: () => this.setState({ scenario: id })
+    }));
+    const moreRows = [
+      { icon:'星', color:P.gold, title:'Quests and goals', sub:'Quests, savings goals, boss battle, wardrobe' },
+      { icon:'↻', color:P.matcha, title:'Recurring', sub:'6 items · next: Insurance, 28 Nov' },
+      { icon:'銀', color:P.indigo, title:'comdirect', sub:'Signed out · tap to sync' },
+      { icon:'言', color:P.sakura, title:'Language', sub:'English' },
+      { icon:'月', color:'#d2b8ec', title:'Theme', sub:'Light' }
+    ];
+    const screenVals = {
+      isTx: v === 'transactions', isBudgets: v === 'budgets', isForecast: v === 'forecast', isMore: v === 'more',
+      txChips, txList: allTx.filter(x => txFilter === 'All' || x.cat === txFilter),
+      budgets: budgetRows, yearBars, fc, fcEmpty: sc === 'empty', fcFilled: sc !== 'empty', scenarios, moreRows,
+      goBudgets: go('budgets')
+    };
     return {
-      ...addVals,
+      ...addVals, ...screenVals,
       tabs, topCats, donut, recent, eq: this.state.eq,
       says: this.state.cheer || 'Hi! You are 557 € under budget. Keep it up!',
       isHome: v === 'home',
