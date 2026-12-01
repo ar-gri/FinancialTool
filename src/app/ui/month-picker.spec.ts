@@ -7,7 +7,10 @@ describe('MonthPicker', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-26T12:00:00'));
   });
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    document.body.replaceChildren();
+  });
 
   async function render() {
     const fixture = TestBed.createComponent(MonthPicker);
@@ -54,6 +57,15 @@ describe('MonthPicker', () => {
     await click('month-picker-toggle');
     await click('month-picker-toggle');
     expect(q('picker-year')!.textContent).toBe('2026');
+  });
+
+  it('moves focus into the grid on open and back to the trigger on pick', async () => {
+    const { fixture, q, click } = await render();
+    document.body.append(fixture.nativeElement);
+    await click('month-picker-toggle');
+    expect(document.activeElement).toBe(q('picker-month-11'));
+    await click('picker-month-3');
+    expect(document.activeElement).toBe(q('month-picker-toggle'));
   });
 
   it('closes on Escape and on a click outside', async () => {

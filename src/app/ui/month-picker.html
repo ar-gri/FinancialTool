@@ -4,7 +4,6 @@
   data-testid="month-picker-toggle"
   aria-haspopup="dialog"
   [attr.aria-expanded]="open()"
-  [attr.aria-label]="'shell.pickMonth' | t"
   (click)="toggle()"
 >
   <span class="month-label" data-testid="month-label">{{ label() }}</span>

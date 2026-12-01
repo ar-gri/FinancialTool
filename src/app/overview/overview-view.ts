@@ -46,7 +46,10 @@ export class OverviewView {
     this.budgetCents() > 0 ? Math.min(100, (this.spentCents() / this.budgetCents()) * 100) : 0,
   );
 
-  /** Month-end projection; `null` without a budget, since there is nothing to project against, and for any month but the current one. */
+  /**
+   * Month-end projection; `null` without a budget, since there is nothing to project against,
+   * and for any month but the current one.
+   */
   protected readonly forecast = computed(() => {
     const now = new Date();
     if (this.budgetCents() <= 0 || this.month() !== monthKeyOf(now)) return null;

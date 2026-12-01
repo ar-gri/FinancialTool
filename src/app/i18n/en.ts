@@ -18,7 +18,7 @@ export const en = {
   'shell.themeAria': 'Theme: {label}. Click to change.',
   'shell.prevMonth': 'Previous month',
   'shell.nextMonth': 'Next month',
-  'shell.today': 'Current month',
+  'shell.currentMonth': 'Current month',
   'shell.pickMonth': 'Pick a month',
   'shell.prevYear': 'Previous year',
   'shell.nextYear': 'Next year',

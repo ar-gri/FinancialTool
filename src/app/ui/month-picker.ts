@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   signal,
@@ -26,6 +28,7 @@ import { TPipe } from '../i18n/t.pipe';
 export class MonthPicker {
   private readonly store = inject(Store);
   private readonly i18n = inject(I18n);
+  private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly open = signal(false);
@@ -54,8 +57,15 @@ export class MonthPicker {
   });
 
   protected toggle(): void {
-    if (!this.open()) this.year.set(parseMonthKey(this.store.selectedMonth()).year);
-    this.open.update((isOpen) => !isOpen);
+    if (this.open()) {
+      this.close();
+      return;
+    }
+    this.year.set(parseMonthKey(this.store.selectedMonth()).year);
+    this.open.set(true);
+    afterNextRender(() => (this.element('.cell.selected') ?? this.element('.cell'))?.focus(), {
+      injector: this.injector,
+    });
   }
 
   protected stepYear(delta: number): void {
@@ -64,14 +74,21 @@ export class MonthPicker {
 
   protected pick(key: string): void {
     this.store.selectMonth(key);
+    this.close();
+  }
+
+  /** Closes the popover and gives focus back to the trigger, so keyboard users keep their place. */
+  protected close(): void {
+    if (this.open()) this.element('.trigger')?.focus();
     this.open.set(false);
   }
 
-  protected close(): void {
-    this.open.set(false);
+  private element(selector: string): HTMLElement | null {
+    return this.host.nativeElement.querySelector<HTMLElement>(selector);
   }
 
   protected closeOnOutsideClick(event: Event): void {
-    if (this.open() && !this.host.nativeElement.contains(event.target as Node)) this.close();
+    if (this.open() && !this.host.nativeElement.contains(event.target as Node))
+      this.open.set(false);
   }
 }

@@ -87,7 +87,7 @@
 }
 
 .year-step:hover,
-.cell:hover {
+.cell:hover:not(.selected) {
   background: var(--color-sidebar);
   color: var(--color-on-sidebar);
 }

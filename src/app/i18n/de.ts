@@ -20,7 +20,7 @@ export const de: Record<keyof typeof en, string> = {
   'shell.themeAria': 'Design: {label}. Klicken zum Wechseln.',
   'shell.prevMonth': 'Vorheriger Monat',
   'shell.nextMonth': 'Nächster Monat',
-  'shell.today': 'Aktueller Monat',
+  'shell.currentMonth': 'Aktueller Monat',
   'shell.pickMonth': 'Monat wählen',
   'shell.prevYear': 'Vorheriges Jahr',
   'shell.nextYear': 'Nächstes Jahr',
