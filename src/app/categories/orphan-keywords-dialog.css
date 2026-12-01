@@ -96,3 +96,12 @@ button {
   background: var(--color-accent-dark);
   color: var(--color-on-accent);
 }
+
+@media (max-width: 767.98px) {
+  .panel {
+    box-sizing: border-box;
+    max-height: calc(100dvh - 32px);
+    padding: 20px;
+    border-radius: 24px;
+  }
+}
