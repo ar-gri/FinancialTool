@@ -24,13 +24,24 @@ export interface ReceiptApi {
    * the data directory in Electron, a data URL in the browser. Rejects for unsupported types.
    */
   saveReceipt(bytes: Uint8Array, mimeType: string): Promise<string>;
+  /**
+   * Reads a receipt by the value `saveReceipt` returned. Rejects for anything else; a data URL
+   * needs no reading, so the browser fallback does not offer this.
+   */
+  readReceipt(path: string): Promise<{ bytes: Uint8Array; mimeType: string }>;
+}
+
+/** Hands a finished export file to the user where the browser cannot download it. */
+export interface FileExportApi {
+  /** Resolves `true` when the file was handed over, `false` when the user cancelled. */
+  exportFile(name: string, text: string): Promise<boolean>;
 }
 
 /**
  * Everything the renderer needs from the platform it runs on. Electron implements it through the
  * preload script (`platform/preload-bridge.ts`); the browser fallback is below.
  */
-export interface StorageBridge extends StorageApi, Partial<ReceiptApi> {
+export interface StorageBridge extends StorageApi, Partial<ReceiptApi>, Partial<FileExportApi> {
   /** Comdirect login held in the OS keychain; absent in a plain browser. */
   comdirect?: ComdirectBridge;
   /** Comdirect secrets in the Android Keystore or iOS Keychain; set on Capacitor only. */

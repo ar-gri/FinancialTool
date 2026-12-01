@@ -43,6 +43,10 @@ app.whenReady().then(() => {
     'receipt:save',
     guardIpc(isTrustedSender, (bytes, mimeType) => receipts.save(bytes, mimeType)),
   );
+  ipcMain.handle(
+    'receipt:read',
+    guardIpc(isTrustedSender, (value) => receipts.read(value)),
+  );
   const secrets = createSecretStore(path.join(dataDir, 'secrets.json'), safeStorage);
   const client = createComdirectClient({
     readCredentials: async () => JSON.parse(await secrets.get(CREDENTIALS_KEY)),

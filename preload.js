@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('kakeibo', {
   load: () => ipcRenderer.invoke('store:load'),
   save: (data) => ipcRenderer.invoke('store:save', data),
   saveReceipt: (bytes, mimeType) => ipcRenderer.invoke('receipt:save', bytes, mimeType),
+  readReceipt: (path) => ipcRenderer.invoke('receipt:read', path),
   reset: () => ipcRenderer.invoke('app:reset'),
   comdirect: {
     status: () => ipcRenderer.invoke('comdirect:status'),
