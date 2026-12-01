@@ -3,15 +3,46 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { createComdirectSession } = createRequire(import.meta.url)('./comdirect-session.js');
 
-const CREDENTIALS = { clientId: 'id', clientSecret: 'secret', username: 'user', password: 'pw' };
+const CREDENTIALS = { clientId: 'id', clientSecret: 'secret' };
+const LOGIN = { username: 'user', password: 'pw' };
+const MASTER = 'a long master password';
 
+/** Stand-in for the vault-backed secret store: locked until initVault or unlock. */
 function memorySecrets(available = true) {
   const map = new Map();
+  const state = { vault: false, unlocked: false };
+  const locked = () => Object.assign(new Error('locked'), { code: 'LOCKED' });
   return {
     map,
+    state,
     available: () => available,
-    get: async (k) => map.get(k) ?? null,
-    set: async (k, v) => void map.set(k, v),
+    hasVault: async () => state.vault,
+    isUnlocked: () => state.unlocked,
+    initVault: async (password) => {
+      if (typeof password !== 'string' || password.length < 12) {
+        throw Object.assign(new Error('weak'), { code: 'WEAK_PASSWORD' });
+      }
+      state.vault = true;
+      state.unlocked = true;
+    },
+    unlock: async (password) => {
+      if (password !== MASTER) throw Object.assign(new Error('wrong'), { code: 'WRONG_PASSWORD' });
+      state.unlocked = true;
+    },
+    lock: () => void (state.unlocked = false),
+    destroy: async () => {
+      map.clear();
+      state.vault = false;
+      state.unlocked = false;
+    },
+    get: async (k) => {
+      if (!state.unlocked) throw locked();
+      return map.get(k) ?? null;
+    },
+    set: async (k, v) => {
+      if (!state.unlocked) throw locked();
+      map.set(k, v);
+    },
     remove: async (k) => void map.delete(k),
   };
 }
@@ -53,22 +84,100 @@ const tokens = (t) => ({
 });
 
 async function signIn() {
-  await session.saveCredentials(CREDENTIALS);
-  await session.startLogin();
+  await session.saveCredentials(CREDENTIALS, MASTER);
+  await session.startLogin(LOGIN);
   await session.confirmTan('123456');
 }
 
 describe('comdirect session', () => {
   it('walks through the states of a login', async () => {
     expect((await session.status()).state).toBe('no-credentials');
-    expect((await session.saveCredentials(CREDENTIALS)).state).toBe('signed-out');
-    const waiting = await session.startLogin();
+    expect((await session.saveCredentials(CREDENTIALS, MASTER)).state).toBe('signed-out');
+    const waiting = await session.startLogin(LOGIN);
     expect(waiting).toEqual({
       state: 'awaiting-tan',
       challenge: { type: 'push', hint: 'Open the app' },
     });
     expect((await session.confirmTan('123456')).state).toBe('active');
     expect(client.completeLogin).toHaveBeenCalledWith({ id: 'p1' }, '123456');
+  });
+
+  it('never stores Zugangsnummer or PIN, only passes them to the client', async () => {
+    await signIn();
+    expect(client.startLogin).toHaveBeenCalledWith({
+      clientId: 'id',
+      clientSecret: 'secret',
+      username: 'user',
+      password: 'pw',
+    });
+    const stored = JSON.stringify([...secrets.map.values()]);
+    expect(stored).not.toContain('user');
+    expect(stored).not.toContain('"pw"');
+    expect(JSON.parse(secrets.map.get('comdirect.credentials'))).toEqual(CREDENTIALS);
+  });
+
+  it('asks for Zugangsnummer and PIN at every sign-in', async () => {
+    await session.saveCredentials(CREDENTIALS, MASTER);
+    for (const login of [undefined, {}, { username: 'u' }, { username: ' ', password: 'p' }]) {
+      await expect(session.startLogin(login)).rejects.toMatchObject({
+        code: 'INVALID_CREDENTIALS',
+      });
+    }
+    expect(client.startLogin).not.toHaveBeenCalled();
+  });
+
+  it('creates the vault with the first save and rejects a weak master password', async () => {
+    await expect(session.saveCredentials(CREDENTIALS, 'short')).rejects.toMatchObject({
+      code: 'WEAK_PASSWORD',
+    });
+    expect((await session.status()).state).toBe('no-credentials');
+    expect(secrets.map.size).toBe(0);
+    expect((await session.saveCredentials(CREDENTIALS, MASTER)).state).toBe('signed-out');
+  });
+
+  it('is locked after a restart and shows no secrets until the password is entered', async () => {
+    await signIn();
+    secrets.state.unlocked = false;
+    expect(await session.status()).toEqual({ state: 'locked' });
+    await expect(session.getAccessToken()).rejects.toMatchObject({ code: 'LOCKED' });
+    await expect(session.startLogin(LOGIN)).rejects.toMatchObject({ code: 'LOCKED' });
+    await expect(session.saveCredentials(CREDENTIALS, MASTER)).rejects.toMatchObject({
+      code: 'LOCKED',
+    });
+    expect(client.refresh).not.toHaveBeenCalled();
+  });
+
+  it('unlocks with the right password and keeps the session', async () => {
+    await signIn();
+    secrets.state.unlocked = false;
+    await expect(session.unlock('not the password')).rejects.toMatchObject({
+      code: 'WRONG_PASSWORD',
+    });
+    expect((await session.status()).state).toBe('locked');
+    expect((await session.unlock(MASTER)).state).toBe('active');
+    expect(await session.getAccessToken()).toBe('access-1');
+  });
+
+  it('does not unlock when nothing is stored', async () => {
+    await expect(session.unlock(MASTER)).rejects.toMatchObject({ code: 'NO_CREDENTIALS' });
+  });
+
+  it('hides unexpected unlock failures behind a fixed message', async () => {
+    await signIn();
+    secrets.state.unlocked = false;
+    secrets.unlock = async () => {
+      throw new Error('keychain says token abc');
+    };
+    const error = await session.unlock(MASTER).catch((e) => e);
+    expect(error).toMatchObject({ code: 'UNLOCK_FAILED' });
+    expect(error.message).not.toContain('abc');
+  });
+
+  it('removes the vault on clear so the next login sets a new password', async () => {
+    await signIn();
+    await session.clear();
+    expect(secrets.state.vault).toBe(false);
+    expect((await session.status()).state).toBe('no-credentials');
   });
 
   it('reports an unavailable keychain', async () => {
@@ -89,14 +198,16 @@ describe('comdirect session', () => {
   });
 
   it('rejects incomplete credentials', async () => {
-    await expect(session.saveCredentials({ ...CREDENTIALS, password: ' ' })).rejects.toMatchObject({
+    await expect(
+      session.saveCredentials({ ...CREDENTIALS, clientSecret: ' ' }, MASTER),
+    ).rejects.toMatchObject({
       code: 'INVALID_CREDENTIALS',
     });
   });
 
   it('drops the pending login after a wrong TAN instead of retrying', async () => {
-    await session.saveCredentials(CREDENTIALS);
-    await session.startLogin();
+    await session.saveCredentials(CREDENTIALS, MASTER);
+    await session.startLogin(LOGIN);
     client.completeLogin.mockRejectedValueOnce(new Error('TAN 123456 wrong for access-x'));
     const error = await session.confirmTan('123456').catch((e) => e);
     expect(error.code).toBe('TAN_FAILED');
@@ -107,8 +218,8 @@ describe('comdirect session', () => {
   });
 
   it('cancels a pending login', async () => {
-    await session.saveCredentials(CREDENTIALS);
-    await session.startLogin();
+    await session.saveCredentials(CREDENTIALS, MASTER);
+    await session.startLogin(LOGIN);
     expect((await session.cancelLogin()).state).toBe('signed-out');
   });
 
@@ -163,7 +274,7 @@ describe('comdirect session', () => {
   });
 
   it('never starts a login by itself', async () => {
-    await session.saveCredentials(CREDENTIALS);
+    await session.saveCredentials(CREDENTIALS, MASTER);
     await expect(session.getAccessToken()).rejects.toMatchObject({ code: 'SIGNED_OUT' });
     expect(client.startLogin).not.toHaveBeenCalled();
   });
@@ -172,7 +283,7 @@ describe('comdirect session', () => {
     await signIn();
     time += 3_600_000;
     await expect(session.getAccessToken()).rejects.toBeDefined();
-    await session.startLogin();
+    await session.startLogin(LOGIN);
     expect((await session.confirmTan('1')).state).toBe('active');
   });
 
@@ -197,7 +308,7 @@ describe('comdirect session', () => {
     client.revoke.mockRejectedValueOnce(new Error('offline'));
     expect((await session.clear()).state).toBe('no-credentials');
     expect(secrets.map.size).toBe(0);
-    await session.saveCredentials(CREDENTIALS);
+    await session.saveCredentials(CREDENTIALS, MASTER);
     await session.clear();
     expect(client.revoke).toHaveBeenCalledTimes(1);
   });
@@ -209,8 +320,8 @@ describe('comdirect session', () => {
   });
 
   it('discards a login that finishes after the login was removed', async () => {
-    await session.saveCredentials(CREDENTIALS);
-    await session.startLogin();
+    await session.saveCredentials(CREDENTIALS, MASTER);
+    await session.startLogin(LOGIN);
     let finish;
     client.completeLogin.mockImplementationOnce(
       () => new Promise((resolve) => (finish = () => resolve(tokens(time)))),
@@ -233,7 +344,7 @@ describe('comdirect session', () => {
     );
     const token = session.getAccessToken().catch((e) => e);
     await new Promise((r) => setTimeout(r));
-    await session.saveCredentials({ ...CREDENTIALS, username: 'other' });
+    await session.saveCredentials({ ...CREDENTIALS, clientId: 'other' });
     finish();
     expect((await token).code).toBe('SESSION_EXPIRED');
     expect(secrets.map.has('comdirect.tokens')).toBe(false);
@@ -251,15 +362,15 @@ describe('comdirect session', () => {
   });
 
   it('rejects tokens without an expiry', async () => {
-    await session.saveCredentials(CREDENTIALS);
-    await session.startLogin();
+    await session.saveCredentials(CREDENTIALS, MASTER);
+    await session.startLogin(LOGIN);
     client.completeLogin.mockResolvedValueOnce({ accessToken: 'a' });
     await expect(session.confirmTan('1')).rejects.toMatchObject({ code: 'TAN_FAILED' });
     expect(secrets.map.has('comdirect.tokens')).toBe(false);
   });
 
   it('ignores a login start that finishes after the account changed', async () => {
-    await session.saveCredentials(CREDENTIALS);
+    await session.saveCredentials(CREDENTIALS, MASTER);
     let finish;
     client.startLogin.mockImplementationOnce(
       () =>
@@ -267,17 +378,17 @@ describe('comdirect session', () => {
           (resolve) => (finish = () => resolve({ pending: { id: 'old' }, challenge: {} })),
         ),
     );
-    const starting = session.startLogin();
+    const starting = session.startLogin(LOGIN);
     await new Promise((r) => setTimeout(r));
     await session.clear();
-    await session.saveCredentials({ ...CREDENTIALS, username: 'other' });
+    await session.saveCredentials({ ...CREDENTIALS, clientId: 'other' }, MASTER);
     finish();
     expect((await starting).state).toBe('signed-out');
     await expect(session.confirmTan('1')).rejects.toMatchObject({ code: 'NO_PENDING_LOGIN' });
   });
 
   it('ignores a login start whose credentials were read before the account changed', async () => {
-    await session.saveCredentials(CREDENTIALS);
+    await session.saveCredentials(CREDENTIALS, MASTER);
     let release;
     const realGet = secrets.get;
     secrets.get = async (key) => {
@@ -285,7 +396,7 @@ describe('comdirect session', () => {
       await new Promise((resolve) => (release = resolve));
       return value;
     };
-    const starting = session.startLogin();
+    const starting = session.startLogin(LOGIN);
     await new Promise((r) => setTimeout(r));
     secrets.get = realGet;
     await session.clear();
