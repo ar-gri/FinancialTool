@@ -8,6 +8,7 @@ import { RecurringFields, Store } from '../data/store';
 import { parseAmount } from '../transactions/amount';
 import { isoDateOf } from '../transactions/add-expense-dialog';
 import { EmptyState } from '../ui/empty-state';
+import { Icon } from '../ui/icon';
 
 type Repeat = 'monthly' | 'months' | 'yearly';
 
@@ -24,7 +25,7 @@ interface Draft {
 
 @Component({
   selector: 'app-recurring-view',
-  imports: [EmptyState, MoneyPipe, TPipe],
+  imports: [Icon, EmptyState, MoneyPipe, TPipe],
   styleUrl: './recurring-view.css',
   templateUrl: './recurring-view.html',
 })

@@ -43,7 +43,7 @@ describe('RecurringView list', () => {
     expect(text(rent, 'recurring-schedule')).toBe('1st of every month');
     expect(text(rent, 'recurring-tag')).toBe('auto');
     expect(text(rent, 'recurring-amount')).toBe('780 €');
-    expect(rent.querySelector('.tile')!.textContent!.trim()).not.toBe('');
+    expect(rent.querySelector('.tile app-icon')).not.toBeNull();
     expect(text(row(root, 'Gym'), 'recurring-schedule')).toBe('every 3 months · 9 Dec');
     expect(text(row(root, 'Cloud'), 'recurring-schedule')).toBe('yearly · 3 Mar');
   });

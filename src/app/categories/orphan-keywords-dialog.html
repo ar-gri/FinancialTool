@@ -28,7 +28,7 @@
           >
             <option value="" selected>{{ 'keywords.noCategory' | t }}</option>
             @for (c of categories(); track c.id) {
-              <option [value]="c.id">{{ c.icon }} {{ c.name }}</option>
+              <option [value]="c.id">{{ c.name }}</option>
             }
             <option [value]="removeChoice">{{ 'keywords.removeOne' | t }}</option>
           </select>
@@ -44,7 +44,7 @@
         (change)="moveTarget.set($any($event.target).value)"
       >
         @for (c of categories(); track c.id) {
-          <option [value]="c.id" [selected]="c.id === target()">{{ c.icon }} {{ c.name }}</option>
+          <option [value]="c.id" [selected]="c.id === target()">{{ c.name }}</option>
         }
       </select>
       <button type="button" class="secondary" data-testid="orphan-move-all" (click)="moveAll()">

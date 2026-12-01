@@ -3,10 +3,12 @@ import { categorySpend } from '../data/selectors';
 import { MoneyPipe } from '../data/money.pipe';
 import { Store } from '../data/store';
 import { TPipe } from '../i18n/t.pipe';
-import { CATEGORY_COLORS, CATEGORY_GLYPHS } from './category-options';
+import { CATEGORY_COLORS, CATEGORY_ICONS } from './category-options';
 import { EmptyState } from '../ui/empty-state';
 import { KeywordEditor } from './keyword-editor';
 import { OrphanKeywordsDialog } from './orphan-keywords-dialog';
+import { Icon } from '../ui/icon';
+import { resolveIcon } from '../ui/icons';
 
 /** The editor's working copy; `id` is `null` while creating a new category. */
 interface Draft {
@@ -18,7 +20,7 @@ interface Draft {
 
 @Component({
   selector: 'app-categories-view',
-  imports: [EmptyState, KeywordEditor, MoneyPipe, OrphanKeywordsDialog, TPipe],
+  imports: [Icon, EmptyState, KeywordEditor, MoneyPipe, OrphanKeywordsDialog, TPipe],
   styleUrl: './categories-view.css',
   templateUrl: './categories-view.html',
 })
@@ -30,7 +32,8 @@ export class CategoriesView {
   );
 
   protected readonly colors = CATEGORY_COLORS;
-  protected readonly glyphs = CATEGORY_GLYPHS;
+  protected readonly glyphs = CATEGORY_ICONS;
+  protected readonly resolveIcon = resolveIcon;
   protected readonly draft = signal<Draft | null>(null);
   protected readonly nameTaken = computed(() => {
     const draft = this.draft();
@@ -61,7 +64,7 @@ export class CategoriesView {
     this.draft.set({
       id: null,
       name: '',
-      icon: CATEGORY_GLYPHS[0],
+      icon: CATEGORY_ICONS[0],
       color: CATEGORY_COLORS[0].value,
     });
   }

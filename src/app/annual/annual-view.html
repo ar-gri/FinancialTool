@@ -75,7 +75,7 @@
     <ul class="rows">
       @for (row of categoryRows(); track row.key) {
         <li class="row" data-testid="category-row">
-          <span class="tile" [style.background]="row.color">{{ row.icon }}</span>
+          <span class="tile" [style.background]="row.color"><app-icon [name]="row.icon" /></span>
           <b class="row-name">{{ row.name }}</b>
           <span class="row-share" data-testid="row-share">{{ row.percent }}%</span>
           <b class="row-amount">{{ row.spentCents | money }}</b>

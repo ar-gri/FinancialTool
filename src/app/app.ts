@@ -19,9 +19,11 @@ import { OnboardingGuide } from './onboarding/onboarding-guide';
 import { ResetControl } from './reset/reset-control';
 import { AddExpenseDialog } from './transactions/add-expense-dialog';
 import { MonthPicker } from './ui/month-picker';
+import { Icon } from './ui/icon';
 
 @Component({
   imports: [
+    Icon,
     AddExpenseDialog,
     Mochi,
     MonthPicker,
@@ -44,7 +46,7 @@ export class App {
   protected readonly themeLabel = computed(() => this.i18n.t(`theme.${this.theme.preference()}`));
   protected readonly onboarding = inject(Onboarding);
   protected readonly themeIcon = computed(
-    () => ({ system: '自', light: '日', dark: '月' })[this.theme.preference()],
+    () => ({ system: 'monitor', light: 'sun', dark: 'moon' })[this.theme.preference()],
   );
 
   private readonly router = inject(Router);

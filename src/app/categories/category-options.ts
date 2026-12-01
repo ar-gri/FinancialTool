@@ -1,3 +1,5 @@
+import { IconName } from '../ui/icons';
+
 /** Colors offered in the category editor. Keep in sync with the `--cat-*` tokens in `styles.css`. */
 export const CATEGORY_COLORS: readonly { name: string; value: string }[] = [
   { name: 'Cherry', value: '#ee7a9b' },
@@ -10,5 +12,18 @@ export const CATEGORY_COLORS: readonly { name: string; value: string }[] = [
   { name: 'Sakura', value: '#f9c0d0' },
 ];
 
-/** Icons offered in the category editor, from the mockup. */
-export const CATEGORY_GLYPHS: readonly string[] = '菜食家駅遊薬録服旅本猫花'.split('');
+/** Icons offered in the category editor. */
+export const CATEGORY_ICONS: readonly IconName[] = [
+  'cart',
+  'utensils',
+  'home',
+  'train',
+  'gamepad',
+  'heart',
+  'tv',
+  'shirt',
+  'plane',
+  'book',
+  'paw',
+  'flower',
+];

@@ -260,7 +260,9 @@ describe('OverviewView', () => {
     );
     const rows = root.querySelectorAll<HTMLElement>('[data-testid=category-row]');
     expect(rows.length).toBe(store.categories().length);
-    expect(rows[0].textContent).toContain(store.categories()[0].icon);
+    expect(rows[0].querySelector('app-icon')!.getAttribute('data-icon')).toBe(
+      store.categories()[0].icon,
+    );
     expect(rows[0].textContent).toContain(store.categories()[0].name);
     expect(rows[0].querySelector('[data-testid=row-percent]')?.textContent).toMatch(
       /\d+% of limit/,
@@ -287,7 +289,7 @@ describe('OverviewView', () => {
     const newest = [...store.transactions()].sort((a, b) => b.date.localeCompare(a.date))[0];
     const category = store.categories().find((c) => c.id === newest.categoryId)!;
     const first = items[0];
-    expect(first.textContent).toContain(category.icon);
+    expect(first.querySelector('app-icon')!.getAttribute('data-icon')).toBe(category.icon);
     expect(first.querySelector('[data-testid=tx-name]')?.textContent).toBe(newest.note);
     expect(first.querySelector('[data-testid=tx-meta]')?.textContent).toContain(category.name);
     expect(first.querySelector('[data-testid=tx-meta]')?.textContent).toMatch(/\d{1,2} \w{3}/);

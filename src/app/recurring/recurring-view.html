@@ -99,7 +99,9 @@
 <ul class="list">
   @for (row of rows(); track row.item.id) {
     <li class="row" data-testid="recurring-row" [class.paused]="row.item.paused">
-      <span class="tile" [style.background]="row.category?.color">{{ row.category?.icon }}</span>
+      <span class="tile" [style.background]="row.category?.color"
+        ><app-icon [name]="row.category?.icon ?? 'tag'"
+      /></span>
       <span class="text">
         <b class="name" data-testid="recurring-name">{{ row.item.name }}</b>
         <span class="schedule" data-testid="recurring-schedule">{{ row.schedule }}</span>
