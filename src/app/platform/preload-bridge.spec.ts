@@ -1,0 +1,80 @@
+import { ComdirectBridge } from '../comdirect/comdirect-bridge';
+import { emptyData } from '../data/store';
+import { electronBridge } from './preload-bridge';
+
+function comdirectMock() {
+  const ok = { ok: true, status: { state: 'signed-out' } };
+  return {
+    status: vi.fn().mockResolvedValue(ok),
+    saveCredentials: vi.fn().mockResolvedValue(ok),
+    unlock: vi.fn().mockResolvedValue(ok),
+    clear: vi.fn().mockResolvedValue(ok),
+    startLogin: vi.fn().mockResolvedValue(ok),
+    confirmTan: vi.fn().mockResolvedValue(ok),
+    cancelLogin: vi.fn().mockResolvedValue(ok),
+    fetchTransactions: vi.fn().mockResolvedValue({ ok: true, rows: [] }),
+  } satisfies Record<keyof ComdirectBridge, unknown>;
+}
+
+describe('electronBridge', () => {
+  it('is null without a preload object', () => {
+    expect(electronBridge({})).toBeNull();
+  });
+
+  it('delegates storage calls with their arguments', async () => {
+    const data = emptyData();
+    const kakeibo = {
+      load: vi.fn().mockResolvedValue(data),
+      save: vi.fn().mockResolvedValue(undefined),
+      reset: vi.fn().mockResolvedValue(undefined),
+    };
+    const bridge = electronBridge({ kakeibo })!;
+    expect(await bridge.load()).toBe(data);
+    await bridge.save(data);
+    await bridge.reset!();
+    expect(kakeibo.save).toHaveBeenCalledWith(data);
+    expect(kakeibo.reset).toHaveBeenCalledOnce();
+  });
+
+  it('delegates saveReceipt and passes a rejection through', async () => {
+    const bytes = new Uint8Array([1, 2]);
+    const saveReceipt = vi
+      .fn()
+      .mockResolvedValueOnce('receipts/a.png')
+      .mockRejectedValueOnce(new Error('Unsupported receipt type: text/plain'));
+    const bridge = electronBridge({ kakeibo: { load: vi.fn(), save: vi.fn(), saveReceipt } })!;
+    expect(await bridge.saveReceipt!(bytes, 'image/png')).toBe('receipts/a.png');
+    expect(saveReceipt).toHaveBeenCalledWith(bytes, 'image/png');
+    await expect(bridge.saveReceipt!(bytes, 'text/plain')).rejects.toThrow('Unsupported');
+  });
+
+  it('leaves out the optional parts the preload does not offer', () => {
+    const bridge = electronBridge({ kakeibo: { load: vi.fn(), save: vi.fn() } })!;
+    expect(bridge.saveReceipt).toBeUndefined();
+    expect(bridge.reset).toBeUndefined();
+    expect(bridge.comdirect).toBeUndefined();
+  });
+
+  it('delegates every comdirect call with its arguments', async () => {
+    const comdirect = comdirectMock();
+    const bridge = electronBridge({ kakeibo: { load: vi.fn(), save: vi.fn(), comdirect } })!;
+    const c = bridge.comdirect!;
+    const credentials = { clientId: 'id', clientSecret: 'secret' };
+    const login = { username: 'u', password: 'p' };
+    await c.status();
+    await c.saveCredentials(credentials, 'master');
+    await c.unlock('master');
+    await c.clear();
+    await c.startLogin(login);
+    await c.confirmTan('123456');
+    await c.cancelLogin();
+    expect(await c.fetchTransactions(30)).toEqual({ ok: true, rows: [] });
+    expect(comdirect.saveCredentials).toHaveBeenCalledWith(credentials, 'master');
+    expect(comdirect.unlock).toHaveBeenCalledWith('master');
+    expect(comdirect.startLogin).toHaveBeenCalledWith(login);
+    expect(comdirect.confirmTan).toHaveBeenCalledWith('123456');
+    expect(comdirect.fetchTransactions).toHaveBeenCalledWith(30);
+    for (const fn of [comdirect.status, comdirect.clear, comdirect.cancelLogin])
+      expect(fn).toHaveBeenCalledOnce();
+  });
+});

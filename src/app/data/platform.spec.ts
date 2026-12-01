@@ -28,11 +28,11 @@ describe('createStorageBridge', () => {
     removeItem: (k: string) => void localStorage.delete(k),
   } as unknown as Storage;
 
-  it('uses the preload bridge in Electron', () => {
-    const bridge = { load: async () => null, save: async () => {} };
-    expect(createStorageBridge({ kakeibo: bridge, localStorage: fakeStorage } as never)).toBe(
-      bridge,
-    );
+  it('uses the preload bridge in Electron', async () => {
+    const data = { version: 1 };
+    const bridge = { load: async () => data, save: async () => {} };
+    const result = createStorageBridge({ kakeibo: bridge, localStorage: fakeStorage } as never);
+    expect(await result.load()).toBe(data);
   });
 
   it('uses localStorage in Capacitor', async () => {
