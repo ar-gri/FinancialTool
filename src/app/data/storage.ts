@@ -1,6 +1,7 @@
 import { InjectionToken } from '@angular/core';
 import { ComdirectBridge } from '../comdirect/comdirect-bridge';
 import { STORE_VERSION, StoreData } from './model';
+import { detectPlatform } from './platform';
 
 /** What the Electron preload script exposes as `window.kakeibo`. */
 export interface StorageBridge {
@@ -64,5 +65,15 @@ export function createLocalStorageBridge(storage: Storage): StorageBridge {
 
 export const STORAGE = new InjectionToken<StorageBridge>('STORAGE', {
   providedIn: 'root',
-  factory: () => window.kakeibo ?? createLocalStorageBridge(localStorage),
+  factory: () => createStorageBridge(window),
 });
+
+/**
+ * Picks the storage for the host shell. Capacitor uses `localStorage` until the native
+ * filesystem storage of #30 exists.
+ */
+export function createStorageBridge(win: Window): StorageBridge {
+  return detectPlatform(win) === 'electron' && win.kakeibo
+    ? win.kakeibo
+    : createLocalStorageBridge(win.localStorage);
+}

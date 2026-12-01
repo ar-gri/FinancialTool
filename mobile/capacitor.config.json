@@ -1,0 +1,5 @@
+{
+  "appId": "app.financialtool",
+  "appName": "FinancialTool",
+  "webDir": "../dist/financial-tool/browser"
+}
