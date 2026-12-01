@@ -180,6 +180,97 @@ describe('comdirect session', () => {
     expect((await session.status()).state).toBe('no-credentials');
   });
 
+  describe('lockout protection', () => {
+    async function start() {
+      await session.startLogin(LOGIN);
+      session.cancelLogin();
+    }
+
+    it('makes the caller wait 30 seconds between login starts', async () => {
+      await session.saveCredentials(CREDENTIALS, MASTER);
+      await start();
+      time += 29_000;
+      await expect(session.startLogin(LOGIN)).rejects.toMatchObject({ code: 'LOGIN_TOO_SOON' });
+      expect(client.startLogin).toHaveBeenCalledTimes(1);
+      time += 1_000;
+      await start();
+      expect(client.startLogin).toHaveBeenCalledTimes(2);
+    });
+
+    it('blocks the fourth start without a success, however long ago the others were', async () => {
+      await session.saveCredentials(CREDENTIALS, MASTER);
+      for (let i = 0; i < 3; i++) {
+        await start();
+        time += 3_600_000;
+      }
+      await expect(session.startLogin(LOGIN)).rejects.toMatchObject({ code: 'LOGIN_BLOCKED' });
+      expect(client.startLogin).toHaveBeenCalledTimes(3);
+    });
+
+    it('counts rejected logins and wrong TANs as attempts', async () => {
+      await session.saveCredentials(CREDENTIALS, MASTER);
+      client.startLogin.mockRejectedValueOnce(new Error('bad pin'));
+      await session.startLogin(LOGIN).catch(() => {});
+      time += 30_000;
+      await session.startLogin(LOGIN);
+      client.completeLogin.mockRejectedValueOnce(new Error('bad tan'));
+      await session.confirmTan('000000').catch(() => {});
+      time += 30_000;
+      await start();
+      time += 30_000;
+      await expect(session.startLogin(LOGIN)).rejects.toMatchObject({ code: 'LOGIN_BLOCKED' });
+    });
+
+    it('starts counting again after a successful TAN', async () => {
+      await session.saveCredentials(CREDENTIALS, MASTER);
+      await start();
+      time += 30_000;
+      await start();
+      time += 30_000;
+      await session.startLogin(LOGIN);
+      await session.confirmTan('123456');
+      await session.startLogin(LOGIN);
+      expect(client.startLogin).toHaveBeenCalledTimes(4);
+    });
+
+    it('does not let two concurrent starts both reach the bank', async () => {
+      await session.saveCredentials(CREDENTIALS, MASTER);
+      const results = await Promise.allSettled([
+        session.startLogin(LOGIN),
+        session.startLogin(LOGIN),
+      ]);
+      expect(results.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
+      expect(client.startLogin).toHaveBeenCalledTimes(1);
+    });
+
+    it('resets on a new login and after a restart', async () => {
+      await session.saveCredentials(CREDENTIALS, MASTER);
+      for (let i = 0; i < 3; i++) {
+        await start();
+        time += 30_000;
+      }
+      await session.clear();
+      await session.saveCredentials(CREDENTIALS, MASTER);
+      await start();
+      time += 30_000;
+      const restarted = createComdirectSession({ secrets, client, now: () => time });
+      await restarted.startLogin(LOGIN);
+      expect(client.startLogin).toHaveBeenCalledTimes(5);
+    });
+
+    it('does not count input errors or a locked vault as attempts', async () => {
+      await session.saveCredentials(CREDENTIALS, MASTER);
+      for (let i = 0; i < 5; i++) {
+        await session.startLogin({ username: '', password: '' }).catch(() => {});
+      }
+      secrets.state.unlocked = false;
+      await session.startLogin(LOGIN).catch(() => {});
+      secrets.state.unlocked = true;
+      await start();
+      expect(client.startLogin).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('reports an unavailable keychain', async () => {
     session = createComdirectSession({ secrets: memorySecrets(false), client, now: () => time });
     expect((await session.status()).state).toBe('keychain-unavailable');

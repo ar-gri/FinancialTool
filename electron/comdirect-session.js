@@ -2,6 +2,15 @@ const CREDENTIALS_KEY = 'comdirect.credentials';
 const TOKENS_KEY = 'comdirect.tokens';
 /** Zugangsnummer and PIN are deliberately not stored: they are typed at every sign-in. */
 const CREDENTIAL_FIELDS = ['clientId', 'clientSecret'];
+/**
+ * comdirect locks online banking after three wrong PIN or TAN entries and after five TAN
+ * challenges without a correct TAN in between. The app stops at three login starts without a
+ * success and waits 30 seconds between starts, so a faulty or manipulated renderer cannot lock
+ * the account. The count lives in memory: a restart resets it, which is the safe default after
+ * the user fixed a lock on the comdirect website.
+ */
+const MAX_UNRESOLVED_STARTS = 3;
+const MIN_START_GAP_MS = 30_000;
 /** Refresh slightly early so a token does not expire between the check and the request. */
 const EXPIRY_SKEW_MS = 30_000;
 
@@ -59,6 +68,8 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
   let refreshing = null;
   /** Bumped when the account changes; results of calls started before that are discarded. */
   let generation = 0;
+  let unresolvedStarts = 0;
+  let lastStartAt = null;
 
   async function readJson(key) {
     let text;
@@ -120,6 +131,8 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
       throw LOCKED();
     }
     generation += 1;
+    unresolvedStarts = 0;
+    lastStartAt = null;
     await secrets.set(CREDENTIALS_KEY, JSON.stringify(clean));
     await secrets.remove(TOKENS_KEY);
     pending = null;
@@ -161,6 +174,8 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
   /** Removes the vault with everything in it; a new login starts with a new master password. */
   async function clear() {
     generation += 1;
+    unresolvedStarts = 0;
+    lastStartAt = null;
     await revokeQuietly();
     await secrets.destroy();
     pending = null;
@@ -178,6 +193,19 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
     }
     const stored = await readJson(CREDENTIALS_KEY);
     if (!stored) throw new ComdirectError('NO_CREDENTIALS', 'Save your comdirect login first.');
+    // Check and reserve without an await in between, so concurrent calls cannot both pass.
+    const startedAt = now();
+    if (unresolvedStarts >= MAX_UNRESOLVED_STARTS) {
+      throw new ComdirectError(
+        'LOGIN_BLOCKED',
+        'Too many sign-in attempts without success. Restart the app after checking your comdirect access.',
+      );
+    }
+    if (lastStartAt !== null && startedAt - lastStartAt < MIN_START_GAP_MS) {
+      throw new ComdirectError('LOGIN_TOO_SOON', 'Wait a moment before signing in again.');
+    }
+    unresolvedStarts += 1;
+    lastStartAt = startedAt;
     let started;
     try {
       started = await client.startLogin({ ...stored, username, password });
@@ -207,6 +235,8 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
     if (!validTokens(tokens)) {
       throw new ComdirectError('TAN_FAILED', 'The TAN was not accepted. Start the login again.');
     }
+    unresolvedStarts = 0;
+    lastStartAt = null;
     if (startedIn !== generation) return status();
     await secrets.set(TOKENS_KEY, JSON.stringify(tokens));
     expired = false;
