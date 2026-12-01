@@ -10,7 +10,7 @@ describe('routes', () => {
   });
 
   it('has one route per nav entry', () => {
-    expect(NAV_ENTRIES.length).toBe(9);
+    expect(NAV_ENTRIES.length).toBe(12);
     for (const entry of NAV_ENTRIES) {
       expect(routes.some((r) => r.path === entry.path && r.component)).toBe(true);
     }

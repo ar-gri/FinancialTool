@@ -1,33 +1,48 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MoneyPipe } from '../data/money.pipe';
 import { Store } from '../data/store';
+import { TextKey } from '../i18n/en';
+import { I18n } from '../i18n/i18n';
+import { TPipe } from '../i18n/t.pipe';
 import { ColumnMapping, CsvTable, guessMapping, parseCsvTable, rowsFromCsv } from './csv';
 import { PreviewRow, prepareImport, summaryLine } from './import-prep';
 import { parseMt940 } from './mt940';
 import { ParsedRow, StatementError } from './statement';
 
+interface ErrorText {
+  key: string;
+  params?: Record<string, string | number>;
+}
+
+function errorText(err: unknown): ErrorText | null {
+  if (!(err instanceof StatementError)) return null;
+  return { key: err.key ?? err.message, params: err.params };
+}
+
 @Component({
   selector: 'app-import-view',
-  imports: [MoneyPipe],
+  imports: [MoneyPipe, TPipe],
   styleUrl: './import-view.css',
   templateUrl: './import-view.html',
 })
 export class ImportView {
   private readonly store = inject(Store);
+  private readonly i18n = inject(I18n);
 
   protected readonly categories = this.store.categories;
   protected readonly fileName = signal<string | null>(null);
-  protected readonly error = signal<string | null>(null);
-  protected readonly done = signal<string | null>(null);
+  protected readonly error = signal<ErrorText | null>(null);
+  /** Number of imported transactions; the message is built in the template. */
+  protected readonly done = signal<number | null>(null);
   protected readonly dragging = signal(false);
 
   /** Set for CSV files; the user can change the guessed columns. */
   protected readonly table = signal<CsvTable | null>(null);
   protected readonly mapping = signal<ColumnMapping>({ date: -1, payee: -1, amount: -1 });
-  protected readonly columns: readonly { key: keyof ColumnMapping; label: string }[] = [
-    { key: 'date', label: 'DATE COLUMN' },
-    { key: 'payee', label: 'PAYEE COLUMN' },
-    { key: 'amount', label: 'AMOUNT COLUMN' },
+  protected readonly columns: readonly { key: keyof ColumnMapping; label: TextKey }[] = [
+    { key: 'date', label: 'import.columnDate' },
+    { key: 'payee', label: 'import.columnPayee' },
+    { key: 'amount', label: 'import.columnAmount' },
   ];
   protected readonly unreadable = signal(0);
 
@@ -37,7 +52,9 @@ export class ImportView {
   protected readonly parsed = signal(false);
 
   protected readonly summary = computed(() =>
-    summaryLine(this.rows().length, this.duplicates(), this.credits()),
+    summaryLine(this.rows().length, this.duplicates(), this.credits(), (key, params) =>
+      this.i18n.t(key, params),
+    ),
   );
   /** Rows that will be written: those with a category. */
   protected readonly acceptedCount = computed(
@@ -80,12 +97,12 @@ export class ImportView {
       } else if (['.sta', '.mt940', '.940'].includes(extension)) {
         this.show(parseMt940(text));
       } else {
-        throw new StatementError('Use a .csv, .sta or .mt940 file.');
+        throw new StatementError('Use a .csv, .sta or .mt940 file.', 'import.errorExtension');
       }
     } catch (err) {
       this.rows.set([]);
       this.parsed.set(false);
-      this.error.set(err instanceof StatementError ? err.message : 'The file could not be read.');
+      this.error.set(errorText(err) ?? { key: 'import.errorRead' });
     }
   }
 
@@ -116,7 +133,7 @@ export class ImportView {
       })),
     );
     this.reset();
-    this.done.set(`Imported ${added} ${added === 1 ? 'transaction' : 'transactions'}.`);
+    this.done.set(added);
   }
 
   private applyMapping(): void {
@@ -131,7 +148,7 @@ export class ImportView {
       // An incomplete mapping is not a failure: the selects stay open until all three are set.
       this.rows.set([]);
       this.parsed.set(false);
-      this.error.set(err instanceof StatementError ? err.message : null);
+      this.error.set(errorText(err));
     }
   }
 

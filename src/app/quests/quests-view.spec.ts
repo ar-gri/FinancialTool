@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { StoreData, Transaction } from '../data/model';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
+import { I18n } from '../i18n/i18n';
 import { NOW } from '../game/game';
 import { QuestsView } from './quests-view';
 
@@ -31,7 +32,7 @@ async function render(stored: StoreData) {
   await fixture.whenStable();
   const root = fixture.nativeElement as HTMLElement;
   const q = (id: string) => root.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
-  return { root, q };
+  return { root, q, fixture };
 }
 
 describe('QuestsView', () => {
@@ -59,5 +60,31 @@ describe('QuestsView', () => {
     expect(quest.querySelector<HTMLElement>('.fill')!.style.width).toBe('60%');
     expect(q('badge-first-log').classList).not.toContain('locked');
     expect(root.querySelectorAll('.badge.locked').length).toBe(5);
+  });
+});
+
+describe('QuestsView in German', () => {
+  afterEach(() => TestBed.inject(I18n).setLanguage('en'));
+
+  it('shows the German heading, quest name, week day and badge texts', async () => {
+    const { root, q, fixture } = await render(emptyData());
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(root.querySelector('h2.label')?.textContent).toBe('QUESTS');
+    expect(q('quest-log-5-days').textContent).toContain('Fünf am Stück');
+    expect(q('quest-log-5-days').textContent).toContain('+');
+    expect(q('week-Tue').textContent).toContain('Di');
+    expect(q('badge-first-log').textContent).toContain('Erfasse deine erste Ausgabe.');
+    expect(root.querySelectorAll('h2.label')[1].textContent).toBe('ABZEICHEN');
+  });
+
+  it('shows the empty state in German', async () => {
+    const { q, fixture } = await render(emptyData());
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(q('quests-empty').textContent).toContain(
+      'Erfasse eine Ausgabe, um deine Serie zu starten und Quests freizuschalten.',
+    );
+    expect(q('empty-cta').textContent).toContain('Erste Ausgabe hinzufügen');
   });
 });

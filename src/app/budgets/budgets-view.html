@@ -1,7 +1,23 @@
 <div class="summary" data-testid="budget-total">
-  <span class="label">TOTAL MONTHLY BUDGET</span>
+  <span class="label">{{ 'budgets.total' | t }}</span>
   <b class="summary-amount">{{ total() | money }}</b>
 </div>
+
+@if (cards().length === 0) {
+  <app-empty-state
+    data-testid="budgets-empty"
+    [message]="'budgets.emptyNoCategories' | t"
+    [actionLabel]="'empty.addCategory' | t"
+    link="/categories"
+  />
+} @else if (total() === 0) {
+  <app-empty-state
+    data-testid="budgets-empty"
+    [message]="'budgets.emptyNoLimits' | t"
+    [actionLabel]="'budgets.emptyAction' | t"
+    (action)="startEdit(cards()[0].category.id)"
+  />
+}
 
 <div class="grid">
   @for (card of cards(); track card.category.id) {
@@ -11,18 +27,20 @@
         <b class="card-name">{{ card.category.name }}</b>
         @switch (card.status.kind) {
           @case ('none') {
-            <span class="tag" data-testid="status-tag">No limit</span>
+            <span class="tag" data-testid="status-tag">{{ 'budgets.statusNone' | t }}</span>
           }
           @case ('ok') {
-            <span class="tag" data-testid="status-tag">On track</span>
+            <span class="tag" data-testid="status-tag">{{ 'budgets.statusOk' | t }}</span>
           }
-          @case ('almost') {
-            <span class="tag" data-testid="status-tag">Almost full</span>
+          @case ('warning') {
+            <span class="tag" data-testid="status-tag">{{ 'budgets.statusWarning' | t }}</span>
           }
           @case ('over') {
-            <span class="tag" data-testid="status-tag"
-              >Over by {{ card.status.overCents | money }}</span
-            >
+            <span class="tag" data-testid="status-tag">{{
+              card.status.overCents > 0
+                ? ('budgets.statusOver' | t: { amount: (card.status.overCents | money) })
+                : ('budgets.statusReached' | t)
+            }}</span>
           }
         }
       </header>
@@ -30,7 +48,7 @@
       <div
         class="bar"
         role="progressbar"
-        [attr.aria-label]="card.category.name + ' budget used'"
+        [attr.aria-label]="'budgets.usedAria' | t: { name: card.category.name }"
         [attr.aria-valuemin]="0"
         [attr.aria-valuemax]="100"
         [attr.aria-valuenow]="card.limitCents ? card.fill : null"
@@ -40,11 +58,11 @@
 
       <div class="amounts">
         <span>
-          <span class="label">SPENT</span>
+          <span class="label">{{ 'budgets.spent' | t }}</span>
           <b data-testid="budget-spent">{{ card.spentCents | money }}</b>
         </span>
         <span class="limit-box">
-          <span class="label">LIMIT</span>
+          <span class="label">{{ 'budgets.limit' | t }}</span>
           @if (editingId() === card.category.id) {
             <input
               class="limit-input"
@@ -52,8 +70,8 @@
               type="text"
               inputmode="decimal"
               autofocus
-              placeholder="No limit"
-              [attr.aria-label]="'Monthly limit for ' + card.category.name + ' in euros'"
+              [placeholder]="'budgets.statusNone' | t"
+              [attr.aria-label]="'budgets.limitInputAria' | t: { name: card.category.name }"
               [attr.aria-invalid]="invalid()"
               [value]="editValue(card.limitCents)"
               (keydown.enter)="commit(card.category.id, limitField.value)"
@@ -66,17 +84,39 @@
               type="button"
               class="limit-button"
               data-testid="limit-button"
-              [attr.aria-label]="'Edit monthly limit for ' + card.category.name"
+              [attr.aria-label]="'budgets.limitEditAria' | t: { name: card.category.name }"
               (click)="startEdit(card.category.id)"
             >
-              {{ card.limitCents ? (card.limitCents | money) : 'Set limit' }}
+              {{ card.limitCents ? (card.limitCents | money) : ('budgets.setLimit' | t) }}
             </button>
           }
         </span>
       </div>
+      @if (card.category.rollover && card.limitCents) {
+        <p class="rollover" data-testid="rollover-amount">
+          <span class="label">{{ 'budgets.rolledOver' | t }}</span>
+          <b>+{{ card.rolloverCents | money }}</b>
+          <span class="rollover-total">
+            {{
+              'budgets.rolloverAvailable'
+                | t: { amount: card.limitCents + card.rolloverCents | money }
+            }}</span
+          >
+        </p>
+      }
+      <label class="rollover-toggle">
+        <input
+          type="checkbox"
+          data-testid="rollover-toggle"
+          [checked]="!!card.category.rollover"
+          (change)="setRollover(card.category.id, rolloverBox.checked)"
+          #rolloverBox
+        />
+        {{ 'budgets.rolloverToggle' | t }}
+      </label>
       @if (editingId() === card.category.id && invalid()) {
         <p class="error" data-testid="limit-error" role="alert">
-          Enter an amount above 0, like 250 or 250,50, or leave it empty for no limit.
+          {{ 'budgets.errorLimit' | t }}
         </p>
       }
     </section>

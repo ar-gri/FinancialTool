@@ -44,7 +44,12 @@ export function parseMt940(text: string): ParsedRow[] {
   for (const { tag, value } of readFields(text)) {
     if (tag === '61') {
       const m = STATEMENT_LINE.exec(value.split('\n')[0]);
-      if (!m) throw new StatementError(`Unreadable MT940 statement line: ${value.slice(0, 40)}`);
+      if (!m)
+        throw new StatementError(
+          `Unreadable MT940 statement line: ${value.slice(0, 40)}`,
+          'import.errorMt940Line',
+          { line: value.slice(0, 40) },
+        );
       const [, yy, mm, dd, mark, amount] = m;
       const [euros, fraction = ''] = amount.split(',');
       const cents = Number(euros) * 100 + Number(fraction.padEnd(2, '0'));
@@ -52,7 +57,11 @@ export function parseMt940(text: string): ParsedRow[] {
       const outgoing = mark === 'D' || mark === 'RC';
       const date = parseCsvDate(`20${yy}-${mm}-${dd}`);
       if (date === null)
-        throw new StatementError(`Invalid date in MT940 line: ${value.slice(0, 40)}`);
+        throw new StatementError(
+          `Invalid date in MT940 line: ${value.slice(0, 40)}`,
+          'import.errorMt940Date',
+          { line: value.slice(0, 40) },
+        );
       // A zero amount (e.g. a fee waiver) is not a booking to import.
       if (cents === 0) {
         awaitingDetails = false;
@@ -66,6 +75,7 @@ export function parseMt940(text: string): ParsedRow[] {
       awaitingDetails = false;
     }
   }
-  if (rows.length === 0) throw new StatementError('No transactions found in the MT940 file.');
+  if (rows.length === 0)
+    throw new StatementError('No transactions found in the MT940 file.', 'import.errorMt940Empty');
   return rows;
 }

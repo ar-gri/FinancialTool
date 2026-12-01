@@ -3,6 +3,7 @@ import { StoreData } from '../data/model';
 import { seedData } from '../data/test-data';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { Store } from '../data/store';
+import { I18n } from '../i18n/i18n';
 import { BudgetsView } from './budgets-view';
 
 async function render(stored: StoreData) {
@@ -51,8 +52,13 @@ describe('BudgetsView', () => {
 
     store.setCategoryLimit('groceries', 45000);
     fixture.detectChanges();
-    expect(tag('Groceries').textContent).toContain('Almost full');
-    expect(card(root, 'Groceries').dataset['status']).toBe('almost');
+    expect(tag('Groceries').textContent).toContain('Nearing limit');
+    expect(card(root, 'Groceries').dataset['status']).toBe('warning');
+
+    store.setCategoryLimit('groceries', 41200);
+    fixture.detectChanges();
+    expect(tag('Groceries').textContent).toContain('Limit reached');
+    expect(card(root, 'Groceries').dataset['status']).toBe('over');
 
     store.setCategoryLimit('groceries', 40000);
     fixture.detectChanges();
@@ -66,6 +72,25 @@ describe('BudgetsView', () => {
     fixture.detectChanges();
     expect(tag('Groceries').textContent).toContain('On track');
     expect(card(root, 'Groceries').dataset['status']).toBe('ok');
+  });
+
+  it('toggles rollover and shows the rolled-over amount apart from the base limit', async () => {
+    const { store, root, fixture } = await render(seedData());
+    store.setCategoryLimit('groceries', 100000);
+    fixture.detectChanges();
+    const groceries = () => card(root, 'Groceries');
+    expect(groceries().querySelector('[data-testid=rollover-amount]')).toBeNull();
+
+    groceries().querySelector<HTMLInputElement>('[data-testid=rollover-toggle]')!.click();
+    fixture.detectChanges();
+    expect(store.categories().find((c) => c.id === 'groceries')!.rollover).toBe(true);
+    const amount = groceries().querySelector('[data-testid=rollover-amount]');
+    expect(amount).not.toBeNull();
+    expect(groceries().querySelector('[data-testid=limit-button]')!.textContent).toContain('1.000');
+
+    groceries().querySelector<HTMLInputElement>('[data-testid=rollover-toggle]')!.click();
+    fixture.detectChanges();
+    expect(groceries().querySelector('[data-testid=rollover-amount]')).toBeNull();
   });
 
   it('edits a limit inline and saves it on Enter', async () => {
@@ -131,5 +156,64 @@ describe('BudgetsView', () => {
     store.setCategoryLimit('rent', 80000);
     fixture.detectChanges();
     expect(total()).toContain('2.110');
+  });
+});
+
+describe('BudgetsView in German', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-26T12:00:00'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    TestBed.inject(I18n).setLanguage('en');
+  });
+
+  it('shows German texts and a German validation message', async () => {
+    const { root, fixture } = await render(seedData());
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(root.querySelector('.summary .label')?.textContent).toBe('GESAMTBUDGET PRO MONAT');
+    card(root, 'Groceries').querySelector<HTMLElement>('[data-testid=limit-button]')!.click();
+    fixture.detectChanges();
+    const input = root.querySelector<HTMLInputElement>('[data-testid=limit-input]')!;
+    input.value = 'abc';
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid=limit-error]')?.textContent).toContain(
+      'Gib einen Betrag über 0 ein',
+    );
+  });
+
+  it('shows the empty state, rollover and nearing-limit texts in German', async () => {
+    const { store, root, fixture } = await render(
+      (() => {
+        const data = structuredClone(seedData());
+        data.categories.forEach((c) => (c.monthlyLimitCents = null));
+        return data;
+      })(),
+    );
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    const empty = root.querySelector('[data-testid=budgets-empty]')!;
+    expect(empty.textContent).toContain('Noch keine Limits festgelegt.');
+    expect(empty.textContent).toContain('Erstes Limit festlegen');
+
+    store.setCategoryLimit('groceries', 100000);
+    store.setCategoryRollover('groceries', true);
+    fixture.detectChanges();
+    expect(card(root, 'Groceries').textContent).toContain(
+      'Nicht ausgegebenes Budget in den nächsten Monat übertragen',
+    );
+    expect(
+      card(root, 'Groceries').querySelector('[data-testid=rollover-amount]')!.textContent,
+    ).toContain('ÜBERTRAGEN');
+
+    store.setCategoryRollover('groceries', false);
+    store.setCategoryLimit('groceries', 41200);
+    fixture.detectChanges();
+    expect(
+      card(root, 'Groceries').querySelector('[data-testid=status-tag]')!.textContent,
+    ).toContain('Limit erreicht');
   });
 });

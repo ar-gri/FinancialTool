@@ -1,38 +1,43 @@
 <header class="year-switch">
-  <button type="button" aria-label="Previous year" data-testid="prev-year" (click)="changeYear(-1)">
+  <button
+    type="button"
+    [attr.aria-label]="'annual.prevYear' | t"
+    data-testid="prev-year"
+    (click)="changeYear(-1)"
+  >
     ‹
   </button>
   <h2 class="year" data-testid="year">{{ year() }}</h2>
-  <button type="button" aria-label="Next year" data-testid="next-year" (click)="changeYear(1)">
+  <button
+    type="button"
+    [attr.aria-label]="'annual.nextYear' | t"
+    data-testid="next-year"
+    (click)="changeYear(1)"
+  >
     ›
   </button>
 </header>
 
 <section class="summary" data-testid="summary">
   <div class="stat">
-    <span class="label">TOTAL</span>
+    <span class="label">{{ 'annual.total' | t }}</span>
     <b class="value" data-testid="total">{{ totalCents() | money }}</b>
   </div>
   <div class="stat">
-    <span class="label">AVERAGE / MONTH</span>
+    <span class="label">{{ 'annual.average' | t }}</span>
     <b class="value" data-testid="average">{{ averageCents() | money }}</b>
   </div>
   <div class="stat">
-    <span class="label">BUDGET / MONTH</span>
+    <span class="label">{{ 'annual.budget' | t }}</span>
     <b class="value" data-testid="budget">{{ budgetCents() | money }}</b>
   </div>
 </section>
 
 <section class="chart-card">
-  <div
-    class="chart"
-    role="img"
-    [attr.aria-label]="'Spend per month: ' + chartLabel()"
-    data-testid="chart"
-  >
+  <div class="chart" role="img" [attr.aria-label]="chartAria()" data-testid="chart">
     @if (budgetLine(); as line) {
       <div class="budget-line" data-testid="budget-line" [style.bottom.%]="line">
-        <span>budget {{ budgetCents() | money }}</span>
+        <span>{{ 'annual.budgetLine' | t: { amount: (budgetCents() | money) } }}</span>
       </div>
     }
     @for (bar of bars(); track bar.label) {
@@ -58,9 +63,14 @@
 </section>
 
 <section class="by-category">
-  <h2 class="section-title">By category</h2>
+  <h2 class="section-title">{{ 'annual.byCategory' | t }}</h2>
   @if (categoryRows().length === 0) {
-    <p class="empty" data-testid="empty">No transactions in {{ year() }}.</p>
+    <app-empty-state
+      data-testid="empty"
+      [message]="'annual.empty' | t: { year: year() }"
+      [actionLabel]="'empty.addExpense' | t"
+      (action)="headerEvents.requestAddExpense()"
+    />
   } @else {
     <ul class="rows">
       @for (row of categoryRows(); track row.key) {

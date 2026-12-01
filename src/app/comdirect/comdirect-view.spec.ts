@@ -1,0 +1,158 @@
+import { TestBed } from '@angular/core/testing';
+import { I18n } from '../i18n/i18n';
+import { COMDIRECT, ComdirectBridge, ComdirectResult, ComdirectStatus } from './comdirect-bridge';
+import { ComdirectView } from './comdirect-view';
+
+const ok = (status: ComdirectStatus): ComdirectResult => ({ ok: true, status });
+
+function fakeBridge(initial: ComdirectStatus) {
+  const bridge = {
+    status: vi.fn(async () => ok(initial)),
+    saveCredentials: vi.fn(async () => ok({ state: 'signed-out' })),
+    clear: vi.fn(async () => ok({ state: 'no-credentials' })),
+    startLogin: vi.fn(async () =>
+      ok({ state: 'awaiting-tan', challenge: { type: 'sms', hint: 'Enter the SMS TAN' } }),
+    ),
+    confirmTan: vi.fn(async () => ok({ state: 'active', sessionExpiresAt: null })),
+    cancelLogin: vi.fn(async () => ok({ state: 'signed-out' })),
+  } satisfies ComdirectBridge;
+  return bridge;
+}
+
+async function render(bridge: ComdirectBridge | null) {
+  TestBed.configureTestingModule({ providers: [{ provide: COMDIRECT, useValue: bridge }] });
+  const fixture = TestBed.createComponent(ComdirectView);
+  await fixture.whenStable();
+  const root = fixture.nativeElement as HTMLElement;
+  const q = (id: string) => root.querySelector<HTMLElement>(`[data-testid=${id}]`);
+  const type = async (id: string, value: string) => {
+    const input = q(id) as HTMLInputElement;
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  };
+  const click = async (id: string) => {
+    q(id)!.click();
+    await fixture.whenStable();
+  };
+  return { fixture, root, q, type, click };
+}
+
+describe('ComdirectView', () => {
+  it('explains that the desktop app is needed in a browser', async () => {
+    const { q } = await render(null);
+    expect(q('unsupported')).not.toBeNull();
+  });
+
+  it('shows a notice when no keychain is available', async () => {
+    const { q } = await render(fakeBridge({ state: 'keychain-unavailable' }));
+    expect(q('keychain-unavailable')).not.toBeNull();
+    expect(q('credentials-form')).toBeNull();
+  });
+
+  it('saves credentials and clears the form', async () => {
+    const bridge = fakeBridge({ state: 'no-credentials' });
+    const { q, type, click } = await render(bridge);
+    await type('field-client-id', 'id');
+    await type('field-client-secret', 'secret');
+    await type('field-username', 'user');
+    await type('field-password', 'pin');
+    await click('save');
+    expect(bridge.saveCredentials).toHaveBeenCalledWith({
+      clientId: 'id',
+      clientSecret: 'secret',
+      username: 'user',
+      password: 'pin',
+    });
+    expect(q('signed-out')).not.toBeNull();
+  });
+
+  it('never fills password fields from stored data', async () => {
+    const { q } = await render(fakeBridge({ state: 'no-credentials' }));
+    expect((q('field-client-secret') as HTMLInputElement).value).toBe('');
+    expect((q('field-password') as HTMLInputElement).type).toBe('password');
+  });
+
+  it('runs the TAN approval: sign in, type the TAN, confirm', async () => {
+    const bridge = fakeBridge({ state: 'signed-out' });
+    const { q, type, click } = await render(bridge);
+    await click('sign-in');
+    expect(q('tan-hint')!.textContent).toContain('Enter the SMS TAN');
+    await type('field-tan', '123456');
+    await click('confirm-tan');
+    expect(bridge.confirmTan).toHaveBeenCalledWith('123456');
+    expect(q('active')).not.toBeNull();
+  });
+
+  it('asks only for an approval on a push TAN', async () => {
+    const bridge = fakeBridge({ state: 'signed-out' });
+    bridge.startLogin.mockResolvedValue(
+      ok({ state: 'awaiting-tan', challenge: { type: 'push', hint: 'Approve in the app' } }),
+    );
+    const { q, click } = await render(bridge);
+    await click('sign-in');
+    expect(q('tan-hint')!.textContent).toContain('Approve in the app');
+    expect(q('field-tan')).toBeNull();
+    await click('confirm-tan');
+    expect(bridge.confirmTan).toHaveBeenCalledWith('');
+  });
+
+  it('prompts for a new TAN on an expired session and does not retry on its own', async () => {
+    const bridge = fakeBridge({ state: 'expired' });
+    const { q } = await render(bridge);
+    expect(q('expired')).not.toBeNull();
+    expect(bridge.startLogin).not.toHaveBeenCalled();
+  });
+
+  it('shows the error of a rejected TAN and refreshes the status without retrying', async () => {
+    const bridge = fakeBridge({ state: 'signed-out' });
+    bridge.confirmTan.mockResolvedValue({
+      ok: false,
+      code: 'TAN_FAILED',
+      message: 'The TAN was not accepted. Start the login again.',
+    });
+    const { q, type, click } = await render(bridge);
+    await click('sign-in');
+    await type('field-tan', '000000');
+    await click('confirm-tan');
+    expect(q('error')!.textContent).toContain('not accepted');
+    expect(bridge.confirmTan).toHaveBeenCalledTimes(1);
+    expect(bridge.status).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('ComdirectView in German', () => {
+  afterEach(() => TestBed.inject(I18n).setLanguage('en'));
+
+  it('shows German labels and the German fallback error', async () => {
+    const bridge = fakeBridge({ state: 'no-credentials' });
+    bridge.saveCredentials.mockRejectedValue(new Error('down'));
+    const { q, root, click, fixture } = await render(bridge);
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(root.querySelector('.label')?.textContent).toBe('CLIENT-ID');
+    await click('save');
+    expect(q('error')!.textContent).toBe('Die Desktop-App hat nicht geantwortet.');
+  });
+
+  it('translates an error by code and falls back to the message for unknown codes', async () => {
+    const bridge = fakeBridge({ state: 'signed-out' });
+    bridge.startLogin.mockResolvedValueOnce({
+      ok: false,
+      code: 'TAN_FAILED',
+      message: 'The TAN was not accepted. Start the login again.',
+    });
+    const { q, click, fixture } = await render(bridge);
+    TestBed.inject(I18n).setLanguage('de');
+    await click('sign-in');
+    expect(q('error')!.textContent).toBe(
+      'Die TAN wurde nicht akzeptiert. Starte die Anmeldung neu.',
+    );
+    TestBed.inject(I18n).setLanguage('en');
+    fixture.detectChanges();
+    expect(q('error')!.textContent).toBe('The TAN was not accepted. Start the login again.');
+    bridge.startLogin.mockResolvedValueOnce({ ok: false, code: 'NEW_CODE', message: 'Raw text.' });
+    await click('sign-in');
+    expect(q('error')!.textContent).toBe('Raw text.');
+  });
+});

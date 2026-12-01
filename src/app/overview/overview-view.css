@@ -126,6 +126,11 @@
   color: var(--color-muted);
 }
 
+.row-percent.warn {
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
 .row-percent.over {
   font-weight: 700;
   color: var(--color-accent-dark);
@@ -158,5 +163,19 @@
 
 .tx-meta {
   font-size: 13px;
+  color: var(--color-muted);
+}
+
+.forecast {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.forecast-note {
+  flex-basis: 100%;
+  margin: 0;
   color: var(--color-muted);
 }

@@ -40,7 +40,8 @@ function data(transactions: Transaction[], categories: Category[]): StoreData {
   };
 }
 
-async function render(stored: StoreData) {
+async function render(stored: StoreData, language?: 'en' | 'de') {
+  if (language) stored = { ...stored, settings: { ...stored.settings, language } };
   const bridge: StorageBridge = {
     load: () => Promise.resolve(stored),
     save: () => Promise.resolve(),
@@ -62,6 +63,22 @@ async function render(stored: StoreData) {
 }
 
 describe('AnnualView', () => {
+  it('shows German texts and month labels when the language is German', async () => {
+    const { root, text } = await render(data([], [cat('food', 1000)]), 'de');
+    expect(root.querySelector('.section-title')!.textContent).toBe('Nach Kategorie');
+    expect(root.querySelector('.stat .label')!.textContent).toBe('GESAMT');
+    expect(text('empty')).toMatch(/^Keine Buchungen in \d{4}\. Ausgabe hinzufügen$/);
+    expect(root.querySelector('[data-testid=prev-year]')!.getAttribute('aria-label')).toBe(
+      'Vorheriges Jahr',
+    );
+    const labels = [...root.querySelectorAll('.labels span')].map((s) => s.textContent);
+    expect(labels[2]).toBe('Mär');
+    expect(labels[4]).toBe('Mai');
+    expect(root.querySelector('[data-testid=chart]')!.getAttribute('aria-label')).toContain(
+      'Ausgaben pro Monat: Jan',
+    );
+  });
+
   const year = new Date().getFullYear();
   const month = new Date().getMonth() + 1;
   const categories = [cat('food', 20000), cat('fun', 10000)];

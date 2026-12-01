@@ -3,8 +3,10 @@ import { Router } from '@angular/router';
 import { App } from './app';
 import { appConfig } from './app.config';
 import { Transaction } from './data/model';
-import { Store } from './data/store';
+import { parseMonthKey } from './data/month';
+import { emptyData, Store } from './data/store';
 import { HeaderEvents } from './header-events';
+import { Onboarding } from './onboarding/onboarding';
 import { CHEER_DURATION_MS, GameEvents } from './mascot/game-events';
 
 const tx: Transaction = {
@@ -28,12 +30,12 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('renders the logo, nine nav links and the mascot slot', async () => {
+  it('renders the logo, ten nav links and the mascot slot', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.logo-name')?.textContent).toContain('Kakeibo');
-    expect(el.querySelectorAll('.nav-link').length).toBe(9);
+    expect(el.querySelectorAll('.nav-link').length).toBe(12);
     expect(el.querySelector('[data-testid="mascot-slot"]')).toBeTruthy();
   });
 
@@ -97,7 +99,142 @@ describe('App', () => {
     expect(JSON.parse(localStorage.getItem('kakeibo')!).settings.theme).toBe('dark');
   });
 
+  describe('language', () => {
+    afterEach(() => {
+      const saved = JSON.parse(localStorage.getItem('kakeibo') ?? '{}');
+      if (saved.settings) delete saved.settings.language;
+      localStorage.setItem('kakeibo', JSON.stringify(saved));
+    });
+
+    const select = (fixture: { nativeElement: unknown }) =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLSelectElement>(
+        '[data-testid="language-select"]',
+      )!;
+    const choose = async (
+      fixture: { whenStable: () => Promise<unknown>; nativeElement: unknown },
+      value: string,
+    ) => {
+      const el = select(fixture);
+      el.value = value;
+      el.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+    };
+
+    it('offers both languages by their own names, labelled for screen readers', async () => {
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      const el = select(fixture);
+      expect(Array.from(el.options).map((o) => o.textContent?.trim())).toEqual([
+        'English',
+        'Deutsch',
+      ]);
+      expect(el.getAttribute('aria-label')).toBe('Language');
+    });
+
+    it('switches nav labels, title, month label and theme label to German and saves it', async () => {
+      const fixture = TestBed.createComponent(App);
+      const store = TestBed.inject(Store);
+      await TestBed.inject(Router).navigateByUrl('/overview');
+      const { year, month } = parseMonthKey(store.selectedMonth());
+      store.stepMonth((2026 - year) * 12 + (3 - month));
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+
+      await choose(fixture, 'de');
+      expect(el.querySelector('.nav-link')?.textContent).toContain('Übersicht');
+      expect(el.querySelector('h1')?.textContent).toBe('Übersicht');
+      expect(el.querySelector('[data-testid="month-label"]')?.textContent).toBe('März 2026');
+      expect(el.querySelector('[data-testid="theme-toggle"]')?.textContent).toMatch(
+        /Design: (System|Hell|Dunkel)/,
+      );
+      expect(JSON.parse(localStorage.getItem('kakeibo')!).settings.language).toBe('de');
+      expect(select(fixture).value).toBe('de');
+
+      await choose(fixture, 'en');
+      expect(el.querySelector('[data-testid="month-label"]')?.textContent).toBe('March 2026');
+    });
+
+    it('switches the mascot bubble text with the language', async () => {
+      const fixture = TestBed.createComponent(App);
+      await TestBed.inject(Router).navigateByUrl('/wardrobe');
+      await fixture.whenStable();
+      const bubble = () =>
+        (fixture.nativeElement as HTMLElement).querySelector('[data-testid="mascot-bubble"]')!
+          .textContent;
+      expect(bubble()).toContain('You own');
+
+      await choose(fixture, 'de');
+      expect(bubble()).toContain('Du besitzt');
+    });
+  });
+
+  describe('first-run guide', () => {
+    beforeEach(() => localStorage.removeItem('kakeibo'));
+
+    const guide = (el: HTMLElement) => el.querySelector('[data-testid="onboarding-guide"]');
+    const click = (el: HTMLElement, id: string) =>
+      el.querySelector<HTMLButtonElement>(`[data-testid="${id}"]`)!.click();
+
+    it('shows on first start, stays dismissed after "Got it", and reopens from the sidebar', async () => {
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      expect(guide(el)).not.toBeNull();
+
+      click(el, 'guide-dismiss');
+      await fixture.whenStable();
+      expect(guide(el)).toBeNull();
+      expect(JSON.parse(localStorage.getItem('kakeibo')!).settings.onboardingDismissed).toBe(true);
+
+      click(el, 'guide-reopen');
+      await fixture.whenStable();
+      expect(guide(el)).not.toBeNull();
+
+      el.querySelector('[data-testid="onboarding-guide"]')!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape' }),
+      );
+      await fixture.whenStable();
+      expect(guide(el)).toBeNull();
+    });
+
+    it('stays hidden when it was dismissed in an earlier session', async () => {
+      const data = emptyData();
+      data.settings.onboardingDismissed = true;
+      localStorage.setItem('kakeibo', JSON.stringify(data));
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      expect(guide(fixture.nativeElement)).toBeNull();
+    });
+
+    it('opens the add-expense dialog from its first step and closes itself', async () => {
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      click(el, 'guide-expense');
+      await fixture.whenStable();
+      expect(guide(el)).toBeNull();
+      expect(el.querySelector('[data-testid="expense-dialog"]')).toBeTruthy();
+    });
+
+    it('opens Budgets and Import from the other steps', async () => {
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      const router = TestBed.inject(Router);
+      click(el, 'guide-budget');
+      await fixture.whenStable();
+      expect(router.url).toBe('/budgets');
+      TestBed.inject(Onboarding).open();
+      await fixture.whenStable();
+      click(el, 'guide-import');
+      await fixture.whenStable();
+      expect(router.url).toBe('/import');
+    });
+  });
+
   describe('mascot', () => {
+    afterEach(() => vi.useRealTimers());
+
     const bubble = (fixture: { nativeElement: unknown }) =>
       (fixture.nativeElement as HTMLElement).querySelector('[data-testid="mascot-bubble"]')!
         .textContent;
@@ -115,6 +252,8 @@ describe('App', () => {
     });
 
     it('computes the overview message from the store', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-11-26T12:00:00'));
       const fixture = TestBed.createComponent(App);
       await fixture.whenStable();
       const store = TestBed.inject(Store);

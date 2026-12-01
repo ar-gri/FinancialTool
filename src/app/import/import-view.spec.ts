@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { StoreData } from '../data/model';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
+import { I18n } from '../i18n/i18n';
 import { ImportView } from './import-view';
 import { CSV_SAMPLE_DE, MT940_SAMPLE } from './samples';
 
@@ -47,6 +48,8 @@ async function render(stored?: StoreData) {
 }
 
 describe('ImportView', () => {
+  afterEach(() => TestBed.inject(I18n).setLanguage('en'));
+
   it('shows the drop zone and no preview before a file is loaded', async () => {
     const { q } = await render();
     expect(q('drop-zone')).not.toBeNull();
@@ -110,5 +113,90 @@ describe('ImportView', () => {
     await upload('empty.sta', '');
     expect(text('error')).toContain('No transactions');
     expect(q('import')).toBeNull();
+  });
+});
+
+describe.each(['en', 'de'] as const)('ImportView with UI language %s', (language) => {
+  afterEach(() => TestBed.inject(I18n).setLanguage('en'));
+
+  async function renderIn() {
+    const view = await render();
+    TestBed.inject(I18n).setLanguage(language);
+    view.fixture.detectChanges();
+    return view;
+  }
+
+  it('reads the German CSV sample to the same amounts and dates', async () => {
+    const { rows, upload } = await renderIn();
+    await upload('bank.csv', CSV_SAMPLE_DE);
+    expect(rows().map((r) => r.querySelector('.date')!.textContent)).toEqual([
+      '2026-11-02',
+      '2026-11-03',
+    ]);
+    expect(rows().map((r) => r.querySelector('.amount')!.textContent!.replace(/\D/g, ''))).toEqual([
+      '1250',
+      '123456',
+    ]);
+  });
+
+  it('imports the German CSV sample as -123456 cents for the rent', async () => {
+    const { store, fixture, q, rows, upload, choose } = await renderIn();
+    await upload('bank.csv', CSV_SAMPLE_DE);
+    for (const row of rows()) await choose(row.querySelector('select')!, 'food');
+    q<HTMLButtonElement>('import')!.click();
+    await fixture.whenStable();
+    expect(store.transactions().map((t) => [t.date, t.amountCents])).toEqual([
+      ['2026-11-02', 1250],
+      ['2026-11-03', 123456],
+    ]);
+  });
+
+  it('reads the MT940 sample to the same amounts and dates', async () => {
+    const { rows, upload } = await renderIn();
+    await upload('october.sta', MT940_SAMPLE);
+    expect(rows().map((r) => r.querySelector('.date')!.textContent)).toEqual([
+      '2026-11-02',
+      '2026-11-03',
+      '2026-11-06',
+    ]);
+    expect(rows().map((r) => r.querySelector('.amount')!.textContent!.replace(/\D/g, ''))).toEqual([
+      '1250',
+      '123456',
+      '500',
+    ]);
+  });
+});
+
+describe('ImportView in German', () => {
+  afterEach(() => TestBed.inject(I18n).setLanguage('en'));
+
+  it('shows German headings, summary and import button', async () => {
+    const { root, text, upload, fixture } = await render();
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(root.querySelector('.drop b')!.textContent).toBe('Kontoauszug hierher ziehen');
+    await upload('october.sta', MT940_SAMPLE);
+    expect(text('summary')).toBe('3 neu · 0 Duplikate übersprungen · 1 Gutschrift übersprungen');
+    expect(text('import')).toBe('0 Transaktionen importieren');
+  });
+
+  it('shows German column labels for CSV files', async () => {
+    const { root, upload, fixture } = await render();
+    TestBed.inject(I18n).setLanguage('de');
+    await upload('bank.csv', CSV_SAMPLE_DE);
+    fixture.detectChanges();
+    expect(root.querySelector('.map-field .label')!.textContent).toBe('DATUMSSPALTE');
+  });
+
+  it('shows German errors, also after switching language', async () => {
+    const { text, upload, fixture } = await render();
+    TestBed.inject(I18n).setLanguage('de');
+    await upload('notes.txt', 'hello');
+    expect(text('error')).toBe('Verwende eine .csv-, .sta- oder .mt940-Datei.');
+    await upload('empty.sta', '');
+    expect(text('error')).toBe('Keine Transaktionen in der MT940-Datei gefunden.');
+    TestBed.inject(I18n).setLanguage('en');
+    fixture.detectChanges();
+    expect(text('error')).toBe('No transactions found in the MT940 file.');
   });
 });

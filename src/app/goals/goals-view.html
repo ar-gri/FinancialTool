@@ -1,0 +1,153 @@
+<h2 class="label">{{ 'goals.newGoal' | t }}</h2>
+<section #form class="card" data-testid="goal-form">
+  <div class="row">
+    <input
+      #name
+      class="field"
+      data-testid="goal-name"
+      type="text"
+      [attr.placeholder]="'goals.namePlaceholder' | t"
+      [attr.aria-label]="'goals.nameLabel' | t"
+    />
+    <input
+      #target
+      class="field"
+      data-testid="goal-target"
+      type="text"
+      inputmode="decimal"
+      [attr.placeholder]="'goals.targetPlaceholder' | t"
+      [attr.aria-label]="'goals.targetLabel' | t"
+    />
+    <input
+      #date
+      class="field"
+      data-testid="goal-date"
+      type="text"
+      [attr.placeholder]="'goals.datePlaceholder' | t"
+      [attr.aria-label]="'goals.dateLabel' | t"
+    />
+    <button
+      type="button"
+      data-testid="goal-add"
+      (click)="add(name.value, target.value, date.value, form)"
+    >
+      {{ 'goals.add' | t }}
+    </button>
+  </div>
+  @if (invalid() === 'add') {
+    <p class="error" data-testid="goal-error">
+      {{ 'goals.addError' | t }}
+    </p>
+  }
+</section>
+
+<h2 class="label">{{ 'goals.heading' | t }}</h2>
+@for (card of cards(); track card.goal.id) {
+  <section
+    class="card"
+    data-testid="goal-card"
+    [class.completed]="card.completed"
+    [class.overdue]="card.overdue"
+  >
+    <header class="row">
+      <strong data-testid="goal-title">{{ card.goal.name }}</strong>
+      @if (card.completed) {
+        <span class="tag" data-testid="goal-done">{{ 'goals.completed' | t }}</span>
+      } @else if (card.overdue) {
+        <span class="tag" data-testid="goal-overdue">{{ 'goals.overdue' | t }}</span>
+      }
+      <span class="spacer"></span>
+      <button
+        type="button"
+        class="ghost"
+        [attr.aria-label]="'goals.deleteLabel' | t: { name: card.goal.name }"
+        (click)="remove(card.goal)"
+      >
+        {{ 'goals.delete' | t }}
+      </button>
+    </header>
+    <div
+      class="bar"
+      role="progressbar"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuenow]="card.percent"
+      [attr.aria-label]="'goals.progressLabel' | t: { name: card.goal.name }"
+    >
+      <div class="fill" data-testid="goal-fill" [style.width.%]="card.percent"></div>
+    </div>
+    <div class="row">
+      <span data-testid="goal-saved">{{
+        'goals.savedOf'
+          | t: { saved: (card.saved | money), target: (card.goal.targetCents | money) }
+      }}</span>
+      <span class="muted" data-testid="goal-percent">{{ card.percent }} %</span>
+    </div>
+    @if (!card.completed) {
+      <div class="row muted">
+        <span data-testid="goal-remaining">{{
+          'goals.toGo' | t: { amount: (card.remaining | money) }
+        }}</span>
+        @if (card.goal.targetDate) {
+          <span data-testid="goal-date-text">{{
+            'goals.by' | t: { date: card.goal.targetDate }
+          }}</span>
+          <span data-testid="goal-monthly">{{
+            'goals.perMonth' | t: { amount: (card.monthly! | money) }
+          }}</span>
+        }
+      </div>
+      <div class="row">
+        <input
+          #amount
+          class="field"
+          data-testid="goal-deposit-amount"
+          type="text"
+          inputmode="decimal"
+          [attr.placeholder]="'goals.amountPlaceholder' | t"
+          [attr.aria-label]="'goals.amountLabel' | t: { name: card.goal.name }"
+          [attr.aria-invalid]="invalid() === card.goal.id"
+          (keydown.enter)="deposit(card.goal, amount.value, amount)"
+        />
+        <button
+          type="button"
+          data-testid="goal-deposit"
+          (click)="deposit(card.goal, amount.value, amount)"
+        >
+          {{ 'goals.save' | t }}
+        </button>
+      </div>
+    }
+  </section>
+} @empty {
+  <section class="card" data-testid="no-goals">
+    <app-empty-state
+      [message]="'goals.empty' | t"
+      [actionLabel]="'goals.emptyAction' | t"
+      (action)="name.focus()"
+    />
+  </section>
+}
+
+<h2 class="label">{{ 'goals.unassigned' | t }}</h2>
+<section class="card" data-testid="unassigned">
+  @for (t of unassigned(); track t.id) {
+    <div class="row" data-testid="unassigned-row">
+      <span class="muted">{{ shortDate(t.date) }}</span>
+      <strong>{{ t.amountCents | money }}</strong>
+      <span class="spacer"></span>
+      <select
+        data-testid="assign-select"
+        [attr.aria-label]="'goals.assignLabel' | t"
+        (change)="assign(t.id, $any($event.target).value)"
+      >
+        <option value="">{{ 'goals.assignOption' | t }}</option>
+        @for (g of goals(); track g.id) {
+          <option [value]="g.id">{{ g.name }}</option>
+        }
+      </select>
+    </div>
+  } @empty {
+    <p class="muted">{{ 'goals.allAssigned' | t }}</p>
+  }
+</section>

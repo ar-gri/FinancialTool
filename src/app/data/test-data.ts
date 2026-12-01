@@ -132,10 +132,29 @@ export function seedData(): StoreData {
       streakDays: 12,
       completedQuests: [],
       badges: [],
-      ownedItems: ['hachimaki', 'glasses', 'scarf', 'kasa'],
+      ownedItems: ['hachimaki', 'glasses', 'scarf', 'kasa', 'crown'],
       equipped: { head: 'hachimaki', face: null, neck: 'scarf' },
-      boss: { month: '2026-11', name: 'Waste Oni', maxHp: 600, hp: 260, rewardItem: 'crown' },
+      boss: {
+        month: '2026-11',
+        name: 'Waste Oni',
+        maxHp: 600,
+        hp: 260,
+        rewardItem: 'bell',
+        startedOn: '2026-11-01',
+      },
+      pastBosses: [
+        { month: '2026-09', name: 'Waste Oni', maxHp: 600, defeated: true, rewardItem: 'crown' },
+        { month: '2026-10', name: 'Waste Oni', maxHp: 600, defeated: false, rewardItem: 'mask' },
+      ],
     },
+    savingsTransfers: [
+      { id: 'sav-1', amountCents: 5000, date: '2026-11-08', goalId: 'goal-trip' },
+      { id: 'sav-2', amountCents: 10000, date: '2026-11-19' },
+    ],
+    goals: [
+      { id: 'goal-trip', name: 'Japan trip', targetCents: 200000, targetDate: '2027-04-30' },
+      { id: 'goal-laptop', name: 'New laptop', targetCents: 120000, targetDate: null },
+    ],
     settings: { monthlyBudgetCents: 240000 },
   };
 }

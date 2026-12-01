@@ -7,6 +7,9 @@ import {
   monthlyTotal,
   scheduleText,
 } from './recurrence';
+import { englishTranslate } from '../i18n/translate';
+
+const i18n = { t: englishTranslate, locale: () => 'en-US' };
 
 function item(over: Partial<RecurringItem>): RecurringItem {
   return {
@@ -30,20 +33,21 @@ describe('recurrence', () => {
   });
 
   it('writes schedule text for each kind', () => {
-    expect(scheduleText(item({}))).toBe('1st of every month');
-    expect(scheduleText(item({ dayOfMonth: 22 }))).toBe('22nd of every month');
-    expect(scheduleText(item({ dayOfMonth: 11 }))).toBe('11th of every month');
+    expect(scheduleText(item({}), i18n)).toBe('1st of every month');
+    expect(scheduleText(item({ dayOfMonth: 22 }), i18n)).toBe('22nd of every month');
+    expect(scheduleText(item({ dayOfMonth: 11 }), i18n)).toBe('11th of every month');
     expect(
-      scheduleText(item({ interval: 'quarterly', dayOfMonth: 9, nextDue: '2026-12-09' })),
+      scheduleText(item({ interval: 'quarterly', dayOfMonth: 9, nextDue: '2026-12-09' }), i18n),
     ).toBe('every 3 months · 9 Dec');
     expect(
       scheduleText(
         item({ interval: 'months', everyMonths: 2, dayOfMonth: 5, nextDue: '2027-01-05' }),
+        i18n,
       ),
     ).toBe('every 2 months · 5 Jan');
-    expect(scheduleText(item({ interval: 'yearly', dayOfMonth: 3, nextDue: '2027-03-03' }))).toBe(
-      'yearly · 3 Mar',
-    );
+    expect(
+      scheduleText(item({ interval: 'yearly', dayOfMonth: 3, nextDue: '2027-03-03' }), i18n),
+    ).toBe('yearly · 3 Mar');
   });
 
   it('clamps the day in shorter months and returns to it afterwards', () => {

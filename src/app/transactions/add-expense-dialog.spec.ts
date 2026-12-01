@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { Store } from '../data/store';
+import { I18n } from '../i18n/i18n';
 import { GameEvents } from '../mascot/game-events';
 import { AddExpenseDialog } from './add-expense-dialog';
 import { ExpenseDialog } from './expense-dialog';
@@ -281,5 +282,25 @@ describe('AddExpenseDialog', () => {
       await fixture.whenStable();
       expect(q('receipt-name')).toBeNull();
     });
+  });
+});
+
+describe('AddExpenseDialog in German', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 26, 12));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    TestBed.inject(I18n).setLanguage('en');
+  });
+
+  it('shows a German heading and a German validation message', async () => {
+    const { q, type, open, fixture } = await render();
+    TestBed.inject(I18n).setLanguage('de');
+    await open();
+    expect(fixture.nativeElement.querySelector('#expense-title').textContent).toBe('Neue Ausgabe');
+    await type('amount', 'abc');
+    expect(q('amount-error')?.textContent).toContain('Gib einen Betrag über 0 ein');
   });
 });

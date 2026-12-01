@@ -1,3 +1,12 @@
+@if (cards().length === 0) {
+  <app-empty-state
+    data-testid="categories-empty"
+    [message]="'categories.empty' | t"
+    [actionLabel]="'empty.addCategory' | t"
+    (action)="startNew()"
+  />
+}
+
 <div class="layout" [class.with-editor]="draft()">
   <div class="grid">
     @for (card of cards(); track card.category.id) {
@@ -16,7 +25,7 @@
       </button>
     }
     <button type="button" class="new-tile" data-testid="new-category" (click)="startNew()">
-      ＋ New category
+      ＋ {{ 'categories.new' | t }}
     </button>
   </div>
 
@@ -26,10 +35,12 @@
         <span class="preview-tile" [style.background]="d.color" data-testid="preview-icon">{{
           d.icon
         }}</span>
-        <b class="preview-name" data-testid="preview-name">{{ d.name.trim() || 'New category' }}</b>
+        <b class="preview-name" data-testid="preview-name">{{
+          d.name.trim() || ('categories.newName' | t)
+        }}</b>
       </div>
 
-      <label class="label" for="category-name">NAME</label>
+      <label class="label" for="category-name">{{ 'categories.name' | t }}</label>
       <input
         id="category-name"
         class="name-input"
@@ -39,7 +50,7 @@
         (input)="patch({ name: $any($event.target).value })"
       />
 
-      <div class="label">COLOR</div>
+      <div class="label">{{ 'categories.color' | t }}</div>
       <div class="swatches">
         @for (c of colors; track c.value) {
           <button
@@ -48,14 +59,14 @@
             data-testid="swatch"
             [style.background]="c.value"
             [class.chosen]="c.value === d.color"
-            [attr.aria-label]="c.name"
+            [attr.aria-label]="'categories.color.' + c.name | t"
             [attr.aria-pressed]="c.value === d.color"
             (click)="patch({ color: c.value })"
           ></button>
         }
       </div>
 
-      <div class="label">ICON</div>
+      <div class="label">{{ 'categories.icon' | t }}</div>
       <div class="glyphs">
         @for (g of glyphs; track g) {
           <button
@@ -74,9 +85,12 @@
       @if (moveTarget(); as target) {
         <div class="move" data-testid="move-prompt" role="alertdialog" aria-labelledby="move-title">
           <b id="move-title">
-            Move {{ usageCount() }} {{ usageCount() === 1 ? 'item' : 'items' }} before deleting
+            {{
+              (usageCount() === 1 ? 'categories.moveOne' : 'categories.moveMany')
+                | t: { count: usageCount() }
+            }}
           </b>
-          <label class="label" for="move-target">MOVE TO</label>
+          <label class="label" for="move-target">{{ 'categories.moveTo' | t }}</label>
           <select
             id="move-target"
             class="name-input"
@@ -94,19 +108,21 @@
               data-testid="confirm-delete"
               (click)="confirmDelete()"
             >
-              Move and delete
+              {{ 'categories.moveAndDelete' | t }}
             </button>
-            <button type="button" class="secondary" (click)="moveTarget.set(null)">Back</button>
+            <button type="button" class="secondary" (click)="moveTarget.set(null)">
+              {{ 'categories.back' | t }}
+            </button>
           </div>
         </div>
       }
 
       <div class="actions">
         <button type="submit" class="primary" data-testid="save" [disabled]="!canSave()">
-          {{ d.id ? 'Save' : 'Create' }}
+          {{ (d.id ? 'categories.save' : 'categories.create') | t }}
         </button>
         <button type="button" class="secondary" data-testid="cancel" (click)="cancel()">
-          Cancel
+          {{ 'categories.cancel' | t }}
         </button>
       </div>
       @if (d.id) {
@@ -117,7 +133,7 @@
           [disabled]="!canDelete()"
           (click)="requestDelete()"
         >
-          Delete category
+          {{ 'categories.delete' | t }}
         </button>
       }
     </form>

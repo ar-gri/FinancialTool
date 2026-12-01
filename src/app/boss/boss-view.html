@@ -1,0 +1,103 @@
+@if (boss(); as boss) {
+  <section class="card boss" [class.defeated]="defeated()" data-testid="boss-card">
+    <div class="oni" aria-hidden="true">
+      <span class="face">鬼</span>
+      @if (defeated()) {
+        <span class="stamp" data-testid="stamp">撃破</span>
+      }
+    </div>
+    <div class="info">
+      <div class="row">
+        <strong class="name" data-testid="boss-name">{{ bossName(boss.name) }}</strong>
+        <span class="muted" data-testid="days-left">{{
+          (daysLeft() === 1 ? 'boss.dayLeft' : 'boss.daysLeft') | t: { count: daysLeft() }
+        }}</span>
+      </div>
+      <div
+        class="bar"
+        role="progressbar"
+        aria-valuemin="0"
+        [attr.aria-valuemax]="boss.maxHp"
+        [attr.aria-valuenow]="boss.hp"
+        [attr.aria-label]="'boss.hpAria' | t"
+      >
+        <div class="fill" [style.width.%]="hpPercent()"></div>
+      </div>
+      <div class="row">
+        <span data-testid="hp-text">{{ 'boss.hp' | t: { hp: boss.hp, max: boss.maxHp } }}</span>
+        <span class="muted" data-testid="reward">{{
+          (defeated() ? 'boss.rewardUnlocked' : 'boss.reward') | t: { item: boss.rewardItem }
+        }}</span>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="label">{{ 'boss.attack' | t }}</h2>
+  <section class="card attack" data-testid="attack-card">
+    <p class="muted">{{ 'boss.attackHint' | t }}</p>
+    <div class="row">
+      <input
+        #amount
+        class="amount"
+        data-testid="strike-amount"
+        type="text"
+        inputmode="decimal"
+        [attr.placeholder]="'boss.amountPlaceholder' | t"
+        [attr.aria-label]="'boss.amountAria' | t"
+        [attr.aria-invalid]="invalid()"
+        [disabled]="defeated()"
+        (keydown.enter)="strike(amount.value, amount)"
+      />
+      <button
+        type="button"
+        class="strike"
+        data-testid="strike"
+        [disabled]="defeated()"
+        (click)="strike(amount.value, amount)"
+      >
+        {{ 'boss.strike' | t }}
+      </button>
+    </div>
+    @if (invalid()) {
+      <p class="error" data-testid="strike-error">{{ 'boss.strikeError' | t }}</p>
+    }
+  </section>
+
+  <h2 class="label">{{ 'boss.damageLog' | t }}</h2>
+  <section class="card" data-testid="damage-log">
+    @for (entry of log(); track $index) {
+      <div class="log-row">
+        <span class="muted">{{ entry.date }}</span>
+        <span>{{ entry.labelKey | t }}</span>
+        <strong>{{ 'boss.damage' | t: { hp: entry.hp } }}</strong>
+      </div>
+    } @empty {
+      <p class="muted">{{ 'boss.noDamage' | t }}</p>
+    }
+  </section>
+} @else {
+  <section class="card" data-testid="no-boss">
+    <app-empty-state
+      [message]="'boss.none' | t"
+      [actionLabel]="'empty.setLimits' | t"
+      link="/budgets"
+    />
+  </section>
+}
+
+<h2 class="label">{{ 'boss.past' | t }}</h2>
+<div class="past" data-testid="past-bosses">
+  @for (p of past(); track p.month) {
+    <article
+      class="card past-boss"
+      [class.lost]="!p.defeated"
+      [attr.data-testid]="'past-' + p.month"
+    >
+      <strong>{{ p.month }}</strong>
+      <span class="muted">{{ bossName(p.name) }}</span>
+      <span>{{ p.defeated ? '撃破 · ' + p.rewardItem : ('boss.escaped' | t) }}</span>
+    </article>
+  } @empty {
+    <p class="muted">{{ 'boss.noPast' | t }}</p>
+  }
+</div>

@@ -1,0 +1,183 @@
+@if (!supported) {
+  <p class="note" data-testid="unsupported">
+    {{ 'comdirect.unsupported' | t }}
+  </p>
+} @else {
+  @if (error(); as message) {
+    <p class="error" data-testid="error" role="alert">{{ message }}</p>
+  }
+
+  @switch (status()?.state) {
+    @case ('keychain-unavailable') {
+      <p class="note" data-testid="keychain-unavailable">
+        {{ 'comdirect.keychainUnavailable' | t }}
+      </p>
+    }
+    @case ('no-credentials') {
+      <form
+        class="card"
+        data-testid="credentials-form"
+        (submit)="$event.preventDefault(); saveCredentials()"
+      >
+        <p class="note">
+          {{ 'comdirect.credentialsNote' | t }}
+        </p>
+        <label class="field">
+          <span class="label">{{ 'comdirect.clientId' | t }}</span>
+          <input
+            data-testid="field-client-id"
+            type="text"
+            autocomplete="off"
+            [value]="form().clientId"
+            (input)="patch({ clientId: $any($event.target).value })"
+          />
+        </label>
+        <label class="field">
+          <span class="label">{{ 'comdirect.clientSecret' | t }}</span>
+          <input
+            data-testid="field-client-secret"
+            type="password"
+            autocomplete="off"
+            [value]="form().clientSecret"
+            (input)="patch({ clientSecret: $any($event.target).value })"
+          />
+        </label>
+        <label class="field">
+          <span class="label">{{ 'comdirect.username' | t }}</span>
+          <input
+            data-testid="field-username"
+            type="text"
+            autocomplete="off"
+            [value]="form().username"
+            (input)="patch({ username: $any($event.target).value })"
+          />
+        </label>
+        <label class="field">
+          <span class="label">{{ 'comdirect.pin' | t }}</span>
+          <input
+            data-testid="field-password"
+            type="password"
+            autocomplete="off"
+            [value]="form().password"
+            (input)="patch({ password: $any($event.target).value })"
+          />
+        </label>
+        <div class="actions">
+          <button type="submit" class="button" data-testid="save" [disabled]="busy()">
+            {{ 'comdirect.save' | t }}
+          </button>
+        </div>
+      </form>
+    }
+    @case ('signed-out') {
+      <div class="card" data-testid="signed-out">
+        <p class="note">{{ 'comdirect.signedOutNote' | t }}</p>
+        <div class="actions">
+          <button
+            type="button"
+            class="button"
+            data-testid="sign-in"
+            [disabled]="busy()"
+            (click)="startLogin()"
+          >
+            {{ 'comdirect.signIn' | t }}
+          </button>
+          <button
+            type="button"
+            class="button ghost danger"
+            data-testid="remove"
+            [disabled]="busy()"
+            (click)="remove()"
+          >
+            {{ 'comdirect.remove' | t }}
+          </button>
+        </div>
+      </div>
+    }
+    @case ('expired') {
+      <div class="card" data-testid="expired">
+        <p class="note">
+          {{ 'comdirect.expiredNote' | t }}
+        </p>
+        <div class="actions">
+          <button
+            type="button"
+            class="button"
+            data-testid="sign-in"
+            [disabled]="busy()"
+            (click)="startLogin()"
+          >
+            {{ 'comdirect.signInAgain' | t }}
+          </button>
+          <button
+            type="button"
+            class="button ghost danger"
+            data-testid="remove"
+            [disabled]="busy()"
+            (click)="remove()"
+          >
+            {{ 'comdirect.remove' | t }}
+          </button>
+        </div>
+      </div>
+    }
+    @case ('awaiting-tan') {
+      @if (status(); as s) {
+        @if (s.state === 'awaiting-tan') {
+          <form
+            class="card"
+            data-testid="tan-form"
+            (submit)="$event.preventDefault(); confirmTan()"
+          >
+            <p class="note" data-testid="tan-hint">{{ s.challenge.hint }}</p>
+            @if (s.challenge.type !== 'push') {
+              <label class="field">
+                <span class="label">{{ 'comdirect.tan' | t }}</span>
+                <input
+                  data-testid="field-tan"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  [value]="tan()"
+                  (input)="tan.set($any($event.target).value)"
+                />
+              </label>
+            }
+            <div class="actions">
+              <button type="submit" class="button" data-testid="confirm-tan" [disabled]="busy()">
+                {{
+                  (s.challenge.type === 'push' ? 'comdirect.approved' : 'comdirect.confirmTan') | t
+                }}
+              </button>
+              <button
+                type="button"
+                class="button ghost"
+                data-testid="cancel"
+                [disabled]="busy()"
+                (click)="cancelLogin()"
+              >
+                {{ 'comdirect.cancel' | t }}
+              </button>
+            </div>
+          </form>
+        }
+      }
+    }
+    @case ('active') {
+      <div class="card" data-testid="active">
+        <p class="note">{{ 'comdirect.activeNote' | t }}</p>
+        <div class="actions">
+          <button
+            type="button"
+            class="button ghost danger"
+            data-testid="remove"
+            [disabled]="busy()"
+            (click)="remove()"
+          >
+            {{ 'comdirect.remove' | t }}
+          </button>
+        </div>
+      </div>
+    }
+  }
+}

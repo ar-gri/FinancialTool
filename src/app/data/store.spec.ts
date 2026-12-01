@@ -136,6 +136,40 @@ describe('Store load failure', () => {
   });
 });
 
+describe('Store.toggleItem', () => {
+  function owning(...ids: string[]): StoreData {
+    const data = emptyData();
+    return { ...data, game: { ...data.game, ownedItems: ids } };
+  }
+
+  it('equips an owned item and saves it', async () => {
+    const { store, saved } = setup(owning('glasses'));
+    await store.init();
+    store.toggleItem('glasses');
+    TestBed.tick();
+    expect(store.game().equipped.face).toBe('glasses');
+    expect(saved.at(-1)?.game.equipped.face).toBe('glasses');
+  });
+
+  it('takes the item off when it is toggled again', async () => {
+    const { store } = setup(owning('glasses'));
+    await store.init();
+    store.toggleItem('glasses');
+    store.toggleItem('glasses');
+    expect(store.game().equipped.face).toBeNull();
+  });
+
+  it('does nothing and saves nothing for an item that is not owned', async () => {
+    const { store, saved } = setup(owning('glasses'));
+    await store.init();
+    TestBed.tick();
+    store.toggleItem('crown');
+    TestBed.tick();
+    expect(store.game().equipped).toEqual({ head: null, face: null, neck: null });
+    expect(saved).toEqual([]);
+  });
+});
+
 describe('Store categories', () => {
   async function seeded() {
     const ctx = setup(seedData());
@@ -169,6 +203,16 @@ describe('Store categories', () => {
     expect(store.setCategoryLimit('groceries', -5)).toBe(false);
     expect(store.setCategoryLimit('groceries', 10.5)).toBe(false);
     expect(store.categories()).toBe(before);
+  });
+
+  it('toggles rollover and rejects an unknown id', async () => {
+    const store = await seeded();
+    const rollover = () => store.categories().find((c) => c.id === 'groceries')!.rollover;
+    expect(store.setCategoryRollover('groceries', true)).toBe(true);
+    expect(rollover()).toBe(true);
+    expect(store.setCategoryRollover('groceries', false)).toBe(true);
+    expect(rollover()).toBe(false);
+    expect(store.setCategoryRollover('nope', true)).toBe(false);
   });
 
   it('rejects a blank name when adding or updating', async () => {
@@ -576,5 +620,140 @@ describe('localStorage bridge', () => {
   it('ignores corrupt content and unknown versions', async () => {
     expect(await createLocalStorageBridge(memoryStorage('{oops')).load()).toBeNull();
     expect(await createLocalStorageBridge(memoryStorage('{"version":2}')).load()).toBeNull();
+  });
+
+  describe('savings transfers', () => {
+    it('records a transfer and keeps earlier ones', () => {
+      const { store } = setup(null);
+      const id = store.addSavingsTransfer(5000, '2026-11-26');
+      store.addSavingsTransfer(100, '2026-11-27');
+      expect(id).not.toBeNull();
+      expect(store.savingsTransfers().map((t) => t.amountCents)).toEqual([5000, 100]);
+      expect(store.savingsTransfers()[0]).toEqual({ id, amountCents: 5000, date: '2026-11-26' });
+    });
+
+    it.each([0, -5, 1.5, NaN])('rejects the amount %s', (amount) => {
+      const { store } = setup(null);
+      expect(store.addSavingsTransfer(amount, '2026-11-26')).toBeNull();
+      expect(store.savingsTransfers()).toEqual([]);
+    });
+
+    it('rejects a transfer for an unknown goal', () => {
+      const { store } = setup(null);
+      expect(store.addSavingsTransfer(100, '2026-11-26', 'nope')).toBeNull();
+      expect(store.savingsTransfers()).toEqual([]);
+    });
+  });
+
+  describe('savings goals', () => {
+    it('adds a goal with a trimmed name', () => {
+      const { store } = setup(null);
+      const id = store.addGoal('  Trip ', 100000, '2027-06-30');
+      expect(store.goals()).toEqual([
+        { id, name: 'Trip', targetCents: 100000, targetDate: '2027-06-30' },
+      ]);
+      expect(store.addGoal('Open', 5000, null)).not.toBeNull();
+    });
+
+    it.each([
+      ['', 1000, null],
+      ['  ', 1000, null],
+      ['x', 0, null],
+      ['x', 10.5, null],
+      ['x', 1000, '2027-02-30'],
+      ['x', 1000, 'soon'],
+    ])('rejects goal %j with %s cents and date %s', (name, cents, date) => {
+      const { store } = setup(null);
+      expect(store.addGoal(name, cents, date)).toBeNull();
+      expect(store.goals()).toEqual([]);
+    });
+
+    it('records a transfer for a goal and assigns, moves and unassigns an existing one', () => {
+      const { store } = setup(null);
+      const a = store.addGoal('A', 1000, null)!;
+      const b = store.addGoal('B', 1000, null)!;
+      const direct = store.addSavingsTransfer(500, '2026-11-26', a)!;
+      const loose = store.addSavingsTransfer(300, '2026-11-27')!;
+      const goalOf = (id: string) => store.savingsTransfers().find((t) => t.id === id)!.goalId;
+      expect(goalOf(direct)).toBe(a);
+      expect(goalOf(loose)).toBeUndefined();
+      expect(store.assignTransfer(loose, a)).toBe(true);
+      expect(goalOf(loose)).toBe(a);
+      expect(store.assignTransfer(loose, b)).toBe(true);
+      expect(goalOf(loose)).toBe(b);
+      expect(store.assignTransfer(loose, null)).toBe(true);
+      expect('goalId' in store.savingsTransfers().find((t) => t.id === loose)!).toBe(false);
+    });
+
+    it('refuses to assign an unknown transfer or goal', () => {
+      const { store } = setup(null);
+      const g = store.addGoal('A', 1000, null)!;
+      const t = store.addSavingsTransfer(500, '2026-11-26')!;
+      expect(store.assignTransfer('nope', g)).toBe(false);
+      expect(store.assignTransfer(t, 'nope')).toBe(false);
+      expect(store.savingsTransfers()[0].goalId).toBeUndefined();
+    });
+
+    it('keeps the transfers of a deleted goal, unassigned', () => {
+      const { store } = setup(null);
+      const g = store.addGoal('A', 1000, null)!;
+      store.addSavingsTransfer(500, '2026-11-26', g);
+      expect(store.removeGoal(g)).toBe(true);
+      expect(store.goals()).toEqual([]);
+      expect(store.savingsTransfers().length).toBe(1);
+      expect(store.savingsTransfers()[0].goalId).toBeUndefined();
+      expect(store.removeGoal(g)).toBe(false);
+    });
+  });
+
+  describe('bulk transaction changes', () => {
+    async function withTransactions() {
+      const data = emptyData();
+      data.categories = defaultCategories();
+      const [a, b] = data.categories;
+      const base = { amountCents: 500, date: '2026-11-01', note: '', source: 'manual' } as const;
+      data.transactions = [
+        { ...base, id: 't1', categoryId: a.id },
+        { ...base, id: 't2', categoryId: a.id },
+        { ...base, id: 't3', categoryId: b.id },
+      ];
+      const { store } = setup(data);
+      await store.init();
+      return { store, a: a.id, b: b.id };
+    }
+
+    it('moves only the given transactions and counts the changed ones', async () => {
+      const { store, b } = await withTransactions();
+      expect(store.setTransactionsCategory(['t1', 't3', 'missing'], b)).toBe(1);
+      expect(store.transactions().map((t) => t.categoryId)).toEqual([
+        b,
+        store.transactions()[1].categoryId,
+        b,
+      ]);
+      expect(store.transactions()[1].categoryId).not.toBe(b);
+    });
+
+    it('changes nothing for an unknown category or when nothing would change', async () => {
+      const { store, a } = await withTransactions();
+      const before = store.transactions();
+      expect(store.setTransactionsCategory(['t1'], 'nope')).toBe(0);
+      expect(store.setTransactionsCategory(['t1'], a)).toBe(0);
+      expect(store.setTransactionsCategory([], a)).toBe(0);
+      expect(store.transactions()).toBe(before);
+    });
+
+    it('deletes the given transactions in one update', async () => {
+      const { store } = await withTransactions();
+      expect(store.deleteTransactions(['t1', 't3', 'missing'])).toBe(2);
+      expect(store.transactions().map((t) => t.id)).toEqual(['t2']);
+    });
+
+    it('deletes nothing for no or unknown ids', async () => {
+      const { store } = await withTransactions();
+      const before = store.transactions();
+      expect(store.deleteTransactions([])).toBe(0);
+      expect(store.deleteTransactions(['missing'])).toBe(0);
+      expect(store.transactions()).toBe(before);
+    });
   });
 });

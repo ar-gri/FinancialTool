@@ -16,6 +16,8 @@ export interface Category {
   color: string;
   /** Monthly spending limit; `null` when the category has no limit. */
   monthlyLimitCents: Cents | null;
+  /** Carry the unspent part of last month's limit into this month; missing means off. */
+  rollover?: boolean;
 }
 
 export type TransactionSource = 'manual' | 'import' | 'recurring';
@@ -74,6 +76,36 @@ export interface GameState {
   /** Equipped item id per slot; `null` when the slot is empty. */
   equipped: Record<EquipSlot, string | null>;
   boss: BossProgress | null;
+  /** Earlier monthly bosses, oldest first; missing in files saved before the boss battle. */
+  pastBosses?: PastBoss[];
+}
+
+/** A finished month's boss with its outcome. */
+export interface PastBoss {
+  month: MonthKey;
+  name: string;
+  maxHp: number;
+  defeated: boolean;
+  /** Item id the boss dropped; only awarded when `defeated`. */
+  rewardItem: string;
+}
+
+/** Money the user moved to savings. */
+export interface SavingsTransfer {
+  id: string;
+  amountCents: Cents;
+  date: IsoDate;
+  /** Id of the savings goal this transfer counts toward; missing when unassigned. */
+  goalId?: string;
+}
+
+/** A savings goal. What has been saved is derived from the transfers assigned to it. */
+export interface Goal {
+  id: string;
+  name: string;
+  targetCents: Cents;
+  /** Day by which the target should be reached; `null` for an open-ended goal. */
+  targetDate: IsoDate | null;
 }
 
 export interface BossProgress {
@@ -83,15 +115,25 @@ export interface BossProgress {
   hp: number;
   /** Item id awarded when the boss is defeated. */
   rewardItem: string;
+  /** First day that counts for damage; a boss that appears mid-month ignores earlier days. Missing: the 1st. */
+  startedOn?: IsoDate;
+  /** Set once the boss reached 0 HP; stays set for the rest of the month. */
+  defeated?: boolean;
 }
 
 export type ThemePreference = 'system' | 'light' | 'dark';
+
+export type Language = 'en' | 'de';
 
 export interface Settings {
   /** Total monthly budget across all categories. */
   monthlyBudgetCents: Cents;
   /** Color theme; missing in files saved before dark mode, which means `'system'`. */
   theme?: ThemePreference;
+  /** UI language; missing means the browser language (German if it starts with `de`, else English). */
+  language?: Language;
+  /** Whether the user dismissed the first-run guide; missing in older files, which means not yet. */
+  onboardingDismissed?: boolean;
 }
 
 export const STORE_VERSION = 1;
@@ -109,4 +151,8 @@ export interface StoreData {
    * before the import, which means no rules.
    */
   importRules?: Record<string, string>;
+  /** Savings transfers; missing in files saved before the boss battle, which means none. */
+  savingsTransfers?: SavingsTransfer[];
+  /** Savings goals; missing in files saved before savings goals, which means none. */
+  goals?: Goal[];
 }

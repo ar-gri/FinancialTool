@@ -3,13 +3,16 @@ import {
   Category,
   Cents,
   GameState,
+  Goal,
   IsoDate,
   MonthKey,
   RecurringItem,
+  SavingsTransfer,
   STORE_VERSION,
   StoreData,
   Transaction,
 } from './model';
+import { toggleEquipped } from '../game/items';
 import { levelForXp, XP_PER_EXPENSE } from '../game/xp';
 import { addMonths, monthKeyOf } from './month';
 import {
@@ -61,6 +64,7 @@ export function emptyGameState(): GameState {
     ownedItems: [],
     equipped: { head: null, face: null, neck: null },
     boss: null,
+    pastBosses: [],
   };
 }
 
@@ -89,6 +93,8 @@ export class Store {
   readonly recurring = computed(() => this.state().recurring);
   readonly game = computed(() => this.state().game);
   readonly settings = computed(() => this.state().settings);
+  readonly savingsTransfers = computed(() => this.state().savingsTransfers ?? []);
+  readonly goals = computed(() => this.state().goals ?? []);
   readonly importRules = computed(() => this.state().importRules ?? {});
 
   private readonly month = signal<MonthKey>(monthKeyOf(new Date()));
@@ -138,6 +144,14 @@ export class Store {
     this.state.update(recipe);
   }
 
+  /** Wears or takes off an owned wardrobe item; does nothing for an item that is not owned. */
+  toggleItem(id: string): void {
+    this.update((d) => {
+      const game = toggleEquipped(d.game, id);
+      return game === d.game ? d : { ...d, game };
+    });
+  }
+
   /** Appends a category and returns its id; `null` (nothing added) when the name is blank. */
   addCategory(fields: CategoryFields): string | null {
     const name = fields.name.trim();
@@ -171,6 +185,16 @@ export class Store {
       categories: d.categories.map((c) =>
         c.id === id ? { ...c, monthlyLimitCents: limitCents } : c,
       ),
+    }));
+    return true;
+  }
+
+  /** Turns rollover of unspent budget on or off. Returns false when the id is unknown. */
+  setCategoryRollover(id: string, rollover: boolean): boolean {
+    if (!this.state().categories.some((c) => c.id === id)) return false;
+    this.update((d) => ({
+      ...d,
+      categories: d.categories.map((c) => (c.id === id ? { ...c, rollover } : c)),
     }));
     return true;
   }
@@ -223,6 +247,98 @@ export class Store {
       };
     });
     return id;
+  }
+
+  /**
+   * Moves the transactions with these ids to `categoryId` in one update. Returns the number of
+   * transactions that changed; 0, changing nothing, when the category is unknown.
+   */
+  setTransactionsCategory(ids: readonly string[], categoryId: string): number {
+    if (!this.state().categories.some((c) => c.id === categoryId)) return 0;
+    const wanted = new Set(ids);
+    const hit = (t: Transaction) => wanted.has(t.id) && t.categoryId !== categoryId;
+    const count = this.state().transactions.filter(hit).length;
+    if (count === 0) return 0;
+    this.update((d) => ({
+      ...d,
+      transactions: d.transactions.map((t) => (hit(t) ? { ...t, categoryId } : t)),
+    }));
+    return count;
+  }
+
+  /** Deletes the transactions with these ids in one update and returns how many were removed. */
+  deleteTransactions(ids: readonly string[]): number {
+    const wanted = new Set(ids);
+    const count = this.state().transactions.filter((t) => wanted.has(t.id)).length;
+    if (count === 0) return 0;
+    this.update((d) => ({ ...d, transactions: d.transactions.filter((t) => !wanted.has(t.id)) }));
+    return count;
+  }
+
+  /**
+   * Records money moved to savings on `date`, optionally counting toward `goalId`, and returns its
+   * id. Returns `null`, adding nothing, when the amount is not a positive whole number of cents or
+   * the goal is unknown.
+   */
+  addSavingsTransfer(amountCents: Cents, date: IsoDate, goalId?: string): string | null {
+    if (!Number.isSafeInteger(amountCents) || amountCents <= 0) return null;
+    if (goalId !== undefined && !this.hasGoal(goalId)) return null;
+    const id = crypto.randomUUID();
+    const transfer: SavingsTransfer =
+      goalId === undefined ? { id, amountCents, date } : { id, amountCents, date, goalId };
+    this.update((d) => ({ ...d, savingsTransfers: [...(d.savingsTransfers ?? []), transfer] }));
+    return id;
+  }
+
+  /**
+   * Assigns a savings transfer to a goal, or with `null` removes the assignment. Returns false,
+   * changing nothing, when the transfer or the goal is unknown.
+   */
+  assignTransfer(transferId: string, goalId: string | null): boolean {
+    if (goalId !== null && !this.hasGoal(goalId)) return false;
+    if (!this.savingsTransfers().some((t) => t.id === transferId)) return false;
+    this.update((d) => ({
+      ...d,
+      savingsTransfers: (d.savingsTransfers ?? []).map((t) => {
+        if (t.id !== transferId) return t;
+        const { goalId: _old, ...rest } = t;
+        return goalId === null ? rest : { ...rest, goalId };
+      }),
+    }));
+    return true;
+  }
+
+  /**
+   * Adds a savings goal and returns its id. Returns `null`, adding nothing, when the name is blank,
+   * the target is not a positive whole number of cents, or the date is not a valid day.
+   */
+  addGoal(name: string, targetCents: Cents, targetDate: IsoDate | null): string | null {
+    const trimmed = name.trim();
+    if (!trimmed || !Number.isSafeInteger(targetCents) || targetCents <= 0) return null;
+    if (targetDate !== null && !isValidDueDate(targetDate)) return null;
+    const id = crypto.randomUUID();
+    const goal: Goal = { id, name: trimmed, targetCents, targetDate };
+    this.update((d) => ({ ...d, goals: [...(d.goals ?? []), goal] }));
+    return id;
+  }
+
+  /** Deletes a goal; its transfers stay and become unassigned. Returns false for an unknown id. */
+  removeGoal(id: string): boolean {
+    if (!this.hasGoal(id)) return false;
+    this.update((d) => ({
+      ...d,
+      goals: (d.goals ?? []).filter((g) => g.id !== id),
+      savingsTransfers: (d.savingsTransfers ?? []).map((t) => {
+        if (t.goalId !== id) return t;
+        const { goalId: _old, ...rest } = t;
+        return rest;
+      }),
+    }));
+    return true;
+  }
+
+  private hasGoal(id: string): boolean {
+    return this.goals().some((g) => g.id === id);
   }
 
   /**

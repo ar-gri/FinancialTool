@@ -1,9 +1,11 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
+import { forecastMonthEnd } from '../data/forecast';
 import { monthKeyOf } from '../data/month';
 import { MoneyPipe } from '../data/money.pipe';
 import {
   budgetWarning,
+  OVER_RATIO,
+  WARNING_RATIO,
   totalBudget,
   categorySpend,
   monthOf,
@@ -11,15 +13,21 @@ import {
   recentTransactions,
 } from '../data/selectors';
 import { Store } from '../data/store';
+import { HeaderEvents } from '../header-events';
+import { I18n } from '../i18n/i18n';
+import { TPipe } from '../i18n/t.pipe';
+import { EmptyState } from '../ui/empty-state';
 
 @Component({
   selector: 'app-overview-view',
-  imports: [DatePipe, MoneyPipe],
+  imports: [EmptyState, MoneyPipe, TPipe],
   styleUrl: './overview-view.css',
   templateUrl: './overview-view.html',
 })
 export class OverviewView {
   private readonly store = inject(Store);
+  private readonly i18n = inject(I18n);
+  protected readonly headerEvents = inject(HeaderEvents);
 
   /** The month shown: the current calendar month. */
   protected readonly month = monthKeyOf(new Date());
@@ -35,6 +43,24 @@ export class OverviewView {
   protected readonly budgetFill = computed(() =>
     this.budgetCents() > 0 ? Math.min(100, (this.spentCents() / this.budgetCents()) * 100) : 0,
   );
+
+  /** Month-end projection; `null` without a budget, since there is nothing to project against. */
+  protected readonly forecast = computed(() => {
+    if (this.budgetCents() <= 0) return null;
+    const now = new Date();
+    const today = `${this.month}-${String(now.getDate()).padStart(2, '0')}`;
+    const f = forecastMonthEnd(
+      this.store.transactions(),
+      this.store.recurring(),
+      this.budgetCents(),
+      today,
+    );
+    return {
+      ...f,
+      negative: f.forecastCents < 0,
+      absCents: Math.abs(f.forecastCents),
+    };
+  });
 
   protected readonly hasTransactions = computed(() =>
     this.store.transactions().some((t) => monthOf(t.date) === this.month),
@@ -58,7 +84,8 @@ export class OverviewView {
     this.spends().map((s) => ({
       ...s,
       percent: s.usedRatio === null ? null : Math.round(s.usedRatio * 100),
-      over: (s.usedRatio ?? 0) > 1,
+      over: (s.usedRatio ?? 0) >= OVER_RATIO,
+      warn: (s.usedRatio ?? 0) >= WARNING_RATIO && (s.usedRatio ?? 0) < OVER_RATIO,
     })),
   );
 
@@ -89,13 +116,18 @@ export class OverviewView {
     if (!worst) return null;
     const ratio = worst.usedRatio ?? 0;
     const percent = Math.round(ratio * 100);
-    const over = ratio > 1;
+    const over = ratio >= OVER_RATIO;
     return {
       name: worst.category.name,
       over,
-      text: over
-        ? `${worst.category.name} is over its limit (${percent}%)`
-        : `${worst.category.name} is at ${percent}% of its limit`,
+      text: this.i18n.t(over ? 'overview.warningOver' : 'overview.warningAt', {
+        name: worst.category.name,
+        percent,
+      }),
     };
   });
+
+  protected shortDate(isoDate: string): string {
+    return this.i18n.formatShortDate(isoDate);
+  }
 }

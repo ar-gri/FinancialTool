@@ -3,6 +3,7 @@ import { Category, StoreData } from '../data/model';
 import { seedData } from '../data/test-data';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { Store } from '../data/store';
+import { I18n } from '../i18n/i18n';
 import { OverviewView } from './overview-view';
 
 async function render(stored: StoreData) {
@@ -68,6 +69,58 @@ describe('OverviewView', () => {
     expect(text('remaining')).not.toContain('-');
   });
 
+  it('shows the forecast with its explanation and no warning when the budget holds', async () => {
+    const { root, text } = await render(
+      withData((d) => {
+        setBudget(d, 100000000);
+        d.recurring = [];
+      }),
+    );
+    expect(text('forecast')).toContain('FORECAST LEFT');
+    expect(text('forecast-note')).toMatch(/a day for 4 more days, plus .+ recurring still due/);
+    expect(root.querySelector('[data-testid=forecast-warning]')).toBeNull();
+  });
+
+  it('adds recurring costs not yet booked to the forecast note', async () => {
+    const { text } = await render(
+      withData((d) => {
+        setBudget(d, 100000000);
+        d.recurring = [
+          {
+            id: 'gym',
+            name: 'Gym',
+            amountCents: 4200,
+            categoryId: d.categories[0].id,
+            interval: 'monthly',
+            dayOfMonth: 28,
+            nextDue: '2026-11-28',
+            paused: false,
+          },
+        ];
+      }),
+    );
+    expect(text('forecast-note')).toContain('42 €');
+  });
+
+  it('warns when the forecast is negative', async () => {
+    const { text } = await render(
+      withData((d) => {
+        setBudget(d, 1000);
+      }),
+    );
+    expect(text('forecast')).toContain('FORECAST OVER BUDGET');
+    expect(text('forecast-warning')).toMatch(/over budget\.$/);
+  });
+
+  it('hides the forecast without a budget', async () => {
+    const { root } = await render(
+      withData((d) => {
+        setBudget(d, 0);
+      }),
+    );
+    expect(root.querySelector('[data-testid=forecast]')).toBeNull();
+  });
+
   it('does not divide by zero without a budget', async () => {
     const { root } = await render(
       withData((d) => {
@@ -99,6 +152,25 @@ describe('OverviewView', () => {
       }),
     );
     expect(text('warning')).toMatch(/is over its limit/);
+  });
+
+  it('says a category is over its limit when spending exactly reaches it', async () => {
+    const { text, root } = await render(
+      withData((d) => {
+        d.categories.forEach((x) => (x.monthlyLimitCents = null));
+        d.transactions = [
+          {
+            ...d.transactions[0],
+            categoryId: d.categories[0].id,
+            amountCents: 10000,
+            date: '2026-11-05',
+          },
+        ];
+        d.categories[0].monthlyLimitCents = 10000;
+      }),
+    );
+    expect(text('warning')).toMatch(/is over its limit \(100%\)/);
+    expect(root.querySelector('[data-testid=row-percent]')?.classList).toContain('over');
   });
 
   it('shows no warning when no category has a limit', async () => {
@@ -151,7 +223,8 @@ describe('OverviewView', () => {
         d.transactions = d.transactions.filter((t) => !t.date.startsWith('2026-11'));
       }),
     );
-    expect(text('empty')).toBe('No transactions yet this month.');
+    expect(text('empty')).toContain('No transactions yet this month.');
+    expect(text('empty')).toContain('Add your first expense');
     expect(root.querySelector('[data-testid=donut]')).toBeNull();
     expect(root.querySelectorAll('[data-testid=category-row]').length).toBe(0);
   });
@@ -212,6 +285,57 @@ describe('OverviewView', () => {
     );
     expect(text('warning')).toBe(`${seedData().categories[0].name} is over its limit (100%)`);
     expect(root.querySelector('[data-testid=row-percent]')?.classList).toContain('over');
+  });
+});
+
+describe('OverviewView in German', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-26T12:00:00'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    TestBed.inject(I18n).setLanguage('en');
+  });
+
+  it('shows a German heading and a German short date', async () => {
+    const { root, fixture } = await render(
+      withData((d) => {
+        d.transactions = [{ ...d.transactions[0], date: '2026-11-02' }];
+        d.categories.forEach((c) => (c.monthlyLimitCents = null));
+      }),
+    );
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(root.querySelector('.recent-title')?.textContent).toBe('Letzte Buchungen');
+    expect(root.querySelector('[data-testid=tx-meta]')?.textContent).toContain('2. Nov.');
+    expect(root.querySelector('.label')?.textContent).toBe('AUSGEGEBEN');
+  });
+
+  it('shows the empty state in German', async () => {
+    const { text, root, fixture } = await render(
+      withData((d) => {
+        d.transactions = [];
+      }),
+    );
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(text('empty')).toContain('In diesem Monat gibt es noch keine Buchungen.');
+    expect(root.querySelector('[data-testid=empty-cta]')?.textContent).toContain(
+      'Erste Ausgabe hinzufügen',
+    );
+  });
+
+  it('shows the forecast in German', async () => {
+    const { text, fixture } = await render(
+      withData((d) => {
+        setBudget(d, 1000);
+      }),
+    );
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(text('forecast')).toContain('PROGNOSE ÜBER BUDGET');
+    expect(text('forecast-warning')).toMatch(/am Monatsende .+ über dem Budget\.$/);
   });
 });
 

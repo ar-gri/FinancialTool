@@ -1,0 +1,40 @@
+@if (onboarding.visible()) {
+  <section
+    class="guide"
+    role="complementary"
+    aria-labelledby="guide-title"
+    (keydown.escape)="onboarding.dismiss()"
+    data-testid="onboarding-guide"
+  >
+    <app-mochi [size]="90" mood="happy" arms="up" />
+    <div class="content">
+      <h2 #title id="guide-title" tabindex="-1">{{ 'guide.title' | t }}</h2>
+      <p>{{ 'guide.intro' | t }}</p>
+      <ol class="steps">
+        <li>
+          <button type="button" data-testid="guide-expense" (click)="addExpense()">
+            {{ 'overview.emptyAction' | t }}
+          </button>
+        </li>
+        <li>
+          <button type="button" data-testid="guide-budget" (click)="go('/budgets')">
+            {{ 'guide.budget' | t }}
+          </button>
+        </li>
+        <li>
+          <button type="button" data-testid="guide-import" (click)="go('/import')">
+            {{ 'guide.import' | t }}
+          </button>
+        </li>
+      </ol>
+      <button
+        type="button"
+        class="dismiss"
+        data-testid="guide-dismiss"
+        (click)="onboarding.dismiss()"
+      >
+        {{ 'guide.dismiss' | t }}
+      </button>
+    </div>
+  </section>
+}
