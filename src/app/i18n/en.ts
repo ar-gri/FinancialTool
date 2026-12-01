@@ -359,6 +359,13 @@ export const en = {
     'Not synced yet. The app fetches new transactions every hour while it is open.',
   'comdirect.needCategory':
     '{count} purchases need a category. Create a category named Other or import them once to teach a payee rule.',
+  'comdirect.conflictsIntro':
+    'These bank purchases look like entries you made yourself (same amount, within 3 days). Nothing is booked until you choose.',
+  'comdirect.conflictMine': 'Your entry',
+  'comdirect.conflictBank': 'Bank',
+  'comdirect.keepEntry': 'Keep mine',
+  'comdirect.useBank': 'Use bank data',
+  'comdirect.keepBoth': 'Keep both',
   'comdirect.photoTanAlt': 'photoTAN image',
   'comdirect.error.SYNC_FAILED': 'Could not fetch transactions from comdirect.',
   'comdirect.error.INVALID_WINDOW': 'Choose a supported history length.',

@@ -198,6 +198,49 @@
             </p>
           }
         }
+        @if (pairs().length > 0) {
+          <section class="conflicts" data-testid="conflicts">
+            <p class="note">{{ 'comdirect.conflictsIntro' | t }}</p>
+            @for (p of pairs(); track p.conflict.row.reference) {
+              <div class="conflict" data-testid="conflict">
+                <p>
+                  {{ 'comdirect.conflictMine' | t }}: {{ p.entry.date }} · {{ p.entry.note }} ·
+                  {{ p.entry.amountCents | money }}
+                </p>
+                <p>
+                  {{ 'comdirect.conflictBank' | t }}: {{ p.conflict.row.bookingDate }} ·
+                  {{ p.conflict.row.payee }} · {{ -p.conflict.row.amountCents | money }}
+                </p>
+                <div class="actions">
+                  <button
+                    type="button"
+                    class="button"
+                    data-testid="keep-entry"
+                    (click)="resolve(p.conflict, 'keep-entry')"
+                  >
+                    {{ 'comdirect.keepEntry' | t }}
+                  </button>
+                  <button
+                    type="button"
+                    class="button"
+                    data-testid="use-bank"
+                    (click)="resolve(p.conflict, 'use-bank')"
+                  >
+                    {{ 'comdirect.useBank' | t }}
+                  </button>
+                  <button
+                    type="button"
+                    class="button ghost"
+                    data-testid="keep-both"
+                    (click)="resolve(p.conflict, 'keep-both')"
+                  >
+                    {{ 'comdirect.keepBoth' | t }}
+                  </button>
+                </div>
+              </div>
+            }
+          </section>
+        }
         @if (recentDeposits().length > 0) {
           <ul class="deposits" data-testid="deposits">
             @for (d of recentDeposits(); track d.id) {

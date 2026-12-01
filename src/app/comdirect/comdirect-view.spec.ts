@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
 import {
   COMDIRECT,
@@ -305,6 +306,38 @@ describe('ComdirectView in German', () => {
       await click('sync-now');
       expect(q('deposits')?.textContent).toContain('Employer');
       expect(q('need-category')?.textContent).toContain('1 purchases');
+    });
+
+    it('lists a purchase that matches an own entry and applies the choice', async () => {
+      const bridge = fakeBridge(active);
+      bridge.fetchTransactions.mockResolvedValue({
+        ok: true,
+        rows: [
+          {
+            reference: 'r1',
+            bookingDate: '2026-11-30',
+            amountCents: -500,
+            payee: 'REWE',
+            text: '',
+          },
+        ],
+      });
+      const { q, click, fixture } = await render(bridge);
+      const store = TestBed.inject(Store);
+      store.addCategory({ name: 'Food', icon: 'F', color: '#888888' });
+      store.addTransaction({
+        amountCents: 500,
+        categoryId: store.categories()[0].id,
+        date: '2026-11-29',
+        note: 'mine',
+      });
+      await click('sync-now');
+      expect(q('conflicts')?.textContent).toContain('mine');
+      expect(q('conflicts')?.textContent).toContain('REWE');
+      await click('keep-entry');
+      await fixture.whenStable();
+      expect(q('conflicts')).toBeNull();
+      expect(store.transactions()[0].externalId).toBe('r1');
     });
 
     it('shows the sign-in prompt when a sync finds the session gone', async () => {

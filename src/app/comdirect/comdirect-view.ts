@@ -7,7 +7,7 @@ import {
   ComdirectResult,
   ComdirectStatus,
 } from './comdirect-bridge';
-import { COMDIRECT_WINDOWS, Store } from '../data/store';
+import { BankConflict, BankConflictChoice, COMDIRECT_WINDOWS, Store } from '../data/store';
 import { MoneyPipe } from '../data/money.pipe';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
@@ -45,6 +45,14 @@ export class ComdirectView implements OnInit {
   protected readonly recentDeposits = computed(() =>
     [...this.store.deposits()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5),
   );
+  /** Each held bank purchase next to the user's entry it probably duplicates. */
+  protected readonly pairs = computed(() => {
+    const entries = new Map(this.store.transactions().map((t) => [t.id, t]));
+    return this.sync.conflicts().flatMap((conflict) => {
+      const entry = entries.get(conflict.entryId);
+      return entry ? [{ conflict, entry }] : [];
+    });
+  });
   protected readonly isPhotoTan = (hint: string) => hint.startsWith('data:image/png;base64,');
   protected readonly busy = signal(false);
   protected readonly form = signal<ComdirectCredentials>({ ...EMPTY_FORM });
@@ -130,6 +138,10 @@ export class ComdirectView implements OnInit {
 
   protected syncNow(): Promise<void> {
     return this.sync.sync();
+  }
+
+  protected resolve(conflict: BankConflict, choice: BankConflictChoice): void {
+    this.sync.resolve(conflict, choice);
   }
 
   protected setWindow(days: string): Promise<void> {
