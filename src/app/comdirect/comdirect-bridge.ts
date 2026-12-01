@@ -1,4 +1,5 @@
 import { InjectionToken } from '@angular/core';
+import { electronBridge } from '../platform/preload-bridge';
 
 export interface TanChallenge {
   /** How the bank delivers the TAN: `push` needs approval in the app, the others need typing. */
@@ -66,5 +67,5 @@ export interface ComdirectBridge extends SecretsApi {
 /** `null` in a plain browser, where there is no keychain to hold the login. */
 export const COMDIRECT = new InjectionToken<ComdirectBridge | null>('COMDIRECT', {
   providedIn: 'root',
-  factory: () => window.kakeibo?.comdirect ?? null,
+  factory: () => electronBridge()?.comdirect ?? null,
 });

@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import { ComdirectBridge } from '../comdirect/comdirect-bridge';
+import { electronBridge } from '../platform/preload-bridge';
 import { STORE_VERSION, StoreData } from './model';
 
 /** Loads and saves the whole data set, and deletes it again. */
@@ -24,17 +25,11 @@ export interface ReceiptApi {
 
 /**
  * Everything the renderer needs from the platform it runs on. Electron implements it through the
- * preload script (`platform/electron-platform.ts`); the browser fallback is below.
+ * preload script (`platform/preload-bridge.ts`); the browser fallback is below.
  */
 export interface StorageBridge extends StorageApi, Partial<ReceiptApi> {
   /** Comdirect login held in the OS keychain; absent in a plain browser. */
   comdirect?: ComdirectBridge;
-}
-
-declare global {
-  interface Window {
-    kakeibo?: StorageBridge;
-  }
 }
 
 const LOCAL_STORAGE_KEY = 'kakeibo';
@@ -74,5 +69,5 @@ export function createLocalStorageBridge(storage: Storage): StorageBridge {
 
 export const STORAGE = new InjectionToken<StorageBridge>('STORAGE', {
   providedIn: 'root',
-  factory: () => window.kakeibo ?? createLocalStorageBridge(localStorage),
+  factory: () => electronBridge() ?? createLocalStorageBridge(localStorage),
 });
