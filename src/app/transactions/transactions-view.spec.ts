@@ -1,0 +1,184 @@
+import { TestBed } from '@angular/core/testing';
+import { StoreData } from '../data/model';
+import { defaultCategories, SEED_ENABLED } from '../data/seed';
+import { STORAGE, StorageBridge } from '../data/storage';
+import { emptyData, Store } from '../data/store';
+import { TransactionsView } from './transactions-view';
+
+function stored(): StoreData {
+  const d = emptyData();
+  d.categories = defaultCategories().slice(0, 3);
+  const [a, , c] = d.categories.map((x) => x.id);
+  const base = { source: 'manual', date: '2026-11-10' } as const;
+  d.transactions = [
+    { ...base, id: 't1', note: 'REWE Markt', amountCents: 4250, categoryId: a, date: '2026-11-03' },
+    { ...base, id: 't2', note: 'Deutsche Bahn', amountCents: 8990, categoryId: c },
+    { ...base, id: 't3', note: 'Rewe City', amountCents: 450, categoryId: a },
+  ];
+  return d;
+}
+
+async function render() {
+  const bridge: StorageBridge = {
+    seed: false,
+    load: () => Promise.resolve(stored()),
+    save: () => Promise.resolve(),
+  };
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: STORAGE, useValue: bridge },
+      { provide: SEED_ENABLED, useValue: false },
+    ],
+  });
+  const store = TestBed.inject(Store);
+  await store.init();
+  const fixture = TestBed.createComponent(TransactionsView);
+  await fixture.whenStable();
+  const root = fixture.nativeElement as HTMLElement;
+  const q = (id: string) => root.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+  const all = (id: string) => [...root.querySelectorAll<HTMLElement>(`[data-testid="${id}"]`)];
+  const notes = () => all('tx-note').map((e) => e.textContent!.trim());
+  const type = async (id: string, value: string) => {
+    const input = q(id) as HTMLInputElement | HTMLSelectElement;
+    input.value = value;
+    input.dispatchEvent(new Event(input instanceof HTMLSelectElement ? 'change' : 'input'));
+    await fixture.whenStable();
+  };
+  const click = async (el: HTMLElement | null) => {
+    el!.click();
+    await fixture.whenStable();
+  };
+  const [a, b, c] = store.categories().map((x) => x.id);
+  return { store, q, all, notes, type, click, a, b, c, fixture };
+}
+
+describe('TransactionsView', () => {
+  it('lists all transactions newest first', async () => {
+    const { notes, q } = await render();
+    expect(notes()).toEqual(['Deutsche Bahn', 'Rewe City', 'REWE Markt']);
+    expect(q('result-count')!.textContent).toContain('3 found');
+    expect(q('filter-chips')).toBeNull();
+  });
+
+  it('searches the text, shows the filter and clears it', async () => {
+    const { notes, q, type, click, all } = await render();
+    await type('filter-text', 'rewe');
+    expect(notes()).toEqual(['Rewe City', 'REWE Markt']);
+    expect(all('filter-chip')[0].textContent).toContain('Text: rewe');
+    await click(q('chip-clear'));
+    expect(notes()).toHaveLength(3);
+    expect(q('filter-chips')).toBeNull();
+    expect((q('filter-text') as HTMLInputElement).value).toBe('');
+  });
+
+  it('filters by category, amount range and date range', async () => {
+    const { notes, q, type, a } = await render();
+    await type('filter-category', a);
+    expect(notes()).toEqual(['Rewe City', 'REWE Markt']);
+    await type('filter-min', '5');
+    expect(notes()).toEqual(['REWE Markt']);
+    await type('filter-min', '');
+    await type('filter-max', '10');
+    expect(notes()).toEqual(['Rewe City']);
+    await type('filter-max', '');
+    await type('filter-from', '2026-11-04');
+    expect(notes()).toEqual(['Rewe City']);
+    await type('filter-from', '');
+    await type('filter-to', '2026-11-05');
+    expect(notes()).toEqual(['REWE Markt']);
+    expect(q('filter-chips')!.textContent).toContain('Until 2026-11-05');
+  });
+
+  it('ignores an invalid amount and says so', async () => {
+    const { notes, q, type } = await render();
+    await type('filter-min', 'abc');
+    expect(q('filter-error')).not.toBeNull();
+    expect(notes()).toHaveLength(3);
+    await type('filter-min', '5');
+    expect(q('filter-error')).toBeNull();
+  });
+
+  it('clears every criterion at once, including the inputs', async () => {
+    const { notes, q, type, click } = await render();
+    await type('filter-text', 'bahn');
+    await type('filter-min', '1');
+    await type('filter-to', '2026-12-31');
+    expect(notes()).toEqual(['Deutsche Bahn']);
+    await click(q('clear-all'));
+    expect(notes()).toHaveLength(3);
+    expect((q('filter-min') as HTMLInputElement).value).toBe('');
+    expect((q('filter-to') as HTMLInputElement).value).toBe('');
+  });
+
+  it('shows an empty state when nothing matches', async () => {
+    const { q, type } = await render();
+    await type('filter-text', 'zzz');
+    expect(q('no-transactions')).not.toBeNull();
+    expect((q('select-all') as HTMLInputElement).disabled).toBe(true);
+  });
+
+  it('selects all filtered rows and changes their category', async () => {
+    const { store, q, type, click, b, c } = await render();
+    await type('filter-text', 'rewe');
+    await click(q('select-all'));
+    expect(q('result-count')!.textContent).toContain('2 selected');
+    await type('bulk-category', b);
+    expect(store.transactions().map((t) => t.categoryId)).toEqual([b, c, b]);
+  });
+
+  it('only changes selected rows that are still shown', async () => {
+    const { store, q, type, click, b } = await render();
+    await click(q('select-all'));
+    expect(q('result-count')!.textContent).toContain('3 selected');
+    await type('filter-text', 'rewe');
+    expect(q('result-count')!.textContent).toContain('2 selected');
+    await type('bulk-category', b);
+    const category = (id: string) => store.transactions().find((t) => t.id === id)!.categoryId;
+    expect(category('t1')).toBe(b);
+    expect(category('t3')).toBe(b);
+    expect(category('t2')).not.toBe(b);
+  });
+
+  it('deletes selected rows only after confirmation', async () => {
+    const { store, q, all, click } = await render();
+    await click(all('tx-select')[0]);
+    await click(q('bulk-delete'));
+    expect(store.transactions()).toHaveLength(3);
+    await click(q('bulk-delete-cancel'));
+    expect(q('bulk-delete')).not.toBeNull();
+    await click(q('bulk-delete'));
+    await click(q('bulk-delete-confirm'));
+    expect(store.transactions().map((t) => t.id)).toEqual(['t1', 't3']);
+    expect(q('bulk-delete')).toBeNull();
+  });
+
+  it('drops the delete confirmation when the selection changes', async () => {
+    const { store, q, all, click } = await render();
+    await click(all('tx-select')[0]);
+    await click(q('bulk-delete'));
+    await click(all('tx-select')[1]);
+    expect(q('bulk-delete-confirm')).toBeNull();
+    expect(store.transactions()).toHaveLength(3);
+  });
+
+  it('drops the delete confirmation when another row replaces a selected one', async () => {
+    const { store, q, all, click } = await render();
+    const [first, second, third] = all('tx-select');
+    await click(first);
+    await click(second);
+    await click(q('bulk-delete'));
+    await click(second);
+    await click(third);
+    expect(q('bulk-delete-confirm')).toBeNull();
+    expect(store.transactions()).toHaveLength(3);
+  });
+
+  it('never deletes rows hidden by the filter', async () => {
+    const { store, q, type, click } = await render();
+    await click(q('select-all'));
+    await type('filter-text', 'bahn');
+    await click(q('bulk-delete'));
+    await click(q('bulk-delete-confirm'));
+    expect(store.transactions().map((t) => t.id)).toEqual(['t1', 't3']);
+  });
+});

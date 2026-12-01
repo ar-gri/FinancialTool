@@ -1,0 +1,140 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { parseEuros } from '../budgets/parse-euros';
+import { MoneyPipe } from '../data/money.pipe';
+import { Store } from '../data/store';
+import {
+  activeCriteria,
+  EMPTY_FILTER,
+  filterTransactions,
+  TransactionFilter,
+} from '../data/transaction-filter';
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+@Component({
+  selector: 'app-transactions-view',
+  imports: [MoneyPipe],
+  styleUrl: './transactions-view.css',
+  templateUrl: './transactions-view.html',
+})
+export class TransactionsView {
+  private readonly store = inject(Store);
+
+  protected readonly categories = this.store.categories;
+  protected readonly filter = signal<TransactionFilter>(EMPTY_FILTER);
+  /** The typed amount bounds, kept apart from the parsed filter so an invalid text stays visible. */
+  protected readonly minText = signal('');
+  protected readonly maxText = signal('');
+  protected readonly invalidAmount = signal<'min' | 'max' | null>(null);
+
+  protected readonly rows = computed(() =>
+    filterTransactions(this.store.transactions(), this.filter()),
+  );
+  protected readonly selection = signal<ReadonlySet<string>>(new Set());
+  /** Selected ids that are still in the filtered result; bulk actions never touch hidden rows. */
+  protected readonly selectedIds = computed(() =>
+    this.rows()
+      .filter((t) => this.selection().has(t.id))
+      .map((t) => t.id),
+  );
+  protected readonly allSelected = computed(
+    () => this.rows().length > 0 && this.selectedIds().length === this.rows().length,
+  );
+  /** The selected ids the delete button was clicked for; the confirmation lapses when they change. */
+  private readonly armedFor = signal<string | null>(null);
+  protected readonly confirming = computed(
+    () => this.selectedIds().length > 0 && this.armedFor() === this.armKey(),
+  );
+
+  protected readonly chips = computed(() => {
+    const f = this.filter();
+    const money = new MoneyPipe();
+    const names = new Map(this.categories().map((c) => [c.id, c.name]));
+    const label: Record<keyof TransactionFilter, string> = {
+      text: `Text: ${f.text.trim()}`,
+      categoryId: `Category: ${names.get(f.categoryId ?? '') ?? 'unknown'}`,
+      minCents: `From ${money.transform(f.minCents ?? 0)}`,
+      maxCents: `Up to ${money.transform(f.maxCents ?? 0)}`,
+      from: `Since ${f.from}`,
+      to: `Until ${f.to}`,
+    };
+    return activeCriteria(f).map((key) => ({ key, label: label[key] }));
+  });
+
+  protected categoryOf(id: string) {
+    return this.categories().find((c) => c.id === id);
+  }
+
+  protected setText(text: string): void {
+    this.patch({ text });
+  }
+
+  protected setCategory(id: string): void {
+    this.patch({ categoryId: id || null });
+  }
+
+  protected setDay(key: 'from' | 'to', value: string): void {
+    this.patch({ [key]: DAY.test(value) ? value : null });
+  }
+
+  protected setAmount(key: 'min' | 'max', text: string): void {
+    (key === 'min' ? this.minText : this.maxText).set(text);
+    const cents = text.trim() === '' ? null : parseEuros(text);
+    const bad = text.trim() !== '' && cents === null;
+    this.invalidAmount.update((now) => (bad ? key : now === key ? null : now));
+    this.patch(key === 'min' ? { minCents: cents } : { maxCents: cents });
+  }
+
+  protected clear(key: keyof TransactionFilter): void {
+    if (key === 'minCents') this.setAmount('min', '');
+    else if (key === 'maxCents') this.setAmount('max', '');
+    else this.patch({ [key]: EMPTY_FILTER[key] });
+  }
+
+  protected clearAll(): void {
+    this.filter.set(EMPTY_FILTER);
+    this.minText.set('');
+    this.maxText.set('');
+    this.invalidAmount.set(null);
+  }
+
+  protected toggle(id: string): void {
+    this.selection.update((set) => {
+      const next = new Set(set);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }
+
+  protected toggleAll(): void {
+    this.selection.set(this.allSelected() ? new Set() : new Set(this.rows().map((t) => t.id)));
+  }
+
+  protected recategorize(categoryId: string, select: HTMLSelectElement): void {
+    if (categoryId) this.store.setTransactionsCategory(this.selectedIds(), categoryId);
+    select.value = '';
+  }
+
+  protected arm(): void {
+    this.armedFor.set(this.armKey());
+  }
+
+  protected cancel(): void {
+    this.armedFor.set(null);
+  }
+
+  protected deleteSelected(): void {
+    if (!this.confirming()) return;
+    this.store.deleteTransactions(this.selectedIds());
+    this.armedFor.set(null);
+    this.selection.set(new Set());
+  }
+
+  private armKey(): string {
+    return [...this.selectedIds()].sort().join('\n');
+  }
+
+  private patch(change: Partial<TransactionFilter>): void {
+    this.filter.update((f) => ({ ...f, ...change }));
+  }
+}
