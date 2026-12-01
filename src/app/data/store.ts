@@ -222,6 +222,8 @@ export class Store {
    */
   reset(): void {
     this.paused = false;
+    // The unreadable file of a failed load is gone too, so saving is safe again.
+    this.loaded = true;
     this.persisted = null;
     this.month.set(monthKeyOf(new Date()));
     this.state.set(emptyData());
