@@ -1,6 +1,7 @@
 import { InjectionToken } from '@angular/core';
-import { ComdirectBridge } from '../comdirect/comdirect-bridge';
+import { ComdirectBridge, SecretsApi } from '../comdirect/comdirect-bridge';
 import { capacitorBridge } from '../platform/capacitor-bridge';
+import { createKeystoreSecrets, nativeSecureStorage } from '../platform/keystore-secrets';
 import { electronBridge } from '../platform/preload-bridge';
 import { STORE_VERSION, StoreData } from './model';
 import { detectPlatform } from './platform';
@@ -32,6 +33,8 @@ export interface ReceiptApi {
 export interface StorageBridge extends StorageApi, Partial<ReceiptApi> {
   /** Comdirect login held in the OS keychain; absent in a plain browser. */
   comdirect?: ComdirectBridge;
+  /** Comdirect secrets in the Android Keystore or iOS Keychain; set on Capacitor only. */
+  secrets?: SecretsApi;
 }
 
 const LOCAL_STORAGE_KEY = 'kakeibo';
@@ -73,13 +76,26 @@ export const STORAGE = new InjectionToken<StorageBridge>('STORAGE', {
   providedIn: 'root',
   factory: () => createStorageBridge(window),
 });
-
-/** Picks the storage for the host shell; a plain browser falls back to `localStorage`. */
+/**
+ * Picks the storage for the host shell; a plain browser falls back to `localStorage`. On
+ * Capacitor the comdirect secrets go to the keystore, and `reset` clears them with the data.
+ */
 export function createStorageBridge(win: Window): StorageBridge {
   const platform = detectPlatform(win);
-  return (
+  const bridge =
     (platform === 'electron' ? electronBridge(win) : null) ??
     (platform === 'capacitor' ? capacitorBridge(win) : null) ??
-    createLocalStorageBridge(win.localStorage)
-  );
+    createLocalStorageBridge(win.localStorage);
+  const plugin = platform === 'capacitor' ? nativeSecureStorage(win) : null;
+  if (!plugin) return bridge;
+  const secrets = createKeystoreSecrets(plugin);
+  return {
+    ...bridge,
+    secrets,
+    async reset() {
+      await bridge.reset?.();
+      const result = await secrets.clear();
+      if (!result.ok) throw new Error(result.message);
+    },
+  };
 }

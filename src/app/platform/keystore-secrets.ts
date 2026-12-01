@@ -1,0 +1,117 @@
+import { ComdirectCredentials, ComdirectResult, SecretsApi } from '../comdirect/comdirect-bridge';
+
+/** The parts of `capacitor-secure-storage-plugin` used here. It keeps values in the Android Keystore or the iOS Keychain. */
+export interface SecureStoragePlugin {
+  /** Rejects when the key does not exist. */
+  get(options: { key: string }): Promise<{ value: string }>;
+  set(options: { key: string; value: string }): Promise<unknown>;
+  remove(options: { key: string }): Promise<unknown>;
+  keys(): Promise<{ value: string[] }>;
+}
+
+/** Every comdirect secret lives under this prefix, so `clear` can remove them all, tokens included. */
+export const COMDIRECT_PREFIX = 'comdirect.';
+const CREDENTIALS_KEY = `${COMDIRECT_PREFIX}credentials`;
+const TOKEN_PREFIX = `${COMDIRECT_PREFIX}token.`;
+
+/** The comdirect secrets on a phone; `SecretsApi` plus what the sync will need later. */
+export interface KeystoreSecrets extends SecretsApi {
+  readCredentials(): Promise<ComdirectCredentials | null>;
+  /** For session tokens (e.g. `access`, `refresh`); removed by `clear` like the credentials. */
+  saveToken(name: string, value: string): Promise<void>;
+  readToken(name: string): Promise<string | null>;
+}
+
+/**
+ * Comdirect secrets in the platform keystore. The keystore is unlocked by the device lock, so
+ * the master password of the desktop vault is not used: `saveCredentials` and `unlock` ignore it.
+ * Nothing goes to `localStorage` or the data file.
+ */
+export function createKeystoreSecrets(plugin: SecureStoragePlugin): KeystoreSecrets {
+  async function read(key: string): Promise<string | null> {
+    // The plugin rejects for a missing key, so check the list first.
+    const { value: keys } = await plugin.keys();
+    if (!keys.includes(key)) return null;
+    return (await plugin.get({ key })).value;
+  }
+
+  async function readCredentials(): Promise<ComdirectCredentials | null> {
+    const text = await read(CREDENTIALS_KEY);
+    if (text === null) return null;
+    try {
+      const data = JSON.parse(text);
+      return typeof data?.clientId === 'string' && typeof data?.clientSecret === 'string'
+        ? { clientId: data.clientId, clientSecret: data.clientSecret }
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function status(): Promise<ComdirectResult> {
+    const state = (await readCredentials()) ? 'signed-out' : 'no-credentials';
+    return { ok: true, status: { state } };
+  }
+
+  async function guarded(action: () => Promise<ComdirectResult>): Promise<ComdirectResult> {
+    try {
+      return await action();
+    } catch (err) {
+      return {
+        ok: false,
+        code: 'KEYSTORE_ERROR',
+        message: err instanceof Error ? err.message : String(err),
+      };
+    }
+  }
+
+  return {
+    readCredentials,
+    async saveToken(name, value) {
+      await plugin.set({ key: TOKEN_PREFIX + name, value });
+    },
+    readToken: (name) => read(TOKEN_PREFIX + name),
+    saveCredentials: (credentials) =>
+      guarded(async () => {
+        const { clientId, clientSecret } = credentials;
+        await plugin.set({
+          key: CREDENTIALS_KEY,
+          value: JSON.stringify({ clientId, clientSecret }),
+        });
+        return status();
+      }),
+    unlock: () => guarded(status),
+    clear: () =>
+      guarded(async () => {
+        const { value: keys } = await plugin.keys();
+        await Promise.all(
+          keys
+            .filter((key) => key.startsWith(COMDIRECT_PREFIX))
+            .map((key) => plugin.remove({ key })),
+        );
+        return { ok: true, status: { state: 'no-credentials' } };
+      }),
+  };
+}
+
+interface CapacitorGlobal {
+  nativePromise?: (plugin: string, method: string, options: object) => Promise<unknown>;
+}
+
+/**
+ * The native plugin through `Capacitor.nativePromise`, as `capacitor-bridge.ts` does for the
+ * filesystem. The package is installed in `mobile/` only, so the Angular build never imports it.
+ */
+export function nativeSecureStorage(win: object): SecureStoragePlugin | null {
+  const capacitor = (win as { Capacitor?: CapacitorGlobal }).Capacitor;
+  const call = capacitor?.nativePromise;
+  if (!call) return null;
+  const method = (name: string) => (options?: object) =>
+    call.call(capacitor, 'SecureStoragePlugin', name, options ?? {});
+  return {
+    get: method('get'),
+    set: method('set'),
+    remove: method('remove'),
+    keys: method('keys'),
+  } as SecureStoragePlugin;
+}
