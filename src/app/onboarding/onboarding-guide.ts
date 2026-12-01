@@ -3,16 +3,21 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  computed,
   inject,
+  signal,
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { defaultCategories } from '../data/seed';
+import { Store } from '../data/store';
 import { HeaderEvents } from '../header-events';
+import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { Mochi } from '../mascot/mochi';
 import { Onboarding } from './onboarding';
 
-/** The first-run guide: Mochi points to the first expense, budget and import. */
+/** The first-run guide: Mochi offers categories, then points to the first expense, budget and import. */
 @Component({
   selector: 'app-onboarding-guide',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,10 +30,41 @@ export class OnboardingGuide {
   private readonly title = viewChild<ElementRef<HTMLElement>>('title');
   private readonly router = inject(Router);
   private readonly headerEvents = inject(HeaderEvents);
+  private readonly store = inject(Store);
+  private readonly i18n = inject(I18n);
+
+  protected readonly categories = this.store.categories;
+  /** Ids of the recommended categories the user has ticked. */
+  protected readonly selected = signal<ReadonlySet<string>>(new Set());
+
+  /** Recommended categories the user does not have yet, named in the UI language. */
+  protected readonly options = computed(() => {
+    const taken = new Set(this.store.categories().map((c) => c.name.trim().toLowerCase()));
+    return defaultCategories()
+      .map((c) => ({ ...c, label: this.i18n.t(`category.default.${c.id}`) }))
+      .filter((o) => !taken.has(o.label.toLowerCase()) && !taken.has(o.name.toLowerCase()));
+  });
 
   constructor() {
     // Moves keyboard focus into the guide when it opens, so Escape works and screen readers announce it.
     afterRenderEffect(() => this.title()?.nativeElement.focus());
+  }
+
+  protected toggle(id: string): void {
+    this.selected.update((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }
+
+  protected addSelected(): void {
+    for (const option of this.options()) {
+      if (this.selected().has(option.id)) {
+        this.store.addCategory({ name: option.label, icon: option.icon, color: option.color });
+      }
+    }
+    this.selected.set(new Set());
   }
 
   protected addExpense(): void {
