@@ -1,0 +1,181 @@
+const BASE = 'https://api.comdirect.de';
+const TOKEN_URL = `${BASE}/oauth/token`;
+const SESSIONS_URL = `${BASE}/api/session/clients/user/v1/sessions`;
+const ACCOUNTS_URL = `${BASE}/api/banking/clients/user/v2/accounts/balances`;
+
+const TAN_TYPES = { M_TAN: 'sms', P_TAN: 'photo', P_TAN_PUSH: 'push' };
+
+/** Carries only the HTTP status, never the response body, which may echo credentials. */
+class ComdirectHttpError extends Error {
+  constructor(status) {
+    super(`comdirect request failed with status ${status}`);
+    this.name = 'ComdirectHttpError';
+    this.status = status;
+  }
+}
+
+/** Parses an `AmountString` such as `-12.5` into integer cents without floating-point maths. */
+function parseCents(value) {
+  const match = /^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(String(value));
+  if (!match) return null;
+  const cents = Number(match[2]) * 100 + Number((match[3] ?? '').padEnd(2, '0') || 0);
+  return Number.isSafeInteger(cents) ? (match[1] ? -cents : cents) : null;
+}
+
+/**
+ * HTTP calls to the comdirect REST API (spec April 2020, chapters 2, 3.1.1 and 4).
+ *
+ * Login is the OAuth password grant, then a session TAN: `startLogin` requests the TAN
+ * challenge, `completeLogin` activates the session TAN and swaps the token for a banking token
+ * (`cd_secondary`). `refresh` keeps the session TAN valid. All three match the `client` shape
+ * that `createComdirectSession` expects. `readCredentials` supplies client id and secret to
+ * `refresh`, because the session passes it only the tokens.
+ *
+ * Errors carry an HTTP status and no response text.
+ */
+function createComdirectClient({ fetch: doFetch = fetch, readCredentials, now = Date.now }) {
+  /** One id per client lifetime ties the requests together; the request id is unique per call. */
+  const clientSessionId = crypto.randomUUID().replaceAll('-', '');
+  let counter = 0;
+
+  function requestInfo() {
+    counter = (counter + 1) % 1_000_000;
+    const requestId = String((now() % 1000) * 1_000_000 + counter).padStart(9, '0');
+    return JSON.stringify({ clientRequestId: { sessionId: clientSessionId, requestId } });
+  }
+
+  async function send(url, { method = 'GET', headers = {}, body } = {}) {
+    const res = await doFetch(url, {
+      method,
+      headers: { Accept: 'application/json', ...headers },
+      body,
+    });
+    if (!res.ok) throw new ComdirectHttpError(res.status);
+    return res;
+  }
+
+  async function tokenRequest(form) {
+    const res = await send(TOKEN_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(form).toString(),
+    });
+    const json = await res.json();
+    return {
+      accessToken: json.access_token,
+      refreshToken: json.refresh_token,
+      expiresAt: now() + Number(json.expires_in) * 1000,
+    };
+  }
+
+  const apiHeaders = (accessToken, extra = {}) => ({
+    Authorization: `Bearer ${accessToken}`,
+    'Content-Type': 'application/json',
+    'x-http-request-info': requestInfo(),
+    ...extra,
+  });
+
+  async function startLogin(credentials) {
+    const first = await tokenRequest({
+      client_id: credentials.clientId,
+      client_secret: credentials.clientSecret,
+      grant_type: 'password',
+      username: credentials.username,
+      password: credentials.password,
+    });
+    const sessions = await (
+      await send(SESSIONS_URL, { headers: apiHeaders(first.accessToken) })
+    ).json();
+    const identifier = (Array.isArray(sessions) ? sessions[0] : sessions)?.identifier;
+    if (!identifier) throw new ComdirectHttpError(422);
+
+    const res = await send(`${SESSIONS_URL}/${identifier}/validate`, {
+      method: 'POST',
+      headers: apiHeaders(first.accessToken),
+      body: JSON.stringify({ identifier, sessionTanActive: true, activated2FA: true }),
+    });
+    const info = JSON.parse(res.headers.get('x-once-authentication-info') ?? 'null');
+    if (!info?.id) throw new ComdirectHttpError(422);
+
+    const type = TAN_TYPES[info.typ] ?? 'unknown';
+    const hint =
+      type === 'photo'
+        ? `data:image/png;base64,${info.challenge}`
+        : type === 'sms'
+          ? `A TAN was sent to ${info.challenge}.`
+          : 'Approve the login in the comdirect photoTAN app.';
+    return {
+      pending: { accessToken: first.accessToken, identifier, challengeId: info.id, type },
+      challenge: { type, hint },
+    };
+  }
+
+  async function completeLogin(pending, tan) {
+    const credentials = await readCredentials();
+    const once = { 'x-once-authentication-info': JSON.stringify({ id: pending.challengeId }) };
+    if (pending.type !== 'push') once['x-once-authentication'] = String(tan);
+    await send(`${SESSIONS_URL}/${pending.identifier}`, {
+      method: 'PATCH',
+      headers: apiHeaders(pending.accessToken, once),
+      body: JSON.stringify({
+        identifier: pending.identifier,
+        sessionTanActive: true,
+        activated2FA: true,
+      }),
+    });
+    return tokenRequest({
+      client_id: credentials.clientId,
+      client_secret: credentials.clientSecret,
+      grant_type: 'cd_secondary',
+      token: pending.accessToken,
+    });
+  }
+
+  async function refresh(tokens) {
+    const credentials = await readCredentials();
+    return tokenRequest({
+      client_id: credentials.clientId,
+      client_secret: credentials.clientSecret,
+      grant_type: 'refresh_token',
+      refresh_token: tokens.refreshToken,
+    });
+  }
+
+  /** Checking accounts (`CA`); savings and securities accounts are not synced. */
+  async function listAccounts(accessToken) {
+    const json = await (await send(ACCOUNTS_URL, { headers: apiHeaders(accessToken) })).json();
+    return (json.values ?? [])
+      .filter((v) => v.account?.accountType?.key === 'CA')
+      .map((v) => ({ accountId: v.accountId }));
+  }
+
+  /**
+   * Booked transactions of one account, newest first as delivered. The API documents no date
+   * filter, so callers cut the window themselves. Rows without a reference, a booking date or a
+   * EUR amount are dropped: they cannot be deduplicated or booked.
+   */
+  async function listTransactions(accessToken, accountId) {
+    const url = `${BASE}/api/banking/v1/accounts/${encodeURIComponent(accountId)}/transactions?transactionState=BOOKED`;
+    const json = await (await send(url, { headers: apiHeaders(accessToken) })).json();
+    return (json.values ?? []).flatMap((t) => {
+      const amountCents = parseCents(t.amount?.value);
+      if (!t.reference || !t.bookingDate || amountCents === null || t.amount?.unit !== 'EUR')
+        return [];
+      const other = amountCents < 0 ? t.creditor : (t.remitter ?? t.debtor);
+      const text = String(t.remittanceInfo ?? '').trim();
+      return [
+        {
+          reference: t.reference,
+          bookingDate: t.bookingDate,
+          amountCents,
+          payee: String(other?.holderName ?? '').trim() || text.split('\n')[0].trim(),
+          text,
+        },
+      ];
+    });
+  }
+
+  return { startLogin, completeLogin, refresh, listAccounts, listTransactions };
+}
+
+module.exports = { createComdirectClient, ComdirectHttpError, parseCents };
