@@ -7,7 +7,7 @@ import {
   ComdirectResult,
   ComdirectStatus,
 } from './comdirect-bridge';
-import { COMDIRECT_WINDOWS, Store } from '../data/store';
+import { BankConflict, BankConflictChoice, COMDIRECT_WINDOWS, Store } from '../data/store';
 import { MoneyPipe } from '../data/money.pipe';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
@@ -45,6 +45,27 @@ export class ComdirectView implements OnInit {
   protected readonly recentDeposits = computed(() =>
     [...this.store.deposits()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5),
   );
+  /** Each held bank row next to the user's entry it probably duplicates, as display fields. */
+  protected readonly pairs = computed(() => {
+    const expenses = new Map(this.store.transactions().map((t) => [t.id, t]));
+    const incomes = new Map(this.store.deposits().map((d) => [d.id, d]));
+    return this.sync.conflicts().flatMap((conflict) => {
+      const entry =
+        conflict.kind === 'income' ? incomes.get(conflict.entryId) : expenses.get(conflict.entryId);
+      if (!entry) return [];
+      const label = 'payee' in entry ? entry.payee : entry.note;
+      const sign = conflict.kind === 'income' ? 1 : -1;
+      return [
+        {
+          conflict,
+          date: entry.date,
+          label,
+          amountCents: entry.amountCents,
+          bankAmountCents: sign * conflict.row.amountCents,
+        },
+      ];
+    });
+  });
   protected readonly isPhotoTan = (hint: string) => hint.startsWith('data:image/png;base64,');
   protected readonly busy = signal(false);
   protected readonly form = signal<ComdirectCredentials>({ ...EMPTY_FORM });
@@ -130,6 +151,10 @@ export class ComdirectView implements OnInit {
 
   protected syncNow(): Promise<void> {
     return this.sync.sync();
+  }
+
+  protected resolve(conflict: BankConflict, choice: BankConflictChoice): void {
+    this.sync.resolve(conflict, choice);
   }
 
   protected setWindow(days: string): Promise<void> {

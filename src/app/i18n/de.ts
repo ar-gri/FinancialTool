@@ -371,6 +371,13 @@ export const de: Record<keyof typeof en, string> = {
     'Noch nicht abgeglichen. Die App holt neue Umsätze jede Stunde, solange sie geöffnet ist.',
   'comdirect.needCategory':
     '{count} Ausgaben brauchen eine Kategorie. Lege eine Kategorie „Sonstiges“ an oder importiere sie einmal, damit die App die Zuordnung lernt.',
+  'comdirect.conflictsIntro':
+    'Diese Bankbuchungen sehen aus wie Einträge, die du selbst gemacht hast (gleicher Betrag, höchstens 3 Tage Abstand). Es wird nichts gebucht, bis du wählst.',
+  'comdirect.conflictMine': 'Dein Eintrag',
+  'comdirect.conflictBank': 'Bank',
+  'comdirect.keepEntry': 'Meinen behalten',
+  'comdirect.useBank': 'Bankdaten nehmen',
+  'comdirect.keepBoth': 'Beide behalten',
   'comdirect.photoTanAlt': 'photoTAN-Grafik',
   'comdirect.error.SYNC_FAILED': 'Umsätze konnten nicht von comdirect geholt werden.',
   'comdirect.error.INVALID_WINDOW': 'Wähle einen unterstützten Zeitraum.',

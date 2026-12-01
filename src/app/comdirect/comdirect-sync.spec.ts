@@ -51,7 +51,12 @@ describe('ComdirectSync', () => {
     await sync.start();
     expect(fetchTransactions).toHaveBeenCalledWith(90);
     expect(store.transactions()).toHaveLength(1);
-    expect(sync.lastResult()).toEqual({ purchases: 1, deposits: 0, needCategory: 0 });
+    expect(sync.lastResult()).toEqual({
+      purchases: 1,
+      deposits: 0,
+      needCategory: 0,
+      conflicts: [],
+    });
     expect(sync.lastSyncAt()).not.toBeNull();
   });
 
@@ -145,5 +150,35 @@ describe('ComdirectSync', () => {
     await Promise.all([sync.sync(), sync.sync()]);
     expect(fetchTransactions).toHaveBeenCalledTimes(1);
     expect(sync.needsSignIn()).toBe(true);
+  });
+
+  it('holds a purchase that matches an own entry until the user resolves it', async () => {
+    const { sync, store } = await setup();
+    store.addTransaction({
+      amountCents: 500,
+      categoryId: store.categories()[0].id,
+      date: '2026-11-29',
+      note: 'mine',
+    });
+    await sync.sync();
+    expect(store.transactions()).toHaveLength(1);
+    expect(sync.conflicts()).toHaveLength(1);
+    expect(sync.resolve(sync.conflicts()[0], 'keep-entry')).toBe(true);
+    expect(sync.conflicts()).toEqual([]);
+    expect(store.transactions()[0].externalId).toBe('r1');
+  });
+
+  it('drops a held purchase from the list when its entry is gone', async () => {
+    const { sync, store } = await setup();
+    store.addTransaction({
+      amountCents: 500,
+      categoryId: store.categories()[0].id,
+      date: '2026-11-29',
+      note: 'mine',
+    });
+    await sync.sync();
+    store.deleteTransactions([store.transactions()[0].id]);
+    expect(sync.resolve(sync.conflicts()[0], 'keep-both')).toBe(false);
+    expect(sync.conflicts()).toEqual([]);
   });
 });

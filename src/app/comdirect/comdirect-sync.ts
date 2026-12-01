@@ -1,5 +1,5 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
-import { BankImportResult, Store } from '../data/store';
+import { BankConflict, BankConflictChoice, BankImportResult, Store } from '../data/store';
 import { COMDIRECT } from './comdirect-bridge';
 
 /** The comdirect session is refreshed by every fetch, so one call an hour keeps it alive. */
@@ -29,12 +29,15 @@ export class ComdirectSync {
   private readonly failure = signal<{ code: string; message: string } | null>(null);
   private readonly outcome = signal<BankImportResult | null>(null);
   private readonly signInNeeded = signal(false);
+  private readonly held = signal<BankConflict[]>([]);
 
   readonly syncing = this.running.asReadonly();
   /** When the last successful sync finished, epoch ms. Not kept across restarts. */
   readonly lastSyncAt = this.finishedAt.asReadonly();
   readonly lastResult = this.outcome.asReadonly();
   readonly error = this.failure.asReadonly();
+  /** Bank purchases that look like the user's own entries and wait for a choice. */
+  readonly conflicts = this.held.asReadonly();
   readonly needsSignIn = this.signInNeeded.asReadonly();
   readonly available = computed(() => this.bridge !== null);
 
@@ -69,7 +72,9 @@ export class ComdirectSync {
     try {
       const result = await this.bridge.fetchTransactions(this.store.comdirectWindowDays());
       if (result.ok) {
-        this.outcome.set(this.store.importBankTransactions(result.rows));
+        const imported = this.store.importBankTransactions(result.rows);
+        this.outcome.set(imported);
+        this.held.set(imported.conflicts);
         this.finishedAt.set(Date.now());
         this.failure.set(null);
       } else if (SIGN_IN_CODES.includes(result.code)) {
@@ -88,6 +93,13 @@ export class ComdirectSync {
       await this.sync();
     }
     this.again = false;
+  }
+
+  /** Applies the user's choice to one held purchase; it leaves the list even when the entry is gone. */
+  resolve(conflict: BankConflict, choice: BankConflictChoice): boolean {
+    const done = this.store.resolveBankConflict(conflict, choice);
+    this.held.update((list) => list.filter((c) => c !== conflict));
+    return done;
   }
 
   private stop(): void {

@@ -64,6 +64,27 @@ export interface BankImportResult {
   deposits: number;
   /** Purchases left out because no payee rule or `Other` category gave them a category. */
   needCategory: number;
+  /** Purchases held back because they look like an entry the user made; see `resolveBankConflict`. */
+  conflicts: BankConflict[];
+}
+
+/** A bank row that matches an entry without a bank reference (typed by hand or from a file). */
+export interface BankConflict {
+  row: BankRow;
+  /** Whether the entry is an expense (negative bank row) or income (positive bank row). */
+  kind: 'purchase' | 'income';
+  /** Id of the user's entry it probably duplicates. */
+  entryId: string;
+}
+
+/** What the user can do with a `BankConflict`. */
+export type BankConflictChoice = 'keep-entry' | 'use-bank' | 'keep-both';
+
+/** A bank purchase counts as the user's entry when the booking is at most this many days away. */
+export const DUPLICATE_DAY_TOLERANCE = 3;
+
+function dayNumber(date: string): number {
+  return Date.parse(`${date}T00:00:00Z`) / 86_400_000;
 }
 
 /** Lower-cases and collapses whitespace so that payees compare equal across statements. */
@@ -499,6 +520,8 @@ export class Store {
     const known = new Set(data.categories.map((c) => c.id));
     const purchases: Transaction[] = [];
     const deposits: Deposit[] = [];
+    const conflicts: BankConflict[] = [];
+    const claimed = new Set<string>();
     let needCategory = 0;
     for (const row of rows) {
       const valid =
@@ -511,6 +534,12 @@ export class Store {
       seen.add(row.reference);
       const payee = row.payee.trim();
       if (row.amountCents > 0) {
+        const income = this.findOwnEntry(data.deposits ?? [], row.amountCents, row, claimed);
+        if (income) {
+          claimed.add(income.id);
+          conflicts.push({ row, kind: 'income', entryId: income.id });
+          continue;
+        }
         deposits.push({
           id: crypto.randomUUID(),
           amountCents: row.amountCents,
@@ -518,6 +547,12 @@ export class Store {
           payee,
           externalId: row.reference,
         });
+        continue;
+      }
+      const entry = this.findOwnEntry(data.transactions, -row.amountCents, row, claimed);
+      if (entry) {
+        claimed.add(entry.id);
+        conflicts.push({ row, kind: 'purchase', entryId: entry.id });
         continue;
       }
       const ruled = data.importRules?.[normalizePayee(payee)];
@@ -544,7 +579,113 @@ export class Store {
         deposits: [...(d.deposits ?? []), ...deposits],
       }));
     }
-    return { purchases: purchases.length, deposits: deposits.length, needCategory };
+    return { purchases: purchases.length, deposits: deposits.length, needCategory, conflicts };
+  }
+
+  /** The unclaimed entry without bank reference with `amountCents` and the nearest date, if close enough. */
+  private findOwnEntry<
+    T extends { id: string; date: string; amountCents: number; externalId?: string },
+  >(
+    entries: readonly T[],
+    amountCents: number,
+    row: BankRow,
+    claimed: ReadonlySet<string>,
+  ): T | undefined {
+    const rowDay = dayNumber(row.bookingDate);
+    let best: T | undefined;
+    let bestGap = DUPLICATE_DAY_TOLERANCE + 1;
+    for (const t of entries) {
+      if (t.externalId || claimed.has(t.id) || t.amountCents !== amountCents) continue;
+      const gap = Math.abs(dayNumber(t.date) - rowDay);
+      if (gap < bestGap) {
+        best = t;
+        bestGap = gap;
+      }
+    }
+    return best;
+  }
+
+  /**
+   * Settles a held-back bank row against the user's entry `conflict.entryId`. `keep-entry` marks
+   * the entry as synced with the bank reference; `use-bank` also takes the bank's date, amount and
+   * payee but keeps the user's category and receipt; `keep-both` books the bank row as new.
+   * Returns `false` when the entry is gone or already synced, or the reference is already known.
+   */
+  resolveBankConflict(conflict: BankConflict, choice: BankConflictChoice): boolean {
+    const { row, entryId, kind } = conflict;
+    const data = this.state();
+    const known = new Set([
+      ...data.transactions.map((t) => t.externalId),
+      ...(data.deposits ?? []).map((x) => x.externalId),
+      ...(data.dismissedBankRefs ?? []),
+    ]);
+    if (known.has(row.reference)) return false;
+    const payee = row.payee.trim();
+    if (kind === 'income') {
+      const entry = (data.deposits ?? []).find((x) => x.id === entryId);
+      if (!entry || entry.externalId || row.amountCents <= 0) return false;
+      const patch: Deposit =
+        choice === 'keep-entry'
+          ? { ...entry, externalId: row.reference }
+          : {
+              ...entry,
+              amountCents: row.amountCents,
+              date: row.bookingDate,
+              payee,
+              externalId: row.reference,
+            };
+      this.update((d) => ({
+        ...d,
+        deposits:
+          choice === 'keep-both'
+            ? [...(d.deposits ?? []), { ...patch, id: crypto.randomUUID() }]
+            : (d.deposits ?? []).map((x) => (x.id === entryId ? patch : x)),
+      }));
+      return true;
+    }
+    const entry = data.transactions.find((t) => t.id === entryId);
+    if (!entry || entry.externalId || row.amountCents >= 0) return false;
+    if (choice === 'keep-entry') {
+      this.update((d) => ({
+        ...d,
+        transactions: d.transactions.map((t) =>
+          t.id === entryId ? { ...t, externalId: row.reference } : t,
+        ),
+      }));
+    } else if (choice === 'use-bank') {
+      this.update((d) => ({
+        ...d,
+        transactions: d.transactions.map((t) =>
+          t.id === entryId
+            ? {
+                ...t,
+                amountCents: -row.amountCents,
+                date: row.bookingDate,
+                note: payee,
+                source: t.source === 'manual' ? 'import' : t.source,
+                externalId: row.reference,
+              }
+            : t,
+        ),
+      }));
+    } else {
+      this.update((d) => ({
+        ...d,
+        transactions: [
+          ...d.transactions,
+          {
+            id: crypto.randomUUID(),
+            amountCents: -row.amountCents,
+            categoryId: entry.categoryId,
+            date: row.bookingDate,
+            note: payee,
+            source: 'import',
+            externalId: row.reference,
+          },
+        ],
+      }));
+    }
+    return true;
   }
 
   /** Valid fields with trimmed name and derived day and month, or `null` when anything is invalid. */

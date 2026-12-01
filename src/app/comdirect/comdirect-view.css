@@ -107,3 +107,22 @@
   padding-left: 18px;
   font-size: 13px;
 }
+
+.conflicts {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 10px;
+}
+
+.conflict {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+.conflict p {
+  margin: 0;
+}
