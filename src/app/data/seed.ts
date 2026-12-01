@@ -35,9 +35,14 @@ const baseCategories: Category[] = [
   },
   { id: 'leisure', name: 'Leisure', icon: '遊', color: COLORS.sky, monthlyLimitCents: null },
   { id: 'health', name: 'Health', icon: '薬', color: COLORS.sky, monthlyLimitCents: null },
+  // Comdirect sync files purchases without a payee rule under a category named Other.
+  { id: 'other', name: 'Other', icon: '他', color: COLORS.matcha, monthlyLimitCents: null },
 ];
 
-/** Categories of a fresh install. */
+/**
+ * The categories the welcome guide recommends. A fresh install has none until the user ticks some.
+ * `name` is English; the guide looks up `category.default.<id>` for the UI language.
+ */
 export function defaultCategories(): Category[] {
   return baseCategories.map((c) => ({ ...c }));
 }

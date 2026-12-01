@@ -779,7 +779,9 @@ describe('Store.importBankTransactions', () => {
   });
 
   async function ready() {
-    const { store } = setup(withCategories());
+    const stored = withCategories();
+    stored.categories = stored.categories.filter((c) => c.id !== 'other');
+    const { store } = setup(stored);
     await store.init();
     const [a] = store.categories();
     store.addCategory({ name: 'Other', icon: '他', color: '#888888' });
