@@ -116,6 +116,31 @@ describe('receipt store', () => {
   });
 });
 
+describe('receipt store read', () => {
+  it('returns the bytes and type of a saved receipt', async () => {
+    const receipts = createReceiptStore(join(dir, 'receipts'));
+    const saved = await receipts.save(new Uint8Array([1, 2, 3]), 'image/jpeg');
+    expect(await receipts.read(saved)).toEqual({
+      bytes: new Uint8Array([1, 2, 3]),
+      mimeType: 'image/jpeg',
+    });
+  });
+
+  it('refuses values that are not a path made by save', async () => {
+    const receipts = createReceiptStore(join(dir, 'receipts'));
+    await writeFile(join(dir, 'kakeibo.json'), '{}');
+    for (const value of [
+      '../kakeibo.json',
+      'receipts/../kakeibo.json',
+      'receipts/a.png',
+      'x/y',
+      '',
+    ]) {
+      await expect(receipts.read(value)).rejects.toThrow('Not a receipt path');
+    }
+  });
+});
+
 describe('receipt store clear', () => {
   it('deletes the folder with all receipts and tolerates a missing folder', async () => {
     const store = createReceiptStore(join(dir, 'receipts'));

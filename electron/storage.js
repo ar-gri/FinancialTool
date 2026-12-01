@@ -71,6 +71,9 @@ const RECEIPT_TYPES = {
   'image/gif': 'gif',
   'image/heic': 'heic',
 };
+const MIME_BY_EXTENSION = Object.fromEntries(
+  Object.entries(RECEIPT_TYPES).map(([mime, ext]) => [ext, mime]),
+);
 const MAX_RECEIPT_BYTES = 10 * 1024 * 1024;
 
 /**
@@ -91,11 +94,26 @@ function createReceiptStore(dir) {
     await fs.writeFile(path.join(dir, name), buffer, { flag: 'wx' });
     return `${path.basename(dir)}/${name}`;
   }
+  /**
+   * Reads a receipt by the value `save` returned. Only the exact shape `save` produces is
+   * accepted, so a crafted value cannot reach a file outside the receipts folder.
+   */
+  async function read(value) {
+    const [folder, name, ...rest] = String(value).split('/');
+    const match = /^[0-9a-f-]{36}\.([a-z]+)$/.exec(name ?? '');
+    const mimeType =
+      match && Object.hasOwn(MIME_BY_EXTENSION, match[1]) ? MIME_BY_EXTENSION[match[1]] : null;
+    if (folder !== path.basename(dir) || rest.length > 0 || !mimeType) {
+      throw new Error('Not a receipt path');
+    }
+    const bytes = await fs.readFile(path.join(dir, name));
+    return { bytes: new Uint8Array(bytes), mimeType };
+  }
   /** Deletes the receipts folder with every image in it. */
   async function clear() {
     await fs.rm(dir, { recursive: true, force: true });
   }
-  return { save, clear };
+  return { save, read, clear };
 }
 
 module.exports = { createStorage, createReceiptStore, VERSION, MAX_RECEIPT_BYTES };

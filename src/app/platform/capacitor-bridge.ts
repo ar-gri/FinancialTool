@@ -3,7 +3,7 @@ import { STORE_VERSION, StoreData } from '../data/model';
 
 /** The part of `@capacitor/filesystem` this bridge calls. */
 export interface FilesystemApi {
-  readFile(o: { path: string; directory: string; encoding: string }): Promise<{ data: unknown }>;
+  readFile(o: { path: string; directory: string; encoding?: string }): Promise<{ data: unknown }>;
   writeFile(o: {
     path: string;
     directory: string;
@@ -18,6 +18,11 @@ export interface FilesystemApi {
   getUri?(o: { path: string; directory: string }): Promise<{ uri: string }>;
 }
 
+/** The part of `@capacitor/share` this bridge calls. */
+export interface ShareApi {
+  share(o: { title?: string; files: string[] }): Promise<unknown>;
+}
+
 interface CapacitorWindow {
   Capacitor?: {
     nativePromise?: (plugin: string, method: string, options: object) => Promise<unknown>;
@@ -27,6 +32,8 @@ interface CapacitorWindow {
 
 /** `Directory.Data` of the plugin: the app-private files folder, the counterpart of Electron's userData. */
 const DATA = 'DATA';
+/** `Directory.Cache`: files the system may delete, so a shared export does not stay for good. */
+const CACHE = 'CACHE';
 const FILE = 'kakeibo.json';
 const TMP = `${FILE}.tmp`;
 const RECEIPT_DIR = 'receipts';
@@ -38,6 +45,9 @@ const RECEIPT_EXTENSIONS: Record<string, string> = {
   'image/gif': 'gif',
   'image/heic': 'heic',
 };
+const MIME_BY_EXTENSION: Record<string, string> = Object.fromEntries(
+  Object.entries(RECEIPT_EXTENSIONS).map(([mime, ext]) => [ext, mime]),
+);
 
 /**
  * Storage for the Android app. It writes the same `kakeibo.json` and `receipts/<uuid>.<ext>`
@@ -66,12 +76,14 @@ export function capacitorBridge(win: object = window): StorageBridge | null {
       getUri: method('getUri'),
     },
     capacitor.convertFileSrc?.bind(capacitor),
+    { share: (options) => call.call(capacitor, 'Share', 'share', options) },
   );
 }
 
 export function createCapacitorBridge(
   fs: FilesystemApi,
   convertFileSrc?: (uri: string) => string,
+  share?: ShareApi,
 ): StorageBridge {
   let queue: Promise<unknown> = Promise.resolve();
   // A failed write must not block the writes queued behind it.
@@ -157,6 +169,39 @@ export function createCapacitorBridge(
     return path;
   }
 
+  async function readReceipt(path: string): Promise<{ bytes: Uint8Array; mimeType: string }> {
+    // Only the shape `saveReceipt` produces, so a crafted value cannot read another file.
+    const match = new RegExp(`^${RECEIPT_DIR}/[0-9a-f-]{36}\\.([a-z]+)$`).exec(path);
+    const mimeType =
+      match && Object.hasOwn(MIME_BY_EXTENSION, match[1]) ? MIME_BY_EXTENSION[match[1]] : null;
+    if (!mimeType) throw new Error('Not a receipt path');
+    // No encoding: the plugin returns the binary file as base64.
+    const { data } = await fs.readFile({ path, directory: DATA });
+    return { bytes: fromBase64(String(data)), mimeType };
+  }
+
+  /** Writes the file to the cache folder and opens the Android share sheet for it. */
+  async function exportFile(name: string, text: string): Promise<boolean> {
+    const written = (await fs.writeFile({
+      path: name,
+      directory: CACHE,
+      data: text,
+      encoding: 'utf8',
+    })) as { uri?: string };
+    if (!written?.uri) throw new Error('No file URI');
+    try {
+      await share!.share({ title: name, files: [written.uri] });
+      return true;
+    } catch (err) {
+      // The plugin rejects when the user closes the sheet.
+      if (/cancel/i.test(String((err as Error)?.message ?? err))) return false;
+      throw err;
+    } finally {
+      // The file holds the whole financial history; do not leave it in the cache.
+      await fs.deleteFile({ path: name, directory: CACHE }).catch(() => {});
+    }
+  }
+
   /** The WebView URL of a stored receipt, so that `<img>` can show it. */
   const receiptUrl =
     fs.getUri && convertFileSrc
@@ -180,7 +225,22 @@ export function createCapacitorBridge(
     });
   }
 
-  return { load, save, saveReceipt, reset, ...(receiptUrl && { receiptUrl }) };
+  return {
+    load,
+    save,
+    saveReceipt,
+    readReceipt,
+    reset,
+    ...(receiptUrl && { receiptUrl }),
+    ...(share && { exportFile }),
+  };
+}
+
+function fromBase64(base64: string): Uint8Array {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
 }
 
 function toBase64(bytes: Uint8Array): string {

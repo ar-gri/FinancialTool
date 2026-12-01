@@ -1,5 +1,10 @@
 import { emptyData } from '../data/store';
-import { capacitorBridge, createCapacitorBridge, FilesystemApi } from './capacitor-bridge';
+import {
+  capacitorBridge,
+  createCapacitorBridge,
+  FilesystemApi,
+  ShareApi,
+} from './capacitor-bridge';
 
 /** In-memory stand-in for the Filesystem plugin. Binary writes are kept as base64 text. */
 function fakeFilesystem(options: { renameReplaces?: boolean } = {}) {
@@ -234,6 +239,68 @@ describe('capacitor reset', () => {
 
   it('works when nothing is stored', async () => {
     await expect(createCapacitorBridge(fakeFilesystem().api).reset!()).resolves.toBeUndefined();
+  });
+});
+
+describe('capacitor receipts and export', () => {
+  const uuid = '123e4567-e89b-12d3-a456-426614174000';
+
+  it('reads back a saved receipt with its type', async () => {
+    const { api } = fakeFilesystem();
+    const bridge = createCapacitorBridge(api);
+    const path = await bridge.saveReceipt!(new Uint8Array([9, 8, 7]), 'image/png');
+    expect(await bridge.readReceipt!(path)).toEqual({
+      bytes: new Uint8Array([9, 8, 7]),
+      mimeType: 'image/png',
+    });
+  });
+
+  it('refuses paths that saveReceipt does not produce', async () => {
+    const bridge = createCapacitorBridge(fakeFilesystem().api);
+    for (const path of [
+      'kakeibo.json',
+      '../kakeibo.json',
+      `receipts/../${uuid}.png`,
+      `receipts/${uuid}.txt`,
+    ]) {
+      await expect(bridge.readReceipt!(path)).rejects.toThrow('Not a receipt path');
+    }
+  });
+
+  it('offers exportFile only with the share plugin', () => {
+    const { api } = fakeFilesystem();
+    expect(createCapacitorBridge(api).exportFile).toBeUndefined();
+    expect(createCapacitorBridge(api, undefined, { share: vi.fn() }).exportFile).toBeDefined();
+  });
+
+  it('writes the export to the cache and shares its URI', async () => {
+    const { api } = fakeFilesystem();
+    const write = vi.spyOn(api, 'writeFile').mockResolvedValue({ uri: 'file:///cache/x.json' });
+    const del = vi.spyOn(api, 'deleteFile').mockResolvedValue();
+    const share: ShareApi = { share: vi.fn().mockResolvedValue({}) };
+    const bridge = createCapacitorBridge(api, undefined, share);
+    expect(await bridge.exportFile!('x.json', '{}')).toBe(true);
+    expect(write).toHaveBeenCalledWith({
+      path: 'x.json',
+      directory: 'CACHE',
+      data: '{}',
+      encoding: 'utf8',
+    });
+    expect(share.share).toHaveBeenCalledWith({ title: 'x.json', files: ['file:///cache/x.json'] });
+    expect(del).toHaveBeenCalledWith({ path: 'x.json', directory: 'CACHE' });
+  });
+
+  it('returns false when the user closes the share sheet and rethrows other errors', async () => {
+    const { api } = fakeFilesystem();
+    vi.spyOn(api, 'writeFile').mockResolvedValue({ uri: 'file:///cache/x.json' });
+    const share = { share: vi.fn().mockRejectedValue(new Error('Share canceled')) };
+    expect(await createCapacitorBridge(api, undefined, share).exportFile!('x.json', '{}')).toBe(
+      false,
+    );
+    share.share.mockRejectedValue(new Error('boom'));
+    await expect(
+      createCapacitorBridge(api, undefined, share).exportFile!('x.json', '{}'),
+    ).rejects.toThrow('boom');
   });
 });
 

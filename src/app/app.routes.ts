@@ -12,6 +12,7 @@ import { QuestsView } from './quests/quests-view';
 import { PlaceholderView } from './placeholder-view';
 import { RecurringView } from './recurring/recurring-view';
 import { TransactionsView } from './transactions/transactions-view';
+import { TransferView } from './transfer/transfer-view';
 import { WardrobeView } from './wardrobe/wardrobe-view';
 
 const IMPLEMENTED = new Set([
@@ -27,6 +28,7 @@ const IMPLEMENTED = new Set([
   'boss-battle',
   'goals',
   'transactions',
+  'transfer',
 ]);
 
 export const routes: Routes = [
@@ -43,6 +45,7 @@ export const routes: Routes = [
   { path: 'boss-battle', component: BossView },
   { path: 'goals', component: GoalsView },
   { path: 'transactions', component: TransactionsView },
+  { path: 'transfer', component: TransferView },
   ...NAV_ENTRIES.filter((entry) => !IMPLEMENTED.has(entry.path)).map((entry) => ({
     path: entry.path,
     component: PlaceholderView,

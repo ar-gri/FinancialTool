@@ -1,0 +1,122 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  overflow: auto;
+  padding: 0 32px 32px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 20px;
+  border: var(--border-card);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+.hint {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.error {
+  font-weight: 700;
+}
+
+.action {
+  padding: 8px 18px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.action:disabled {
+  background: var(--color-surface-deep);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.action.danger:not(:disabled) {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.modes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.modes label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+}
+
+.modes .hint {
+  grid-column: 2;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.kind {
+  min-width: 160px;
+  font-weight: 700;
+}
+
+.added {
+  color: var(--color-ink);
+}
+
+.removed {
+  font-weight: 900;
+}
+
+@media (max-width: 767.98px) {
+  :host {
+    padding: 0 16px 24px;
+  }
+
+  .action {
+    min-height: 44px;
+  }
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

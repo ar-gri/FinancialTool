@@ -1,0 +1,107 @@
+<section class="card">
+  <h2>{{ 'transfer.exportTitle' | t }}</h2>
+  <p class="hint">{{ 'transfer.exportHint' | t }}</p>
+  <button type="button" class="action" data-testid="export" [disabled]="busy()" (click)="export()">
+    {{ (busy() ? 'transfer.exporting' : 'transfer.exportButton') | t }}
+  </button>
+  @for (message of exportMessages(); track message.key) {
+    <p role="status" data-testid="export-message">{{ message.key | t: message.params }}</p>
+  }
+  @if (exportFailed()) {
+    <p role="alert" class="error" data-testid="export-error">{{ 'transfer.exportFailed' | t }}</p>
+  }
+</section>
+
+<section class="card">
+  <h2>{{ 'transfer.importTitle' | t }}</h2>
+  <p class="hint">{{ 'transfer.importHint' | t }}</p>
+  <label class="action pick">
+    {{ 'transfer.chooseFile' | t }}
+    <input
+      class="visually-hidden"
+      data-testid="transfer-file"
+      type="file"
+      accept=".json,application/json"
+      (change)="onPick($event)"
+    />
+  </label>
+  @if (fileName(); as name) {
+    <span class="hint" data-testid="transfer-file-name">{{ name }}</span>
+  }
+  @if (error(); as key) {
+    <p role="alert" class="error" data-testid="transfer-error">{{ key | t }}</p>
+  }
+  @for (message of resultMessages(); track message.key) {
+    <p role="status" data-testid="transfer-result">{{ message.key | t: message.params }}</p>
+  }
+
+  @if (plan(); as plan) {
+    <fieldset class="modes">
+      <label>
+        <input
+          type="radio"
+          name="mode"
+          data-testid="mode-merge"
+          [checked]="mode() === 'merge'"
+          (change)="setMode('merge')"
+        />
+        <b>{{ 'transfer.modeMerge' | t }}</b>
+        <span class="hint">{{ 'transfer.modeMergeHint' | t }}</span>
+      </label>
+      <label>
+        <input
+          type="radio"
+          name="mode"
+          data-testid="mode-replace"
+          [checked]="mode() === 'replace'"
+          (change)="setMode('replace')"
+        />
+        <b>{{ 'transfer.modeReplace' | t }}</b>
+        <span class="hint">{{ 'transfer.modeReplaceHint' | t }}</span>
+      </label>
+    </fieldset>
+
+    <h3>{{ 'transfer.previewTitle' | t }}</h3>
+    <ul class="rows" data-testid="preview">
+      @for (row of plan.rows; track row.kind) {
+        @if (row.added || row.removed || row.skipped) {
+          <li [attr.data-testid]="'preview-' + row.kind">
+            <span class="kind">{{ kindKey(row.kind) | t }}</span>
+            @if (row.added) {
+              <span class="added">{{ 'transfer.added' | t: { count: row.added } }}</span>
+            }
+            @if (row.removed) {
+              <span class="removed">{{ 'transfer.removed' | t: { count: row.removed } }}</span>
+            }
+            @if (row.skipped) {
+              <span class="hint">{{ 'transfer.skipped' | t: { count: row.skipped } }}</span>
+            }
+          </li>
+        }
+      }
+    </ul>
+    @if (nothingNew()) {
+      <p data-testid="nothing-new">{{ 'transfer.nothingNew' | t }}</p>
+    }
+    @if (applyFailed()) {
+      <p role="alert" class="error" data-testid="apply-error">{{ 'transfer.applyFailed' | t }}</p>
+    }
+    <button
+      type="button"
+      class="action"
+      [class.danger]="mode() === 'replace'"
+      data-testid="apply"
+      [disabled]="busy() || nothingNew()"
+      (click)="apply()"
+    >
+      {{
+        (busy()
+          ? 'transfer.applying'
+          : mode() === 'replace'
+            ? 'transfer.applyReplace'
+            : 'transfer.applyMerge'
+        ) | t
+      }}
+    </button>
+  }
+</section>

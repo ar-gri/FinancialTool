@@ -231,6 +231,14 @@ export class Store {
     this.state.set(emptyData());
   }
 
+  /**
+   * Swaps in data from an import. Saving writes it like any other change. Files saved before the
+   * game state grew lack some of its fields, so they are filled in as `init` does.
+   */
+  replaceData(data: StoreData): void {
+    this.state.set({ ...data, game: { ...emptyGameState(), ...data.game } });
+  }
+
   /** Moves the selected month by `delta` months; years roll over (2026-12 + 1 = 2027-01). */
   stepMonth(delta: number): void {
     this.month.update((key) => addMonths(key, delta));

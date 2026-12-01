@@ -12,7 +12,7 @@ declare global {
 export function electronBridge(win: Pick<Window, 'kakeibo'> = window): StorageBridge | null {
   const api = win.kakeibo;
   if (!api) return null;
-  const { saveReceipt, reset, comdirect } = api;
+  const { saveReceipt, readReceipt, reset, comdirect } = api;
   return {
     load: () => api.load(),
     save: (data) => api.save(data),
@@ -20,6 +20,7 @@ export function electronBridge(win: Pick<Window, 'kakeibo'> = window): StorageBr
     ...(saveReceipt && {
       saveReceipt: (bytes: Uint8Array, mimeType: string) => api.saveReceipt!(bytes, mimeType),
     }),
+    ...(readReceipt && { readReceipt: (path: string) => api.readReceipt!(path) }),
     ...(reset && { reset: () => api.reset!() }),
     ...(comdirect && { comdirect: wrapComdirect(comdirect) }),
   };

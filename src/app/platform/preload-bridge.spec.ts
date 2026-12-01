@@ -36,6 +36,17 @@ describe('electronBridge', () => {
     expect(kakeibo.reset).toHaveBeenCalledOnce();
   });
 
+  it('delegates readReceipt, and leaves it out when the preload has none', async () => {
+    const read = { bytes: new Uint8Array([1]), mimeType: 'image/png' };
+    const readReceipt = vi.fn().mockResolvedValue(read);
+    const bridge = electronBridge({ kakeibo: { load: vi.fn(), save: vi.fn(), readReceipt } })!;
+    expect(await bridge.readReceipt!('receipts/a.png')).toBe(read);
+    expect(readReceipt).toHaveBeenCalledWith('receipts/a.png');
+    expect(
+      electronBridge({ kakeibo: { load: vi.fn(), save: vi.fn() } })!.readReceipt,
+    ).toBeUndefined();
+  });
+
   it('delegates saveReceipt and passes a rejection through', async () => {
     const bytes = new Uint8Array([1, 2]);
     const saveReceipt = vi
