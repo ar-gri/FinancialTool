@@ -404,6 +404,12 @@ export const de: Record<keyof typeof en, string> = {
   'transactions.minAria': 'Mindestbetrag in Euro',
   'transactions.maxPlaceholder': 'Max. in €',
   'transactions.maxAria': 'Höchstbetrag in Euro',
+  'transactions.fromLabel': 'Von',
+  'transactions.toLabel': 'Bis',
+  'transactions.colDate': 'Datum',
+  'transactions.colNote': 'Notiz',
+  'transactions.colCategory': 'Kategorie',
+  'transactions.colAmount': 'Betrag',
   'transactions.fromAria': 'Ab Datum',
   'transactions.toAria': 'Bis Datum',
   'transactions.invalidAmount':

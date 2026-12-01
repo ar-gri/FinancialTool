@@ -398,6 +398,12 @@ export const en = {
   'transactions.minAria': 'Minimum amount in euros',
   'transactions.maxPlaceholder': 'Max in €',
   'transactions.maxAria': 'Maximum amount in euros',
+  'transactions.fromLabel': 'From',
+  'transactions.toLabel': 'To',
+  'transactions.colDate': 'Date',
+  'transactions.colNote': 'Note',
+  'transactions.colCategory': 'Category',
+  'transactions.colAmount': 'Amount',
   'transactions.fromAria': 'From date',
   'transactions.toAria': 'To date',
   'transactions.invalidAmount':
