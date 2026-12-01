@@ -1,4 +1,11 @@
-<aside class="sidebar">
+<div
+  class="backdrop"
+  [class.open]="moreOpen()"
+  data-testid="more-backdrop"
+  (click)="closeMore()"
+></div>
+
+<aside class="sidebar" [class.open]="moreOpen()" data-testid="more-sheet">
   <div class="logo">
     <span class="logo-mark">家</span>
     <div>
@@ -9,7 +16,7 @@
 
   <nav class="nav">
     @for (entry of navEntries; track entry.path) {
-      <a class="nav-link" [routerLink]="entry.path" routerLinkActive="active">
+      <a class="nav-link" [routerLink]="entry.path" routerLinkActive="active" (click)="closeMore()">
         <span class="nav-icon"><app-icon [name]="entry.icon" /></span>
         {{ entry.label | t }}
       </a>
@@ -28,7 +35,12 @@
     />
   </div>
 
-  <button type="button" class="theme-toggle" data-testid="guide-reopen" (click)="onboarding.open()">
+  <button
+    type="button"
+    class="theme-toggle"
+    data-testid="guide-reopen"
+    (click)="closeMore(); onboarding.open()"
+  >
     <span class="nav-icon"><app-icon name="help" /></span>
     {{ 'shell.help' | t }}
   </button>
@@ -116,6 +128,56 @@
   </header>
   <router-outlet />
 </main>
+
+<nav class="tab-bar" data-testid="tab-bar" [attr.aria-label]="'shell.tabBar' | t">
+  <a
+    class="tab"
+    data-testid="tab-home"
+    routerLink="overview"
+    routerLinkActive="active"
+    ariaCurrentWhenActive="page"
+  >
+    <app-icon name="home" />{{ 'nav.home' | t }}
+  </a>
+  <a
+    class="tab"
+    data-testid="tab-transactions"
+    routerLink="transactions"
+    routerLinkActive="active"
+    ariaCurrentWhenActive="page"
+  >
+    <app-icon name="list" />{{ 'nav.transactions' | t }}
+  </a>
+  <span class="tab-gap" aria-hidden="true"></span>
+  <a
+    class="tab"
+    data-testid="tab-budgets"
+    routerLink="budgets"
+    routerLinkActive="active"
+    ariaCurrentWhenActive="page"
+  >
+    <app-icon name="target" />{{ 'nav.budgets' | t }}
+  </a>
+  <button
+    type="button"
+    class="tab"
+    data-testid="tab-more"
+    [class.active]="moreActive()"
+    [attr.aria-expanded]="moreOpen()"
+    (click)="toggleMore()"
+  >
+    <app-icon name="more" />{{ 'nav.more' | t }}
+  </button>
+  <button
+    type="button"
+    class="tab-add"
+    data-testid="tab-add-expense"
+    [attr.aria-label]="'shell.addExpense' | t"
+    (click)="closeMore(); headerEvents.requestAddExpense()"
+  >
+    ＋
+  </button>
+</nav>
 
 <app-add-expense-dialog />
 <app-onboarding-guide />
