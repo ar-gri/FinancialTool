@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { STORAGE, StorageBridge } from '../data/storage';
-import { Store } from '../data/store';
+import { defaultCategories } from '../data/seed';
+import { emptyData, Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
 import { GameEvents } from '../mascot/game-events';
 import { AddExpenseDialog } from './add-expense-dialog';
@@ -8,7 +9,7 @@ import { ExpenseDialog } from './expense-dialog';
 
 async function render(saveReceipt?: StorageBridge['saveReceipt']) {
   const bridge: StorageBridge = {
-    load: () => Promise.resolve(null),
+    load: () => Promise.resolve({ ...emptyData(), categories: defaultCategories() }),
     save: () => Promise.resolve(),
     saveReceipt,
   };

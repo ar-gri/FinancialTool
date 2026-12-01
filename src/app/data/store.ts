@@ -24,7 +24,6 @@ import {
   nextOccurrence,
   parseIsoDate,
 } from './recurrence';
-import { defaultCategories } from './seed';
 import { STORAGE } from './storage';
 
 export type CategoryFields = Pick<Category, 'name' | 'icon' | 'color'>;
@@ -138,7 +137,7 @@ export class Store {
 
   /**
    * Loads the stored data. Call once at startup, before the first view renders.
-   * When nothing is stored, the store starts empty apart from the default categories.
+   * When nothing is stored, the store starts empty; the welcome guide offers the categories.
    */
   async init(): Promise<void> {
     let stored: StoreData | null;
@@ -149,7 +148,7 @@ export class Store {
       console.error('Loading failed, changes will not be saved', err);
       return;
     }
-    const loaded = stored ?? { ...emptyData(), categories: defaultCategories() };
+    const loaded = stored ?? emptyData();
     // Files saved before quests and badges existed lack those fields.
     const data: StoreData = stored
       ? { ...loaded, game: { ...emptyGameState(), ...loaded.game } }

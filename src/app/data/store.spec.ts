@@ -5,6 +5,11 @@ import { seedData } from './test-data';
 import { createLocalStorageBridge, STORAGE, StorageBridge } from './storage';
 import { emptyData, normalizePayee, Store } from './store';
 
+/** Stored data with the recommended categories, for tests that need some to exist. */
+function withCategories(): StoreData {
+  return { ...emptyData(), categories: defaultCategories() };
+}
+
 function setup(stored: StoreData | null) {
   const saved: StoreData[] = [];
   const bridge: StorageBridge = {
@@ -29,7 +34,7 @@ describe('Store', () => {
     afterEach(() => vi.useRealTimers());
 
     it('starts at the current month and steps back and forward', () => {
-      const { store } = setup(null);
+      const { store } = setup(withCategories());
       expect(store.selectedMonth()).toBe('2026-11');
       store.stepMonth(-1);
       expect(store.selectedMonth()).toBe('2026-10');
@@ -38,7 +43,7 @@ describe('Store', () => {
     });
 
     it('rolls over year boundaries in both directions', () => {
-      const { store } = setup(null);
+      const { store } = setup(withCategories());
       store.stepMonth(1);
       store.stepMonth(1);
       expect(store.selectedMonth()).toBe('2027-01');
@@ -51,12 +56,19 @@ describe('Store', () => {
     });
   });
 
-  it('starts with the default categories and persists them when nothing is stored', async () => {
+  it('keeps the categories of stored data as they are', async () => {
+    const stored = { ...emptyData(), categories: defaultCategories().slice(0, 2) };
+    const { store } = setup(stored);
+    await store.init();
+    expect(store.categories()).toEqual(stored.categories);
+  });
+
+  it('starts without categories and persists that when nothing is stored', async () => {
     const { store, saved } = setup(null);
     await store.init();
     TestBed.tick();
-    expect(store.data()).toEqual({ ...emptyData(), categories: defaultCategories() });
-    expect(store.categories().length).toBe(7);
+    expect(store.data()).toEqual(emptyData());
+    expect(store.categories()).toEqual([]);
     expect(store.transactions()).toEqual([]);
     expect(saved.length).toBe(1);
   });
@@ -95,7 +107,7 @@ describe('Store', () => {
   });
 
   it('persists once after a burst of updates', async () => {
-    const { store, saved } = setup(null);
+    const { store, saved } = setup(withCategories());
     await store.init();
     for (const cents of [100, 200, 300]) {
       store.update((d) => ({ ...d, settings: { monthlyBudgetCents: cents } }));
@@ -106,7 +118,7 @@ describe('Store', () => {
   });
 
   it('does not save changes made before init finished', async () => {
-    const { store, saved } = setup(null);
+    const { store, saved } = setup(withCategories());
     store.update((d) => ({ ...d, settings: { monthlyBudgetCents: 5 } }));
     TestBed.tick();
     expect(saved).toEqual([]);
@@ -303,7 +315,7 @@ describe('Store categories', () => {
 
 describe('Store.addTransaction', () => {
   async function ready() {
-    const { store, saved } = setup(null);
+    const { store, saved } = setup(withCategories());
     await store.init();
     TestBed.tick();
     return { store, saved, categoryId: store.categories()[0].id };
@@ -349,7 +361,7 @@ describe('Store.addTransaction', () => {
 
 describe('Store.importTransactions', () => {
   async function ready() {
-    const { store } = setup(null);
+    const { store } = setup(withCategories());
     await store.init();
     const [a, b] = store.categories();
     return { store, a: a.id, b: b.id };
@@ -624,7 +636,7 @@ describe('localStorage bridge', () => {
 
   describe('savings transfers', () => {
     it('records a transfer and keeps earlier ones', () => {
-      const { store } = setup(null);
+      const { store } = setup(withCategories());
       const id = store.addSavingsTransfer(5000, '2026-11-26');
       store.addSavingsTransfer(100, '2026-11-27');
       expect(id).not.toBeNull();
@@ -633,13 +645,13 @@ describe('localStorage bridge', () => {
     });
 
     it.each([0, -5, 1.5, NaN])('rejects the amount %s', (amount) => {
-      const { store } = setup(null);
+      const { store } = setup(withCategories());
       expect(store.addSavingsTransfer(amount, '2026-11-26')).toBeNull();
       expect(store.savingsTransfers()).toEqual([]);
     });
 
     it('rejects a transfer for an unknown goal', () => {
-      const { store } = setup(null);
+      const { store } = setup(withCategories());
       expect(store.addSavingsTransfer(100, '2026-11-26', 'nope')).toBeNull();
       expect(store.savingsTransfers()).toEqual([]);
     });
@@ -647,7 +659,7 @@ describe('localStorage bridge', () => {
 
   describe('savings goals', () => {
     it('adds a goal with a trimmed name', () => {
-      const { store } = setup(null);
+      const { store } = setup(withCategories());
       const id = store.addGoal('  Trip ', 100000, '2027-06-30');
       expect(store.goals()).toEqual([
         { id, name: 'Trip', targetCents: 100000, targetDate: '2027-06-30' },
@@ -663,13 +675,13 @@ describe('localStorage bridge', () => {
       ['x', 1000, '2027-02-30'],
       ['x', 1000, 'soon'],
     ])('rejects goal %j with %s cents and date %s', (name, cents, date) => {
-      const { store } = setup(null);
+      const { store } = setup(withCategories());
       expect(store.addGoal(name, cents, date)).toBeNull();
       expect(store.goals()).toEqual([]);
     });
 
     it('records a transfer for a goal and assigns, moves and unassigns an existing one', () => {
-      const { store } = setup(null);
+      const { store } = setup(withCategories());
       const a = store.addGoal('A', 1000, null)!;
       const b = store.addGoal('B', 1000, null)!;
       const direct = store.addSavingsTransfer(500, '2026-11-26', a)!;
@@ -686,7 +698,7 @@ describe('localStorage bridge', () => {
     });
 
     it('refuses to assign an unknown transfer or goal', () => {
-      const { store } = setup(null);
+      const { store } = setup(withCategories());
       const g = store.addGoal('A', 1000, null)!;
       const t = store.addSavingsTransfer(500, '2026-11-26')!;
       expect(store.assignTransfer('nope', g)).toBe(false);
@@ -695,7 +707,7 @@ describe('localStorage bridge', () => {
     });
 
     it('keeps the transfers of a deleted goal, unassigned', () => {
-      const { store } = setup(null);
+      const { store } = setup(withCategories());
       const g = store.addGoal('A', 1000, null)!;
       store.addSavingsTransfer(500, '2026-11-26', g);
       expect(store.removeGoal(g)).toBe(true);
@@ -767,7 +779,7 @@ describe('Store.importBankTransactions', () => {
   });
 
   async function ready() {
-    const { store } = setup(null);
+    const { store } = setup(withCategories());
     await store.init();
     const [a] = store.categories();
     store.addCategory({ name: 'Other', icon: '他', color: '#888888' });
@@ -852,7 +864,7 @@ describe('Store.importBankTransactions', () => {
 
 describe('Store.setComdirectWindowDays', () => {
   it('stores a supported window and rejects others', async () => {
-    const { store } = setup(null);
+    const { store } = setup(withCategories());
     await store.init();
     expect(store.comdirectWindowDays()).toBe(90);
     expect(store.setComdirectWindowDays(365)).toBe(true);
