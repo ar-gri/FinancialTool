@@ -4,10 +4,11 @@ import { budgetStatus, categorySpend, totalBudget } from '../data/selectors';
 import { Store } from '../data/store';
 import { monthKeyOf } from '../data/month';
 import { parseEuros } from './parse-euros';
+import { EmptyState } from '../ui/empty-state';
 
 @Component({
   selector: 'app-budgets-view',
-  imports: [MoneyPipe],
+  imports: [EmptyState, MoneyPipe],
   styleUrl: './budgets-view.css',
   templateUrl: './budgets-view.html',
 })

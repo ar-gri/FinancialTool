@@ -43,7 +43,12 @@
 </section>
 
 @if (!hasTransactions()) {
-  <p class="empty" data-testid="empty">No transactions yet this month.</p>
+  <app-empty-state
+    data-testid="empty"
+    message="No transactions yet this month."
+    actionLabel="Add your first expense"
+    (action)="headerEvents.requestAddExpense()"
+  />
 } @else {
   <section class="breakdown">
     <svg

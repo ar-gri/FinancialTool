@@ -1,0 +1,40 @@
+@if (onboarding.visible()) {
+  <section
+    class="guide"
+    role="complementary"
+    aria-labelledby="guide-title"
+    (keydown.escape)="onboarding.dismiss()"
+    data-testid="onboarding-guide"
+  >
+    <app-mochi [size]="90" mood="happy" arms="up" />
+    <div class="content">
+      <h2 #title id="guide-title" tabindex="-1">Welcome to Kakeibo</h2>
+      <p>Hi, I am Mochi. Three steps get your expense book going:</p>
+      <ol class="steps">
+        <li>
+          <button type="button" data-testid="guide-expense" (click)="addExpense()">
+            Add your first expense
+          </button>
+        </li>
+        <li>
+          <button type="button" data-testid="guide-budget" (click)="go('/budgets')">
+            Set a budget
+          </button>
+        </li>
+        <li>
+          <button type="button" data-testid="guide-import" (click)="go('/import')">
+            Import a bank statement
+          </button>
+        </li>
+      </ol>
+      <button
+        type="button"
+        class="dismiss"
+        data-testid="guide-dismiss"
+        (click)="onboarding.dismiss()"
+      >
+        Got it
+      </button>
+    </div>
+  </section>
+}

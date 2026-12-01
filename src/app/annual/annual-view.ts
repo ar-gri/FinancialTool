@@ -7,6 +7,8 @@ import {
   yearMonthTotals,
 } from '../data/selectors';
 import { Store } from '../data/store';
+import { EmptyState } from '../ui/empty-state';
+import { HeaderEvents } from '../header-events';
 
 const MONTH_LABELS = [
   'Jan',
@@ -25,12 +27,13 @@ const MONTH_LABELS = [
 
 @Component({
   selector: 'app-annual-view',
-  imports: [MoneyPipe],
+  imports: [EmptyState, MoneyPipe],
   styleUrl: './annual-view.css',
   templateUrl: './annual-view.html',
 })
 export class AnnualView {
   private readonly store = inject(Store);
+  protected readonly headerEvents = inject(HeaderEvents);
   private readonly today = new Date();
 
   protected readonly year = signal(this.today.getFullYear());

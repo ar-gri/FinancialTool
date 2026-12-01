@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { StoreData } from '../data/model';
 import { SEED_ENABLED } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
@@ -28,6 +29,7 @@ async function render(stored: StoreData, now = '2026-11-05T12:00:00') {
   };
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       { provide: STORAGE, useValue: bridge },
       { provide: SEED_ENABLED, useValue: false },
       { provide: NOW, useValue: () => new Date(now) },
@@ -46,6 +48,7 @@ describe('BossView', () => {
   it('asks for a budget when there is no boss', async () => {
     const { q } = await render(emptyData());
     expect(q('no-boss')).not.toBeNull();
+    expect(q('no-boss')!.querySelector('a')!.getAttribute('href')).toBe('/budgets');
     expect(q('boss-card')).toBeNull();
   });
 

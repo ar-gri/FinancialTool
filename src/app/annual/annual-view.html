@@ -60,7 +60,12 @@
 <section class="by-category">
   <h2 class="section-title">By category</h2>
   @if (categoryRows().length === 0) {
-    <p class="empty" data-testid="empty">No transactions in {{ year() }}.</p>
+    <app-empty-state
+      data-testid="empty"
+      [message]="'No transactions in ' + year() + '.'"
+      actionLabel="Add an expense"
+      (action)="headerEvents.requestAddExpense()"
+    />
   } @else {
     <ul class="rows">
       @for (row of categoryRows(); track row.key) {

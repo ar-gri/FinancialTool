@@ -128,6 +128,8 @@ export interface Settings {
   monthlyBudgetCents: Cents;
   /** Color theme; missing in files saved before dark mode, which means `'system'`. */
   theme?: ThemePreference;
+  /** Whether the user dismissed the first-run guide; missing in older files, which means not yet. */
+  onboardingDismissed?: boolean;
 }
 
 export const STORE_VERSION = 1;
