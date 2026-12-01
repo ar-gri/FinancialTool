@@ -3,7 +3,6 @@ import { provideRouter, Router } from '@angular/router';
 import { App } from '../app';
 import { appConfig } from '../app.config';
 import { StoreData } from '../data/model';
-import { SEED_ENABLED } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
@@ -21,7 +20,6 @@ async function render(
   const stored: StoreData = { ...base, game: { ...base.game, ownedItems: owned, equipped } };
   const saved: StoreData[] = [];
   const bridge: StorageBridge = {
-    seed: false,
     load: () => Promise.resolve(stored),
     save: (data) => {
       saved.push(data);
@@ -29,11 +27,7 @@ async function render(
     },
   };
   TestBed.configureTestingModule({
-    providers: [
-      provideRouter([]),
-      { provide: STORAGE, useValue: bridge },
-      { provide: SEED_ENABLED, useValue: false },
-    ],
+    providers: [provideRouter([]), { provide: STORAGE, useValue: bridge }],
   });
   const store = TestBed.inject(Store);
   await store.init();

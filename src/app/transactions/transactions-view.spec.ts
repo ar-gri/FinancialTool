@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { StoreData } from '../data/model';
-import { defaultCategories, SEED_ENABLED } from '../data/seed';
+import { defaultCategories } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
@@ -21,15 +21,11 @@ function stored(): StoreData {
 
 async function render() {
   const bridge: StorageBridge = {
-    seed: false,
     load: () => Promise.resolve(stored()),
     save: () => Promise.resolve(),
   };
   TestBed.configureTestingModule({
-    providers: [
-      { provide: STORAGE, useValue: bridge },
-      { provide: SEED_ENABLED, useValue: false },
-    ],
+    providers: [{ provide: STORAGE, useValue: bridge }],
   });
   const store = TestBed.inject(Store);
   await store.init();

@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { Category, StoreData, Transaction } from '../data/model';
-import { SEED_ENABLED } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { Store } from '../data/store';
 import { AnnualView } from './annual-view';
@@ -44,15 +43,11 @@ function data(transactions: Transaction[], categories: Category[]): StoreData {
 async function render(stored: StoreData, language?: 'en' | 'de') {
   if (language) stored = { ...stored, settings: { ...stored.settings, language } };
   const bridge: StorageBridge = {
-    seed: false,
     load: () => Promise.resolve(stored),
     save: () => Promise.resolve(),
   };
   TestBed.configureTestingModule({
-    providers: [
-      { provide: STORAGE, useValue: bridge },
-      { provide: SEED_ENABLED, useValue: false },
-    ],
+    providers: [{ provide: STORAGE, useValue: bridge }],
   });
   await TestBed.inject(Store).init();
   const fixture = TestBed.createComponent(AnnualView);

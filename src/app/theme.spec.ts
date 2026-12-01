@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { StoreData } from './data/model';
-import { SEED_ENABLED } from './data/seed';
 import { STORAGE, StorageBridge } from './data/storage';
 import { emptyData, Store } from './data/store';
 import { ThemeService } from './theme';
@@ -22,7 +21,6 @@ async function setup(stored: StoreData | null, osDark: boolean) {
   window.matchMedia = (() => query) as unknown as typeof window.matchMedia;
   const saved: StoreData[] = [];
   const bridge: StorageBridge = {
-    seed: false,
     load: () => Promise.resolve(stored),
     save: (data) => {
       saved.push(data);
@@ -30,10 +28,7 @@ async function setup(stored: StoreData | null, osDark: boolean) {
     },
   };
   TestBed.configureTestingModule({
-    providers: [
-      { provide: STORAGE, useValue: bridge },
-      { provide: SEED_ENABLED, useValue: false },
-    ],
+    providers: [{ provide: STORAGE, useValue: bridge }],
   });
   await TestBed.inject(Store).init();
   const theme = TestBed.inject(ThemeService);
@@ -89,15 +84,11 @@ describe('ThemeService', () => {
   it('works without matchMedia', async () => {
     window.matchMedia = undefined as unknown as typeof window.matchMedia;
     const bridge: StorageBridge = {
-      seed: false,
       load: () => Promise.resolve(null),
       save: () => Promise.resolve(),
     };
     TestBed.configureTestingModule({
-      providers: [
-        { provide: STORAGE, useValue: bridge },
-        { provide: SEED_ENABLED, useValue: false },
-      ],
+      providers: [{ provide: STORAGE, useValue: bridge }],
     });
     await TestBed.inject(Store).init();
     TestBed.inject(ThemeService);

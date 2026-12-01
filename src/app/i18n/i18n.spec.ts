@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { Language, StoreData } from '../data/model';
-import { SEED_ENABLED } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
 import { de } from './de';
@@ -13,7 +12,6 @@ async function setup(language?: Language, navigatorLanguage = 'en-US') {
   const stored = emptyData();
   if (language) stored.settings = { ...stored.settings, language };
   const bridge: StorageBridge = {
-    seed: false,
     load: () => Promise.resolve(stored),
     save: (data) => {
       saved.push(data);
@@ -21,10 +19,7 @@ async function setup(language?: Language, navigatorLanguage = 'en-US') {
     },
   };
   TestBed.configureTestingModule({
-    providers: [
-      { provide: STORAGE, useValue: bridge },
-      { provide: SEED_ENABLED, useValue: false },
-    ],
+    providers: [{ provide: STORAGE, useValue: bridge }],
   });
   await TestBed.inject(Store).init();
   return { i18n: TestBed.inject(I18n), saved };

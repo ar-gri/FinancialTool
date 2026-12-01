@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { StoreData, Transaction } from '../data/model';
 import { STORAGE, StorageBridge } from '../data/storage';
-import { SEED_ENABLED } from '../data/seed';
 import { emptyData, Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
 import { NOW } from '../game/game';
@@ -19,14 +18,12 @@ const tx = (date: string, over: Partial<Transaction> = {}): Transaction => ({
 
 async function render(stored: StoreData) {
   const bridge: StorageBridge = {
-    seed: false,
     load: () => Promise.resolve(stored),
     save: () => Promise.resolve(),
   };
   TestBed.configureTestingModule({
     providers: [
       { provide: STORAGE, useValue: bridge },
-      { provide: SEED_ENABLED, useValue: false },
       { provide: NOW, useValue: () => new Date('2026-11-26T12:00:00') },
     ],
   });

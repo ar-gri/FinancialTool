@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { SEED_ENABLED } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { Store } from '../data/store';
 import { de } from './de';
@@ -10,15 +9,11 @@ import { TPipe } from './t.pipe';
 describe('TPipe', () => {
   it('translates and follows language changes', async () => {
     const bridge: StorageBridge = {
-      seed: false,
       load: () => Promise.resolve(null),
       save: () => Promise.resolve(),
     };
     TestBed.configureTestingModule({
-      providers: [
-        { provide: STORAGE, useValue: bridge },
-        { provide: SEED_ENABLED, useValue: false },
-      ],
+      providers: [{ provide: STORAGE, useValue: bridge }],
     });
     await TestBed.inject(Store).init();
     const i18n = TestBed.inject(I18n);

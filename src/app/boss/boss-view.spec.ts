@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { StoreData } from '../data/model';
-import { SEED_ENABLED } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
@@ -24,7 +23,6 @@ function budgeted(): StoreData {
 
 async function render(stored: StoreData, now = '2026-11-05T12:00:00') {
   const bridge: StorageBridge = {
-    seed: false,
     load: () => Promise.resolve(stored),
     save: () => Promise.resolve(),
   };
@@ -32,7 +30,6 @@ async function render(stored: StoreData, now = '2026-11-05T12:00:00') {
     providers: [
       provideRouter([]),
       { provide: STORAGE, useValue: bridge },
-      { provide: SEED_ENABLED, useValue: false },
       { provide: NOW, useValue: () => new Date(now) },
     ],
   });

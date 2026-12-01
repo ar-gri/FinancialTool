@@ -23,7 +23,7 @@ import {
   nextOccurrence,
   parseIsoDate,
 } from './recurrence';
-import { defaultCategories, SEED_ENABLED, seedData } from './seed';
+import { defaultCategories } from './seed';
 import { STORAGE } from './storage';
 
 export type CategoryFields = Pick<Category, 'name' | 'icon' | 'color'>;
@@ -82,7 +82,6 @@ export function emptyData(): StoreData {
 @Injectable({ providedIn: 'root' })
 export class Store {
   private readonly storage = inject(STORAGE);
-  private readonly seedEnabled = inject(SEED_ENABLED);
   private readonly state = signal<StoreData>(emptyData());
   /** The data object last loaded from or written to storage; used to skip redundant saves. */
   private persisted: StoreData | null = null;
@@ -114,8 +113,7 @@ export class Store {
 
   /**
    * Loads the stored data. Call once at startup, before the first view renders.
-   * When nothing is stored, the store starts with the sample data if seeding is enabled
-   * and otherwise with the default categories.
+   * When nothing is stored, the store starts empty apart from the default categories.
    */
   async init(): Promise<void> {
     let stored: StoreData | null;
@@ -126,9 +124,7 @@ export class Store {
       console.error('Loading failed, changes will not be saved', err);
       return;
     }
-    const loaded =
-      stored ??
-      (this.seedEnabled ? seedData() : { ...emptyData(), categories: defaultCategories() });
+    const loaded = stored ?? { ...emptyData(), categories: defaultCategories() };
     // Files saved before quests and badges existed lack those fields.
     const data: StoreData = stored
       ? { ...loaded, game: { ...emptyGameState(), ...loaded.game } }

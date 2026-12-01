@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { StoreData } from '../data/model';
-import { SEED_ENABLED } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
 import { NOW } from '../game/game';
@@ -19,14 +18,12 @@ function withGoal(): StoreData {
 
 async function render(stored: StoreData) {
   const bridge: StorageBridge = {
-    seed: false,
     load: () => Promise.resolve(stored),
     save: () => Promise.resolve(),
   };
   TestBed.configureTestingModule({
     providers: [
       { provide: STORAGE, useValue: bridge },
-      { provide: SEED_ENABLED, useValue: false },
       { provide: NOW, useValue: () => new Date('2026-11-30T12:00:00') },
     ],
   });

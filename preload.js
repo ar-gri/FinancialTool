@@ -12,6 +12,4 @@ contextBridge.exposeInMainWorld('kakeibo', {
     confirmTan: (tan) => ipcRenderer.invoke('comdirect:confirm-tan', tan),
     cancelLogin: () => ipcRenderer.invoke('comdirect:cancel-login'),
   },
-  // Set KAKEIBO_SEED=1 to start an empty store with the mockup's sample data.
-  seed: process.env.KAKEIBO_SEED === '1',
 });

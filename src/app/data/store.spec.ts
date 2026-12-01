@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { StoreData } from './model';
-import { defaultCategories, SEED_ENABLED, seedData } from './seed';
+import { defaultCategories } from './seed';
+import { seedData } from './test-data';
 import { createLocalStorageBridge, STORAGE, StorageBridge } from './storage';
 import { emptyData, normalizePayee, Store } from './store';
 
-function setup(stored: StoreData | null, seedEnabled = false) {
+function setup(stored: StoreData | null) {
   const saved: StoreData[] = [];
   const bridge: StorageBridge = {
-    seed: false,
     load: () => Promise.resolve(stored),
     save: (data) => {
       saved.push(data);
@@ -15,10 +15,7 @@ function setup(stored: StoreData | null, seedEnabled = false) {
     },
   };
   TestBed.configureTestingModule({
-    providers: [
-      { provide: STORAGE, useValue: bridge },
-      { provide: SEED_ENABLED, useValue: seedEnabled },
-    ],
+    providers: [{ provide: STORAGE, useValue: bridge }],
   });
   return { store: TestBed.inject(Store), saved };
 }
@@ -124,12 +121,10 @@ describe('Store load failure', () => {
         {
           provide: STORAGE,
           useValue: {
-            seed: false,
             load: () => Promise.reject(new Error('EACCES')),
             save: (d: StoreData) => (saved.push(d), Promise.resolve()),
           } satisfies StorageBridge,
         },
-        { provide: SEED_ENABLED, useValue: false },
       ],
     });
     const store = TestBed.inject(Store);
@@ -171,25 +166,6 @@ describe('Store.toggleItem', () => {
     store.toggleItem('crown');
     TestBed.tick();
     expect(store.game().equipped).toEqual({ head: null, face: null, neck: null });
-    expect(saved).toEqual([]);
-  });
-});
-
-describe('Store seeding', () => {
-  it('seeds an empty store and persists the seed when enabled', async () => {
-    const { store, saved } = setup(null, true);
-    await store.init();
-    TestBed.tick();
-    expect(store.data()).toEqual(seedData());
-    expect(saved.length).toBe(1);
-  });
-
-  it('never replaces stored data with the seed', async () => {
-    const stored = emptyData();
-    const { store, saved } = setup(stored, true);
-    await store.init();
-    TestBed.tick();
-    expect(store.data()).toEqual(stored);
     expect(saved).toEqual([]);
   });
 });
@@ -600,15 +576,11 @@ describe('Store recurring items', () => {
     it('does nothing when loading failed', async () => {
       TestBed.resetTestingModule();
       const bridge: StorageBridge = {
-        seed: false,
         load: () => Promise.reject(new Error('corrupt')),
         save: () => Promise.resolve(),
       };
       TestBed.configureTestingModule({
-        providers: [
-          { provide: STORAGE, useValue: bridge },
-          { provide: SEED_ENABLED, useValue: false },
-        ],
+        providers: [{ provide: STORAGE, useValue: bridge }],
       });
       const store = TestBed.inject(Store);
       vi.spyOn(console, 'error').mockImplementation(() => undefined);

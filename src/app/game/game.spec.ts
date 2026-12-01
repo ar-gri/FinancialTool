@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { StoreData, Transaction } from '../data/model';
-import { defaultCategories, SEED_ENABLED } from '../data/seed';
+import { defaultCategories } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
 import { GameEvents } from '../mascot/game-events';
@@ -160,14 +160,12 @@ describe('reconcileGame boss', () => {
 describe('Game', () => {
   function setup(stored: StoreData) {
     const bridge: StorageBridge = {
-      seed: false,
       load: () => Promise.resolve(stored),
       save: () => Promise.resolve(),
     };
     TestBed.configureTestingModule({
       providers: [
         { provide: STORAGE, useValue: bridge },
-        { provide: SEED_ENABLED, useValue: false },
         { provide: NOW, useValue: () => new Date('2026-11-26T12:00:00') },
       ],
     });
