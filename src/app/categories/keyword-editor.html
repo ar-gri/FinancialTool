@@ -1,0 +1,53 @@
+<p class="hint">{{ 'keywords.hint' | t }}</p>
+<ul class="keywords" data-testid="keywords">
+  @for (word of keywords(); track word) {
+    <li class="keyword">
+      <input
+        class="keyword-input"
+        data-testid="keyword-input"
+        type="text"
+        maxlength="60"
+        [value]="word"
+        [attr.aria-label]="'keywords.edit' | t: { word }"
+        (change)="editKeyword(word, $any($event.target))"
+        (keydown.enter)="$event.preventDefault(); $any($event.target).blur()"
+      />
+      <button
+        type="button"
+        class="keyword-remove"
+        data-testid="keyword-remove"
+        [attr.aria-label]="'keywords.remove' | t: { word }"
+        (click)="removeKeyword(word)"
+      >
+        ✕
+      </button>
+    </li>
+  } @empty {
+    <li class="hint">{{ 'keywords.empty' | t }}</li>
+  }
+</ul>
+<div class="keyword-add">
+  <input
+    #newKeyword
+    class="name-input"
+    data-testid="keyword-new"
+    type="text"
+    maxlength="60"
+    [placeholder]="'keywords.addPlaceholder' | t"
+    [attr.aria-label]="'keywords.addPlaceholder' | t"
+    (keydown.enter)="$event.preventDefault(); addKeyword(newKeyword)"
+  />
+  <button
+    type="button"
+    class="secondary"
+    data-testid="keyword-add"
+    (click)="addKeyword(newKeyword)"
+  >
+    {{ 'keywords.add' | t }}
+  </button>
+</div>
+@if (keywordRejected()) {
+  <p class="hint" role="alert" data-testid="keyword-rejected">
+    {{ 'keywords.rejected' | t }}
+  </p>
+}

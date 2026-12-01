@@ -1,0 +1,64 @@
+<div class="backdrop" data-testid="orphan-backdrop" (click)="closed.emit()">
+  <div
+    class="panel"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="orphan-title"
+    aria-describedby="orphan-body"
+    data-testid="orphan-dialog"
+    (click)="$event.stopPropagation()"
+  >
+    <b id="orphan-title" class="title">{{ 'keywords.orphanTitle' | t }}</b>
+    <p id="orphan-body">
+      {{
+        (keywords().length === 1 ? 'keywords.orphanBodyOne' : 'keywords.orphanBodyMany')
+          | t: { count: keywords().length }
+      }}
+    </p>
+
+    <ul class="list" data-testid="orphan-list">
+      @for (word of keywords(); track word) {
+        <li class="row">
+          <span class="word" data-testid="orphan-word">{{ word }}</span>
+          <select
+            class="select"
+            data-testid="orphan-assign"
+            [attr.aria-label]="'keywords.assignFor' | t: { word }"
+            (change)="assign(word, $any($event.target).value)"
+          >
+            <option value="" selected>{{ 'keywords.noCategory' | t }}</option>
+            @for (c of categories(); track c.id) {
+              <option [value]="c.id">{{ c.icon }} {{ c.name }}</option>
+            }
+            <option [value]="removeChoice">{{ 'keywords.removeOne' | t }}</option>
+          </select>
+        </li>
+      }
+    </ul>
+
+    <div class="move-all">
+      <select
+        class="select"
+        data-testid="orphan-move-target"
+        [attr.aria-label]="'keywords.moveAllTo' | t"
+        (change)="moveTarget.set($any($event.target).value)"
+      >
+        @for (c of categories(); track c.id) {
+          <option [value]="c.id" [selected]="c.id === target()">{{ c.icon }} {{ c.name }}</option>
+        }
+      </select>
+      <button type="button" class="secondary" data-testid="orphan-move-all" (click)="moveAll()">
+        {{ 'keywords.moveAll' | t }}
+      </button>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="danger" data-testid="orphan-remove-all" (click)="removeAll()">
+        {{ 'keywords.removeAll' | t }}
+      </button>
+      <button type="button" class="secondary" data-testid="orphan-later" (click)="closed.emit()">
+        {{ 'keywords.later' | t }}
+      </button>
+    </div>
+  </div>
+</div>

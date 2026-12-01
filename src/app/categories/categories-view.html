@@ -7,6 +7,20 @@
   />
 }
 
+@if (orphanCount() > 0) {
+  <button
+    type="button"
+    class="orphan-button"
+    data-testid="orphan-open"
+    (click)="orphanDialogOpen.set(true)"
+  >
+    {{ 'keywords.orphanButton' | t: { count: orphanCount() } }}
+  </button>
+}
+@if (orphanDialogOpen() && orphanCount() > 0) {
+  <app-orphan-keywords-dialog (closed)="orphanDialogOpen.set(false)" />
+}
+
 <div class="layout" [class.with-editor]="draft()">
   <div class="grid">
     @for (card of cards(); track card.category.id) {
@@ -81,6 +95,11 @@
           </button>
         }
       </div>
+
+      @if (d.id) {
+        <div class="label">{{ 'keywords.title' | t }}</div>
+        <app-keyword-editor [categoryId]="d.id" />
+      }
 
       @if (moveTarget(); as target) {
         <div class="move" data-testid="move-prompt" role="alertdialog" aria-labelledby="move-title">

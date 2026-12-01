@@ -5,6 +5,8 @@ import { Store } from '../data/store';
 import { TPipe } from '../i18n/t.pipe';
 import { CATEGORY_COLORS, CATEGORY_GLYPHS } from './category-options';
 import { EmptyState } from '../ui/empty-state';
+import { KeywordEditor } from './keyword-editor';
+import { OrphanKeywordsDialog } from './orphan-keywords-dialog';
 
 /** The editor's working copy; `id` is `null` while creating a new category. */
 interface Draft {
@@ -16,7 +18,7 @@ interface Draft {
 
 @Component({
   selector: 'app-categories-view',
-  imports: [EmptyState, MoneyPipe, TPipe],
+  imports: [EmptyState, KeywordEditor, MoneyPipe, OrphanKeywordsDialog, TPipe],
   styleUrl: './categories-view.css',
   templateUrl: './categories-view.html',
 })
@@ -46,6 +48,9 @@ export class CategoriesView {
       this.store.deposits().filter((d) => d.categoryId === id).length
     );
   });
+
+  protected readonly orphanCount = computed(() => this.store.orphanKeywords().length);
+  protected readonly orphanDialogOpen = signal(false);
 
   protected startNew(): void {
     this.moveTarget.set(null);
@@ -93,7 +98,7 @@ export class CategoriesView {
     if (!id || !this.canDelete()) return;
     if (this.usageCount() === 0) {
       this.store.deleteCategory(id);
-      this.cancel();
+      this.afterDelete();
     } else {
       this.moveTarget.set(this.moveOptions()[0].id);
     }
@@ -102,6 +107,12 @@ export class CategoriesView {
   protected confirmDelete(): void {
     const id = this.draft()?.id;
     const target = this.moveTarget();
-    if (id && target && this.store.deleteCategory(id, target)) this.cancel();
+    if (id && target && this.store.deleteCategory(id, target)) this.afterDelete();
+  }
+
+  /** Closes the editor and, when the category left keywords behind, asks what to do with them. */
+  private afterDelete(): void {
+    this.cancel();
+    this.orphanDialogOpen.set(this.orphanCount() > 0);
   }
 }

@@ -1,0 +1,60 @@
+.hint {
+  margin: 0 0 8px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.keywords {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  margin: 0 0 10px;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.keyword,
+.keyword-add {
+  display: flex;
+  gap: 6px;
+}
+
+.keyword-input,
+.keyword-add .name-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.keyword-input {
+  padding: 6px 10px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-deep);
+  color: inherit;
+  font: inherit;
+}
+
+.keyword-remove,
+.keyword-add .secondary,
+.keyword-remove {
+  width: 28px;
+  border: 0;
+}
+
+.keyword-add .secondary {
+  padding: 8px 12px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+}
+
+.name-input {
+  padding: 10px 12px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: inherit;
+}

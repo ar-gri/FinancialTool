@@ -248,3 +248,15 @@
   cursor: not-allowed;
   text-decoration: none;
 }
+
+.orphan-button {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 2px dashed var(--color-accent-dark);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-accent-dark);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
