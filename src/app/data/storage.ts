@@ -48,6 +48,7 @@ export function createLocalStorageBridge(storage: Storage): StorageBridge {
     async save(data) {
       storage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data));
     },
+    // Everything the app keeps in the browser sits under this one key; a new key must be removed here too.
     async reset() {
       storage.removeItem(LOCAL_STORAGE_KEY);
     },
