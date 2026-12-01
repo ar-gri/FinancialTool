@@ -45,6 +45,40 @@ describe('comdirect ipc', () => {
     expect(result).toEqual({ ok: false, code: 'UNEXPECTED', message: 'Something went wrong.' });
   });
 
+  it('passes login details, master password and unlock password on', async () => {
+    const calls = [];
+    const call = setup({
+      saveCredentials: async (...args) => (calls.push(['save', ...args]), { state: 'signed-out' }),
+      unlock: async (...args) => (calls.push(['unlock', ...args]), { state: 'signed-out' }),
+      startLogin: async (...args) => (calls.push(['login', ...args]), { state: 'awaiting-tan' }),
+    });
+    await call('comdirect:save-credentials', { clientId: 'i' }, 'master password!');
+    await call('comdirect:unlock', 'master password!');
+    await call('comdirect:start-login', { username: 'u', password: 'p' });
+    expect(calls).toEqual([
+      ['save', { clientId: 'i' }, 'master password!'],
+      ['unlock', 'master password!'],
+      ['login', { username: 'u', password: 'p' }],
+    ]);
+  });
+
+  it('answers a wrong master password with its fixed message and never echoes the input', async () => {
+    const call = setup({
+      unlock: async (password) => {
+        throw Object.assign(new ComdirectError('WRONG_PASSWORD', 'Wrong master password.'), {
+          detail: password,
+        });
+      },
+    });
+    const result = await call('comdirect:unlock', 'my secret phrase');
+    expect(result).toEqual({
+      ok: false,
+      code: 'WRONG_PASSWORD',
+      message: 'Wrong master password.',
+    });
+    expect(JSON.stringify(result)).not.toContain('my secret phrase');
+  });
+
   it('returns fetched rows and passes the window on', async () => {
     const rows = [{ reference: 'r1' }];
     const call = setup({}, { fetchTransactions: async (days) => (days === 30 ? rows : []) });
@@ -78,6 +112,6 @@ describe('comdirect ipc', () => {
   it('exposes no handler for tokens', () => {
     const handlers = [];
     registerComdirectIpc({ handle: (channel) => handlers.push(channel) }, {});
-    expect(handlers.some((c) => /token/i.test(c))).toBe(false);
+    expect(handlers.some((c) => /token|password|secret|pin/i.test(c))).toBe(false);
   });
 });

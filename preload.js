@@ -6,9 +6,11 @@ contextBridge.exposeInMainWorld('kakeibo', {
   saveReceipt: (bytes, mimeType) => ipcRenderer.invoke('receipt:save', bytes, mimeType),
   comdirect: {
     status: () => ipcRenderer.invoke('comdirect:status'),
-    saveCredentials: (credentials) => ipcRenderer.invoke('comdirect:save-credentials', credentials),
+    saveCredentials: (credentials, masterPassword) =>
+      ipcRenderer.invoke('comdirect:save-credentials', credentials, masterPassword),
+    unlock: (masterPassword) => ipcRenderer.invoke('comdirect:unlock', masterPassword),
     clear: () => ipcRenderer.invoke('comdirect:clear'),
-    startLogin: () => ipcRenderer.invoke('comdirect:start-login'),
+    startLogin: (login) => ipcRenderer.invoke('comdirect:start-login', login),
     confirmTan: (tan) => ipcRenderer.invoke('comdirect:confirm-tan', tan),
     cancelLogin: () => ipcRenderer.invoke('comdirect:cancel-login'),
     fetchTransactions: (windowDays) => ipcRenderer.invoke('comdirect:fetch', windowDays),

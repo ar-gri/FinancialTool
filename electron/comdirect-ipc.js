@@ -22,9 +22,12 @@ function registerComdirectIpc(ipcMain, session, sync) {
   const handle = (channel, action) => respond(channel, action, (status) => ({ status }));
 
   handle('comdirect:status', () => session.status());
-  handle('comdirect:save-credentials', (credentials) => session.saveCredentials(credentials));
+  handle('comdirect:save-credentials', (credentials, masterPassword) =>
+    session.saveCredentials(credentials, masterPassword),
+  );
+  handle('comdirect:unlock', (masterPassword) => session.unlock(masterPassword));
   handle('comdirect:clear', () => session.clear());
-  handle('comdirect:start-login', () => session.startLogin());
+  handle('comdirect:start-login', (login) => session.startLogin(login));
   handle('comdirect:confirm-tan', (tan) => session.confirmTan(tan));
   handle('comdirect:cancel-login', () => session.cancelLogin());
   // Transactions, not secrets: the rows carry no tokens. Errors keep their fixed messages.
