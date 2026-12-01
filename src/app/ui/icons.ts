@@ -51,6 +51,7 @@ export const ICONS = {
   pie: [circle(12, 12, 9), 'M12 3v9h9'],
   list: ['M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'],
   repeat: ['M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3'],
+  transfer: ['M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7'],
   download: ['M12 3v12M7 10l5 5 5-5M4 21h16'],
   target: [circle(12, 12, 9), circle(12, 12, 5), circle(12, 12, 1)],
   star: ['M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2 1.2-6.8-5-4.9 6.9-1z'],

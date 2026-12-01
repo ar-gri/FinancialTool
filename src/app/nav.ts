@@ -64,4 +64,11 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     title: 'nav.wardrobe',
     usesMonth: false,
   },
+  {
+    path: 'transfer',
+    label: 'nav.transfer',
+    icon: 'transfer',
+    title: 'nav.transfer',
+    usesMonth: false,
+  },
 ];
