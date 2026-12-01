@@ -66,4 +66,4 @@ The native shell lives in `mobile/` and loads the Angular build from `dist/finan
 2. Run `npm run mobile:sync` to build the Angular app and copy it into the Android project.
 3. Run `npm run mobile:open` to open the project in Android Studio, then run it on an emulator or device. This needs the Android SDK and a JDK.
 
-Until #30, the Android app keeps its data in the WebView's `localStorage`. Comdirect secrets go to the Android Keystore through `capacitor-secure-storage-plugin` (installed in `mobile/`, reached through the global `Capacitor` object), and resetting the app removes them.
+The Android app stores `kakeibo.json` and `receipts/` in the app's private files folder through `@capacitor/filesystem`, in the same format as the desktop app. Data saved in the WebView's `localStorage` by earlier debug builds is not migrated. Comdirect secrets go to the Android Keystore through `capacitor-secure-storage-plugin` (installed in `mobile/`), and resetting the app removes them.

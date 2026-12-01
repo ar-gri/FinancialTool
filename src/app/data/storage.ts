@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import { ComdirectBridge, SecretsApi } from '../comdirect/comdirect-bridge';
+import { capacitorBridge } from '../platform/capacitor-bridge';
 import { createKeystoreSecrets, nativeSecureStorage } from '../platform/keystore-secrets';
 import { electronBridge } from '../platform/preload-bridge';
 import { STORE_VERSION, StoreData } from './model';
@@ -75,26 +76,24 @@ export const STORAGE = new InjectionToken<StorageBridge>('STORAGE', {
   providedIn: 'root',
   factory: () => createStorageBridge(window),
 });
-
 /**
- * Picks the storage for the host shell. Capacitor uses `localStorage` for the data until the
- * native filesystem storage of #30 exists; its secrets go to the keystore, and `reset` clears them.
+ * Picks the storage for the host shell; a plain browser falls back to `localStorage`. On
+ * Capacitor the comdirect secrets go to the keystore, and `reset` clears them with the data.
  */
 export function createStorageBridge(win: Window): StorageBridge {
   const platform = detectPlatform(win);
-  if (platform === 'electron') {
-    const bridge = electronBridge(win);
-    if (bridge) return bridge;
-  }
-  const local = createLocalStorageBridge(win.localStorage);
+  const bridge =
+    (platform === 'electron' ? electronBridge(win) : null) ??
+    (platform === 'capacitor' ? capacitorBridge(win) : null) ??
+    createLocalStorageBridge(win.localStorage);
   const plugin = platform === 'capacitor' ? nativeSecureStorage(win) : null;
-  if (!plugin) return local;
+  if (!plugin) return bridge;
   const secrets = createKeystoreSecrets(plugin);
   return {
-    ...local,
+    ...bridge,
     secrets,
     async reset() {
-      await local.reset!();
+      await bridge.reset?.();
       const result = await secrets.clear();
       if (!result.ok) throw new Error(result.message);
     },

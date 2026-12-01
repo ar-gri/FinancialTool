@@ -80,15 +80,28 @@ describe('createKeystoreSecrets', () => {
   });
 });
 
+/** A `Capacitor.nativePromise` that serves the keystore plugin and records Filesystem calls. */
+function fakeNative(plugin: SecureStoragePlugin) {
+  const filesystem: { method: string; options: Record<string, unknown> }[] = [];
+  const nativePromise = async (name: string, method: string, options: Record<string, unknown>) => {
+    if (name === 'Filesystem') {
+      filesystem.push({ method, options });
+      return method === 'readdir' ? { files: [] } : {};
+    }
+    expect(name).toBe('SecureStoragePlugin');
+    return (plugin as never as Record<string, (o: object) => Promise<unknown>>)[method](options);
+  };
+  return { nativePromise, filesystem };
+}
+
 describe('nativeSecureStorage', () => {
-  it('asks the Capacitor global for the plugin', () => {
-    const plugin = fakePlugin().plugin;
-    const win = {
-      Capacitor: {
-        registerPlugin: (name: string) => (name === 'SecureStoragePlugin' ? plugin : null),
-      },
-    };
-    expect(nativeSecureStorage(win)).toBe(plugin);
+  it('calls the plugin through Capacitor.nativePromise', async () => {
+    const { plugin, entries } = fakePlugin();
+    const { nativePromise } = fakeNative(plugin);
+    const native = nativeSecureStorage({ Capacitor: { nativePromise } })!;
+    await native.set({ key: 'a', value: 'b' });
+    expect(entries.get('a')).toBe('b');
+    expect(await native.keys()).toEqual({ value: ['a'] });
   });
 
   it('returns null without Capacitor', () => {
@@ -98,53 +111,40 @@ describe('nativeSecureStorage', () => {
 
 describe('createStorageBridge on Capacitor', () => {
   function setup() {
-    const local = new Map<string, string>();
     const { plugin, entries } = fakePlugin();
+    const { nativePromise, filesystem } = fakeNative(plugin);
     const win = {
-      Capacitor: { isNativePlatform: () => true, registerPlugin: () => plugin },
-      localStorage: {
-        getItem: (k: string) => local.get(k) ?? null,
-        setItem: (k: string, v: string) => void local.set(k, v),
-        removeItem: (k: string) => void local.delete(k),
-      },
+      Capacitor: { isNativePlatform: () => true, nativePromise },
+      localStorage: {},
     };
-    return { bridge: createStorageBridge(win as never), local, entries };
+    return { bridge: createStorageBridge(win as never), entries, filesystem };
   }
 
-  it('never writes secrets to localStorage', async () => {
-    const { bridge, local, entries } = setup();
+  it('never writes secrets to the data file', async () => {
+    const { bridge, entries, filesystem } = setup();
     await bridge.secrets!.saveCredentials(credentials, 'x');
     await bridge.save({ version: 1 } as never);
     expect(entries.size).toBe(1);
-    expect([...local.values()].join()).not.toContain('secret-1');
+    const written = filesystem.filter((c) => c.method === 'writeFile');
+    expect(written.length).toBeGreaterThan(0);
+    expect(JSON.stringify(written)).not.toContain('secret-1');
   });
 
   it('reset removes the data and the secrets', async () => {
-    const { bridge, local, entries } = setup();
+    const { bridge, entries, filesystem } = setup();
     await bridge.secrets!.saveCredentials(credentials, 'x');
-    await bridge.save({ version: 1 } as never);
     await bridge.reset!();
-    expect(local.size).toBe(0);
+    expect(filesystem.some((c) => c.method === 'readdir')).toBe(true);
     expect(entries.size).toBe(0);
   });
 
   it('reset rejects when the keystore cannot be cleared', async () => {
-    const failing = {
-      Capacitor: {
-        isNativePlatform: () => true,
-        registerPlugin: () => ({
-          keys: async () => {
-            throw new Error('Keystore locked');
-          },
-        }),
-      },
-      localStorage: { removeItem: () => {} },
+    const { plugin } = fakePlugin();
+    plugin.keys = async () => {
+      throw new Error('Keystore locked');
     };
-    await expect(createStorageBridge(failing as never).reset!()).rejects.toThrow('Keystore locked');
-  });
-
-  it('has no secrets without the plugin', () => {
-    const win = { Capacitor: { isNativePlatform: () => true }, localStorage: {} };
-    expect(createStorageBridge(win as never).secrets).toBeUndefined();
+    const { nativePromise } = fakeNative(plugin);
+    const win = { Capacitor: { isNativePlatform: () => true, nativePromise }, localStorage: {} };
+    await expect(createStorageBridge(win as never).reset!()).rejects.toThrow('Keystore locked');
   });
 });

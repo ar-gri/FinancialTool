@@ -95,15 +95,23 @@ export function createKeystoreSecrets(plugin: SecureStoragePlugin): KeystoreSecr
 }
 
 interface CapacitorGlobal {
-  registerPlugin?: (name: string) => unknown;
+  nativePromise?: (plugin: string, method: string, options: object) => Promise<unknown>;
 }
 
 /**
- * The native plugin through the global `Capacitor` object that the shell injects. The package
- * is installed in `mobile/` only, so the Angular build never imports it.
+ * The native plugin through `Capacitor.nativePromise`, as `capacitor-bridge.ts` does for the
+ * filesystem. The package is installed in `mobile/` only, so the Angular build never imports it.
  */
 export function nativeSecureStorage(win: object): SecureStoragePlugin | null {
-  const { Capacitor } = win as { Capacitor?: CapacitorGlobal };
-  const plugin = Capacitor?.registerPlugin?.('SecureStoragePlugin');
-  return plugin ? (plugin as SecureStoragePlugin) : null;
+  const capacitor = (win as { Capacitor?: CapacitorGlobal }).Capacitor;
+  const call = capacitor?.nativePromise;
+  if (!call) return null;
+  const method = (name: string) => (options?: object) =>
+    call.call(capacitor, 'SecureStoragePlugin', name, options ?? {});
+  return {
+    get: method('get'),
+    set: method('set'),
+    remove: method('remove'),
+    keys: method('keys'),
+  } as SecureStoragePlugin;
 }
