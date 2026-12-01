@@ -243,6 +243,12 @@
   cursor: pointer;
 }
 
+.row-category option {
+  /* The menu is larger than the 12px closed select. */
+  font-size: 15px;
+  font-weight: 500;
+}
+
 .row-category:focus-visible {
   /* The cell clips overflow, so the ring must stay inside the select. */
   outline-offset: -2px;
