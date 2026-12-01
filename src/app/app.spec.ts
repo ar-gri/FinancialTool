@@ -346,6 +346,22 @@ describe('App', () => {
       expect(q(fixture, 'month-label')!.textContent).toBe('December 2026');
     });
 
+    it('offers a way back to the current month only while another month is shown', async () => {
+      const fixture = TestBed.createComponent(App);
+      await TestBed.inject(Router).navigateByUrl('/overview');
+      await fixture.whenStable();
+      expect(q(fixture, 'month-today')).toBeNull();
+
+      for (let i = 0; i < 10; i++) q(fixture, 'month-prev')!.click();
+      await fixture.whenStable();
+      expect(q(fixture, 'month-label')!.textContent).toBe('January 2026');
+
+      q(fixture, 'month-today')!.click();
+      await fixture.whenStable();
+      expect(q(fixture, 'month-label')!.textContent).toBe('November 2026');
+      expect(q(fixture, 'month-today')).toBeNull();
+    });
+
     it('shows the switcher on month views and hides it on Annual and Wardrobe', async () => {
       const fixture = TestBed.createComponent(App);
       const router = TestBed.inject(Router);

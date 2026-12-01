@@ -37,6 +37,12 @@ describe('Store', () => {
       expect(store.selectedMonth()).toBe('2027-01');
     });
 
+    it('jumps straight to any month', () => {
+      const { store } = setup(null);
+      store.selectMonth('2025-03');
+      expect(store.selectedMonth()).toBe('2025-03');
+    });
+
     it('rolls over year boundaries in both directions', () => {
       const { store } = setup(null);
       store.stepMonth(1);

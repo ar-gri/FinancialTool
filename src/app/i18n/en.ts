@@ -18,6 +18,7 @@ export const en = {
   'shell.themeAria': 'Theme: {label}. Click to change.',
   'shell.prevMonth': 'Previous month',
   'shell.nextMonth': 'Next month',
+  'shell.today': 'Current month',
   'shell.day': 'day',
   'shell.days': 'days',
   'shell.level': 'Lv {level} · {xp} XP',

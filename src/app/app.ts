@@ -4,7 +4,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map } from 'rxjs';
 import { NAV_ENTRIES } from './nav';
 import { Language } from './data/model';
-import { parseMonthKey } from './data/month';
+import { monthKeyOf, parseMonthKey } from './data/month';
 import { Store } from './data/store';
 import { I18n } from './i18n/i18n';
 import { TPipe } from './i18n/t.pipe';
@@ -71,6 +71,14 @@ export class App {
     const { year, month } = parseMonthKey(this.store.selectedMonth());
     return this.i18n.formatMonthYear(year, month);
   });
+
+  protected readonly isCurrentMonth = computed(
+    () => this.store.selectedMonth() === monthKeyOf(new Date()),
+  );
+
+  protected showCurrentMonth(): void {
+    this.store.selectMonth(monthKeyOf(new Date()));
+  }
 
   private readonly gameEvents = inject(GameEvents);
   private readonly cheerMs = inject(CHEER_DURATION_MS);

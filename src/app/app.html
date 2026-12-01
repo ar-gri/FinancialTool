@@ -84,6 +84,16 @@
             ›
           </button>
         </div>
+        @if (!isCurrentMonth()) {
+          <button
+            type="button"
+            class="month-today"
+            data-testid="month-today"
+            (click)="showCurrentMonth()"
+          >
+            {{ 'shell.today' | t }}
+          </button>
+        }
       }
       <span class="chip" data-testid="streak-chip"
         >炎 {{ store.game().streakDays }}
