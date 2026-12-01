@@ -1,16 +1,48 @@
 const fs = require('node:fs/promises');
+const vault = require('./vault');
 
-const VERSION = 1;
+const VERSION = 2;
+const VERIFIER_TEXT = 'kakeibo-vault-v2';
+const MIN_PASSWORD_LENGTH = 12;
+
+/** The vault is locked: the master password has not been entered since the app started. */
+class LockedError extends Error {
+  constructor() {
+    super('The secret store is locked');
+    this.name = 'LockedError';
+    this.code = 'LOCKED';
+  }
+}
+
+class WrongPasswordError extends Error {
+  constructor() {
+    super('Wrong master password');
+    this.name = 'WrongPasswordError';
+    this.code = 'WRONG_PASSWORD';
+  }
+}
+
+class WeakPasswordError extends Error {
+  constructor() {
+    super(`The master password needs at least ${MIN_PASSWORD_LENGTH} characters`);
+    this.name = 'WeakPasswordError';
+    this.code = 'WEAK_PASSWORD';
+  }
+}
 
 /**
- * Secret storage backed by Electron's `safeStorage`, which encrypts with a key held in the OS
- * keychain (macOS Keychain, Windows DPAPI, libsecret/kwallet on Linux). Only ciphertext reaches
- * the disk. When no keychain is usable, writes fail instead of falling back to plain text.
+ * Secret storage with two layers. A value is first encrypted with a key derived from the master
+ * password (AES-GCM) and then with Electron's `safeStorage`, whose key sits in the OS keychain.
+ * Someone who copies the file needs the keychain and the password; malware in the user session
+ * can reach the keychain but still needs the password. Only ciphertext reaches the disk, and
+ * writes fail when no keychain is usable instead of falling back to plain text.
  *
- * `safeStorage` is passed in so tests can supply a fake.
+ * The derived key lives in memory from `unlock`/`initVault` until `lock`. A wrong password only
+ * throws; it never changes the file. `safeStorage` is passed in so tests can supply a fake.
  */
 function createSecretStore(filePath, safeStorage) {
   let queue = Promise.resolve();
+  let key = null;
 
   function available() {
     if (!safeStorage.isEncryptionAvailable()) return false;
@@ -19,80 +51,174 @@ function createSecretStore(filePath, safeStorage) {
     return backend !== 'basic_text' && backend !== 'unknown';
   }
 
-  async function readEntries() {
+  function requireKeychain() {
+    if (!available()) throw new Error('The OS keychain is not available');
+  }
+
+  /** The stored file, or `null` when missing, unreadable or from an older format. */
+  async function readFile() {
     let text;
     try {
       text = await fs.readFile(filePath, 'utf8');
     } catch (err) {
-      if (err.code === 'ENOENT') return {};
+      if (err.code === 'ENOENT') return null;
       throw err;
     }
     try {
       const data = JSON.parse(text);
-      if (data?.version === VERSION && data.entries && typeof data.entries === 'object') {
-        return data.entries;
+      if (
+        data?.version === VERSION &&
+        typeof data.salt === 'string' &&
+        typeof data.verifier === 'string' &&
+        data.entries &&
+        typeof data.entries === 'object'
+      ) {
+        return data;
       }
     } catch {
-      // fall through: unreadable content counts as empty
+      // fall through: unreadable content counts as no vault
     }
-    return {};
+    return null;
   }
 
-  async function writeEntries(entries) {
+  async function writeFile(data) {
     const tmp = `${filePath}.tmp`;
     // A leftover temp file from a crash would keep its old permissions.
     await fs.rm(tmp, { force: true });
-    await fs.writeFile(tmp, JSON.stringify({ version: VERSION, entries }), { mode: 0o600 });
+    await fs.writeFile(tmp, JSON.stringify({ version: VERSION, ...data }), { mode: 0o600 });
     await fs.rename(tmp, filePath);
   }
 
-  /** Runs `task` after all earlier writes; a failed write does not block the ones behind it. */
+  const seal = (plain) => safeStorage.encryptString(vault.encrypt(key, plain)).toString('base64');
+  const open = (encoded, withKey = key) =>
+    vault.decrypt(withKey, safeStorage.decryptString(Buffer.from(encoded, 'base64')));
+
+  function lockNow() {
+    key?.fill(0);
+    key = null;
+  }
+
+  /** Runs `task` after all earlier tasks; a failed task does not block the ones behind it. */
   function serialized(task) {
     const result = queue.then(task);
     queue = result.catch(() => {});
     return result;
   }
 
-  function checkKey(key) {
-    if (typeof key !== 'string' || key === '') throw new Error('Secret key must be a string');
+  function checkKey(name) {
+    if (typeof name !== 'string' || name === '') throw new Error('Secret key must be a string');
   }
 
-  async function get(key) {
-    checkKey(key);
+  async function hasVault() {
     await queue;
-    const encoded = (await readEntries())[key];
+    return (await readFile()) !== null;
+  }
+
+  const isUnlocked = () => key !== null;
+
+  /** Creates a new, empty vault protected by `password` and leaves it unlocked. */
+  function initVault(password) {
+    return serialized(async () => {
+      if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH) {
+        throw new WeakPasswordError();
+      }
+      requireKeychain();
+      if (await readFile()) throw new Error('A vault already exists');
+      const salt = vault.newSalt();
+      const derived = await vault.deriveKey(password, salt);
+      lockNow();
+      key = derived;
+      await writeFile({
+        salt: salt.toString('base64'),
+        verifier: seal(VERIFIER_TEXT),
+        entries: {},
+      });
+    });
+  }
+
+  /** Derives the key and checks it against the stored verifier. Never writes. */
+  function unlock(password) {
+    return serialized(async () => {
+      requireKeychain();
+      const data = await readFile();
+      if (!data) throw new Error('There is no vault to unlock');
+      const derived = await vault.deriveKey(
+        typeof password === 'string' ? password : '',
+        Buffer.from(data.salt, 'base64'),
+      );
+      let verified;
+      try {
+        verified = open(data.verifier, derived);
+      } catch {
+        derived.fill(0);
+        throw new WrongPasswordError();
+      }
+      if (verified !== VERIFIER_TEXT) {
+        derived.fill(0);
+        throw new WrongPasswordError();
+      }
+      lockNow();
+      key = derived;
+    });
+  }
+
+  function lock() {
+    lockNow();
+  }
+
+  /** Deletes the file and forgets the key: the next login starts with a new master password. */
+  function destroy() {
+    return serialized(async () => {
+      lockNow();
+      await fs.rm(filePath, { force: true });
+    });
+  }
+
+  async function get(name) {
+    checkKey(name);
+    await queue;
+    if (!key) throw new LockedError();
+    const encoded = (await readFile())?.entries[name];
     if (typeof encoded !== 'string') return null;
-    if (!available()) throw new Error('The OS keychain is not available');
+    requireKeychain();
     try {
-      return safeStorage.decryptString(Buffer.from(encoded, 'base64'));
+      return open(encoded);
     } catch {
       // The keychain key changed or the entry is damaged; treat it as not stored.
       return null;
     }
   }
 
-  function set(key, value) {
+  function set(name, value) {
     return serialized(async () => {
-      checkKey(key);
+      checkKey(name);
       if (typeof value !== 'string') throw new Error('Secret value must be a string');
-      if (!available()) throw new Error('The OS keychain is not available');
-      const entries = await readEntries();
-      entries[key] = safeStorage.encryptString(value).toString('base64');
-      await writeEntries(entries);
+      if (!key) throw new LockedError();
+      requireKeychain();
+      const data = await readFile();
+      if (!data) throw new Error('There is no vault to write to');
+      data.entries[name] = seal(value);
+      await writeFile(data);
     });
   }
 
-  function remove(key) {
-    checkKey(key);
+  function remove(name) {
+    checkKey(name);
     return serialized(async () => {
-      const entries = await readEntries();
-      if (!Object.hasOwn(entries, key)) return;
-      delete entries[key];
-      await writeEntries(entries);
+      const data = await readFile();
+      if (!data || !Object.hasOwn(data.entries, name)) return;
+      delete data.entries[name];
+      await writeFile(data);
     });
   }
 
-  return { available, get, set, remove };
+  return { available, hasVault, isUnlocked, initVault, unlock, lock, destroy, get, set, remove };
 }
 
-module.exports = { createSecretStore };
+module.exports = {
+  createSecretStore,
+  LockedError,
+  WrongPasswordError,
+  WeakPasswordError,
+  MIN_PASSWORD_LENGTH,
+};

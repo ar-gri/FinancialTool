@@ -1,10 +1,12 @@
-import { mkdtemp, readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 const { createSecretStore } = createRequire(import.meta.url)('./secrets.js');
+
+const PASSWORD = 'a long master password';
 
 /** Reversible stand-in for the keychain: the stored bytes differ from the plain text. */
 function fakeSafeStorage({ available = true, backend = 'gnome_libsecret' } = {}) {
@@ -25,16 +27,22 @@ beforeEach(async () => {
   file = join(await mkdtemp(join(tmpdir(), 'kakeibo-secrets-')), 'secrets.json');
 });
 
+async function unlockedStore(safeStorage = fakeSafeStorage()) {
+  const store = createSecretStore(file, safeStorage);
+  await store.initVault(PASSWORD);
+  return store;
+}
+
 describe('secret store', () => {
   it('round-trips a secret and keeps the plain text off the disk', async () => {
-    const store = createSecretStore(file, fakeSafeStorage());
+    const store = await unlockedStore();
     await store.set('refresh', 'tok-123');
     expect(await store.get('refresh')).toBe('tok-123');
     expect(await readFile(file, 'utf8')).not.toContain('tok-123');
   });
 
   it('returns null for a missing key and after removal', async () => {
-    const store = createSecretStore(file, fakeSafeStorage());
+    const store = await unlockedStore();
     expect(await store.get('x')).toBeNull();
     await store.set('x', 'v');
     await store.remove('x');
@@ -43,18 +51,18 @@ describe('secret store', () => {
 
   it('refuses to write when the keychain is unavailable', async () => {
     const store = createSecretStore(file, fakeSafeStorage({ available: false }));
-    await expect(store.set('x', 'v')).rejects.toThrow(/keychain/);
+    await expect(store.initVault(PASSWORD)).rejects.toThrow(/keychain/);
     expect(store.available()).toBe(false);
   });
 
   it('refuses the Linux plain-text backend', async () => {
     const store = createSecretStore(file, fakeSafeStorage({ backend: 'basic_text' }));
     expect(store.available()).toBe(false);
-    await expect(store.set('x', 'v')).rejects.toThrow(/keychain/);
+    await expect(store.initVault(PASSWORD)).rejects.toThrow(/keychain/);
   });
 
   it('keeps all values when writes overlap', async () => {
-    const store = createSecretStore(file, fakeSafeStorage());
+    const store = await unlockedStore();
     await Promise.all([store.set('a', '1'), store.set('b', '2'), store.set('c', '3')]);
     expect([await store.get('a'), await store.get('b'), await store.get('c')]).toEqual([
       '1',
@@ -63,21 +71,119 @@ describe('secret store', () => {
     ]);
   });
 
-  it('treats an undecryptable entry as not stored', async () => {
-    const store = createSecretStore(file, fakeSafeStorage());
-    await store.set('x', 'v');
-    const other = {
-      ...fakeSafeStorage(),
-      decryptString: () => {
-        throw new Error('nope');
-      },
-    };
-    expect(await createSecretStore(file, other).get('x')).toBeNull();
-  });
-
   it('rejects empty keys and non-string values', async () => {
-    const store = createSecretStore(file, fakeSafeStorage());
+    const store = await unlockedStore();
     await expect(store.set('', 'v')).rejects.toThrow();
     await expect(store.set('x', 1)).rejects.toThrow();
+  });
+});
+
+describe('master password', () => {
+  it('starts without a vault and creates one unlocked', async () => {
+    const store = createSecretStore(file, fakeSafeStorage());
+    expect(await store.hasVault()).toBe(false);
+    expect(store.isUnlocked()).toBe(false);
+    await store.initVault(PASSWORD);
+    expect(await store.hasVault()).toBe(true);
+    expect(store.isUnlocked()).toBe(true);
+  });
+
+  it('rejects a password shorter than 12 characters and creates no file', async () => {
+    const store = createSecretStore(file, fakeSafeStorage());
+    await expect(store.initVault('short-one')).rejects.toMatchObject({ code: 'WEAK_PASSWORD' });
+    await expect(store.initVault(undefined)).rejects.toMatchObject({ code: 'WEAK_PASSWORD' });
+    expect(await store.hasVault()).toBe(false);
+  });
+
+  it('refuses to create a second vault over an existing one', async () => {
+    const store = await unlockedStore();
+    await store.set('x', 'keep');
+    await expect(store.initVault('another long password')).rejects.toThrow(/already exists/);
+    expect(await store.get('x')).toBe('keep');
+  });
+
+  it('is locked after a restart and the right password unlocks it', async () => {
+    const first = await unlockedStore();
+    await first.set('x', 'v');
+    const second = createSecretStore(file, fakeSafeStorage());
+    expect(await second.hasVault()).toBe(true);
+    expect(second.isUnlocked()).toBe(false);
+    await expect(second.get('x')).rejects.toMatchObject({ code: 'LOCKED' });
+    await expect(second.set('y', 'v')).rejects.toMatchObject({ code: 'LOCKED' });
+    await second.unlock(PASSWORD);
+    expect(await second.get('x')).toBe('v');
+  });
+
+  it('rejects a wrong password and leaves the file byte for byte unchanged', async () => {
+    const first = await unlockedStore();
+    await first.set('x', 'v');
+    const before = await readFile(file, 'utf8');
+    const second = createSecretStore(file, fakeSafeStorage());
+    await expect(second.unlock('not the password!')).rejects.toMatchObject({
+      code: 'WRONG_PASSWORD',
+    });
+    await expect(second.unlock('')).rejects.toMatchObject({ code: 'WRONG_PASSWORD' });
+    expect(second.isUnlocked()).toBe(false);
+    expect(await readFile(file, 'utf8')).toBe(before);
+    await second.unlock(PASSWORD);
+    expect(await second.get('x')).toBe('v');
+  });
+
+  it('keeps the previous key when a later unlock fails', async () => {
+    const store = await unlockedStore();
+    await store.set('x', 'v');
+    await expect(store.unlock('wrong wrong wrong')).rejects.toMatchObject({
+      code: 'WRONG_PASSWORD',
+    });
+    expect(store.isUnlocked()).toBe(true);
+    expect(await store.get('x')).toBe('v');
+  });
+
+  it('locks again on request', async () => {
+    const store = await unlockedStore();
+    store.lock();
+    expect(store.isUnlocked()).toBe(false);
+    await expect(store.get('x')).rejects.toMatchObject({ code: 'LOCKED' });
+  });
+
+  it('needs both layers: the file without the keychain or the password is useless', async () => {
+    const first = await unlockedStore();
+    await first.set('x', 'v');
+    const otherKeychain = {
+      ...fakeSafeStorage(),
+      decryptString: () => {
+        throw new Error('keychain key changed');
+      },
+    };
+    await expect(createSecretStore(file, otherKeychain).unlock(PASSWORD)).rejects.toThrow();
+    const raw = JSON.parse(await readFile(file, 'utf8'));
+    expect(JSON.stringify(raw)).not.toContain(PASSWORD);
+    expect(Object.keys(raw)).toEqual(['version', 'salt', 'verifier', 'entries']);
+  });
+
+  it('removes the file and the key on destroy so a new vault can start', async () => {
+    const store = await unlockedStore();
+    await store.set('x', 'v');
+    await store.destroy();
+    expect(store.isUnlocked()).toBe(false);
+    expect(await store.hasVault()).toBe(false);
+    await store.initVault('a different long password');
+    expect(await store.get('x')).toBeNull();
+  });
+
+  it('ignores a file in the old format and writes with mode 0600', async () => {
+    await writeFile(file, JSON.stringify({ version: 1, entries: { x: 'AAAA' } }));
+    const store = createSecretStore(file, fakeSafeStorage());
+    expect(await store.hasVault()).toBe(false);
+    await store.initVault(PASSWORD);
+    const { stat } = await import('node:fs/promises');
+    expect((await stat(file)).mode & 0o777).toBe(0o600);
+  });
+
+  it('does not let a failed unlock block later writes', async () => {
+    const store = await unlockedStore();
+    await store.unlock('wrong wrong wrong').catch(() => {});
+    await store.set('x', 'v');
+    expect(await store.get('x')).toBe('v');
   });
 });
