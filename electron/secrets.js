@@ -69,6 +69,7 @@ function createSecretStore(filePath, safeStorage) {
       if (
         data?.version === VERSION &&
         typeof data.salt === 'string' &&
+        vault.isValidKdf(data.kdf) &&
         typeof data.verifier === 'string' &&
         data.entries &&
         typeof data.entries === 'object'
@@ -128,11 +129,18 @@ function createSecretStore(filePath, safeStorage) {
       const derived = await vault.deriveKey(password, salt);
       lockNow();
       key = derived;
-      await writeFile({
-        salt: salt.toString('base64'),
-        verifier: seal(VERIFIER_TEXT),
-        entries: {},
-      });
+      try {
+        await writeFile({
+          salt: salt.toString('base64'),
+          kdf: vault.KDF,
+          verifier: seal(VERIFIER_TEXT),
+          entries: {},
+        });
+      } catch (err) {
+        // No vault on disk, so do not stay unlocked.
+        lockNow();
+        throw err;
+      }
     });
   }
 
@@ -145,6 +153,7 @@ function createSecretStore(filePath, safeStorage) {
       const derived = await vault.deriveKey(
         typeof password === 'string' ? password : '',
         Buffer.from(data.salt, 'base64'),
+        data.kdf,
       );
       let verified;
       try {

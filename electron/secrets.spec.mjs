@@ -158,7 +158,48 @@ describe('master password', () => {
     await expect(createSecretStore(file, otherKeychain).unlock(PASSWORD)).rejects.toThrow();
     const raw = JSON.parse(await readFile(file, 'utf8'));
     expect(JSON.stringify(raw)).not.toContain(PASSWORD);
-    expect(Object.keys(raw)).toEqual(['version', 'salt', 'verifier', 'entries']);
+    expect(Object.keys(raw)).toEqual(['version', 'salt', 'kdf', 'verifier', 'entries']);
+    expect(raw.kdf).toEqual({ algorithm: 'scrypt', N: 2 ** 17, r: 8, p: 1 });
+  });
+
+  it('unlocks with the parameters stored in the file, not the current defaults', async () => {
+    const first = await unlockedStore();
+    await first.set('x', 'v');
+    const raw = JSON.parse(await readFile(file, 'utf8'));
+    // Re-create the vault with cheaper parameters, as an older app version might have.
+    const cheap = { algorithm: 'scrypt', N: 2 ** 14, r: 8, p: 1 };
+    const { deriveKey, newSalt, encrypt } = createRequire(import.meta.url)('./vault.js');
+    const salt = newSalt();
+    const key = await deriveKey(PASSWORD, salt, cheap);
+    const seal = (text) =>
+      Buffer.from(fakeSafeStorage().encryptString(encrypt(key, text))).toString('base64');
+    await writeFile(
+      file,
+      JSON.stringify({
+        ...raw,
+        salt: salt.toString('base64'),
+        kdf: cheap,
+        verifier: seal('kakeibo-vault-v2'),
+        entries: { x: seal('legacy') },
+      }),
+    );
+    const second = createSecretStore(file, fakeSafeStorage());
+    await second.unlock(PASSWORD);
+    expect(await second.get('x')).toBe('legacy');
+  });
+
+  it('treats a file with invalid derivation parameters as no vault', async () => {
+    const first = await unlockedStore();
+    const raw = JSON.parse(await readFile(file, 'utf8'));
+    await writeFile(file, JSON.stringify({ ...raw, kdf: { ...raw.kdf, N: 2 ** 22 } }));
+    expect(await createSecretStore(file, fakeSafeStorage()).hasVault()).toBe(false);
+    expect(first.isUnlocked()).toBe(true);
+  });
+
+  it('stays locked when the vault file cannot be written', async () => {
+    const store = createSecretStore(join(file, 'missing-dir', 'secrets.json'), fakeSafeStorage());
+    await expect(store.initVault(PASSWORD)).rejects.toThrow();
+    expect(store.isUnlocked()).toBe(false);
   });
 
   it('removes the file and the key on destroy so a new vault can start', async () => {

@@ -1,7 +1,9 @@
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 
-const { newSalt, deriveKey, encrypt, decrypt } = createRequire(import.meta.url)('./vault.js');
+const { newSalt, deriveKey, encrypt, decrypt, isValidKdf, KDF } = createRequire(import.meta.url)(
+  './vault.js',
+);
 
 describe('deriveKey', () => {
   it('gives the same 32-byte key for the same password and salt', async () => {
@@ -30,6 +32,36 @@ describe('deriveKey', () => {
     const started = performance.now();
     await deriveKey('timing-check-password', newSalt());
     expect(performance.now() - started).toBeLessThan(5000);
+  });
+});
+
+describe('key derivation parameters', () => {
+  it('derives other keys for other parameters and uses the ones it is given', async () => {
+    const salt = newSalt();
+    const fast = { ...KDF, N: 2 ** 14 };
+    const a = await deriveKey('parameter-check-1', salt, fast);
+    const b = await deriveKey('parameter-check-1', salt);
+    expect(a.equals(b)).toBe(false);
+    expect((await deriveKey('parameter-check-1', salt, fast)).equals(a)).toBe(true);
+  });
+
+  it('accepts the defaults and rejects values outside the bounds', async () => {
+    expect(isValidKdf(KDF)).toBe(true);
+    for (const bad of [
+      undefined,
+      { ...KDF, algorithm: 'argon2' },
+      { ...KDF, N: 2 ** 20 },
+      { ...KDF, N: 2 ** 13 },
+      { ...KDF, N: 100_000 },
+      { ...KDF, r: 64 },
+      { ...KDF, p: 0 },
+      { ...KDF, N: '131072' },
+    ]) {
+      expect(isValidKdf(bad)).toBe(false);
+    }
+    await expect(deriveKey('x'.repeat(12), newSalt(), { ...KDF, N: 2 ** 20 })).rejects.toThrow(
+      /Unsupported/,
+    );
   });
 });
 
