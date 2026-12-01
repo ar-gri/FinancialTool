@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, safeStorage } = require('electron');
 const path = require('path');
 const { createStorage, createReceiptStore } = require('./electron/storage');
 const { createSecretStore } = require('./electron/secrets');
+const { createAppReset } = require('./electron/app-reset');
 const { createComdirectSession, CREDENTIALS_KEY } = require('./electron/comdirect-session');
 const { createComdirectClient } = require('./electron/comdirect-client');
 const { createComdirectSync } = require('./electron/comdirect-sync');
@@ -52,6 +53,11 @@ app.whenReady().then(() => {
     comdirect,
     createComdirectSync({ session: comdirect, client }),
     isTrustedSender,
+  );
+  const resetApp = createAppReset({ session: comdirect, storage, receipts });
+  ipcMain.handle(
+    'app:reset',
+    guardIpc(isTrustedSender, () => resetApp()),
   );
   createWindow();
   app.on('activate', () => {
