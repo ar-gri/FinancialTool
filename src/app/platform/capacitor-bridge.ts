@@ -15,6 +15,7 @@ export interface FilesystemApi {
   deleteFile(o: { path: string; directory: string }): Promise<void>;
   readdir(o: { path: string; directory: string }): Promise<{ files: { name: string }[] }>;
   rmdir(o: { path: string; directory: string; recursive: boolean }): Promise<void>;
+  getUri?(o: { path: string; directory: string }): Promise<{ uri: string }>;
 }
 
 /** The part of `@capacitor/share` this bridge calls. */
@@ -25,6 +26,7 @@ export interface ShareApi {
 interface CapacitorWindow {
   Capacitor?: {
     nativePromise?: (plugin: string, method: string, options: object) => Promise<unknown>;
+    convertFileSrc?: (uri: string) => string;
   };
 }
 
@@ -71,12 +73,18 @@ export function capacitorBridge(win: object = window): StorageBridge | null {
       deleteFile: method('deleteFile'),
       readdir: method('readdir'),
       rmdir: method('rmdir'),
+      getUri: method('getUri'),
     },
+    capacitor.convertFileSrc?.bind(capacitor),
     { share: (options) => call.call(capacitor, 'Share', 'share', options) },
   );
 }
 
-export function createCapacitorBridge(fs: FilesystemApi, share?: ShareApi): StorageBridge {
+export function createCapacitorBridge(
+  fs: FilesystemApi,
+  convertFileSrc?: (uri: string) => string,
+  share?: ShareApi,
+): StorageBridge {
   let queue: Promise<unknown> = Promise.resolve();
   // A failed write must not block the writes queued behind it.
   const enqueue = <T>(task: () => Promise<T>): Promise<T> => {
@@ -194,6 +202,15 @@ export function createCapacitorBridge(fs: FilesystemApi, share?: ShareApi): Stor
     }
   }
 
+  /** The WebView URL of a stored receipt, so that `<img>` can show it. */
+  const receiptUrl =
+    fs.getUri && convertFileSrc
+      ? async (receipt: string): Promise<string | null> => {
+          const { uri } = await fs.getUri!({ path: receipt, directory: DATA });
+          return convertFileSrc(uri);
+        }
+      : undefined;
+
   /** Deletes the data file, its temp file, the `.bak` backups and the receipts folder. */
   function reset(): Promise<void> {
     return enqueue(async () => {
@@ -208,7 +225,15 @@ export function createCapacitorBridge(fs: FilesystemApi, share?: ShareApi): Stor
     });
   }
 
-  return { load, save, saveReceipt, readReceipt, reset, ...(share && { exportFile }) };
+  return {
+    load,
+    save,
+    saveReceipt,
+    readReceipt,
+    reset,
+    ...(receiptUrl && { receiptUrl }),
+    ...(share && { exportFile }),
+  };
 }
 
 function fromBase64(base64: string): Uint8Array {

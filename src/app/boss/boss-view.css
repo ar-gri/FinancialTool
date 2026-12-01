@@ -166,3 +166,25 @@
 .past-boss.lost {
   opacity: 0.6;
 }
+
+@media (max-width: 767.98px) {
+  :host {
+    padding: 0 16px 16px;
+  }
+
+  .log-row {
+    grid-template-columns: 90px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .amount,
+  .strike {
+    min-height: 44px;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+
+  .amount {
+    min-width: 0;
+  }
+}

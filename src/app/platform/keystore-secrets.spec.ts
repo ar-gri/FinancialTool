@@ -130,6 +130,10 @@ describe('createStorageBridge on Capacitor', () => {
     expect(JSON.stringify(written)).not.toContain('secret-1');
   });
 
+  it('offers the receipt camera', () => {
+    expect(setup().bridge.camera).toBeDefined();
+  });
+
   it('reset removes the data and the secrets', async () => {
     const { bridge, entries, filesystem } = setup();
     await bridge.secrets!.saveCredentials(credentials, 'x');

@@ -270,7 +270,7 @@ describe('capacitor receipts and export', () => {
   it('offers exportFile only with the share plugin', () => {
     const { api } = fakeFilesystem();
     expect(createCapacitorBridge(api).exportFile).toBeUndefined();
-    expect(createCapacitorBridge(api, { share: vi.fn() }).exportFile).toBeDefined();
+    expect(createCapacitorBridge(api, undefined, { share: vi.fn() }).exportFile).toBeDefined();
   });
 
   it('writes the export to the cache and shares its URI', async () => {
@@ -278,7 +278,7 @@ describe('capacitor receipts and export', () => {
     const write = vi.spyOn(api, 'writeFile').mockResolvedValue({ uri: 'file:///cache/x.json' });
     const del = vi.spyOn(api, 'deleteFile').mockResolvedValue();
     const share: ShareApi = { share: vi.fn().mockResolvedValue({}) };
-    const bridge = createCapacitorBridge(api, share);
+    const bridge = createCapacitorBridge(api, undefined, share);
     expect(await bridge.exportFile!('x.json', '{}')).toBe(true);
     expect(write).toHaveBeenCalledWith({
       path: 'x.json',
@@ -294,10 +294,30 @@ describe('capacitor receipts and export', () => {
     const { api } = fakeFilesystem();
     vi.spyOn(api, 'writeFile').mockResolvedValue({ uri: 'file:///cache/x.json' });
     const share = { share: vi.fn().mockRejectedValue(new Error('Share canceled')) };
-    expect(await createCapacitorBridge(api, share).exportFile!('x.json', '{}')).toBe(false);
-    share.share.mockRejectedValue(new Error('boom'));
-    await expect(createCapacitorBridge(api, share).exportFile!('x.json', '{}')).rejects.toThrow(
-      'boom',
+    expect(await createCapacitorBridge(api, undefined, share).exportFile!('x.json', '{}')).toBe(
+      false,
     );
+    share.share.mockRejectedValue(new Error('boom'));
+    await expect(
+      createCapacitorBridge(api, undefined, share).exportFile!('x.json', '{}'),
+    ).rejects.toThrow('boom');
+  });
+});
+
+describe('capacitor receipt url', () => {
+  it('turns the stored file into a WebView url', async () => {
+    const { api } = fakeFilesystem();
+    const getUri = vi.fn().mockResolvedValue({ uri: 'file:///data/receipts/a.jpg' });
+    const bridge = createCapacitorBridge({ ...api, getUri }, (uri) =>
+      uri.replace('file://', 'http://localhost/_capacitor_file_'),
+    );
+    expect(await bridge.receiptUrl!('receipts/a.jpg')).toBe(
+      'http://localhost/_capacitor_file_/data/receipts/a.jpg',
+    );
+    expect(getUri).toHaveBeenCalledWith({ path: 'receipts/a.jpg', directory: 'DATA' });
+  });
+
+  it('is absent without a url converter', () => {
+    expect(createCapacitorBridge(fakeFilesystem().api).receiptUrl).toBeUndefined();
   });
 });

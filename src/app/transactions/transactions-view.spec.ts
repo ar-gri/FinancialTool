@@ -14,7 +14,14 @@ function stored(withIncome = false, extra = 0): StoreData {
   d.transactions = [
     { ...base, id: 't1', note: 'REWE Markt', amountCents: 4250, categoryId: a, date: '2026-11-03' },
     { ...base, id: 't2', note: 'Deutsche Bahn', amountCents: 8990, categoryId: c },
-    { ...base, id: 't3', note: 'Rewe City', amountCents: 450, categoryId: a },
+    {
+      ...base,
+      id: 't3',
+      note: 'Rewe City',
+      amountCents: 450,
+      categoryId: a,
+      receipt: 'receipts/r.jpg',
+    },
   ];
   for (let i = 0; i < extra; i++)
     d.transactions.push({
@@ -33,10 +40,11 @@ function stored(withIncome = false, extra = 0): StoreData {
   return d;
 }
 
-async function render(withIncome = false, extra = 0) {
+async function render(withIncome = false, extra = 0, receiptUrl?: StorageBridge['receiptUrl']) {
   const bridge: StorageBridge = {
     load: () => Promise.resolve(stored(withIncome, extra)),
     save: () => Promise.resolve(),
+    receiptUrl,
   };
   TestBed.configureTestingModule({
     providers: [{ provide: STORAGE, useValue: bridge }],
@@ -337,5 +345,31 @@ describe('TransactionsView in German', () => {
     TestBed.inject(I18n).setLanguage('de');
     await type('filter-min', 'abc');
     expect(q('filter-error')!.textContent).toContain('Gib einen Betrag wie 25 oder 12,50 ein.');
+  });
+
+  describe('receipt', () => {
+    it('hides the receipt button when the platform cannot display receipts', async () => {
+      const { q } = await render();
+      expect(q('tx-receipt')).toBeNull();
+    });
+
+    it('shows a button only on rows that have a receipt', async () => {
+      const { all } = await render(false, 0, vi.fn());
+      expect(all('tx-receipt')).toHaveLength(1);
+    });
+
+    it('opens the receipt image and closes it again', async () => {
+      const receiptUrl = vi.fn().mockResolvedValue('http://localhost/r.jpg');
+      const { q, fixture } = await render(false, 0, receiptUrl);
+      q('tx-receipt')!.click();
+      await fixture.whenStable();
+      expect(receiptUrl).toHaveBeenCalledWith('receipts/r.jpg');
+      expect(q('receipt-viewer')!.querySelector('img')!.getAttribute('src')).toBe(
+        'http://localhost/r.jpg',
+      );
+      q('receipt-close')!.click();
+      await fixture.whenStable();
+      expect(q('receipt-viewer')).toBeNull();
+    });
   });
 });

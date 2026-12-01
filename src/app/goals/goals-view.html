@@ -22,8 +22,8 @@
       #date
       class="field"
       data-testid="goal-date"
-      type="text"
-      [attr.placeholder]="'goals.datePlaceholder' | t"
+      type="date"
+      [attr.title]="'goals.dateLabel' | t"
       [attr.aria-label]="'goals.dateLabel' | t"
     />
     <button
@@ -100,7 +100,7 @@
       <div class="row">
         <input
           #amount
-          class="field"
+          class="field amount"
           data-testid="goal-deposit-amount"
           type="text"
           inputmode="decimal"

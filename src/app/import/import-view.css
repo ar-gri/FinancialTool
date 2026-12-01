@@ -142,3 +142,57 @@ select {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+@media (max-width: 767.98px) {
+  :host {
+    padding: 0 16px 16px;
+  }
+
+  .drop {
+    padding: 20px;
+  }
+
+  .mapping {
+    flex-direction: column;
+  }
+
+  select {
+    min-height: 44px;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+
+  .summary {
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    font-size: 16px;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    padding: 12px 14px;
+  }
+
+  .date {
+    color: var(--color-muted);
+    font-size: 13px;
+  }
+
+  .amount {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+
+  .payee {
+    grid-column: 1;
+  }
+
+  .category {
+    grid-column: 1 / -1;
+  }
+
+  .import {
+    min-height: 44px;
+  }
+}

@@ -126,3 +126,29 @@
 .conflict p {
   margin: 0;
 }
+
+@media (max-width: 767.98px) {
+  :host {
+    padding: 0 16px 16px;
+  }
+
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+
+  .field input,
+  .field select {
+    min-height: 44px;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .button {
+    min-height: 44px;
+  }
+}

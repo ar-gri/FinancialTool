@@ -174,9 +174,19 @@
         (change)="toggle(t.id)"
       />
       <span class="muted" role="cell">{{ t.date }}</span>
-      <span class="note" role="cell" data-testid="tx-note">{{
-        t.note || ('transactions.noNote' | t)
-      }}</span>
+      <span class="note" role="cell">
+        <span data-testid="tx-note">{{ t.note || ('transactions.noNote' | t) }}</span>
+        @if (t.receipt && canShowReceipts) {
+          <button
+            type="button"
+            class="receipt-btn"
+            data-testid="tx-receipt"
+            (click)="openReceipt(t.receipt)"
+          >
+            {{ 'transactions.receipt' | t }}
+          </button>
+        }
+      </span>
       <span class="category-cell" role="cell" data-testid="tx-category">
         <select
           class="field row-category"
@@ -257,3 +267,19 @@
     {{ 'transactions.next' | t }}
   </button>
 </nav>
+
+@if (receiptUrl(); as url) {
+  <div
+    class="viewer"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'transactions.receipt' | t"
+    data-testid="receipt-viewer"
+    (click)="closeReceipt()"
+  >
+    <img [src]="url" [alt]="'transactions.receipt' | t" />
+    <button type="button" class="viewer-close" data-testid="receipt-close">
+      {{ 'transactions.receiptClose' | t }}
+    </button>
+  </div>
+}

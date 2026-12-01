@@ -1,6 +1,7 @@
 import { InjectionToken } from '@angular/core';
 import { ComdirectBridge, SecretsApi } from '../comdirect/comdirect-bridge';
 import { capacitorBridge } from '../platform/capacitor-bridge';
+import { nativeCamera, ReceiptCamera } from '../platform/capacitor-camera';
 import { createKeystoreSecrets, nativeSecureStorage } from '../platform/keystore-secrets';
 import { electronBridge } from '../platform/preload-bridge';
 import { STORE_VERSION, StoreData } from './model';
@@ -29,6 +30,11 @@ export interface ReceiptApi {
    * needs no reading, so the browser fallback does not offer this.
    */
   readReceipt(path: string): Promise<{ bytes: Uint8Array; mimeType: string }>;
+  /**
+   * A URL an `<img>` can show for a stored receipt, or null when the platform cannot display
+   * it. Absent where receipts cannot be displayed at all (Electron).
+   */
+  receiptUrl(receipt: string): Promise<string | null>;
 }
 
 /** Hands a finished export file to the user where the browser cannot download it. */
@@ -46,6 +52,8 @@ export interface StorageBridge extends StorageApi, Partial<ReceiptApi>, Partial<
   comdirect?: ComdirectBridge;
   /** Comdirect secrets in the Android Keystore or iOS Keychain; set on Capacitor only. */
   secrets?: SecretsApi;
+  /** Takes or picks a receipt photo; set on Capacitor only. */
+  camera?: ReceiptCamera;
 }
 
 const LOCAL_STORAGE_KEY = 'kakeibo';
@@ -80,6 +88,9 @@ export function createLocalStorageBridge(storage: Storage): StorageBridge {
       for (const byte of bytes) binary += String.fromCharCode(byte);
       return `data:${mimeType};base64,${btoa(binary)}`;
     },
+    async receiptUrl(receipt) {
+      return receipt.startsWith('data:') ? receipt : null;
+    },
   };
 }
 
@@ -97,11 +108,14 @@ export function createStorageBridge(win: Window): StorageBridge {
     (platform === 'electron' ? electronBridge(win) : null) ??
     (platform === 'capacitor' ? capacitorBridge(win) : null) ??
     createLocalStorageBridge(win.localStorage);
-  const plugin = platform === 'capacitor' ? nativeSecureStorage(win) : null;
-  if (!plugin) return bridge;
+  if (platform !== 'capacitor') return bridge;
+  const camera = nativeCamera(win) ?? undefined;
+  const plugin = nativeSecureStorage(win);
+  if (!plugin) return { ...bridge, camera };
   const secrets = createKeystoreSecrets(plugin);
   return {
     ...bridge,
+    camera,
     secrets,
     async reset() {
       await bridge.reset?.();
