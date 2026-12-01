@@ -138,6 +138,20 @@ describe('completeLogin', () => {
   });
 });
 
+describe('transient failures', () => {
+  it('marks a lost connection and server errors as transient, client errors not', async () => {
+    doFetch.mockRejectedValueOnce(new TypeError('fetch failed'));
+    await expect(client.refresh({ refreshToken: 'x' })).rejects.toMatchObject({
+      status: 0,
+      transient: true,
+    });
+    doFetch.mockResolvedValueOnce(reply({}, { status: 503 }));
+    await expect(client.refresh({ refreshToken: 'x' })).rejects.toMatchObject({ transient: true });
+    doFetch.mockResolvedValueOnce(reply({}, { status: 400 }));
+    await expect(client.refresh({ refreshToken: 'x' })).rejects.toMatchObject({ transient: false });
+  });
+});
+
 describe('refresh', () => {
   it('exchanges the refresh token using the stored client credentials', async () => {
     doFetch.mockResolvedValueOnce(reply({ ...TOKEN, access_token: 'a3', refresh_token: 'r3' }));

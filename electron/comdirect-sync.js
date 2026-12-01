@@ -33,7 +33,18 @@ function createComdirectSync({ session, client, now = Date.now }) {
         lists.push(await client.listTransactions(accessToken, accountId));
       }
       return lists.flat().filter((row) => row.bookingDate >= cutoff);
-    } catch {
+    } catch (err) {
+      // The bank refused a token that looked valid: the session is over, only a new TAN helps.
+      if (err?.status === 401) {
+        await session.expire();
+        throw new ComdirectError(
+          'SESSION_EXPIRED',
+          'The comdirect session expired. Sign in again with a TAN.',
+        );
+      }
+      if (err?.transient) {
+        throw new ComdirectError('REFRESH_UNAVAILABLE', 'comdirect could not be reached.');
+      }
       throw new ComdirectError('SYNC_FAILED', 'Could not fetch transactions from comdirect.');
     }
   }

@@ -337,6 +337,8 @@ export const en = {
   'comdirect.photoTanAlt': 'photoTAN image',
   'comdirect.error.SYNC_FAILED': 'Could not fetch transactions from comdirect.',
   'comdirect.error.INVALID_WINDOW': 'Choose a supported history length.',
+  'comdirect.error.REFRESH_UNAVAILABLE':
+    'comdirect could not be reached. The next sync tries again.',
   'overview.forecastOver': 'FORECAST OVER BUDGET',
   'overview.forecastLeft': 'FORECAST LEFT',
   'overview.forecastNote':

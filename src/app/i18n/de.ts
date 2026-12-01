@@ -341,6 +341,8 @@ export const de: Record<keyof typeof en, string> = {
   'comdirect.photoTanAlt': 'photoTAN-Grafik',
   'comdirect.error.SYNC_FAILED': 'Umsätze konnten nicht von comdirect geholt werden.',
   'comdirect.error.INVALID_WINDOW': 'Wähle einen unterstützten Zeitraum.',
+  'comdirect.error.REFRESH_UNAVAILABLE':
+    'comdirect war nicht erreichbar. Der nächste Abgleich versucht es erneut.',
   'overview.forecastOver': 'PROGNOSE ÜBER BUDGET',
   'overview.forecastLeft': 'PROGNOSE ÜBRIG',
   'overview.forecastNote':

@@ -5,12 +5,17 @@ const ACCOUNTS_URL = `${BASE}/api/banking/clients/user/v2/accounts/balances`;
 
 const TAN_TYPES = { M_TAN: 'sms', P_TAN: 'photo', P_TAN_PUSH: 'push' };
 
-/** Carries only the HTTP status, never the response body, which may echo credentials. */
+/**
+ * Carries only the HTTP status, never the response body, which may echo credentials.
+ * `transient` marks failures that say nothing about the session: no connection (status 0),
+ * a server error or rate limiting.
+ */
 class ComdirectHttpError extends Error {
   constructor(status) {
     super(`comdirect request failed with status ${status}`);
     this.name = 'ComdirectHttpError';
     this.status = status;
+    this.transient = status === 0 || status === 429 || status >= 500;
   }
 }
 
@@ -45,11 +50,16 @@ function createComdirectClient({ fetch: doFetch = fetch, readCredentials, now = 
   }
 
   async function send(url, { method = 'GET', headers = {}, body } = {}) {
-    const res = await doFetch(url, {
-      method,
-      headers: { Accept: 'application/json', ...headers },
-      body,
-    });
+    let res;
+    try {
+      res = await doFetch(url, {
+        method,
+        headers: { Accept: 'application/json', ...headers },
+        body,
+      });
+    } catch {
+      throw new ComdirectHttpError(0);
+    }
     if (!res.ok) throw new ComdirectHttpError(res.status);
     return res;
   }

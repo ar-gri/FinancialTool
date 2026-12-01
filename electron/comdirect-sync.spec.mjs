@@ -76,6 +76,20 @@ describe('fetchTransactions', () => {
     expect(client.listAccounts).not.toHaveBeenCalled();
   });
 
+  it('expires the session when the bank answers 401', async () => {
+    session.expire = vi.fn(async () => {});
+    client.listAccounts.mockRejectedValueOnce(Object.assign(new Error('x'), { status: 401 }));
+    await expect(sync.fetchTransactions(30)).rejects.toMatchObject({ code: 'SESSION_EXPIRED' });
+    expect(session.expire).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports an unreachable bank without touching the session', async () => {
+    session.expire = vi.fn();
+    client.listAccounts.mockRejectedValueOnce(Object.assign(new Error('x'), { transient: true }));
+    await expect(sync.fetchTransactions(30)).rejects.toMatchObject({ code: 'REFRESH_UNAVAILABLE' });
+    expect(session.expire).not.toHaveBeenCalled();
+  });
+
   it('hides API error text behind a fixed message', async () => {
     client.listAccounts.mockRejectedValueOnce(new Error('Bearer secret-token'));
     const error = await sync.fetchTransactions(30).catch((e) => e);
