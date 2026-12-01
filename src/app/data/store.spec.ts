@@ -812,6 +812,44 @@ describe('localStorage bridge', () => {
   });
 });
 
+describe('Store pocket money', () => {
+  it('adds entries with a trimmed name and lists them in order', () => {
+    const { store } = setup(withCategories());
+    expect(store.pocketMoney()).toEqual([]);
+    const a = store.addPocketMoney('  Anna ', 2000)!;
+    const b = store.addPocketMoney('Ben', 1500)!;
+    expect(store.pocketMoney()).toEqual([
+      { id: a, name: 'Anna', amountCents: 2000 },
+      { id: b, name: 'Ben', amountCents: 1500 },
+    ]);
+  });
+
+  it.each([
+    ['', 1000],
+    ['  ', 1000],
+    ['Anna', 0],
+    ['Anna', -5],
+    ['Anna', 10.5],
+  ])('rejects entry %j with %s cents', (name, cents) => {
+    const { store } = setup(withCategories());
+    expect(store.addPocketMoney(name, cents)).toBeNull();
+    expect(store.pocketMoney()).toEqual([]);
+  });
+
+  it('changes and removes an entry, and refuses unknown ids or bad amounts', () => {
+    const { store } = setup(withCategories());
+    const id = store.addPocketMoney('Anna', 2000)!;
+    expect(store.setPocketMoneyAmount(id, 2500)).toBe(true);
+    expect(store.pocketMoney()[0].amountCents).toBe(2500);
+    expect(store.setPocketMoneyAmount(id, 0)).toBe(false);
+    expect(store.setPocketMoneyAmount('nope', 100)).toBe(false);
+    expect(store.pocketMoney()[0].amountCents).toBe(2500);
+    expect(store.removePocketMoney('nope')).toBe(false);
+    expect(store.removePocketMoney(id)).toBe(true);
+    expect(store.pocketMoney()).toEqual([]);
+  });
+});
+
 describe('Store.importBankTransactions', () => {
   const buy = (reference: string, amountCents: number, payee = 'REWE') => ({
     reference,

@@ -5,6 +5,7 @@ import {
   Deposit,
   GameState,
   Goal,
+  PocketMoneyEntry,
   IsoDate,
   MonthKey,
   RecurringItem,
@@ -146,6 +147,7 @@ export class Store {
   readonly settings = computed(() => this.state().settings);
   readonly savingsTransfers = computed(() => this.state().savingsTransfers ?? []);
   readonly goals = computed(() => this.state().goals ?? []);
+  readonly pocketMoney = computed(() => this.state().pocketMoney ?? []);
   readonly deposits = computed(() => this.state().deposits ?? []);
   readonly comdirectWindowDays = computed(
     () => this.state().settings.comdirectWindowDays ?? DEFAULT_COMDIRECT_WINDOW,
@@ -468,6 +470,37 @@ export class Store {
         return rest;
       }),
     }));
+    return true;
+  }
+
+  /**
+   * Adds a person's monthly pocket money and returns its id. Returns `null`, adding nothing, when
+   * the name is blank or the amount is not a positive whole number of cents.
+   */
+  addPocketMoney(name: string, amountCents: Cents): string | null {
+    const trimmed = name.trim();
+    if (!trimmed || !Number.isSafeInteger(amountCents) || amountCents <= 0) return null;
+    const id = crypto.randomUUID();
+    const entry: PocketMoneyEntry = { id, name: trimmed, amountCents };
+    this.update((d) => ({ ...d, pocketMoney: [...(d.pocketMoney ?? []), entry] }));
+    return id;
+  }
+
+  /** Changes the amount of an entry. Returns false for an unknown id or an invalid amount. */
+  setPocketMoneyAmount(id: string, amountCents: Cents): boolean {
+    if (!Number.isSafeInteger(amountCents) || amountCents <= 0) return false;
+    if (!this.pocketMoney().some((e) => e.id === id)) return false;
+    this.update((d) => ({
+      ...d,
+      pocketMoney: (d.pocketMoney ?? []).map((e) => (e.id === id ? { ...e, amountCents } : e)),
+    }));
+    return true;
+  }
+
+  /** Deletes an entry. Returns false for an unknown id. */
+  removePocketMoney(id: string): boolean {
+    if (!this.pocketMoney().some((e) => e.id === id)) return false;
+    this.update((d) => ({ ...d, pocketMoney: (d.pocketMoney ?? []).filter((e) => e.id !== id) }));
     return true;
   }
 
