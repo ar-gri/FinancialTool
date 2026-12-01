@@ -273,3 +273,75 @@
   color: var(--color-ink);
   font: inherit;
 }
+
+@media (max-width: 767.98px) {
+  :host {
+    padding: 0 16px 16px;
+  }
+
+  .summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 8px;
+    padding: 16px;
+  }
+
+  .value {
+    font-size: 20px;
+  }
+
+  .label {
+    letter-spacing: 0.04em;
+  }
+
+  .forecast .value {
+    font-size: 22px;
+  }
+
+  .breakdown {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .donut {
+    justify-self: center;
+    max-width: 220px;
+  }
+
+  .row {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 2px 12px;
+  }
+
+  .row-percent {
+    grid-column: 2 / -1;
+    text-align: left;
+    font-size: 13px;
+  }
+
+  .recent,
+  .pocket {
+    padding: 16px;
+  }
+
+  .tx {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+  }
+
+  .pocket-input {
+    min-width: 0;
+    min-height: 44px;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+
+  .pocket-note-text,
+  .tx-text {
+    overflow-wrap: anywhere;
+  }
+
+  .pocket-remove,
+  .pocket-add {
+    min-height: 44px;
+  }
+}
