@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
-import { ComdirectBridge } from '../comdirect/comdirect-bridge';
+import { ComdirectBridge, SecretsApi } from '../comdirect/comdirect-bridge';
+import { createKeystoreSecrets, nativeSecureStorage } from '../platform/keystore-secrets';
 import { electronBridge } from '../platform/preload-bridge';
 import { STORE_VERSION, StoreData } from './model';
 import { detectPlatform } from './platform';
@@ -31,6 +32,8 @@ export interface ReceiptApi {
 export interface StorageBridge extends StorageApi, Partial<ReceiptApi> {
   /** Comdirect login held in the OS keychain; absent in a plain browser. */
   comdirect?: ComdirectBridge;
+  /** Comdirect secrets in the Android Keystore or iOS Keychain; set on Capacitor only. */
+  secrets?: SecretsApi;
 }
 
 const LOCAL_STORAGE_KEY = 'kakeibo';
@@ -74,12 +77,26 @@ export const STORAGE = new InjectionToken<StorageBridge>('STORAGE', {
 });
 
 /**
- * Picks the storage for the host shell. Capacitor uses `localStorage` until the native
- * filesystem storage of #30 exists.
+ * Picks the storage for the host shell. Capacitor uses `localStorage` for the data until the
+ * native filesystem storage of #30 exists; its secrets go to the keystore, and `reset` clears them.
  */
 export function createStorageBridge(win: Window): StorageBridge {
-  return (
-    (detectPlatform(win) === 'electron' ? electronBridge(win) : null) ??
-    createLocalStorageBridge(win.localStorage)
-  );
+  const platform = detectPlatform(win);
+  if (platform === 'electron') {
+    const bridge = electronBridge(win);
+    if (bridge) return bridge;
+  }
+  const local = createLocalStorageBridge(win.localStorage);
+  const plugin = platform === 'capacitor' ? nativeSecureStorage(win) : null;
+  if (!plugin) return local;
+  const secrets = createKeystoreSecrets(plugin);
+  return {
+    ...local,
+    secrets,
+    async reset() {
+      await local.reset!();
+      const result = await secrets.clear();
+      if (!result.ok) throw new Error(result.message);
+    },
+  };
 }
