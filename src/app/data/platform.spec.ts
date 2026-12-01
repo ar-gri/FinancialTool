@@ -35,10 +35,30 @@ describe('createStorageBridge', () => {
     expect(await result.load()).toBe(data);
   });
 
-  it('uses localStorage in Capacitor', async () => {
-    const win = { Capacitor: { isNativePlatform: () => true }, localStorage: fakeStorage };
+  it('uses the Filesystem plugin in Capacitor', async () => {
+    const files = new Map<string, string>();
+    const nativePromise = async (_plugin: string, method: string, o: Record<string, string>) => {
+      if (method === 'readdir') return { files: [...files.keys()].map((name) => ({ name })) };
+      if (method === 'writeFile') files.set(o['path'], o['data']);
+      if (method === 'rename') {
+        files.set(o['to'], files.get(o['from'])!);
+        files.delete(o['from']);
+      }
+      return {};
+    };
+    const win = {
+      Capacitor: { isNativePlatform: () => true, nativePromise },
+      localStorage: fakeStorage,
+    };
     const bridge = createStorageBridge(win as never);
     await bridge.save({ version: 1 } as never);
+    expect(files.get('kakeibo.json')).toContain('"version": 1');
+    expect(localStorage.has('kakeibo')).toBe(false);
+  });
+
+  it('falls back to localStorage when Capacitor offers no native bridge', async () => {
+    const win = { Capacitor: { isNativePlatform: () => true }, localStorage: fakeStorage };
+    await createStorageBridge(win as never).save({ version: 1 } as never);
     expect(localStorage.get('kakeibo')).toContain('"version":1');
   });
 });

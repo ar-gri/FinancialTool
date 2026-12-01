@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import { ComdirectBridge } from '../comdirect/comdirect-bridge';
+import { capacitorBridge } from '../platform/capacitor-bridge';
 import { electronBridge } from '../platform/preload-bridge';
 import { STORE_VERSION, StoreData } from './model';
 import { detectPlatform } from './platform';
@@ -73,13 +74,12 @@ export const STORAGE = new InjectionToken<StorageBridge>('STORAGE', {
   factory: () => createStorageBridge(window),
 });
 
-/**
- * Picks the storage for the host shell. Capacitor uses `localStorage` until the native
- * filesystem storage of #30 exists.
- */
+/** Picks the storage for the host shell; a plain browser falls back to `localStorage`. */
 export function createStorageBridge(win: Window): StorageBridge {
+  const platform = detectPlatform(win);
   return (
-    (detectPlatform(win) === 'electron' ? electronBridge(win) : null) ??
+    (platform === 'electron' ? electronBridge(win) : null) ??
+    (platform === 'capacitor' ? capacitorBridge(win) : null) ??
     createLocalStorageBridge(win.localStorage)
   );
 }
