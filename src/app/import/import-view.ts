@@ -158,6 +158,7 @@ export class ImportView {
       this.store.transactions(),
       this.store.importRules(),
       this.store.categories(),
+      this.store.categoryKeywords(),
     );
     this.rows.set(prepared.rows);
     this.duplicates.set(prepared.duplicates);

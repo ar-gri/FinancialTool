@@ -253,3 +253,163 @@ describe('CategoriesView in German', () => {
     );
   });
 });
+
+describe('CategoriesView keywords', () => {
+  const q = (root: HTMLElement, id: string) =>
+    root.querySelector<HTMLElement>(`[data-testid=${id}]`)!;
+  const words = (root: HTMLElement) =>
+    [...root.querySelectorAll<HTMLInputElement>('[data-testid=keyword-input]')].map((i) => i.value);
+
+  async function openCard(index: number) {
+    const view = await render(seedData());
+    view.root.querySelectorAll<HTMLElement>('[data-testid=category-card]')[index].click();
+    await view.fixture.whenStable();
+    return view;
+  }
+
+  it('lists the keywords of the opened category', async () => {
+    const { root } = await openCard(1); // Groceries
+    expect(words(root)).toContain('rewe');
+    expect(words(root)).not.toContain('lieferando');
+  });
+
+  it('adds a keyword with the button and with Enter', async () => {
+    const { root, fixture, store } = await openCard(1);
+    const input = q(root, 'keyword-new') as HTMLInputElement;
+    input.value = 'Hofladen';
+    q(root, 'keyword-add').click();
+    await fixture.whenStable();
+    expect(words(root)).toContain('hofladen');
+    expect(input.value).toBe('');
+    input.value = 'bioland';
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await fixture.whenStable();
+    expect(store.categoryKeywords()['groceries']).toContain('bioland');
+  });
+
+  it('says so when a keyword already belongs to a category', async () => {
+    const { root, fixture, store } = await openCard(1);
+    (q(root, 'keyword-new') as HTMLInputElement).value = 'lieferando';
+    q(root, 'keyword-add').click();
+    await fixture.whenStable();
+    expect(q(root, 'keyword-rejected')).toBeTruthy();
+    expect(store.categoryKeywords()['groceries']).not.toContain('lieferando');
+  });
+
+  it('edits and removes a keyword', async () => {
+    const { root, fixture, store } = await openCard(1);
+    const first = root.querySelector<HTMLInputElement>('[data-testid=keyword-input]')!;
+    const old = first.value;
+    first.value = 'Neuer Laden';
+    first.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(store.categoryKeywords()['groceries']).toContain('neuer laden');
+    expect(store.categoryKeywords()['groceries']).not.toContain(old);
+    q(root, 'keyword-remove').click();
+    await fixture.whenStable();
+    expect(store.categoryKeywords()['groceries']).not.toContain('neuer laden');
+  });
+
+  it('puts the old word back when an edit is rejected', async () => {
+    const { root, fixture } = await openCard(1);
+    const first = root.querySelector<HTMLInputElement>('[data-testid=keyword-input]')!;
+    const old = first.value;
+    first.value = '   ';
+    first.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(first.value).toBe(old);
+  });
+
+  describe('after deleting a category', () => {
+    async function deleteHealth() {
+      const view = await openCard(6); // Health
+      const { root, fixture } = view;
+      q(root, 'delete').click();
+      await fixture.whenStable();
+      (root.querySelector('#move-target') as HTMLSelectElement).value = 'dining';
+      (root.querySelector('#move-target') as HTMLSelectElement).dispatchEvent(new Event('change'));
+      q(root, 'confirm-delete').click();
+      await fixture.whenStable();
+      return view;
+    }
+
+    it('keeps the keywords and opens a dialog that lists them', async () => {
+      const { root, store } = await deleteHealth();
+      expect(q(root, 'orphan-dialog')).toBeTruthy();
+      const listed = [...root.querySelectorAll('[data-testid=orphan-word]')].map((e) =>
+        e.textContent!.trim(),
+      );
+      expect(listed).toContain('apotheke');
+      expect(listed).toEqual(store.orphanKeywords());
+    });
+
+    it('removes all keywords', async () => {
+      const { root, fixture, store } = await deleteHealth();
+      q(root, 'orphan-remove-all').click();
+      await fixture.whenStable();
+      expect(store.orphanKeywords()).toEqual([]);
+      expect(root.querySelector('[data-testid=orphan-dialog]')).toBeNull();
+      expect(root.querySelector('[data-testid=orphan-open]')).toBeNull();
+    });
+
+    it('moves all keywords to the chosen category', async () => {
+      const { root, fixture, store } = await deleteHealth();
+      const select = q(root, 'orphan-move-target') as HTMLSelectElement;
+      select.value = 'leisure';
+      select.dispatchEvent(new Event('change'));
+      q(root, 'orphan-move-all').click();
+      await fixture.whenStable();
+      expect(store.orphanKeywords()).toEqual([]);
+      expect(store.categoryKeywords()['leisure']).toContain('apotheke');
+    });
+
+    it('assigns keywords one by one and closes after the last one', async () => {
+      const { root, fixture, store } = await deleteHealth();
+      const total = store.orphanKeywords().length;
+      const assign = () => q(root, 'orphan-assign') as HTMLSelectElement;
+      assign().value = 'groceries';
+      assign().dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      expect(store.categoryKeywords()['groceries']).toContain('apotheke');
+      expect(store.orphanKeywords().length).toBe(total - 1);
+      for (let i = 1; i < total; i++) {
+        assign().value = '__remove__';
+        assign().dispatchEvent(new Event('change'));
+        await fixture.whenStable();
+      }
+      expect(store.orphanKeywords()).toEqual([]);
+      expect(root.querySelector('[data-testid=orphan-dialog]')).toBeNull();
+    });
+
+    it('can be postponed and reopened from the button', async () => {
+      const { root, fixture, store } = await deleteHealth();
+      q(root, 'orphan-later').click();
+      await fixture.whenStable();
+      expect(root.querySelector('[data-testid=orphan-dialog]')).toBeNull();
+      expect(store.orphanKeywords().length).toBeGreaterThan(0);
+      q(root, 'orphan-open').click();
+      await fixture.whenStable();
+      expect(q(root, 'orphan-dialog')).toBeTruthy();
+    });
+  });
+});
+
+describe('CategoriesView category names', () => {
+  it('warns and blocks saving when the name belongs to another category', async () => {
+    const { root, fixture, store } = await render(seedData());
+    root.querySelector<HTMLElement>('[data-testid=new-category]')!.click();
+    await fixture.whenStable();
+    const input = root.querySelector<HTMLInputElement>('#category-name')!;
+    input.value = ' dining ';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(root.querySelector('[data-testid=name-taken]')).toBeTruthy();
+    expect(root.querySelector<HTMLButtonElement>('[data-testid=save]')!.disabled).toBe(true);
+    input.value = 'Pets';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(root.querySelector('[data-testid=name-taken]')).toBeNull();
+    expect(root.querySelector<HTMLButtonElement>('[data-testid=save]')!.disabled).toBe(false);
+    expect(store.categories().length).toBe(7);
+  });
+});

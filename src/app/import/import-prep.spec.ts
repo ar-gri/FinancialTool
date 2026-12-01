@@ -71,6 +71,25 @@ describe('prepareImport', () => {
     expect(result.rows.map((r) => r.categoryId)).toEqual(['food', null]);
   });
 
+  it('falls back to a keyword, and a rule wins over it', () => {
+    const keywords = { food: ['rewe', 'aldi'], deleted: ['lidl'] };
+    const rules = { 'rewe markt': 'other-food' };
+    const cats = [...categories, { ...categories[0], id: 'other-food' }];
+    const rows = prepareImport(
+      [rewe, { ...rewe, payee: 'ALDI Nord' }, { ...rewe, payee: 'Lidl' }, { ...rewe, payee: 'X' }],
+      [],
+      rules,
+      cats,
+      keywords,
+    ).rows;
+    expect(rows.map((r) => [r.categoryId, r.chosenByHand])).toEqual([
+      ['other-food', false],
+      ['food', false],
+      [null, false],
+      [null, false],
+    ]);
+  });
+
   it('returns an empty result for an empty file', () => {
     expect(prepareImport([], [], {}, categories)).toEqual({ rows: [], duplicates: 0, credits: 0 });
   });

@@ -851,7 +851,7 @@ describe('Store pocket money', () => {
 });
 
 describe('Store.importBankTransactions', () => {
-  const buy = (reference: string, amountCents: number, payee = 'REWE') => ({
+  const buy = (reference: string, amountCents: number, payee = 'Corner Shop') => ({
     reference,
     bookingDate: '2026-11-30',
     amountCents,
@@ -898,7 +898,7 @@ describe('Store.importBankTransactions', () => {
     expect(store.transactions().at(-1)).toMatchObject({
       amountCents: 1250,
       categoryId: other,
-      note: 'REWE',
+      note: 'Corner Shop',
       source: 'import',
       externalId: 'r1',
     });
@@ -928,12 +928,18 @@ describe('Store.importBankTransactions', () => {
   it('prefers a payee rule over Other and ignores a rule for a deleted category', async () => {
     const { store, a, other } = await ready();
     store.importTransactions([
-      { amountCents: 100, categoryId: a, date: '2026-11-01', payee: 'rewe', chosenByHand: true },
+      {
+        amountCents: 100,
+        categoryId: a,
+        date: '2026-11-01',
+        payee: 'corner shop',
+        chosenByHand: true,
+      },
     ]);
-    store.importBankTransactions([buy('r1', -500, ' REWE ')]);
+    store.importBankTransactions([buy('r1', -500, ' Corner Shop ')]);
     expect(store.transactions().at(-1)?.categoryId).toBe(a);
-    store.update((d) => ({ ...d, importRules: { rewe: 'gone' } }));
-    store.importBankTransactions([buy('r2', -500, 'REWE')]);
+    store.update((d) => ({ ...d, importRules: { 'corner shop': 'gone' } }));
+    store.importBankTransactions([buy('r2', -500, 'Corner Shop')]);
     expect(store.transactions().at(-1)?.categoryId).toBe(other);
   });
 
