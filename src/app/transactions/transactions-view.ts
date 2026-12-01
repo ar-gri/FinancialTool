@@ -40,10 +40,10 @@ export class TransactionsView {
   protected readonly allSelected = computed(
     () => this.rows().length > 0 && this.selectedIds().length === this.rows().length,
   );
-  /** The selection size the delete button was clicked for; the confirmation lapses when it changes. */
-  private readonly armedFor = signal<number | null>(null);
+  /** The selected ids the delete button was clicked for; the confirmation lapses when they change. */
+  private readonly armedFor = signal<string | null>(null);
   protected readonly confirming = computed(
-    () => this.selectedIds().length > 0 && this.armedFor() === this.selectedIds().length,
+    () => this.selectedIds().length > 0 && this.armedFor() === this.armKey(),
   );
 
   protected readonly chips = computed(() => {
@@ -116,7 +116,7 @@ export class TransactionsView {
   }
 
   protected arm(): void {
-    this.armedFor.set(this.selectedIds().length);
+    this.armedFor.set(this.armKey());
   }
 
   protected cancel(): void {
@@ -128,6 +128,10 @@ export class TransactionsView {
     this.store.deleteTransactions(this.selectedIds());
     this.armedFor.set(null);
     this.selection.set(new Set());
+  }
+
+  private armKey(): string {
+    return [...this.selectedIds()].sort().join('\n');
   }
 
   private patch(change: Partial<TransactionFilter>): void {

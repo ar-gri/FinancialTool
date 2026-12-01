@@ -161,6 +161,18 @@ describe('TransactionsView', () => {
     expect(store.transactions()).toHaveLength(3);
   });
 
+  it('drops the delete confirmation when another row replaces a selected one', async () => {
+    const { store, q, all, click } = await render();
+    const [first, second, third] = all('tx-select');
+    await click(first);
+    await click(second);
+    await click(q('bulk-delete'));
+    await click(second);
+    await click(third);
+    expect(q('bulk-delete-confirm')).toBeNull();
+    expect(store.transactions()).toHaveLength(3);
+  });
+
   it('never deletes rows hidden by the filter', async () => {
     const { store, q, type, click } = await render();
     await click(q('select-all'));
