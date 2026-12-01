@@ -95,6 +95,7 @@
             type="button"
             class="glyph"
             data-testid="glyph"
+            [attr.aria-label]="'icon.' + g | t"
             [class.chosen]="g === resolveIcon(d.icon)"
             [attr.aria-pressed]="g === resolveIcon(d.icon)"
             (click)="patch({ icon: g })"

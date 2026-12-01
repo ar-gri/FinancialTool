@@ -92,6 +92,9 @@ describe('CategoriesView', () => {
       await fixture.whenStable();
       expect(q(root, 'preview-name').textContent).toBe('Groceries');
       await typeName(fixture, root, 'Food');
+      expect(root.querySelectorAll('[data-testid=glyph]')[2].getAttribute('aria-label')).toBe(
+        'Home',
+      );
       root.querySelectorAll<HTMLElement>('[data-testid=glyph]')[2].click();
       root.querySelectorAll<HTMLElement>('[data-testid=swatch]')[5].click();
       await fixture.whenStable();
