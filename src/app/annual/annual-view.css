@@ -184,3 +184,68 @@
 .row-amount {
   text-align: right;
 }
+
+@media (max-width: 767.98px) {
+  :host {
+    padding: 0 16px 16px;
+  }
+
+  .summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 8px;
+    padding: 16px;
+  }
+
+  .value {
+    font-size: 18px;
+  }
+
+  .label {
+    letter-spacing: 0.04em;
+  }
+
+  .chart-card,
+  .by-category {
+    padding: 16px;
+  }
+
+  .chart {
+    height: 200px;
+    gap: 4px;
+  }
+
+  .budget-line span {
+    right: auto;
+    left: 0;
+  }
+
+  .labels {
+    gap: 4px;
+    font-size: 10px;
+  }
+
+  .labels span {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .row {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 2px 12px;
+  }
+
+  .row-share {
+    grid-column: 2;
+    text-align: left;
+    font-size: 13px;
+  }
+
+  .row-amount {
+    grid-row: 1;
+    grid-column: 3;
+  }
+
+  .tile {
+    grid-row: 1 / span 2;
+  }
+}
