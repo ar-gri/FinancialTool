@@ -109,6 +109,7 @@ export class Store {
   /** The data object last loaded from or written to storage; used to skip redundant saves. */
   private persisted: StoreData | null = null;
   private loaded = false;
+  private paused = false;
 
   readonly data = this.state.asReadonly();
   readonly categories = computed(() => this.state().categories);
@@ -132,7 +133,7 @@ export class Store {
     // Effects run once per change-detection flush, so several updates in a row cause one save.
     effect(() => {
       const data = this.state();
-      if (!this.loaded || data === this.persisted) return;
+      if (!this.loaded || this.paused || data === this.persisted) return;
       this.persisted = data;
       this.storage.save(data).catch((err) => console.error('Saving failed', err));
     });
@@ -160,6 +161,18 @@ export class Store {
     this.persisted = stored ? data : null;
     this.state.set(data);
     this.loaded = true;
+  }
+
+  /** Stops writing to storage, for example while the stored data is being deleted. */
+  pauseSaving(): void {
+    this.paused = true;
+  }
+
+  /** Writes the current data again after `pauseSaving`, including changes made meanwhile. */
+  resumeSaving(): void {
+    this.paused = false;
+    this.persisted = null;
+    this.state.update((d) => ({ ...d }));
   }
 
   /** Moves the selected month by `delta` months; years roll over (2026-12 + 1 = 2027-01). */

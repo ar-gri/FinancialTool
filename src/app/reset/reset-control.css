@@ -1,0 +1,76 @@
+.reset-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px dashed currentColor;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-on-sidebar);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reset-button:hover {
+  background: var(--color-active-bg);
+  color: var(--color-on-active);
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(35, 32, 29, 0.45);
+}
+
+.panel {
+  width: 460px;
+  max-width: calc(100vw - 32px);
+  padding: 28px;
+  border: var(--border-card);
+  border-radius: 28px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 10px 0 var(--color-ink);
+}
+
+.title {
+  font-size: 18px;
+}
+
+.error {
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.actions button {
+  padding: 10px 16px;
+  border: var(--border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-deep);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.actions .danger {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.actions button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

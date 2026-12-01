@@ -58,6 +58,31 @@ describe('storage', () => {
   });
 });
 
+describe('storage clear', () => {
+  it('removes the file, the temp file and backups but nothing else', async () => {
+    const storage = createStorage(file);
+    await storage.save({ version: 1 });
+    await writeFile(`${file}.tmp`, 'x');
+    await writeFile(`${file}.123.bak`, 'x');
+    await writeFile(join(dir, 'secrets.json'), 'x');
+    await storage.clear();
+    expect(await readdir(dir)).toEqual(['secrets.json']);
+    expect(await storage.load()).toBeNull();
+  });
+
+  it('waits for queued saves, so none is written after the clear', async () => {
+    const storage = createStorage(file);
+    const saved = storage.save({ version: 1 });
+    await storage.clear();
+    await saved;
+    expect(await readdir(dir)).toEqual([]);
+  });
+
+  it('succeeds when there is nothing to remove', async () => {
+    await expect(createStorage(file).clear()).resolves.toBeUndefined();
+  });
+});
+
 describe('receipt store', () => {
   it('writes the image into the receipts folder and returns a relative path', async () => {
     const receipts = createReceiptStore(join(dir, 'receipts'));
@@ -88,5 +113,15 @@ describe('receipt store', () => {
     await expect(receipts.save(new Uint8Array(MAX_RECEIPT_BYTES + 1), 'image/png')).rejects.toThrow(
       'between',
     );
+  });
+});
+
+describe('receipt store clear', () => {
+  it('deletes the folder with all receipts and tolerates a missing folder', async () => {
+    const store = createReceiptStore(join(dir, 'receipts'));
+    await store.save(new Uint8Array([1]), 'image/png');
+    await store.clear();
+    expect(await readdir(dir)).toEqual([]);
+    await expect(store.clear()).resolves.toBeUndefined();
   });
 });

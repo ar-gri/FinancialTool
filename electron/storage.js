@@ -43,7 +43,25 @@ function createStorage(filePath) {
     return result;
   }
 
-  return { load, save };
+  /**
+   * Deletes the data file together with its `.tmp` leftover and `.bak` backups of unreadable
+   * files, after all queued saves. Used by the app reset, so no old data stays behind.
+   */
+  function clear() {
+    const remove = async () => {
+      const dir = path.dirname(filePath);
+      const base = path.basename(filePath);
+      const names = await fs.readdir(dir).catch(() => []);
+      const own = (n) =>
+        n === base || n === `${base}.tmp` || (n.startsWith(`${base}.`) && n.endsWith('.bak'));
+      await Promise.all(names.filter(own).map((n) => fs.rm(path.join(dir, n), { force: true })));
+    };
+    const result = queue.then(remove);
+    queue = result.catch(() => {});
+    return result;
+  }
+
+  return { load, save, clear };
 }
 
 const RECEIPT_TYPES = {
@@ -73,7 +91,11 @@ function createReceiptStore(dir) {
     await fs.writeFile(path.join(dir, name), buffer, { flag: 'wx' });
     return `${path.basename(dir)}/${name}`;
   }
-  return { save };
+  /** Deletes the receipts folder with every image in it. */
+  async function clear() {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+  return { save, clear };
 }
 
 module.exports = { createStorage, createReceiptStore, VERSION, MAX_RECEIPT_BYTES };

@@ -447,6 +447,14 @@ export const en = {
   'transactions.chipMax': 'Up to {amount}',
   'transactions.chipFrom': 'Since {date}',
   'transactions.chipTo': 'Until {date}',
+  'reset.button': 'Reset app',
+  'reset.title': 'Delete all data?',
+  'reset.body':
+    'This deletes every transaction, budget, category, goal and all game progress, the saved receipts and your comdirect login. You will have to set up the comdirect connection again. This cannot be undone.',
+  'reset.cancel': 'Cancel',
+  'reset.confirm': 'Delete everything',
+  'reset.working': 'Deleting…',
+  'reset.failed': 'Not everything could be deleted. Try again or restart the app.',
 } satisfies Record<string, string>;
 
 export type TextKey = keyof typeof en;

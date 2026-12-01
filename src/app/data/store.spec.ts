@@ -79,6 +79,20 @@ describe('Store', () => {
     expect(saved.length).toBe(1);
   });
 
+  it('does not save while saving is paused and saves the latest data on resume', async () => {
+    const { store, saved } = setup(emptyData());
+    await store.init();
+    TestBed.tick();
+    store.pauseSaving();
+    store.update((d) => ({ ...d, settings: { ...d.settings, monthlyBudgetCents: 5 } }));
+    TestBed.tick();
+    expect(saved).toEqual([]);
+    store.resumeSaving();
+    TestBed.tick();
+    expect(saved.length).toBe(1);
+    expect(saved[0].settings.monthlyBudgetCents).toBe(5);
+  });
+
   it('exposes stored data as signals without writing it back', async () => {
     const stored = { ...emptyData(), settings: { monthlyBudgetCents: 240000 } };
     const { store, saved } = setup(stored);
@@ -616,6 +630,7 @@ describe('localStorage bridge', () => {
     return {
       getItem: (k) => map.get(k) ?? null,
       setItem: (k, v) => void map.set(k, v),
+      removeItem: (k) => void map.delete(k),
     } as Storage;
   }
 
@@ -624,6 +639,13 @@ describe('localStorage bridge', () => {
     expect(await bridge.load()).toBeNull();
     await bridge.save(emptyData());
     expect(await bridge.load()).toEqual(emptyData());
+  });
+
+  it('forgets the stored data on reset', async () => {
+    const bridge = createLocalStorageBridge(memoryStorage());
+    await bridge.save(emptyData());
+    await bridge.reset?.();
+    expect(await bridge.load()).toBeNull();
   });
 
   it('returns a data URL for a receipt image and rejects other types', async () => {
