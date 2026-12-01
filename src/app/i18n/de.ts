@@ -118,6 +118,8 @@ export const de: Record<keyof typeof en, string> = {
   'expense.remove': 'Entfernen',
   'expense.dropReceipt': 'Beleg-Foto hierher ziehen (optional) oder',
   'expense.chooseFile': 'Datei auswählen',
+  'expense.noCategories':
+    'Lege zuerst eine Kategorie an: Kategorien findest du in der Seitenleiste.',
   'expense.save': 'Ausgabe speichern',
   'expense.errorType': 'Verwende ein PNG-, JPEG-, WebP-, GIF- oder HEIC-Bild.',
   'expense.errorSize': 'Das Bild ist größer als 10 MB.',

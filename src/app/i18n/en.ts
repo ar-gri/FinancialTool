@@ -116,6 +116,7 @@ export const en = {
   'expense.remove': 'Remove',
   'expense.dropReceipt': 'Drop a receipt photo (optional) or',
   'expense.chooseFile': 'choose a file',
+  'expense.noCategories': 'Add a category first: open Categories in the sidebar.',
   'expense.save': 'Save expense',
   'expense.errorType': 'Use a PNG, JPEG, WebP, GIF or HEIC image.',
   'expense.errorSize': 'The image is larger than 10 MB.',

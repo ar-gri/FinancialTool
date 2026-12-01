@@ -42,6 +42,11 @@
         </p>
       }
 
+      @if (store.categories().length === 0) {
+        <p class="error" data-testid="no-categories" role="alert">
+          {{ 'expense.noCategories' | t }}
+        </p>
+      }
       <div class="chips" role="radiogroup" [attr.aria-label]="'expense.category' | t">
         @for (c of store.categories(); track c.id) {
           <button

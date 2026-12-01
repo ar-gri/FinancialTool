@@ -62,6 +62,21 @@ describe('AddExpenseDialog', () => {
     expect(chips[0].getAttribute('aria-checked')).toBe('true');
   });
 
+  it('tells the user to add a category first when there is none, and cannot save', async () => {
+    const { q, open, store, type } = await render();
+    store.update((d) => ({ ...d, categories: [] }));
+    await open();
+    await type('amount', '5');
+    expect(q('no-categories')).not.toBeNull();
+    expect(q<HTMLButtonElement>('save')!.disabled).toBe(true);
+  });
+
+  it('hides the no-category hint when categories exist', async () => {
+    const { q, open } = await render();
+    await open();
+    expect(q('no-categories')).toBeNull();
+  });
+
   it('selects exactly one category chip at a time', async () => {
     const { root, open, fixture } = await render();
     await open();
