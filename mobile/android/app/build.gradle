@@ -13,6 +13,11 @@ def keystorePropsFile = file(System.getenv('FINANCIALTOOL_KEYSTORE_PROPERTIES')
 def keystoreProps = new Properties()
 if (keystorePropsFile.exists()) {
     keystorePropsFile.withInputStream { keystoreProps.load(it) }
+    ['storeFile', 'storePassword', 'keyAlias', 'keyPassword'].each {
+        if (!keystoreProps[it]) {
+            throw new GradleException("${keystorePropsFile} is missing '${it}'")
+        }
+    }
 }
 
 android {
