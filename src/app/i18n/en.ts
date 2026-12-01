@@ -366,6 +366,8 @@ export const en = {
   'comdirect.remove': 'Remove login',
   'comdirect.expiredNote':
     'The comdirect session expired. Automatic fetching is paused until you approve a new session with a TAN.',
+  'comdirect.pushNote':
+    'Open the comdirect app, approve the login there, then come back to this app and tap the button below. The login waits while the app is in the background.',
   'comdirect.approved': 'I approved it',
   'comdirect.confirmTan': 'Confirm TAN',
   'comdirect.cancel': 'Cancel',

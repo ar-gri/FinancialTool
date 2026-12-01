@@ -20,6 +20,7 @@ export interface KeystoreSecrets extends SecretsApi {
   /** For session tokens (e.g. `access`, `refresh`); removed by `clear` like the credentials. */
   saveToken(name: string, value: string): Promise<void>;
   readToken(name: string): Promise<string | null>;
+  removeToken(name: string): Promise<void>;
 }
 
 /**
@@ -71,6 +72,10 @@ export function createKeystoreSecrets(plugin: SecureStoragePlugin): KeystoreSecr
       await plugin.set({ key: TOKEN_PREFIX + name, value });
     },
     readToken: (name) => read(TOKEN_PREFIX + name),
+    async removeToken(name) {
+      const { value: keys } = await plugin.keys();
+      if (keys.includes(TOKEN_PREFIX + name)) await plugin.remove({ key: TOKEN_PREFIX + name });
+    },
     saveCredentials: (credentials) =>
       guarded(async () => {
         const { clientId, clientSecret } = credentials;

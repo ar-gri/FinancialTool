@@ -370,6 +370,8 @@ export const de: Record<keyof typeof en, string> = {
   'comdirect.remove': 'Zugang entfernen',
   'comdirect.expiredNote':
     'Die comdirect-Sitzung ist abgelaufen. Das automatische Abrufen pausiert, bis du eine neue Sitzung mit einer TAN bestätigst.',
+  'comdirect.pushNote':
+    'Öffne die comdirect-App, bestätige dort die Anmeldung, komm dann zu dieser App zurück und tippe unten auf den Button. Die Anmeldung wartet, solange die App im Hintergrund ist.',
   'comdirect.approved': 'Ich habe bestätigt',
   'comdirect.confirmTan': 'TAN bestätigen',
   'comdirect.cancel': 'Abbrechen',

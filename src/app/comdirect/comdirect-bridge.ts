@@ -1,5 +1,5 @@
-import { InjectionToken } from '@angular/core';
-import { electronBridge } from '../platform/preload-bridge';
+import { inject, InjectionToken } from '@angular/core';
+import { STORAGE } from '../data/storage';
 
 export interface TanChallenge {
   /** How the bank delivers the TAN: `push` needs approval in the app, the others need typing. */
@@ -56,6 +56,8 @@ export interface SecretsApi {
 
 /** The comdirect session: status, the login with its TAN step, and the transaction fetch. */
 export interface ComdirectBridge extends SecretsApi {
+  /** `false` on the phone, where the device lock protects the keystore; the form then omits the master password. */
+  readonly usesMasterPassword?: boolean;
   status(): Promise<ComdirectResult>;
   startLogin(login: ComdirectLogin): Promise<ComdirectResult>;
   confirmTan(tan: string): Promise<ComdirectResult>;
@@ -67,5 +69,5 @@ export interface ComdirectBridge extends SecretsApi {
 /** `null` in a plain browser, where there is no keychain to hold the login. */
 export const COMDIRECT = new InjectionToken<ComdirectBridge | null>('COMDIRECT', {
   providedIn: 'root',
-  factory: () => electronBridge()?.comdirect ?? null,
+  factory: () => inject(STORAGE).comdirect ?? null,
 });

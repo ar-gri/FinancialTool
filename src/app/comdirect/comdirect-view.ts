@@ -27,6 +27,8 @@ export class ComdirectView implements OnInit {
   private readonly i18n = inject(I18n);
 
   protected readonly supported = this.bridge !== null;
+  /** The phone keystore opens with the device lock, so the form asks for no master password. */
+  protected readonly askMaster = this.bridge?.usesMasterPassword !== false;
   protected readonly status = signal<ComdirectStatus | null>(null);
   private readonly failure = signal<{ code: string; message: string } | null>(null);
   /** Translated by code so it follows language switches; unknown codes show the main-process text. */
@@ -99,7 +101,7 @@ export class ComdirectView implements OnInit {
   protected saveCredentials(): Promise<void> {
     const credentials = this.form();
     const master = this.master();
-    if (master !== this.masterRepeat()) {
+    if (this.askMaster && master !== this.masterRepeat()) {
       this.failure.set({ code: 'PASSWORD_MISMATCH', message: '' });
       return Promise.resolve();
     }

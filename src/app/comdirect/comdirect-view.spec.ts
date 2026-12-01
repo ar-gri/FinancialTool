@@ -182,6 +182,29 @@ describe('ComdirectView', () => {
     expect(bridge.confirmTan).toHaveBeenCalledWith('');
   });
 
+  it('tells the user to approve in the other app on a push TAN', async () => {
+    const bridge = fakeBridge({
+      state: 'awaiting-tan',
+      challenge: { type: 'push', hint: 'Approve in the app' },
+    });
+    const { q } = await render(bridge);
+    expect(q('push-note')).not.toBeNull();
+  });
+
+  it('omits the master password on the phone and saves without it', async () => {
+    const bridge = { ...fakeBridge({ state: 'no-credentials' }), usesMasterPassword: false };
+    const { q, type, click } = await render(bridge);
+    expect(q('field-master')).toBeNull();
+    expect(q('field-master-repeat')).toBeNull();
+    await type('field-client-id', 'id');
+    await type('field-client-secret', 'secret');
+    await click('save');
+    expect(bridge.saveCredentials).toHaveBeenCalledWith(
+      { clientId: 'id', clientSecret: 'secret' },
+      '',
+    );
+  });
+
   it('prompts for a new TAN on an expired session and does not retry on its own', async () => {
     const bridge = fakeBridge({ state: 'expired' });
     const { q } = await render(bridge);

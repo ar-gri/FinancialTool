@@ -13,7 +13,7 @@ function comdirectMock() {
     confirmTan: vi.fn().mockResolvedValue(ok),
     cancelLogin: vi.fn().mockResolvedValue(ok),
     fetchTransactions: vi.fn().mockResolvedValue({ ok: true, rows: [] }),
-  } satisfies Record<keyof ComdirectBridge, unknown>;
+  } satisfies Record<Exclude<keyof ComdirectBridge, 'usesMasterPassword'>, unknown>;
 }
 
 describe('electronBridge', () => {
