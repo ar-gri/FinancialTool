@@ -233,7 +233,7 @@
 }
 
 .row-category {
-  /* One border, on the select; its padding is the former tag plus select padding. */
+  /* The border comes from .field; the cell has none. */
   max-width: 100%;
   padding: 4px 12px;
   border-radius: var(--radius-pill);
@@ -241,6 +241,11 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.row-category:focus-visible {
+  /* The cell clips overflow, so the ring must stay inside the select. */
+  outline-offset: -2px;
 }
 
 .row-category:hover {
