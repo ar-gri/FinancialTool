@@ -57,3 +57,13 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Android (Capacitor)
+
+The native shell lives in `mobile/` and loads the Angular build from `dist/financial-tool/browser`. UI code stays in `src/`.
+
+1. Run `npm run mobile:install` once.
+2. Run `npm run mobile:sync` to build the Angular app and copy it into the Android project.
+3. Run `npm run mobile:open` to open the project in Android Studio, then run it on an emulator or device. This needs the Android SDK and a JDK.
+
+Until #30, the Android app keeps its data in the WebView's `localStorage`.

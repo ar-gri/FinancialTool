@@ -2,6 +2,7 @@ import { InjectionToken } from '@angular/core';
 import { ComdirectBridge } from '../comdirect/comdirect-bridge';
 import { electronBridge } from '../platform/preload-bridge';
 import { STORE_VERSION, StoreData } from './model';
+import { detectPlatform } from './platform';
 
 /** Loads and saves the whole data set, and deletes it again. */
 export interface StorageApi {
@@ -69,5 +70,16 @@ export function createLocalStorageBridge(storage: Storage): StorageBridge {
 
 export const STORAGE = new InjectionToken<StorageBridge>('STORAGE', {
   providedIn: 'root',
-  factory: () => electronBridge() ?? createLocalStorageBridge(localStorage),
+  factory: () => createStorageBridge(window),
 });
+
+/**
+ * Picks the storage for the host shell. Capacitor uses `localStorage` until the native
+ * filesystem storage of #30 exists.
+ */
+export function createStorageBridge(win: Window): StorageBridge {
+  return (
+    (detectPlatform(win) === 'electron' ? electronBridge(win) : null) ??
+    createLocalStorageBridge(win.localStorage)
+  );
+}
