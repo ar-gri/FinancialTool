@@ -491,7 +491,6 @@ export class Store {
       if (entry) {
         claimed.add(entry.id);
         conflicts.push({ row, entryId: entry.id });
-        seen.delete(row.reference);
         continue;
       }
       const ruled = data.importRules?.[normalizePayee(payee)];
@@ -574,7 +573,7 @@ export class Store {
                 amountCents: -row.amountCents,
                 date: row.bookingDate,
                 note: row.payee.trim(),
-                source: 'import',
+                source: t.source === 'manual' ? 'import' : t.source,
                 externalId: row.reference,
               }
             : t,

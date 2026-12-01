@@ -973,4 +973,26 @@ describe('Store bank conflicts', () => {
     store.resolveBankConflict(row('r1', -1250), entryId, 'keep-entry');
     expect(store.resolveBankConflict(row('r1', -1250), entryId, 'keep-both')).toBe(false);
   });
+
+  it('holds a repeated reference in one batch only once', async () => {
+    const { store } = await ready();
+    store.addTransaction({
+      amountCents: 1250,
+      categoryId: store.categories()[0].id,
+      date: '2026-11-29',
+      note: 'x',
+    });
+    const result = store.importBankTransactions([row('r1', -1250), row('r1', -1250)]);
+    expect(result.conflicts).toHaveLength(1);
+  });
+
+  it('use-bank keeps the recurring source of the entry', async () => {
+    const { store, entryId } = await ready();
+    store.update((d) => ({
+      ...d,
+      transactions: d.transactions.map((t) => ({ ...t, source: 'recurring' as const })),
+    }));
+    store.resolveBankConflict(row('r1', -1250), entryId, 'use-bank');
+    expect(store.transactions()[0].source).toBe('recurring');
+  });
 });
