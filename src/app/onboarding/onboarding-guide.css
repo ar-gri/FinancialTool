@@ -87,3 +87,20 @@ button {
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
+
+.custom {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.custom input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 6px 10px;
+  border: var(--border-card);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}

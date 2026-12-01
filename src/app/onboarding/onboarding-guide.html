@@ -35,6 +35,20 @@
           </button>
         </fieldset>
       }
+      <form class="custom" (submit)="$event.preventDefault(); addCustom()">
+        <input
+          type="text"
+          maxlength="40"
+          data-testid="guide-custom-name"
+          [attr.aria-label]="'guide.customLabel' | t"
+          [placeholder]="'guide.customPlaceholder' | t"
+          [value]="customName()"
+          (input)="customName.set($any($event.target).value)"
+        />
+        <button type="submit" data-testid="guide-add-custom" [disabled]="!customName().trim()">
+          {{ 'guide.addCustom' | t }}
+        </button>
+      </form>
       @if (categories().length > 0) {
         <ul class="mine" data-testid="guide-mine" [attr.aria-label]="'guide.yours' | t">
           @for (c of categories(); track c.id) {

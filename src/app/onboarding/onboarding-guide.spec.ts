@@ -93,4 +93,45 @@ describe('OnboardingGuide', () => {
     expect(text('guide-import')).toBe('Kontoauszug importieren');
     expect(text('guide-dismiss')).toBe('Verstanden');
   });
+
+  describe('custom category', () => {
+    async function type(fixture: Awaited<ReturnType<typeof render>>, value: string) {
+      const input = fixture.nativeElement.querySelector(
+        '[data-testid=guide-custom-name]',
+      ) as HTMLInputElement;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+    }
+
+    it('adds the typed name once and clears the field', async () => {
+      const fixture = await render();
+      const root = fixture.nativeElement as HTMLElement;
+      await type(fixture, '  Pets ');
+      button(root, 'guide-add-custom').click();
+      await fixture.whenStable();
+      expect(
+        TestBed.inject(Store)
+          .categories()
+          .map((c) => c.name),
+      ).toEqual(['Pets']);
+      expect(
+        (root.querySelector('[data-testid=guide-custom-name]') as HTMLInputElement).value,
+      ).toBe('');
+    });
+
+    it('adds nothing for a blank name or a name the user already has', async () => {
+      const fixture = await render();
+      const root = fixture.nativeElement as HTMLElement;
+      const store = TestBed.inject(Store);
+      await type(fixture, '   ');
+      expect(button(root, 'guide-add-custom').disabled).toBe(true);
+      await type(fixture, 'Pets');
+      button(root, 'guide-add-custom').click();
+      await type(fixture, 'pets');
+      button(root, 'guide-add-custom').click();
+      await fixture.whenStable();
+      expect(store.categories().length).toBe(1);
+    });
+  });
 });

@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { CATEGORY_COLORS } from '../categories/category-options';
 import { defaultCategories } from '../data/seed';
 import { Store } from '../data/store';
 import { HeaderEvents } from '../header-events';
@@ -36,6 +37,8 @@ export class OnboardingGuide {
   protected readonly categories = this.store.categories;
   /** Ids of the recommended categories the user has ticked. */
   protected readonly selected = signal<ReadonlySet<string>>(new Set());
+
+  protected readonly customName = signal('');
 
   /** Recommended categories the user does not have yet, named in the UI language. */
   protected readonly options = computed(() => {
@@ -65,6 +68,18 @@ export class OnboardingGuide {
       }
     }
     this.selected.set(new Set());
+  }
+
+  /** Adds the typed name as a category with a default icon and the next color; the editor refines it. */
+  protected addCustom(): void {
+    const name = this.customName().trim();
+    const exists = this.store
+      .categories()
+      .some((c) => c.name.trim().toLowerCase() === name.toLowerCase());
+    if (!name || exists) return;
+    const color = CATEGORY_COLORS[this.store.categories().length % CATEGORY_COLORS.length].value;
+    this.store.addCategory({ name, icon: '他', color });
+    this.customName.set('');
   }
 
   protected addExpense(): void {
