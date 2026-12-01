@@ -26,3 +26,21 @@ The storage bridge already has a `localStorage` fallback (`createLocalStorageBri
 - iOS store review and a developer account are needed before anyone but the author can install the app.
 - Data lives only on the phone. Sync between desktop and phone is not part of #27 to #37 and needs its own decision.
 - comdirect TAN approval on the same device that runs the app has not been tried; #32 must verify it.
+
+## Desktop views on the phone
+
+The mockup is `Mockups/Expense Tracker Mobile.dc.html`. Navigation is a bottom bar with Home, Transactions, Budgets and More, and a centre button for add expense. Every entry in `NAV_ENTRIES` (`src/app/nav.ts`) has a row here.
+
+| Desktop view | On the phone | Where | Reason |
+| --- | --- | --- | --- |
+| overview | kept | Home | The main screen: left-this-month, forecast teaser, categories, recent. |
+| annual | merged | Home, second swipe card | Twelve bars fit one card; a separate screen adds a tap for little content. |
+| transactions | kept | Transactions tab | Search and category filter stay; the table becomes a list. |
+| budgets | kept | Budgets tab | One card per category with bar and status; the forecast opens from the top card. |
+| categories | merged | Budgets | Limit, colour and icon are edited from the category's budget card, so one list serves both. |
+| recurring | simplified | More | List and next due date; editing a rule opens a form instead of a table row. |
+| comdirect | simplified | More | Status and sync button; credentials and TAN approval each open as a sheet. |
+| quests, goals, boss-battle, wardrobe | merged | More, Mochi screen | Four game views become one screen with Mochi on top and a section per topic. |
+| import | left out | desktop only | CSV and MT940 need file handling that suits a desktop; comdirect sync replaces it on the phone. |
+
+The month-end forecast is a screen of its own, opened from Home and Budgets, because it needs the chart and four breakdown rows. Add expense opens full screen from the centre button, with the receipt photo as a bottom sheet (camera, gallery, and a notice when camera access is off).
