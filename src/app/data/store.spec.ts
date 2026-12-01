@@ -851,6 +851,13 @@ describe('Store.importBankTransactions', () => {
     expect(store.importBankTransactions([buy('r1', -500)]).purchases).toBe(1);
   });
 
+  it('also takes the German Sonstiges category as the fallback', async () => {
+    const { store, other } = await ready();
+    store.deleteCategory(other, store.categories()[0].id);
+    store.addCategory({ name: 'Sonstiges', icon: '他', color: '#888888' });
+    expect(store.importBankTransactions([buy('r1', -500)]).purchases).toBe(1);
+  });
+
   it('ignores zero amounts, bad dates and missing references', async () => {
     const { store } = await ready();
     const result = store.importBankTransactions([

@@ -360,7 +360,7 @@ export const de: Record<keyof typeof en, string> = {
   'comdirect.neverSynced':
     'Noch nicht abgeglichen. Die App holt neue Umsätze jede Stunde, solange sie geöffnet ist.',
   'comdirect.needCategory':
-    '{count} Ausgaben brauchen eine Kategorie. Lege eine Kategorie „Other“ an oder importiere sie einmal, damit die App die Zuordnung lernt.',
+    '{count} Ausgaben brauchen eine Kategorie. Lege eine Kategorie „Sonstiges“ an oder importiere sie einmal, damit die App die Zuordnung lernt.',
   'comdirect.photoTanAlt': 'photoTAN-Grafik',
   'comdirect.error.SYNC_FAILED': 'Umsätze konnten nicht von comdirect geholt werden.',
   'comdirect.error.INVALID_WINDOW': 'Wähle einen unterstützten Zeitraum.',
