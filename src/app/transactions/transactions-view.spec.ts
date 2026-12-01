@@ -233,6 +233,43 @@ describe('TransactionsView', () => {
     await click(q('bulk-delete-confirm'));
     expect(store.transactions().map((t) => t.id)).toEqual(['t1', 't3']);
   });
+  it('pages the table with at most 20 rows and resets to page 1 on filtering', async () => {
+    const { all, q, click, type, notes } = await render(false, 42);
+    expect(all('tx-row')).toHaveLength(20);
+    expect(q('page-info')!.textContent).toContain('Page 1 of 3');
+    expect((q('page-prev') as HTMLButtonElement).disabled).toBe(true);
+    await click(q('page-next'));
+    await click(q('page-next'));
+    expect(all('tx-row')).toHaveLength(5);
+    expect(q('page-info')!.textContent).toContain('Page 3 of 3');
+    expect((q('page-next') as HTMLButtonElement).disabled).toBe(true);
+    await type('filter-text', 'Deutsche');
+    expect(notes()).toEqual(['Deutsche Bahn']);
+    expect(q('page-info')).toBeNull();
+    expect(q('pager')).toBeNull();
+  });
+
+  it('shows no pager for a single page', async () => {
+    const { q } = await render();
+    expect(q('pager')).toBeNull();
+  });
+
+  it('selects all filtered rows across pages', async () => {
+    const { q, click } = await render(false, 42);
+    await click(q('select-all'));
+    expect(q('result-count')!.textContent).toContain('45 selected');
+  });
+
+  it('steps back to the last page when deleting empties the current one', async () => {
+    const { q, all, click } = await render(false, 42);
+    await click(q('page-next'));
+    await click(q('page-next'));
+    for (const box of all('tx-select')) await click(box);
+    await click(q('bulk-delete'));
+    await click(q('bulk-delete-confirm'));
+    expect(q('page-info')!.textContent).toContain('Page 2 of 2');
+    expect(all('tx-row')).toHaveLength(20);
+  });
 });
 
 describe('TransactionsView in German', () => {
@@ -273,26 +310,5 @@ describe('TransactionsView in German', () => {
     TestBed.inject(I18n).setLanguage('de');
     await type('filter-min', 'abc');
     expect(q('filter-error')!.textContent).toContain('Gib einen Betrag wie 25 oder 12,50 ein.');
-  });
-
-  it('pages the table with at most 20 rows and resets to page 1 on filtering', async () => {
-    const { all, q, click, type, notes } = await render(false, 42);
-    expect(all('tx-row')).toHaveLength(20);
-    expect(q('page-info')!.textContent).toContain('Page 1 of 3');
-    expect((q('page-prev') as HTMLButtonElement).disabled).toBe(true);
-    await click(q('page-next'));
-    await click(q('page-next'));
-    expect(all('tx-row')).toHaveLength(5);
-    expect(q('page-info')!.textContent).toContain('Page 3 of 3');
-    expect((q('page-next') as HTMLButtonElement).disabled).toBe(true);
-    await type('filter-text', 'Deutsche');
-    expect(notes()).toEqual(['Deutsche Bahn']);
-    expect(q('page-info')).toBeNull();
-    expect(q('pager')).toBeNull();
-  });
-
-  it('shows no pager for a single page', async () => {
-    const { q } = await render();
-    expect(q('pager')).toBeNull();
   });
 });
