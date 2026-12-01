@@ -184,4 +184,4 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
   return { status, saveCredentials, clear, startLogin, confirmTan, cancelLogin, getAccessToken };
 }
 
-module.exports = { createComdirectSession, ComdirectError };
+module.exports = { createComdirectSession, ComdirectError, CREDENTIALS_KEY };
