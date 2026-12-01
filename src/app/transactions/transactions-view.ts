@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { parseEuros } from '../budgets/parse-euros';
 import { MoneyPipe } from '../data/money.pipe';
+import { STORAGE } from '../data/storage';
 import { Store } from '../data/store';
 import {
   activeCriteria,
@@ -24,12 +25,18 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
   templateUrl: './transactions-view.html',
   host: {
     '(document:click)': 'closePicker($event)',
-    '(document:keydown.escape)': 'closePickerOnEscape()',
+    '(document:keydown.escape)': 'closePickerOnEscape(); closeReceipt()',
   },
 })
 export class TransactionsView {
   private readonly store = inject(Store);
   private readonly i18n = inject(I18n);
+  private readonly storage = inject(STORAGE);
+
+  /** Whether this platform can display stored receipts; the button is hidden when it cannot. */
+  protected readonly canShowReceipts = !!this.storage.receiptUrl;
+  /** URL of the receipt shown in the viewer, or null when the viewer is closed. */
+  protected readonly receiptUrl = signal<string | null>(null);
 
   protected readonly categories = this.store.categories;
   protected readonly filter = signal<TransactionFilter>(EMPTY_FILTER);
@@ -161,6 +168,18 @@ export class TransactionsView {
   protected recategorize(categoryId: string, select: HTMLSelectElement): void {
     if (categoryId) this.store.setTransactionsCategory(this.selectedIds(), categoryId);
     select.value = '';
+  }
+
+  protected async openReceipt(receipt: string): Promise<void> {
+    try {
+      this.receiptUrl.set((await this.storage.receiptUrl?.(receipt)) ?? null);
+    } catch (err) {
+      console.error('Opening the receipt failed', err);
+    }
+  }
+
+  protected closeReceipt(): void {
+    this.receiptUrl.set(null);
   }
 
   protected setRowCategory(id: string, categoryId: string): void {

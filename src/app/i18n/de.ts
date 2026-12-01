@@ -158,6 +158,15 @@ export const de: Record<keyof typeof en, string> = {
   'expense.errorSize': 'Das Bild ist größer als 10 MB.',
   'expense.errorSave':
     'Der Beleg konnte nicht gespeichert werden. Entferne ihn oder versuche es erneut.',
+  'expense.takePhoto': 'Foto aufnehmen',
+  'expense.chooseGallery': 'Aus Galerie wählen',
+  'expense.errorCameraDenied':
+    'Der Kamerazugriff ist verweigert. Erlaube ihn für diese App in den Handy-Einstellungen und versuche es erneut.',
+  'expense.errorGalleryDenied':
+    'Der Fotozugriff ist verweigert. Erlaube ihn für diese App in den Handy-Einstellungen und versuche es erneut.',
+  'expense.errorCapture': 'Das Foto konnte nicht geladen werden. Versuche es erneut.',
+  'transactions.receipt': 'Beleg',
+  'transactions.receiptClose': 'Beleg schließen',
   'import.dropTitle': 'Kontoauszug hierher ziehen',
   'import.dropHint': '.csv, .sta oder .mt940',
   'import.chooseFile': 'Datei auswählen',

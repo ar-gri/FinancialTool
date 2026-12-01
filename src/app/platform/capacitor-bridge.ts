@@ -15,11 +15,13 @@ export interface FilesystemApi {
   deleteFile(o: { path: string; directory: string }): Promise<void>;
   readdir(o: { path: string; directory: string }): Promise<{ files: { name: string }[] }>;
   rmdir(o: { path: string; directory: string; recursive: boolean }): Promise<void>;
+  getUri?(o: { path: string; directory: string }): Promise<{ uri: string }>;
 }
 
 interface CapacitorWindow {
   Capacitor?: {
     nativePromise?: (plugin: string, method: string, options: object) => Promise<unknown>;
+    convertFileSrc?: (uri: string) => string;
   };
 }
 
@@ -53,17 +55,24 @@ export function capacitorBridge(win: object = window): StorageBridge | null {
     <T>(name: string) =>
     (options: object) =>
       call.call(capacitor, 'Filesystem', name, options) as Promise<T>;
-  return createCapacitorBridge({
-    readFile: method('readFile'),
-    writeFile: method('writeFile'),
-    rename: method('rename'),
-    deleteFile: method('deleteFile'),
-    readdir: method('readdir'),
-    rmdir: method('rmdir'),
-  });
+  return createCapacitorBridge(
+    {
+      readFile: method('readFile'),
+      writeFile: method('writeFile'),
+      rename: method('rename'),
+      deleteFile: method('deleteFile'),
+      readdir: method('readdir'),
+      rmdir: method('rmdir'),
+      getUri: method('getUri'),
+    },
+    capacitor.convertFileSrc?.bind(capacitor),
+  );
 }
 
-export function createCapacitorBridge(fs: FilesystemApi): StorageBridge {
+export function createCapacitorBridge(
+  fs: FilesystemApi,
+  convertFileSrc?: (uri: string) => string,
+): StorageBridge {
   let queue: Promise<unknown> = Promise.resolve();
   // A failed write must not block the writes queued behind it.
   const enqueue = <T>(task: () => Promise<T>): Promise<T> => {
@@ -148,6 +157,15 @@ export function createCapacitorBridge(fs: FilesystemApi): StorageBridge {
     return path;
   }
 
+  /** The WebView URL of a stored receipt, so that `<img>` can show it. */
+  const receiptUrl =
+    fs.getUri && convertFileSrc
+      ? async (receipt: string): Promise<string | null> => {
+          const { uri } = await fs.getUri!({ path: receipt, directory: DATA });
+          return convertFileSrc(uri);
+        }
+      : undefined;
+
   /** Deletes the data file, its temp file, the `.bak` backups and the receipts folder. */
   function reset(): Promise<void> {
     return enqueue(async () => {
@@ -162,7 +180,7 @@ export function createCapacitorBridge(fs: FilesystemApi): StorageBridge {
     });
   }
 
-  return { load, save, saveReceipt, reset };
+  return { load, save, saveReceipt, reset, ...(receiptUrl && { receiptUrl }) };
 }
 
 function toBase64(bytes: Uint8Array): string {

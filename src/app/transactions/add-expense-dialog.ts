@@ -5,6 +5,7 @@ import { HeaderEvents } from '../header-events';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { GameEvents } from '../mascot/game-events';
+import { ReceiptSource } from '../platform/capacitor-camera';
 import { parseAmount } from './amount';
 import { ExpenseDialog } from './expense-dialog';
 
@@ -36,7 +37,10 @@ export class AddExpenseDialog {
 
   protected readonly receiptAccept = RECEIPT_ACCEPT;
   protected readonly canAttachReceipt = !!this.storage.saveReceipt;
+  /** Set on the phone app, which offers the camera and gallery instead of a file picker. */
+  protected readonly camera = this.storage.camera;
   protected readonly receipt = signal<File | null>(null);
+  protected readonly capturing = signal(false);
   protected readonly receiptError = signal<string | null>(null);
   protected readonly dragging = signal(false);
   protected readonly saving = signal(false);
@@ -84,6 +88,7 @@ export class AddExpenseDialog {
         this.receipt.set(null);
         this.receiptError.set(null);
         this.dragging.set(false);
+        this.capturing.set(false);
         this.saving.set(false);
         this.categoryId.set(this.store.categories()[0]?.id ?? null);
       });
@@ -120,6 +125,28 @@ export class AddExpenseDialog {
   protected removeReceipt(): void {
     this.receipt.set(null);
     this.receiptError.set(null);
+  }
+
+  /** Takes a photo or picks one from the gallery; the user sees an error if the access is denied. */
+  protected async capture(source: ReceiptSource): Promise<void> {
+    if (!this.camera || this.capturing()) return;
+    this.capturing.set(true);
+    this.receiptError.set(null);
+    try {
+      const result = await this.camera.capture(source);
+      if (result.ok) this.attach(result.file);
+      else if (result.reason === 'denied') {
+        this.receiptError.set(
+          this.i18n.t(
+            source === 'camera' ? 'expense.errorCameraDenied' : 'expense.errorGalleryDenied',
+          ),
+        );
+      } else if (result.reason === 'failed') {
+        this.receiptError.set(this.i18n.t('expense.errorCapture'));
+      }
+    } finally {
+      this.capturing.set(false);
+    }
   }
 
   private attach(file: File | undefined): void {
