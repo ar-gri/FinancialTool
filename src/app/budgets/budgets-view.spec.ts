@@ -159,6 +159,82 @@ describe('BudgetsView', () => {
   });
 });
 
+describe('BudgetsView pocket money', () => {
+  const entries = (root: HTMLElement) =>
+    [...root.querySelectorAll('[data-testid=pocket-entry]')].map((e) => e.textContent!);
+
+  function type(input: HTMLInputElement, value: string) {
+    input.value = value;
+  }
+
+  async function add(root: HTMLElement, fixture: { detectChanges(): void }, n: string, a: string) {
+    type(root.querySelector<HTMLInputElement>('[data-testid=pocket-name-input]')!, n);
+    type(root.querySelector<HTMLInputElement>('[data-testid=pocket-new-amount]')!, a);
+    root.querySelector<HTMLButtonElement>('[data-testid=pocket-add]')!.click();
+    fixture.detectChanges();
+  }
+
+  it('adds a person with an amount, lists them and shows the total', async () => {
+    const { store, fixture, root } = await render(seedData());
+    expect(root.querySelector('[data-testid=pocket-empty]')).not.toBeNull();
+    await add(root, fixture, 'Anna', '20');
+    await add(root, fixture, 'Ben', '12,50');
+    expect(store.pocketMoney().map((e) => [e.name, e.amountCents])).toEqual([
+      ['Anna', 2000],
+      ['Ben', 1250],
+    ]);
+    expect(entries(root).length).toBe(2);
+    expect(root.querySelector('[data-testid=pocket-empty]')).toBeNull();
+    expect(root.querySelector('[data-testid=pocket-total]')!.textContent).toContain('32,50');
+    expect(root.querySelector<HTMLInputElement>('[data-testid=pocket-name-input]')!.value).toBe('');
+  });
+
+  it('keeps the form and shows an error for a blank name or a bad amount', async () => {
+    const { store, fixture, root } = await render(seedData());
+    await add(root, fixture, '', '20');
+    expect(root.querySelector('[data-testid=pocket-add-error]')).not.toBeNull();
+    await add(root, fixture, 'Anna', 'abc');
+    expect(store.pocketMoney()).toEqual([]);
+    expect(root.querySelector<HTMLInputElement>('[data-testid=pocket-name-input]')!.value).toBe(
+      'Anna',
+    );
+    await add(root, fixture, 'Anna', '20');
+    expect(root.querySelector('[data-testid=pocket-add-error]')).toBeNull();
+  });
+
+  it('changes an amount and removes a person', async () => {
+    const { store, fixture, root } = await render(seedData());
+    const id = store.addPocketMoney('Anna', 2000)!;
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('[data-testid=pocket-amount-button]')!.click();
+    fixture.detectChanges();
+    const input = root.querySelector<HTMLInputElement>('[data-testid=pocket-amount-input]')!;
+    input.value = '25';
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+    expect(store.pocketMoney()[0]).toEqual({ id, name: 'Anna', amountCents: 2500 });
+
+    root.querySelector<HTMLButtonElement>('[data-testid=pocket-remove]')!.click();
+    fixture.detectChanges();
+    expect(store.pocketMoney()).toEqual([]);
+    expect(entries(root)).toEqual([]);
+  });
+
+  it('keeps the editor open on an invalid amount', async () => {
+    const { store, fixture, root } = await render(seedData());
+    store.addPocketMoney('Anna', 2000);
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('[data-testid=pocket-amount-button]')!.click();
+    fixture.detectChanges();
+    const input = root.querySelector<HTMLInputElement>('[data-testid=pocket-amount-input]')!;
+    input.value = '0';
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid=pocket-amount-error]')).not.toBeNull();
+    expect(store.pocketMoney()[0].amountCents).toBe(2000);
+  });
+});
+
 describe('BudgetsView in German', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });

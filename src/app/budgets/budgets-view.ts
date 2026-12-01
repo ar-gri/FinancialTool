@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MoneyPipe } from '../data/money.pipe';
 import { TPipe } from '../i18n/t.pipe';
-import { budgetStatus, categorySpend, totalBudget } from '../data/selectors';
+import { budgetStatus, categorySpend, pocketMoneyTotal, totalBudget } from '../data/selectors';
 import { Store } from '../data/store';
 import { parseEuros } from './parse-euros';
 import { EmptyState } from '../ui/empty-state';
@@ -57,6 +57,52 @@ export class BudgetsView {
 
   protected setRollover(id: string, on: boolean): void {
     this.store.setCategoryRollover(id, on);
+  }
+
+  protected readonly pocketEntries = this.store.pocketMoney;
+  protected readonly pocketTotal = computed(() => pocketMoneyTotal(this.store.pocketMoney()));
+  /** Id of the pocket money entry whose amount is being edited. */
+  protected readonly editingPocketId = signal<string | null>(null);
+  protected readonly pocketAmountInvalid = signal(false);
+  protected readonly pocketAddInvalid = signal(false);
+
+  /** Adds the typed person and amount; the form is cleared only when the entry was added. */
+  protected addPocket(name: HTMLInputElement, amount: HTMLInputElement): void {
+    const cents = parseEuros(amount.value.trim());
+    if (cents === null || this.store.addPocketMoney(name.value, cents) === null) {
+      this.pocketAddInvalid.set(true);
+      return;
+    }
+    this.pocketAddInvalid.set(false);
+    name.value = '';
+    amount.value = '';
+    name.focus();
+  }
+
+  protected startPocketEdit(id: string): void {
+    this.pocketAmountInvalid.set(false);
+    this.editingPocketId.set(id);
+  }
+
+  /** Saves the typed amount. Invalid input keeps the editor open on Enter and discards the edit on blur. */
+  protected commitPocket(id: string, text: string, leaving = false): void {
+    if (this.editingPocketId() !== id) return;
+    const cents = parseEuros(text.trim());
+    if (cents === null || !this.store.setPocketMoneyAmount(id, cents)) {
+      if (leaving) this.cancelPocketEdit();
+      else this.pocketAmountInvalid.set(true);
+      return;
+    }
+    this.cancelPocketEdit();
+  }
+
+  protected cancelPocketEdit(): void {
+    this.pocketAmountInvalid.set(false);
+    this.editingPocketId.set(null);
+  }
+
+  protected removePocket(id: string): void {
+    this.store.removePocketMoney(id);
   }
 
   protected cancel(): void {

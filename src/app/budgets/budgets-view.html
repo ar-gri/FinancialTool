@@ -122,3 +122,91 @@
     </section>
   }
 </div>
+
+<section class="pocket" data-testid="pocket-section">
+  <header class="pocket-head">
+    <h2 class="pocket-title">{{ 'pocket.title' | t }}</h2>
+    <span class="pocket-total" data-testid="pocket-total">
+      <span class="label">{{ 'pocket.total' | t }}</span>
+      <b>{{ pocketTotal() | money }}</b>
+    </span>
+  </header>
+  <p class="pocket-note">{{ 'pocket.note' | t }}</p>
+
+  @if (pocketEntries().length === 0) {
+    <p class="pocket-empty" data-testid="pocket-empty">{{ 'pocket.empty' | t }}</p>
+  }
+  <ul class="pocket-list">
+    @for (entry of pocketEntries(); track entry.id) {
+      <li class="pocket-row" data-testid="pocket-entry">
+        <b class="pocket-name" data-testid="pocket-name">{{ entry.name }}</b>
+        @if (editingPocketId() === entry.id) {
+          <input
+            class="limit-input"
+            data-testid="pocket-amount-input"
+            type="text"
+            inputmode="decimal"
+            autofocus
+            [attr.aria-label]="'pocket.amountInputAria' | t: { name: entry.name }"
+            [attr.aria-invalid]="pocketAmountInvalid()"
+            [value]="editValue(entry.amountCents)"
+            (keydown.enter)="commitPocket(entry.id, pocketField.value)"
+            (keydown.escape)="cancelPocketEdit()"
+            (blur)="commitPocket(entry.id, pocketField.value, true)"
+            #pocketField
+          />
+        } @else {
+          <button
+            type="button"
+            class="limit-button"
+            data-testid="pocket-amount-button"
+            [attr.aria-label]="'pocket.editAria' | t: { name: entry.name }"
+            (click)="startPocketEdit(entry.id)"
+          >
+            {{ entry.amountCents | money }}
+          </button>
+        }
+        <button
+          type="button"
+          class="pocket-remove"
+          data-testid="pocket-remove"
+          [attr.aria-label]="'pocket.removeAria' | t: { name: entry.name }"
+          (click)="removePocket(entry.id)"
+        >
+          {{ 'pocket.remove' | t }}
+        </button>
+      </li>
+    }
+  </ul>
+  @if (editingPocketId() && pocketAmountInvalid()) {
+    <p class="error" data-testid="pocket-amount-error" role="alert">
+      {{ 'pocket.errorAmount' | t }}
+    </p>
+  }
+
+  <form class="pocket-form" (submit)="$event.preventDefault(); addPocket(pocketName, pocketAmount)">
+    <input
+      class="pocket-input"
+      data-testid="pocket-name-input"
+      type="text"
+      [attr.aria-label]="'pocket.nameLabel' | t"
+      [placeholder]="'pocket.namePlaceholder' | t"
+      #pocketName
+    />
+    <input
+      class="pocket-input pocket-amount"
+      data-testid="pocket-new-amount"
+      type="text"
+      inputmode="decimal"
+      [attr.aria-label]="'pocket.amountLabel' | t"
+      [placeholder]="'pocket.amountPlaceholder' | t"
+      #pocketAmount
+    />
+    <button type="submit" class="pocket-add" data-testid="pocket-add">
+      {{ 'pocket.add' | t }}
+    </button>
+  </form>
+  @if (pocketAddInvalid()) {
+    <p class="error" data-testid="pocket-add-error" role="alert">{{ 'pocket.errorAdd' | t }}</p>
+  }
+</section>
