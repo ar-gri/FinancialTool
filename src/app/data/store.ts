@@ -350,7 +350,7 @@ export class Store {
   /**
    * Moves the transactions and income with these ids to `categoryId` in one update. Returns the
    * number of entries that changed; 0, changing nothing, when the category is unknown. Each
-   * changed entry with a payee teaches a payee rule, so later imports and syncs of the same payee
+   * changed entry teaches a payee rule from its note or payee, also when the user typed it by hand, so later imports and syncs of the same payee
    * get this category.
    */
   setTransactionsCategory(ids: readonly string[], categoryId: string): number {
