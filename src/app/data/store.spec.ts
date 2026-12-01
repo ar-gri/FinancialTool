@@ -841,3 +841,15 @@ describe('Store.importBankTransactions', () => {
     expect(store.deposits()).toEqual([]);
   });
 });
+
+describe('Store.setComdirectWindowDays', () => {
+  it('stores a supported window and rejects others', async () => {
+    const { store } = setup(null);
+    await store.init();
+    expect(store.comdirectWindowDays()).toBe(90);
+    expect(store.setComdirectWindowDays(365)).toBe(true);
+    expect(store.comdirectWindowDays()).toBe(365);
+    expect(store.setComdirectWindowDays(45)).toBe(false);
+    expect(store.comdirectWindowDays()).toBe(365);
+  });
+});

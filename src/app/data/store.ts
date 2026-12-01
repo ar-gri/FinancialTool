@@ -66,6 +66,10 @@ export function normalizePayee(payee: string): string {
   return payee.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
+/** Day windows the user can choose for the comdirect sync. */
+export const COMDIRECT_WINDOWS: readonly number[] = [30, 90, 365];
+export const DEFAULT_COMDIRECT_WINDOW = 90;
+
 export type RecurringFields = Pick<
   RecurringItem,
   'name' | 'amountCents' | 'categoryId' | 'interval' | 'everyMonths' | 'nextDue'
@@ -113,6 +117,9 @@ export class Store {
   readonly savingsTransfers = computed(() => this.state().savingsTransfers ?? []);
   readonly goals = computed(() => this.state().goals ?? []);
   readonly deposits = computed(() => this.state().deposits ?? []);
+  readonly comdirectWindowDays = computed(
+    () => this.state().settings.comdirectWindowDays ?? DEFAULT_COMDIRECT_WINDOW,
+  );
   readonly importRules = computed(() => this.state().importRules ?? {});
 
   private readonly month = signal<MonthKey>(monthKeyOf(new Date()));
@@ -389,6 +396,13 @@ export class Store {
       importRules: { ...d.importRules, ...learned },
     }));
     return added.length;
+  }
+
+  /** Sets how many days of bank history the sync asks for; `false` for an unsupported window. */
+  setComdirectWindowDays(days: number): boolean {
+    if (!COMDIRECT_WINDOWS.includes(days)) return false;
+    this.update((d) => ({ ...d, settings: { ...d.settings, comdirectWindowDays: days } }));
+    return true;
   }
 
   /**

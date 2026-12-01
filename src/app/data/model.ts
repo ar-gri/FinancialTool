@@ -147,6 +147,8 @@ export interface Settings {
   language?: Language;
   /** Whether the user dismissed the first-run guide; missing in older files, which means not yet. */
   onboardingDismissed?: boolean;
+  /** Days of bank history the comdirect sync asks for; missing means 90. */
+  comdirectWindowDays?: number;
 }
 
 export const STORE_VERSION = 1;
