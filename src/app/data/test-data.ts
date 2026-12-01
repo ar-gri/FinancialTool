@@ -11,10 +11,13 @@ const LIMITS: Record<string, number> = {
   health: 10000,
 };
 
-const sampleCategories: Category[] = defaultCategories().map((c) => ({
-  ...c,
-  monthlyLimitCents: LIMITS[c.id],
-}));
+// The demo data predates `Other`; it only uses the categories that have a limit.
+const sampleCategories: Category[] = defaultCategories()
+  .filter((c) => c.id in LIMITS)
+  .map((c) => ({
+    ...c,
+    monthlyLimitCents: LIMITS[c.id],
+  }));
 
 let nextId = 1;
 function tx(

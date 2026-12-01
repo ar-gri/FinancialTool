@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { STORAGE, StorageBridge } from '../data/storage';
-import { Store } from '../data/store';
+import { defaultCategories } from '../data/seed';
+import { emptyData, Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
 import { GameEvents } from '../mascot/game-events';
 import { AddExpenseDialog } from './add-expense-dialog';
@@ -8,7 +9,7 @@ import { ExpenseDialog } from './expense-dialog';
 
 async function render(saveReceipt?: StorageBridge['saveReceipt']) {
   const bridge: StorageBridge = {
-    load: () => Promise.resolve(null),
+    load: () => Promise.resolve({ ...emptyData(), categories: defaultCategories() }),
     save: () => Promise.resolve(),
     saveReceipt,
   };
@@ -59,6 +60,21 @@ describe('AddExpenseDialog', () => {
     expect(chips.length).toBe(store.categories().length);
     expect([...chips].filter((c) => c.getAttribute('aria-checked') === 'true').length).toBe(1);
     expect(chips[0].getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('tells the user to add a category first when there is none, and cannot save', async () => {
+    const { q, open, store, type } = await render();
+    store.update((d) => ({ ...d, categories: [] }));
+    await open();
+    await type('amount', '5');
+    expect(q('no-categories')).not.toBeNull();
+    expect(q<HTMLButtonElement>('save')!.disabled).toBe(true);
+  });
+
+  it('hides the no-category hint when categories exist', async () => {
+    const { q, open } = await render();
+    await open();
+    expect(q('no-categories')).toBeNull();
   });
 
   it('selects exactly one category chip at a time', async () => {

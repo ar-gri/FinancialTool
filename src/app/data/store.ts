@@ -24,7 +24,6 @@ import {
   nextOccurrence,
   parseIsoDate,
 } from './recurrence';
-import { defaultCategories } from './seed';
 import { STORAGE } from './storage';
 
 export type CategoryFields = Pick<Category, 'name' | 'icon' | 'color'>;
@@ -67,6 +66,9 @@ export function normalizePayee(payee: string): string {
 }
 
 /** Day windows the user can choose for the comdirect sync. */
+/** Names, lowercase, of the category that takes synced purchases without a payee rule. */
+const FALLBACK_CATEGORY_NAMES = ['other', 'sonstiges'];
+
 export const COMDIRECT_WINDOWS: readonly number[] = [30, 90, 365];
 export const DEFAULT_COMDIRECT_WINDOW = 90;
 
@@ -138,7 +140,7 @@ export class Store {
 
   /**
    * Loads the stored data. Call once at startup, before the first view renders.
-   * When nothing is stored, the store starts empty apart from the default categories.
+   * When nothing is stored, the store starts empty; the welcome guide offers the categories.
    */
   async init(): Promise<void> {
     let stored: StoreData | null;
@@ -149,7 +151,7 @@ export class Store {
       console.error('Loading failed, changes will not be saved', err);
       return;
     }
-    const loaded = stored ?? { ...emptyData(), categories: defaultCategories() };
+    const loaded = stored ?? emptyData();
     // Files saved before quests and badges existed lack those fields.
     const data: StoreData = stored
       ? { ...loaded, game: { ...emptyGameState(), ...loaded.game } }
@@ -427,7 +429,7 @@ export class Store {
   /**
    * Books synced bank rows in one update: negative amounts become imported expenses, positive
    * ones deposits. Rows whose `reference` is already stored or was deleted by the user are skipped, so overlapping syncs are
-   * safe. A purchase takes its category from the payee rule, else from a category named `Other`;
+   * safe. A purchase takes its category from the payee rule, else from a category named `Other` (or `Sonstiges`, its German recommended name);
    * with neither it is left out and counted in `needCategory`, and the next sync offers it again.
    */
   importBankTransactions(rows: readonly BankRow[]): BankImportResult {
@@ -437,7 +439,9 @@ export class Store {
       ...(data.deposits ?? []).map((d) => d.externalId),
       ...(data.dismissedBankRefs ?? []),
     ]);
-    const other = data.categories.find((c) => c.name.trim().toLowerCase() === 'other')?.id;
+    const other = data.categories.find((c) =>
+      FALLBACK_CATEGORY_NAMES.includes(c.name.trim().toLowerCase()),
+    )?.id;
     const known = new Set(data.categories.map((c) => c.id));
     const purchases: Transaction[] = [];
     const deposits: Deposit[] = [];
