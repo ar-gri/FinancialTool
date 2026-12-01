@@ -227,6 +227,7 @@ describe('listTransactions', () => {
         ],
       }),
     );
+    doFetch.mockResolvedValueOnce(reply({ values: [] }));
     const rows = await client.listTransactions('a1', 'acc 1');
     expect(doFetch.mock.calls[0][0]).toContain(
       '/accounts/acc%201/transactions?transactionState=BOOKED',
@@ -261,9 +262,39 @@ describe('listTransactions', () => {
         ],
       }),
     );
+    doFetch.mockResolvedValueOnce(reply({ values: [] }));
     const rows = await client.listTransactions('a1', 'acc');
     expect(rows).toHaveLength(1);
     expect(rows[0].payee).toBe('Einkauf');
+  });
+
+  it('follows the pages until one is empty', async () => {
+    doFetch
+      .mockResolvedValueOnce(reply({ values: [row({ reference: 'a' }), row({ reference: 'b' })] }))
+      .mockResolvedValueOnce(reply({ values: [row({ reference: 'c' })] }))
+      .mockResolvedValueOnce(reply({ values: [] }));
+    const rows = await client.listTransactions('a1', 'acc');
+    expect(rows.map((r) => r.reference)).toEqual(['a', 'b', 'c']);
+    expect(doFetch.mock.calls[1][0]).toContain('&paging-first=2');
+    expect(doFetch.mock.calls[2][0]).toContain('&paging-first=3');
+  });
+
+  it('stops paging once a page lies before the requested start day', async () => {
+    doFetch
+      .mockResolvedValueOnce(reply({ values: [row({ reference: 'a' })] }))
+      .mockResolvedValueOnce(
+        reply({ values: [row({ reference: 'b', bookingDate: '2026-01-01' })] }),
+      );
+    const rows = await client.listTransactions('a1', 'acc', '2026-06-01');
+    expect(doFetch).toHaveBeenCalledTimes(2);
+    expect(rows).toHaveLength(2);
+  });
+
+  it('stops when a page repeats rows it already returned', async () => {
+    doFetch.mockResolvedValue(reply({ values: [row({ reference: 'a' })] }));
+    const rows = await client.listTransactions('a1', 'acc');
+    expect(rows).toHaveLength(1);
+    expect(doFetch).toHaveBeenCalledTimes(2);
   });
 
   it('returns an empty list when there are no transactions', async () => {

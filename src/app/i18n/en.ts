@@ -498,7 +498,9 @@ export const en = {
   'transactions.unknownLower': 'unknown',
   'transactions.noMatch': 'No transactions match.',
   'transactions.pagerAria': 'Transactions pages',
-  'transactions.pageInfo': 'Page {page} of {pages}',
+  'transactions.pageLabel': 'Page',
+  'transactions.pagePick': 'Choose page',
+  'transactions.pageOf': 'of {pages}',
   'transactions.prev': 'Previous',
   'transactions.next': 'Next',
   'transactions.chipText': 'Text: {value}',
@@ -513,7 +515,10 @@ export const en = {
     'This deletes every transaction, budget, category, goal and all game progress, the saved receipts and your comdirect login. You will have to set up the comdirect connection again. This cannot be undone.',
   'reset.cancel': 'Cancel',
   'reset.confirm': 'Delete everything',
-  'reset.working': 'Deleting…',
+  'reset.working': 'Resetting data …',
+  'reset.doneTitle': 'Reset successful',
+  'reset.done': 'The app was reset and is ready to use.',
+  'reset.ok': 'OK',
   'reset.failed': 'Not everything could be deleted. Try again or restart the app.',
 } satisfies Record<string, string>;
 

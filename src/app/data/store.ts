@@ -216,6 +216,19 @@ export class Store {
     this.state.update((d) => ({ ...d }));
   }
 
+  /**
+   * Replaces everything in memory with a fresh empty store after the stored data was deleted,
+   * and resumes saving. The empty data is written again, like on a first start.
+   */
+  reset(): void {
+    this.paused = false;
+    // The unreadable file of a failed load is gone too, so saving is safe again.
+    this.loaded = true;
+    this.persisted = null;
+    this.month.set(monthKeyOf(new Date()));
+    this.state.set(emptyData());
+  }
+
   /** Moves the selected month by `delta` months; years roll over (2026-12 + 1 = 2027-01). */
   stepMonth(delta: number): void {
     this.month.update((key) => addMonths(key, delta));

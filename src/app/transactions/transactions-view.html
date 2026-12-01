@@ -207,26 +207,53 @@
   }
 </section>
 
-@if (pageCount() > 1) {
-  <nav class="pager" data-testid="pager" [attr.aria-label]="'transactions.pagerAria' | t">
-    <button
-      type="button"
-      data-testid="page-prev"
-      [disabled]="page() === 1"
-      (click)="goTo(page() - 1)"
-    >
-      {{ 'transactions.prev' | t }}
-    </button>
-    <span class="muted" data-testid="page-info">
-      {{ 'transactions.pageInfo' | t: { page: page(), pages: pageCount() } }}
+<nav class="pager" data-testid="pager" [attr.aria-label]="'transactions.pagerAria' | t">
+  <button
+    type="button"
+    data-testid="page-prev"
+    [disabled]="page() === 1"
+    (click)="goTo(page() - 1)"
+  >
+    {{ 'transactions.prev' | t }}
+  </button>
+  <span class="muted page-info" data-testid="page-info">
+    {{ 'transactions.pageLabel' | t }}
+    <span class="page-picker">
+      <button
+        type="button"
+        class="page-current"
+        data-testid="page-current"
+        [attr.aria-label]="'transactions.pagePick' | t"
+        [attr.aria-expanded]="pickerOpen()"
+        (click)="pickerOpen.set(!pickerOpen())"
+      >
+        {{ page() }} <span aria-hidden="true">▾</span>
+      </button>
+      @if (pickerOpen()) {
+        <ul class="page-list" data-testid="page-list">
+          @for (n of pageNumbers(); track n) {
+            <li [class.current]="n === page()">
+              <button
+                type="button"
+                [attr.data-testid]="'page-option-' + n"
+                [attr.aria-current]="n === page() ? 'page' : null"
+                (click)="pick(n)"
+              >
+                {{ n }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
     </span>
-    <button
-      type="button"
-      data-testid="page-next"
-      [disabled]="page() === pageCount()"
-      (click)="goTo(page() + 1)"
-    >
-      {{ 'transactions.next' | t }}
-    </button>
-  </nav>
-}
+    {{ 'transactions.pageOf' | t: { pages: pageCount() } }}
+  </span>
+  <button
+    type="button"
+    data-testid="page-next"
+    [disabled]="page() === pageCount()"
+    (click)="goTo(page() + 1)"
+  >
+    {{ 'transactions.next' | t }}
+  </button>
+</nav>

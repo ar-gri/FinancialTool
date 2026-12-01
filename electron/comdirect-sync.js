@@ -12,8 +12,8 @@ const isoDate = (ms) => {
 /**
  * Fetches booked transactions for the checking accounts, for the renderer to book.
  *
- * The comdirect API has no date filter, so every call returns the full list and this service
- * keeps rows booked within the last `windowDays` days. Overlap between calls is harmless:
+ * The client pages through each account until the window is covered, and this service keeps
+ * rows booked within the last `windowDays` days. Overlap between calls is harmless:
  * the store deduplicates by `reference`.
  *
  * The token always comes from `session.getAccessToken()`. `SIGNED_OUT` and `SESSION_EXPIRED`
@@ -30,7 +30,7 @@ function createComdirectSync({ session, client, now = Date.now }) {
       const accounts = await client.listAccounts(accessToken);
       const lists = [];
       for (const { accountId } of accounts) {
-        lists.push(await client.listTransactions(accessToken, accountId));
+        lists.push(await client.listTransactions(accessToken, accountId, cutoff));
       }
       return lists.flat().filter((row) => row.bookingDate >= cutoff);
     } catch (err) {

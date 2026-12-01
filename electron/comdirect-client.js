@@ -4,6 +4,9 @@ const REVOKE_URL = `${BASE}/oauth/revoke`;
 const SESSIONS_URL = `${BASE}/api/session/clients/user/v1/sessions`;
 const ACCOUNTS_URL = `${BASE}/api/banking/clients/user/v2/accounts/balances`;
 
+/** Safety limit for the transaction paging loop: 100 pages are 2000 rows at 20 per page. */
+const MAX_PAGES = 100;
+
 const TAN_TYPES = { M_TAN: 'sms', P_TAN: 'photo', P_TAN_PUSH: 'push' };
 
 /**
@@ -177,29 +180,46 @@ function createComdirectClient({ fetch: doFetch = fetch, readCredentials, now = 
   }
 
   /**
-   * Booked transactions of one account, newest first as delivered. The API documents no date
-   * filter, so callers cut the window themselves. Rows without a reference, a booking date or a
-   * EUR amount are dropped: they cannot be deduplicated or booked.
+   * Booked transactions of one account, newest first as delivered. The API answers with one
+   * page (20 rows) per request, so this follows `paging-first` until a page is empty, adds
+   * nothing new, or holds only rows booked before `since` (`YYYY-MM-DD`). Rows without a
+   * reference, a booking date or a EUR amount are dropped: they cannot be deduplicated or booked.
    */
-  async function listTransactions(accessToken, accountId) {
-    const url = `${BASE}/api/banking/v1/accounts/${encodeURIComponent(accountId)}/transactions?transactionState=BOOKED`;
-    const json = await (await send(url, { headers: apiHeaders(accessToken) })).json();
-    return (json.values ?? []).flatMap((t) => {
-      const amountCents = parseCents(t.amount?.value);
-      if (!t.reference || !t.bookingDate || amountCents === null || t.amount?.unit !== 'EUR')
-        return [];
-      const other = amountCents < 0 ? t.creditor : (t.remitter ?? t.debtor);
-      const text = String(t.remittanceInfo ?? '').trim();
-      return [
-        {
+  async function listTransactions(accessToken, accountId, since = '') {
+    const base = `${BASE}/api/banking/v1/accounts/${encodeURIComponent(accountId)}/transactions?transactionState=BOOKED`;
+    const rows = [];
+    const seen = new Set();
+    let first = 0;
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const url = first === 0 ? base : `${base}&paging-first=${first}`;
+      const json = await (await send(url, { headers: apiHeaders(accessToken) })).json();
+      const values = json.values ?? [];
+      if (values.length === 0) break;
+      first += values.length;
+      let added = 0;
+      for (const t of values) {
+        const amountCents = parseCents(t.amount?.value);
+        if (!t.reference || !t.bookingDate || amountCents === null || t.amount?.unit !== 'EUR')
+          continue;
+        if (seen.has(t.reference)) continue;
+        seen.add(t.reference);
+        added++;
+        const other = amountCents < 0 ? t.creditor : (t.remitter ?? t.debtor);
+        const text = String(t.remittanceInfo ?? '').trim();
+        rows.push({
           reference: t.reference,
           bookingDate: t.bookingDate,
           amountCents,
           payee: String(other?.holderName ?? '').trim() || text.split('\n')[0].trim(),
           text,
-        },
-      ];
-    });
+        });
+      }
+      const matches = json.paging?.matches;
+      if (Number.isInteger(matches) && first >= matches) break;
+      if (added === 0) break;
+      if (since && values.every((t) => t.bookingDate && t.bookingDate < since)) break;
+    }
+    return rows;
   }
 
   return { startLogin, completeLogin, refresh, revoke, listAccounts, listTransactions };

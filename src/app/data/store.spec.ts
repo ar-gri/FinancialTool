@@ -1,3 +1,4 @@
+import { monthKeyOf } from './month';
 import { TestBed } from '@angular/core/testing';
 import { StoreData } from './model';
 import { defaultCategories } from './seed';
@@ -91,6 +92,19 @@ describe('Store', () => {
     TestBed.tick();
     expect(saved.length).toBe(1);
     expect(saved[0].settings.monthlyBudgetCents).toBe(5);
+  });
+
+  it('empties the data, returns to the current month and saves the empty data once on reset', async () => {
+    const { store, saved } = setup({ ...emptyData(), settings: { monthlyBudgetCents: 9 } });
+    await store.init();
+    TestBed.tick();
+    store.stepMonth(-3);
+    store.pauseSaving();
+    store.reset();
+    TestBed.tick();
+    expect(store.data()).toEqual(emptyData());
+    expect(store.selectedMonth()).toBe(monthKeyOf(new Date()));
+    expect(saved).toEqual([emptyData()]);
   });
 
   it('exposes stored data as signals without writing it back', async () => {
