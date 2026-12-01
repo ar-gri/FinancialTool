@@ -452,6 +452,7 @@ export const de: Record<keyof typeof en, string> = {
   'transactions.selectAll': 'Alle auswählen',
   'transactions.count': '{found} gefunden, {selected} ausgewählt',
   'transactions.bulkCategoryAria': 'Kategorie der ausgewählten Buchungen ändern',
+  'transactions.rowCategoryAria': 'Kategorie von {note} ändern',
   'transactions.bulkCategory': 'Kategorie ändern…',
   'transactions.deleteConfirm': '{count} endgültig löschen',
   'transactions.cancel': 'Abbrechen',

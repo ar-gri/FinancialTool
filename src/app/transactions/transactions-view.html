@@ -178,13 +178,23 @@
         t.note || ('transactions.noNote' | t)
       }}</span>
       <span class="tag" role="cell" data-testid="tx-category">
-        @if (categoryOf(t.categoryId); as c) {
-          {{ c.icon }} {{ c.name }}
-        } @else if (t.categoryId !== null) {
-          {{ 'transactions.unknown' | t }}
-        } @else {
-          {{ 'transactions.noCategory' | t }}
-        }
+        <select
+          class="field row-category"
+          data-testid="tx-category-select"
+          [attr.aria-label]="'transactions.rowCategoryAria' | t: { note: t.note }"
+          (change)="setRowCategory(t.id, $any($event.target).value)"
+        >
+          @if (categoryOf(t.categoryId) === undefined) {
+            <option value="" selected>
+              {{ (t.categoryId !== null ? 'transactions.unknown' : 'transactions.noCategory') | t }}
+            </option>
+          }
+          @for (c of categories(); track c.id) {
+            <option [value]="c.id" [selected]="t.categoryId === c.id">
+              {{ c.icon }} {{ c.name }}
+            </option>
+          }
+        </select>
       </span>
       <strong class="num" role="cell" data-testid="tx-amount" [class.income]="t.kind === 'income'"
         >{{ t.kind === 'income' ? '+' : '' }}{{ t.amountCents | money }}</strong

@@ -773,6 +773,20 @@ describe('localStorage bridge', () => {
       expect(store.transactions()[1].categoryId).not.toBe(b);
     });
 
+    it('teaches a payee rule from the changed entries', async () => {
+      const { store, b } = await withTransactions();
+      store.setTransactionsCategory(['t1'], b);
+      expect(store.importRules()).toEqual({});
+      const id = store.addIncome({
+        amountCents: 100,
+        categoryId: null,
+        date: '2026-11-02',
+        note: 'Lidl  Berlin',
+      })!;
+      store.setTransactionsCategory([id], b);
+      expect(store.importRules()).toEqual({ 'lidl berlin': b });
+    });
+
     it('changes nothing for an unknown category or when nothing would change', async () => {
       const { store, a } = await withTransactions();
       const before = store.transactions();
@@ -815,6 +829,22 @@ describe('Store.importBankTransactions', () => {
     store.addCategory({ name: 'Other', icon: '他', color: '#888888' });
     return { store, a: a.id, other: store.categories().at(-1)!.id };
   }
+
+  it('gives a synced deposit the category of its payee rule', async () => {
+    const { store, a } = await ready();
+    store.addIncome({ amountCents: 100, categoryId: null, date: '2026-11-01', note: 'Employer' });
+    store.setTransactionsCategory([store.deposits()[0].id], a);
+    store.importBankTransactions([buy('d9', 200000, 'EMPLOYER')]);
+    expect(store.deposits().at(-1)!.categoryId).toBe(a);
+  });
+
+  it('gives a synced purchase the category learned from a changed entry', async () => {
+    const { store, a } = await ready();
+    store.importBankTransactions([buy('r1', -1250)]);
+    store.setTransactionsCategory([store.transactions().at(-1)!.id], a);
+    store.importBankTransactions([buy('r2', -900)]);
+    expect(store.transactions().at(-1)!.categoryId).toBe(a);
+  });
 
   it('books purchases as imported expenses and deposits apart, in one update', async () => {
     const { store, other } = await ready();

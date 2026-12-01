@@ -121,6 +121,10 @@ export class TransactionsView {
     select.value = '';
   }
 
+  protected setRowCategory(id: string, categoryId: string): void {
+    if (categoryId) this.store.setTransactionsCategory([id], categoryId);
+  }
+
   protected arm(): void {
     this.armedFor.set(this.armKey());
   }

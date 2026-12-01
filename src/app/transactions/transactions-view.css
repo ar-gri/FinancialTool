@@ -239,3 +239,10 @@
     grid-row: 1;
   }
 }
+
+.row-category {
+  max-width: 100%;
+  padding: 2px 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
