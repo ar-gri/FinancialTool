@@ -1,7 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { StorageBridge, STORAGE } from '../data/storage';
 import { Store } from '../data/store';
-import { BankTransaction, COMDIRECT, ComdirectFetchResult } from './comdirect-bridge';
+import {
+  BankTransaction,
+  COMDIRECT,
+  ComdirectFetchResult,
+  ComdirectStatus,
+} from './comdirect-bridge';
 import { ComdirectSync, SYNC_INTERVAL_MS } from './comdirect-sync';
 
 const row = (reference: string, amountCents: number): BankTransaction => ({
@@ -12,13 +17,16 @@ const row = (reference: string, amountCents: number): BankTransaction => ({
   text: '',
 });
 
-async function setup(state: 'active' | 'signed-out' = 'active', bridgeless = false) {
+async function setup(state: 'active' | 'signed-out' | 'locked' = 'active', bridgeless = false) {
   const fetchTransactions = vi.fn(async (_days: number): Promise<ComdirectFetchResult> => ({
     ok: true,
     rows: [row('r1', -500)],
   }));
   const bridge = {
-    status: vi.fn(async () => ({ ok: true as const, status: { state, sessionExpiresAt: null } })),
+    status: vi.fn(async () => ({
+      ok: true as const,
+      status: { state, sessionExpiresAt: null } as ComdirectStatus,
+    })),
     fetchTransactions,
   };
   const storage: StorageBridge = { load: async () => null, save: async () => undefined };
@@ -85,6 +93,23 @@ describe('ComdirectSync', () => {
     await sync.signedIn();
     expect(sync.needsSignIn()).toBe(false);
     expect(fetchTransactions).toHaveBeenCalledTimes(3);
+  });
+
+  it('stops and waits when the vault is locked', async () => {
+    const { sync, fetchTransactions } = await setup();
+    await sync.start();
+    fetchTransactions.mockResolvedValueOnce({ ok: false, code: 'LOCKED', message: 'locked' });
+    await vi.advanceTimersByTimeAsync(SYNC_INTERVAL_MS);
+    expect(sync.needsSignIn()).toBe(true);
+    expect(sync.error()).toBeNull();
+    await vi.advanceTimersByTimeAsync(3 * SYNC_INTERVAL_MS);
+    expect(fetchTransactions).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not sync at start while the vault is locked', async () => {
+    const { sync, fetchTransactions } = await setup('locked');
+    await sync.start();
+    expect(fetchTransactions).not.toHaveBeenCalled();
   });
 
   it('keeps the timer after a failed fetch and shows the error', async () => {

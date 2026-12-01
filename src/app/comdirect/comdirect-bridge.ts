@@ -7,7 +7,7 @@ export interface TanChallenge {
 }
 
 export type ComdirectStatus =
-  | { state: 'keychain-unavailable' | 'no-credentials' | 'signed-out' | 'expired' }
+  | { state: 'keychain-unavailable' | 'no-credentials' | 'locked' | 'signed-out' | 'expired' }
   | { state: 'awaiting-tan'; challenge: TanChallenge }
   | { state: 'active'; sessionExpiresAt: number | null };
 
@@ -26,22 +26,33 @@ export interface BankTransaction {
 export type ComdirectFetchResult =
   { ok: true; rows: BankTransaction[] } | { ok: false; code: string; message: string };
 
+/** Stored after the first save. Zugangsnummer and PIN are not part of it: see `ComdirectLogin`. */
 export interface ComdirectCredentials {
   clientId: string;
   clientSecret: string;
+}
+
+/** Typed at every sign-in and never stored by the desktop app. */
+export interface ComdirectLogin {
   username: string;
   password: string;
 }
 
 /**
  * What the Electron preload script exposes as `window.kakeibo.comdirect`. Credentials go in and
- * never come back; the main process keeps them and the tokens in the OS keychain.
+ * never come back; the main process keeps them and the tokens in a vault that the OS keychain and the master password protect.
  */
 export interface ComdirectBridge {
   status(): Promise<ComdirectResult>;
-  saveCredentials(credentials: ComdirectCredentials): Promise<ComdirectResult>;
+  /** The first save also sets the master password; later saves ignore it. */
+  saveCredentials(
+    credentials: ComdirectCredentials,
+    masterPassword: string,
+  ): Promise<ComdirectResult>;
+  /** Opens the vault after an app start; a wrong password fails with `WRONG_PASSWORD`. */
+  unlock(masterPassword: string): Promise<ComdirectResult>;
   clear(): Promise<ComdirectResult>;
-  startLogin(): Promise<ComdirectResult>;
+  startLogin(login: ComdirectLogin): Promise<ComdirectResult>;
   confirmTan(tan: string): Promise<ComdirectResult>;
   cancelLogin(): Promise<ComdirectResult>;
   /** Booked transactions of the last `windowDays` days. Fails with `SIGNED_OUT` or `SESSION_EXPIRED` without a session. */

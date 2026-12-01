@@ -1,13 +1,18 @@
 import { createRequire } from 'node:module';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
 const { registerComdirectIpc } = require('./comdirect-ipc.js');
 const { ComdirectError } = require('./comdirect-session.js');
 
-function setup(session, sync) {
+function setup(session, sync, isTrustedSender = () => true) {
   const handlers = new Map();
-  registerComdirectIpc({ handle: (channel, fn) => handlers.set(channel, fn) }, session, sync);
+  registerComdirectIpc(
+    { handle: (channel, fn) => handlers.set(channel, fn) },
+    session,
+    sync,
+    isTrustedSender,
+  );
   return (channel, ...args) => handlers.get(channel)({}, ...args);
 }
 
@@ -45,6 +50,40 @@ describe('comdirect ipc', () => {
     expect(result).toEqual({ ok: false, code: 'UNEXPECTED', message: 'Something went wrong.' });
   });
 
+  it('passes login details, master password and unlock password on', async () => {
+    const calls = [];
+    const call = setup({
+      saveCredentials: async (...args) => (calls.push(['save', ...args]), { state: 'signed-out' }),
+      unlock: async (...args) => (calls.push(['unlock', ...args]), { state: 'signed-out' }),
+      startLogin: async (...args) => (calls.push(['login', ...args]), { state: 'awaiting-tan' }),
+    });
+    await call('comdirect:save-credentials', { clientId: 'i' }, 'master password!');
+    await call('comdirect:unlock', 'master password!');
+    await call('comdirect:start-login', { username: 'u', password: 'p' });
+    expect(calls).toEqual([
+      ['save', { clientId: 'i' }, 'master password!'],
+      ['unlock', 'master password!'],
+      ['login', { username: 'u', password: 'p' }],
+    ]);
+  });
+
+  it('answers a wrong master password with its fixed message and never echoes the input', async () => {
+    const call = setup({
+      unlock: async (password) => {
+        throw Object.assign(new ComdirectError('WRONG_PASSWORD', 'Wrong master password.'), {
+          detail: password,
+        });
+      },
+    });
+    const result = await call('comdirect:unlock', 'my secret phrase');
+    expect(result).toEqual({
+      ok: false,
+      code: 'WRONG_PASSWORD',
+      message: 'Wrong master password.',
+    });
+    expect(JSON.stringify(result)).not.toContain('my secret phrase');
+  });
+
   it('returns fetched rows and passes the window on', async () => {
     const rows = [{ reference: 'r1' }];
     const call = setup({}, { fetchTransactions: async (days) => (days === 30 ? rows : []) });
@@ -75,9 +114,38 @@ describe('comdirect ipc', () => {
     expect(JSON.stringify(await call('comdirect:fetch', 30))).not.toContain('abc');
   });
 
+  it('refuses every channel for an untrusted sender and runs nothing', async () => {
+    const session = {
+      status: vi.fn(),
+      saveCredentials: vi.fn(),
+      unlock: vi.fn(),
+      clear: vi.fn(),
+      startLogin: vi.fn(),
+      confirmTan: vi.fn(),
+      cancelLogin: vi.fn(),
+    };
+    const sync = { fetchTransactions: vi.fn() };
+    const call = setup(session, sync, () => false);
+    for (const channel of [
+      'comdirect:status',
+      'comdirect:save-credentials',
+      'comdirect:unlock',
+      'comdirect:clear',
+      'comdirect:start-login',
+      'comdirect:confirm-tan',
+      'comdirect:cancel-login',
+      'comdirect:fetch',
+    ]) {
+      expect(await call(channel, 'x')).toMatchObject({ ok: false, code: 'FORBIDDEN' });
+    }
+    for (const fn of [...Object.values(session), sync.fetchTransactions]) {
+      expect(fn).not.toHaveBeenCalled();
+    }
+  });
+
   it('exposes no handler for tokens', () => {
     const handlers = [];
-    registerComdirectIpc({ handle: (channel) => handlers.push(channel) }, {});
-    expect(handlers.some((c) => /token/i.test(c))).toBe(false);
+    registerComdirectIpc({ handle: (channel) => handlers.push(channel) }, {}, {}, () => true);
+    expect(handlers.some((c) => /token|password|secret|pin/i.test(c))).toBe(false);
   });
 });

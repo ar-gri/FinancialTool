@@ -297,7 +297,7 @@ export const en = {
   'comdirect.keychainUnavailable':
     'No OS keychain is available, so the login is not stored. On Linux, start a keyring such as GNOME Keyring or KWallet and restart the app.',
   'comdirect.credentialsNote':
-    'Credentials are stored in the OS keychain and never shown again after saving.',
+    'Client ID and secret are stored encrypted. The key is protected by the OS keychain and your master password, and the values are never shown again after saving.',
   'comdirect.clientId': 'CLIENT ID',
   'comdirect.clientSecret': 'CLIENT SECRET',
   'comdirect.username': 'ZUGANGSNUMMER',
@@ -324,6 +324,26 @@ export const en = {
   'comdirect.error.TAN_FAILED': 'The TAN was not accepted. Start the login again.',
   'comdirect.error.SIGNED_OUT': 'Sign in to comdirect first.',
   'comdirect.error.UNEXPECTED': 'Something went wrong.',
+  'comdirect.error.BANK_UNREACHABLE':
+    'comdirect could not be reached. Nothing was counted as a failed attempt.',
+  'comdirect.error.LOGIN_BLOCKED':
+    'Too many sign-in attempts without success. Check your comdirect access, then restart the app.',
+  'comdirect.error.LOGIN_TOO_SOON': 'Wait a moment before signing in again.',
+  'comdirect.error.UNLOCK_FAILED':
+    'The login could not be unlocked. Check that the OS keychain is available.',
+  'comdirect.error.PASSWORD_MISMATCH': 'The two master passwords differ.',
+  'comdirect.error.WEAK_PASSWORD': 'The master password needs at least 12 characters.',
+  'comdirect.error.WRONG_PASSWORD': 'Wrong master password.',
+  'comdirect.error.LOCKED': 'Unlock with your master password first.',
+  'comdirect.signInFieldsNote': 'Zugangsnummer and PIN are not stored. Enter them at each sign-in.',
+  'comdirect.unlock': 'Unlock',
+  'comdirect.lockedNote':
+    'The login is locked. Enter your master password to unlock it. Nothing is synced until then.',
+  'comdirect.masterPasswordShort': 'MASTER PASSWORD',
+  'comdirect.masterPasswordRepeat': 'REPEAT MASTER PASSWORD',
+  'comdirect.masterPassword': 'MASTER PASSWORD (12+ CHARACTERS)',
+  'comdirect.masterPasswordNote':
+    'You enter the master password each time the app starts. It cannot be recovered: if you forget it, remove the login and enter the details again.',
   'comdirect.window': 'HISTORY TO FETCH',
   'comdirect.windowDays': 'Last {days} days',
   'comdirect.syncNow': 'Sync now',

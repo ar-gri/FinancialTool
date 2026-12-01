@@ -300,7 +300,7 @@ export const de: Record<keyof typeof en, string> = {
   'comdirect.keychainUnavailable':
     'Es ist kein Schlüsselbund des Betriebssystems verfügbar, deshalb wird der Zugang nicht gespeichert. Starte unter Linux einen Schlüsselbund wie GNOME Keyring oder KWallet und starte die App neu.',
   'comdirect.credentialsNote':
-    'Die Zugangsdaten liegen im Schlüsselbund des Betriebssystems und werden nach dem Speichern nie mehr angezeigt.',
+    'Client-ID und Secret werden verschlüsselt gespeichert. Der Schlüssel ist durch den Schlüsselbund des Betriebssystems und dein Master-Passwort geschützt, und die Werte werden nach dem Speichern nie mehr angezeigt.',
   'comdirect.clientId': 'CLIENT-ID',
   'comdirect.clientSecret': 'CLIENT-SECRET',
   'comdirect.username': 'ZUGANGSNUMMER',
@@ -328,6 +328,27 @@ export const de: Record<keyof typeof en, string> = {
   'comdirect.error.TAN_FAILED': 'Die TAN wurde nicht akzeptiert. Starte die Anmeldung neu.',
   'comdirect.error.SIGNED_OUT': 'Melde dich zuerst bei comdirect an.',
   'comdirect.error.UNEXPECTED': 'Etwas ist schiefgelaufen.',
+  'comdirect.error.BANK_UNREACHABLE':
+    'comdirect war nicht erreichbar. Es wurde kein Fehlversuch gezählt.',
+  'comdirect.error.LOGIN_BLOCKED':
+    'Zu viele Anmeldeversuche ohne Erfolg. Prüfe deinen comdirect-Zugang und starte die App dann neu.',
+  'comdirect.error.LOGIN_TOO_SOON': 'Warte einen Moment, bevor du dich erneut anmeldest.',
+  'comdirect.error.UNLOCK_FAILED':
+    'Der Zugang ließ sich nicht entsperren. Prüfe, ob der Schlüsselbund des Betriebssystems verfügbar ist.',
+  'comdirect.error.PASSWORD_MISMATCH': 'Die beiden Master-Passwörter sind verschieden.',
+  'comdirect.error.WEAK_PASSWORD': 'Das Master-Passwort braucht mindestens 12 Zeichen.',
+  'comdirect.error.WRONG_PASSWORD': 'Falsches Master-Passwort.',
+  'comdirect.error.LOCKED': 'Entsperre zuerst mit deinem Master-Passwort.',
+  'comdirect.signInFieldsNote':
+    'Zugangsnummer und PIN werden nicht gespeichert. Gib sie bei jeder Anmeldung ein.',
+  'comdirect.unlock': 'Entsperren',
+  'comdirect.lockedNote':
+    'Der Zugang ist gesperrt. Gib dein Master-Passwort ein, um ihn zu entsperren. Bis dahin wird nichts abgeglichen.',
+  'comdirect.masterPasswordShort': 'MASTER-PASSWORT',
+  'comdirect.masterPasswordRepeat': 'MASTER-PASSWORT WIEDERHOLEN',
+  'comdirect.masterPassword': 'MASTER-PASSWORT (MIND. 12 ZEICHEN)',
+  'comdirect.masterPasswordNote':
+    'Das Master-Passwort gibst du bei jedem Start der App ein. Es lässt sich nicht wiederherstellen: Wenn du es vergisst, entferne den Zugang und trage die Daten neu ein.',
   'comdirect.window': 'ZEITRAUM',
   'comdirect.windowDays': 'Letzte {days} Tage',
   'comdirect.syncNow': 'Jetzt abgleichen',

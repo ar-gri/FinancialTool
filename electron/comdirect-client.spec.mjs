@@ -171,6 +171,23 @@ describe('refresh', () => {
   });
 });
 
+describe('revoke', () => {
+  it('sends DELETE with the access token and a time limit', async () => {
+    doFetch.mockResolvedValueOnce(reply({}, { status: 204 }));
+    await client.revoke({ accessToken: 'a9', refreshToken: 'r9', expiresAt: 0 });
+    const [url, init] = doFetch.mock.calls[0];
+    expect(url).toBe('https://api.comdirect.de/oauth/revoke');
+    expect(init.method).toBe('DELETE');
+    expect(init.headers.Authorization).toBe('Bearer a9');
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it('rejects when the bank refuses', async () => {
+    doFetch.mockResolvedValueOnce(reply({}, { status: 401 }));
+    await expect(client.revoke({ accessToken: 'x' })).rejects.toMatchObject({ status: 401 });
+  });
+});
+
 describe('listAccounts', () => {
   it('returns checking accounts only', async () => {
     doFetch.mockResolvedValueOnce(

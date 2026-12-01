@@ -5,8 +5,11 @@ import { COMDIRECT } from './comdirect-bridge';
 /** The comdirect session is refreshed by every fetch, so one call an hour keeps it alive. */
 export const SYNC_INTERVAL_MS = 60 * 60 * 1000;
 
-/** Errors after which only a new TAN login in the comdirect view helps. */
-const SIGN_IN_CODES = ['SIGNED_OUT', 'SESSION_EXPIRED'];
+/**
+ * Errors after which only the comdirect view helps: a new TAN login, or the master password
+ * when the vault is locked. The sync stops and waits; it never asks for either itself.
+ */
+const SIGN_IN_CODES = ['SIGNED_OUT', 'SESSION_EXPIRED', 'LOCKED'];
 
 /**
  * Fetches the bank transactions and books them in the store: once after sign-in (or app start

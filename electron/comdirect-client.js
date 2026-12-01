@@ -1,5 +1,6 @@
 const BASE = 'https://api.comdirect.de';
 const TOKEN_URL = `${BASE}/oauth/token`;
+const REVOKE_URL = `${BASE}/oauth/revoke`;
 const SESSIONS_URL = `${BASE}/api/session/clients/user/v1/sessions`;
 const ACCOUNTS_URL = `${BASE}/api/banking/clients/user/v2/accounts/balances`;
 
@@ -49,13 +50,14 @@ function createComdirectClient({ fetch: doFetch = fetch, readCredentials, now = 
     return JSON.stringify({ clientRequestId: { sessionId: clientSessionId, requestId } });
   }
 
-  async function send(url, { method = 'GET', headers = {}, body } = {}) {
+  async function send(url, { method = 'GET', headers = {}, body, signal } = {}) {
     let res;
     try {
       res = await doFetch(url, {
         method,
         headers: { Accept: 'application/json', ...headers },
         body,
+        signal,
       });
     } catch {
       throw new ComdirectHttpError(0);
@@ -151,6 +153,21 @@ function createComdirectClient({ fetch: doFetch = fetch, readCredentials, now = 
     });
   }
 
+  /**
+   * Invalidates the access token, its refresh token and the session TAN (spec 3.1.2). The time
+   * limit keeps "remove login" from hanging when the bank does not answer.
+   */
+  async function revoke(tokens) {
+    await send(REVOKE_URL, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Authorization: `Bearer ${tokens.accessToken}`,
+      },
+      signal: AbortSignal.timeout(5000),
+    });
+  }
+
   /** Checking accounts (`CA`); savings and securities accounts are not synced. */
   async function listAccounts(accessToken) {
     const json = await (await send(ACCOUNTS_URL, { headers: apiHeaders(accessToken) })).json();
@@ -185,7 +202,7 @@ function createComdirectClient({ fetch: doFetch = fetch, readCredentials, now = 
     });
   }
 
-  return { startLogin, completeLogin, refresh, listAccounts, listTransactions };
+  return { startLogin, completeLogin, refresh, revoke, listAccounts, listTransactions };
 }
 
 module.exports = { createComdirectClient, ComdirectHttpError, parseCents };

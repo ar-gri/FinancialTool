@@ -42,24 +42,25 @@
             (input)="patch({ clientSecret: $any($event.target).value })"
           />
         </label>
+        <p class="note">{{ 'comdirect.masterPasswordNote' | t }}</p>
         <label class="field">
-          <span class="label">{{ 'comdirect.username' | t }}</span>
+          <span class="label">{{ 'comdirect.masterPassword' | t }}</span>
           <input
-            data-testid="field-username"
-            type="text"
-            autocomplete="off"
-            [value]="form().username"
-            (input)="patch({ username: $any($event.target).value })"
+            data-testid="field-master"
+            type="password"
+            autocomplete="new-password"
+            [value]="master()"
+            (input)="master.set($any($event.target).value)"
           />
         </label>
         <label class="field">
-          <span class="label">{{ 'comdirect.pin' | t }}</span>
+          <span class="label">{{ 'comdirect.masterPasswordRepeat' | t }}</span>
           <input
-            data-testid="field-password"
+            data-testid="field-master-repeat"
             type="password"
-            autocomplete="off"
-            [value]="form().password"
-            (input)="patch({ password: $any($event.target).value })"
+            autocomplete="new-password"
+            [value]="masterRepeat()"
+            (input)="masterRepeat.set($any($event.target).value)"
           />
         </label>
         <div class="actions">
@@ -69,57 +70,45 @@
         </div>
       </form>
     }
-    @case ('signed-out') {
-      <div class="card" data-testid="signed-out">
-        <p class="note">{{ 'comdirect.signedOutNote' | t }}</p>
+    @case ('locked') {
+      <form class="card" data-testid="unlock-form" (submit)="$event.preventDefault(); unlock()">
+        <p class="note">{{ 'comdirect.lockedNote' | t }}</p>
+        <label class="field">
+          <span class="label">{{ 'comdirect.masterPasswordShort' | t }}</span>
+          <input
+            data-testid="field-unlock"
+            type="password"
+            autocomplete="current-password"
+            [value]="unlockPassword()"
+            (input)="unlockPassword.set($any($event.target).value)"
+          />
+        </label>
         <div class="actions">
-          <button
-            type="button"
-            class="button"
-            data-testid="sign-in"
-            [disabled]="busy()"
-            (click)="startLogin()"
-          >
-            {{ 'comdirect.signIn' | t }}
-          </button>
-          <button
-            type="button"
-            class="button ghost danger"
-            data-testid="remove"
-            [disabled]="busy()"
-            (click)="remove()"
-          >
-            {{ 'comdirect.remove' | t }}
+          <button type="submit" class="button" data-testid="unlock" [disabled]="busy()">
+            {{ 'comdirect.unlock' | t }}
           </button>
         </div>
-      </div>
+      </form>
+    }
+    @case ('signed-out') {
+      <ng-container
+        [ngTemplateOutlet]="signInCard"
+        [ngTemplateOutletContext]="{
+          testId: 'signed-out',
+          note: 'comdirect.signedOutNote',
+          button: 'comdirect.signIn',
+        }"
+      />
     }
     @case ('expired') {
-      <div class="card" data-testid="expired">
-        <p class="note">
-          {{ 'comdirect.expiredNote' | t }}
-        </p>
-        <div class="actions">
-          <button
-            type="button"
-            class="button"
-            data-testid="sign-in"
-            [disabled]="busy()"
-            (click)="startLogin()"
-          >
-            {{ 'comdirect.signInAgain' | t }}
-          </button>
-          <button
-            type="button"
-            class="button ghost danger"
-            data-testid="remove"
-            [disabled]="busy()"
-            (click)="remove()"
-          >
-            {{ 'comdirect.remove' | t }}
-          </button>
-        </div>
-      </div>
+      <ng-container
+        [ngTemplateOutlet]="signInCard"
+        [ngTemplateOutletContext]="{
+          testId: 'expired',
+          note: 'comdirect.expiredNote',
+          button: 'comdirect.signInAgain',
+        }"
+      />
     }
     @case ('awaiting-tan') {
       @if (status(); as s) {
@@ -240,3 +229,44 @@
     }
   }
 }
+
+<ng-template #signInCard let-testId="testId" let-note="note" let-button="button">
+  <form class="card" [attr.data-testid]="testId" (submit)="$event.preventDefault(); startLogin()">
+    <p class="note">{{ note | t }}</p>
+    <p class="note">{{ 'comdirect.signInFieldsNote' | t }}</p>
+    <label class="field">
+      <span class="label">{{ 'comdirect.username' | t }}</span>
+      <input
+        data-testid="field-username"
+        type="text"
+        autocomplete="off"
+        [value]="login().username"
+        (input)="patchLogin({ username: $any($event.target).value })"
+      />
+    </label>
+    <label class="field">
+      <span class="label">{{ 'comdirect.pin' | t }}</span>
+      <input
+        data-testid="field-password"
+        type="password"
+        autocomplete="off"
+        [value]="login().password"
+        (input)="patchLogin({ password: $any($event.target).value })"
+      />
+    </label>
+    <div class="actions">
+      <button type="submit" class="button" data-testid="sign-in" [disabled]="busy()">
+        {{ button | t }}
+      </button>
+      <button
+        type="button"
+        class="button ghost danger"
+        data-testid="remove"
+        [disabled]="busy()"
+        (click)="remove()"
+      >
+        {{ 'comdirect.remove' | t }}
+      </button>
+    </div>
+  </form>
+</ng-template>

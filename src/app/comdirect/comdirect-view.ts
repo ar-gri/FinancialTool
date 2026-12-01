@@ -1,7 +1,9 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import {
   COMDIRECT,
   ComdirectCredentials,
+  ComdirectLogin,
   ComdirectResult,
   ComdirectStatus,
 } from './comdirect-bridge';
@@ -11,16 +13,12 @@ import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { ComdirectSync } from './comdirect-sync';
 
-const EMPTY_FORM: ComdirectCredentials = {
-  clientId: '',
-  clientSecret: '',
-  username: '',
-  password: '',
-};
+const EMPTY_FORM: ComdirectCredentials = { clientId: '', clientSecret: '' };
+const EMPTY_LOGIN: ComdirectLogin = { username: '', password: '' };
 
 @Component({
   selector: 'app-comdirect-view',
-  imports: [MoneyPipe, TPipe],
+  imports: [MoneyPipe, NgTemplateOutlet, TPipe],
   styleUrl: './comdirect-view.css',
   templateUrl: './comdirect-view.html',
 })
@@ -50,6 +48,10 @@ export class ComdirectView implements OnInit {
   protected readonly isPhotoTan = (hint: string) => hint.startsWith('data:image/png;base64,');
   protected readonly busy = signal(false);
   protected readonly form = signal<ComdirectCredentials>({ ...EMPTY_FORM });
+  protected readonly master = signal('');
+  protected readonly masterRepeat = signal('');
+  protected readonly unlockPassword = signal('');
+  protected readonly login = signal<ComdirectLogin>({ ...EMPTY_LOGIN });
   protected readonly tan = signal('');
 
   constructor() {
@@ -69,19 +71,47 @@ export class ComdirectView implements OnInit {
     this.form.update((f) => ({ ...f, ...change }));
   }
 
+  protected patchLogin(change: Partial<ComdirectLogin>): void {
+    this.login.update((l) => ({ ...l, ...change }));
+  }
+
   protected saveCredentials(): Promise<void> {
     const credentials = this.form();
+    const master = this.master();
+    if (master !== this.masterRepeat()) {
+      this.failure.set({ code: 'PASSWORD_MISMATCH', message: '' });
+      return Promise.resolve();
+    }
     return this.run(async () => {
-      const result = await this.bridge!.saveCredentials(credentials);
+      const result = await this.bridge!.saveCredentials(credentials, master);
       // The main process keeps the secrets; do not leave them in the component.
-      if (result.ok) this.form.set({ ...EMPTY_FORM });
+      if (result.ok) {
+        this.form.set({ ...EMPTY_FORM });
+        this.master.set('');
+        this.masterRepeat.set('');
+      }
       return result;
     });
   }
 
+  protected unlock(): Promise<void> {
+    const password = this.unlockPassword();
+    return this.run(async () => {
+      const result = await this.bridge!.unlock(password);
+      this.unlockPassword.set('');
+      return result;
+    });
+  }
+
+  /** Zugangsnummer and PIN go to the main process once and are not kept here. */
   protected startLogin(): Promise<void> {
+    const login = this.login();
     this.tan.set('');
-    return this.run(() => this.bridge!.startLogin());
+    return this.run(async () => {
+      const result = await this.bridge!.startLogin(login);
+      this.login.set({ ...EMPTY_LOGIN });
+      return result;
+    });
   }
 
   protected confirmTan(): Promise<void> {

@@ -6,29 +6,53 @@ const { createComdirectSession, CREDENTIALS_KEY } = require('./electron/comdirec
 const { createComdirectClient } = require('./electron/comdirect-client');
 const { createComdirectSync } = require('./electron/comdirect-sync');
 const { registerComdirectIpc } = require('./electron/comdirect-ipc');
+const {
+  webPreferences,
+  hardenWindow,
+  createSenderCheck,
+  guardIpc,
+} = require('./electron/window-security');
+
+const INDEX_PATH = path.join(__dirname, 'dist', 'financial-tool', 'browser', 'index.html');
 
 function createWindow() {
   const win = new BrowserWindow({
     width: 1200,
     height: 800,
-    webPreferences: { preload: path.join(__dirname, 'preload.js') },
+    webPreferences: webPreferences(path.join(__dirname, 'preload.js')),
   });
-  win.loadFile(path.join(__dirname, 'dist', 'financial-tool', 'browser', 'index.html'));
+  hardenWindow(win, INDEX_PATH);
+  win.loadFile(INDEX_PATH);
 }
 
 app.whenReady().then(() => {
   const dataDir = app.getPath('userData');
   const storage = createStorage(path.join(dataDir, 'kakeibo.json'));
   const receipts = createReceiptStore(path.join(dataDir, 'receipts'));
-  ipcMain.handle('store:load', () => storage.load());
-  ipcMain.handle('store:save', (_event, data) => storage.save(data));
-  ipcMain.handle('receipt:save', (_event, bytes, mimeType) => receipts.save(bytes, mimeType));
+  const isTrustedSender = createSenderCheck(INDEX_PATH);
+  ipcMain.handle(
+    'store:load',
+    guardIpc(isTrustedSender, () => storage.load()),
+  );
+  ipcMain.handle(
+    'store:save',
+    guardIpc(isTrustedSender, (data) => storage.save(data)),
+  );
+  ipcMain.handle(
+    'receipt:save',
+    guardIpc(isTrustedSender, (bytes, mimeType) => receipts.save(bytes, mimeType)),
+  );
   const secrets = createSecretStore(path.join(dataDir, 'secrets.json'), safeStorage);
   const client = createComdirectClient({
     readCredentials: async () => JSON.parse(await secrets.get(CREDENTIALS_KEY)),
   });
   const comdirect = createComdirectSession({ secrets, client });
-  registerComdirectIpc(ipcMain, comdirect, createComdirectSync({ session: comdirect, client }));
+  registerComdirectIpc(
+    ipcMain,
+    comdirect,
+    createComdirectSync({ session: comdirect, client }),
+    isTrustedSender,
+  );
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

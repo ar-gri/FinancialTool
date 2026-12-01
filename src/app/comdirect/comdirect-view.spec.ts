@@ -3,6 +3,8 @@ import { I18n } from '../i18n/i18n';
 import {
   COMDIRECT,
   ComdirectBridge,
+  ComdirectCredentials,
+  ComdirectLogin,
   ComdirectFetchResult,
   ComdirectResult,
   ComdirectStatus,
@@ -14,9 +16,12 @@ const ok = (status: ComdirectStatus): ComdirectResult => ({ ok: true, status });
 function fakeBridge(initial: ComdirectStatus) {
   const bridge = {
     status: vi.fn(async () => ok(initial)),
-    saveCredentials: vi.fn(async () => ok({ state: 'signed-out' })),
+    saveCredentials: vi.fn(async (_c: ComdirectCredentials, _m: string) =>
+      ok({ state: 'signed-out' }),
+    ),
+    unlock: vi.fn(async (_password: string) => ok({ state: 'active', sessionExpiresAt: null })),
     clear: vi.fn(async () => ok({ state: 'no-credentials' })),
-    startLogin: vi.fn(async () =>
+    startLogin: vi.fn(async (_login: ComdirectLogin) =>
       ok({ state: 'awaiting-tan', challenge: { type: 'sms', hint: 'Enter the SMS TAN' } }),
     ),
     confirmTan: vi.fn(async () => ok({ state: 'active', sessionExpiresAt: null })),
@@ -60,27 +65,96 @@ describe('ComdirectView', () => {
     expect(q('credentials-form')).toBeNull();
   });
 
-  it('saves credentials and clears the form', async () => {
+  it('saves credentials with the master password and clears the form', async () => {
     const bridge = fakeBridge({ state: 'no-credentials' });
     const { q, type, click } = await render(bridge);
     await type('field-client-id', 'id');
     await type('field-client-secret', 'secret');
-    await type('field-username', 'user');
-    await type('field-password', 'pin');
+    await type('field-master', 'a long master password');
+    await type('field-master-repeat', 'a long master password');
     await click('save');
-    expect(bridge.saveCredentials).toHaveBeenCalledWith({
-      clientId: 'id',
-      clientSecret: 'secret',
-      username: 'user',
-      password: 'pin',
-    });
+    expect(bridge.saveCredentials).toHaveBeenCalledWith(
+      { clientId: 'id', clientSecret: 'secret' },
+      'a long master password',
+    );
     expect(q('signed-out')).not.toBeNull();
+    expect(q('field-username')).not.toBeNull();
+  });
+
+  it('does not ask for Zugangsnummer or PIN when saving, only at sign-in', async () => {
+    const { q } = await render(fakeBridge({ state: 'no-credentials' }));
+    expect(q('field-username')).toBeNull();
+    expect(q('field-password')).toBeNull();
+  });
+
+  it('refuses differing master passwords without calling the desktop app', async () => {
+    const bridge = fakeBridge({ state: 'no-credentials' });
+    const { q, type, click } = await render(bridge);
+    await type('field-master', 'a long master password');
+    await type('field-master-repeat', 'another long password');
+    await click('save');
+    expect(bridge.saveCredentials).not.toHaveBeenCalled();
+    expect(q('error')!.textContent).toContain('differ');
+  });
+
+  it('shows the error for a weak master password and keeps the form', async () => {
+    const bridge = fakeBridge({ state: 'no-credentials' });
+    bridge.saveCredentials.mockResolvedValueOnce({
+      ok: false,
+      code: 'WEAK_PASSWORD',
+      message: 'raw',
+    });
+    const { q, type, click } = await render(bridge);
+    await type('field-client-id', 'id');
+    await type('field-master', 'short');
+    await type('field-master-repeat', 'short');
+    await click('save');
+    expect(q('error')!.textContent).toContain('at least 12');
+    expect((q('field-client-id') as HTMLInputElement).value).toBe('id');
+  });
+
+  it('asks for the master password when locked and syncs once unlocked', async () => {
+    const bridge = fakeBridge({ state: 'locked' });
+    const { q, type, click } = await render(bridge);
+    expect(q('unlock-form')).not.toBeNull();
+    expect(bridge.fetchTransactions).not.toHaveBeenCalled();
+    await type('field-unlock', 'a long master password');
+    await click('unlock');
+    expect(bridge.unlock).toHaveBeenCalledWith('a long master password');
+    expect(q('active')).not.toBeNull();
+    expect(bridge.fetchTransactions).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the lock screen and shows the error after a wrong master password', async () => {
+    const bridge = fakeBridge({ state: 'locked' });
+    bridge.unlock.mockResolvedValueOnce({ ok: false, code: 'WRONG_PASSWORD', message: 'raw' });
+    const { q, type, click } = await render(bridge);
+    await type('field-unlock', 'wrong wrong wrong');
+    await click('unlock');
+    expect(q('error')!.textContent).toContain('Wrong master password');
+    expect(q('unlock-form')).not.toBeNull();
+    expect((q('field-unlock') as HTMLInputElement).value).toBe('');
+    expect(bridge.fetchTransactions).not.toHaveBeenCalled();
+  });
+
+  it('sends Zugangsnummer and PIN with the sign-in and does not keep them', async () => {
+    const bridge = fakeBridge({ state: 'signed-out' });
+    bridge.startLogin.mockResolvedValueOnce({ ok: false, code: 'LOGIN_FAILED', message: 'x' });
+    const { q, type, click } = await render(bridge);
+    await type('field-username', '12345678');
+    await type('field-password', '123456');
+    await click('sign-in');
+    expect(bridge.startLogin).toHaveBeenCalledWith({ username: '12345678', password: '123456' });
+    expect((q('field-username') as HTMLInputElement).value).toBe('');
+    expect((q('field-password') as HTMLInputElement).value).toBe('');
+    expect((q('field-password') as HTMLInputElement).type).toBe('password');
   });
 
   it('never fills password fields from stored data', async () => {
     const { q } = await render(fakeBridge({ state: 'no-credentials' }));
     expect((q('field-client-secret') as HTMLInputElement).value).toBe('');
-    expect((q('field-password') as HTMLInputElement).type).toBe('password');
+    expect((q('field-client-secret') as HTMLInputElement).type).toBe('password');
+    expect((q('field-master') as HTMLInputElement).type).toBe('password');
   });
 
   it('runs the TAN approval: sign in, type the TAN, confirm', async () => {
