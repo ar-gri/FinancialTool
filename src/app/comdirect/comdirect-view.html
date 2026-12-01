@@ -42,27 +42,29 @@
             (input)="patch({ clientSecret: $any($event.target).value })"
           />
         </label>
-        <p class="note">{{ 'comdirect.masterPasswordNote' | t }}</p>
-        <label class="field">
-          <span class="label">{{ 'comdirect.masterPassword' | t }}</span>
-          <input
-            data-testid="field-master"
-            type="password"
-            autocomplete="new-password"
-            [value]="master()"
-            (input)="master.set($any($event.target).value)"
-          />
-        </label>
-        <label class="field">
-          <span class="label">{{ 'comdirect.masterPasswordRepeat' | t }}</span>
-          <input
-            data-testid="field-master-repeat"
-            type="password"
-            autocomplete="new-password"
-            [value]="masterRepeat()"
-            (input)="masterRepeat.set($any($event.target).value)"
-          />
-        </label>
+        @if (askMaster) {
+          <p class="note">{{ 'comdirect.masterPasswordNote' | t }}</p>
+          <label class="field">
+            <span class="label">{{ 'comdirect.masterPassword' | t }}</span>
+            <input
+              data-testid="field-master"
+              type="password"
+              autocomplete="new-password"
+              [value]="master()"
+              (input)="master.set($any($event.target).value)"
+            />
+          </label>
+          <label class="field">
+            <span class="label">{{ 'comdirect.masterPasswordRepeat' | t }}</span>
+            <input
+              data-testid="field-master-repeat"
+              type="password"
+              autocomplete="new-password"
+              [value]="masterRepeat()"
+              (input)="masterRepeat.set($any($event.target).value)"
+            />
+          </label>
+        }
         <div class="actions">
           <button type="submit" class="button" data-testid="save" [disabled]="busy()">
             {{ 'comdirect.save' | t }}
@@ -128,7 +130,9 @@
             } @else {
               <p class="note" data-testid="tan-hint">{{ s.challenge.hint }}</p>
             }
-            @if (s.challenge.type !== 'push') {
+            @if (s.challenge.type === 'push') {
+              <p class="note" data-testid="push-note">{{ 'comdirect.pushNote' | t }}</p>
+            } @else {
               <label class="field">
                 <span class="label">{{ 'comdirect.tan' | t }}</span>
                 <input

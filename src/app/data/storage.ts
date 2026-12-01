@@ -2,6 +2,9 @@ import { InjectionToken } from '@angular/core';
 import { ComdirectBridge, SecretsApi } from '../comdirect/comdirect-bridge';
 import { capacitorBridge } from '../platform/capacitor-bridge';
 import { nativeCamera, ReceiptCamera } from '../platform/capacitor-camera';
+import { createComdirectClient } from '../comdirect/comdirect-client';
+import { createPhoneComdirect } from '../comdirect/phone-comdirect';
+import { nativeHttpFetch } from '../platform/native-http';
 import { createKeystoreSecrets, nativeSecureStorage } from '../platform/keystore-secrets';
 import { electronBridge } from '../platform/preload-bridge';
 import { STORE_VERSION, StoreData } from './model';
@@ -113,10 +116,25 @@ export function createStorageBridge(win: Window): StorageBridge {
   const plugin = nativeSecureStorage(win);
   if (!plugin) return { ...bridge, camera };
   const secrets = createKeystoreSecrets(plugin);
+  const fetch = nativeHttpFetch(win);
+  const comdirect = fetch
+    ? createPhoneComdirect({
+        secrets,
+        client: createComdirectClient({
+          fetch,
+          readCredentials: async () => {
+            const credentials = await secrets.readCredentials();
+            if (!credentials) throw new Error('no credentials');
+            return credentials;
+          },
+        }),
+      })
+    : undefined;
   return {
     ...bridge,
     camera,
     secrets,
+    comdirect,
     async reset() {
       await bridge.reset?.();
       const result = await secrets.clear();

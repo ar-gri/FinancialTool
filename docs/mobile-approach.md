@@ -25,7 +25,7 @@ The storage bridge already has a `localStorage` fallback (`createLocalStorageBri
 
 - iOS store review and a developer account are needed before anyone but the author can install the app.
 - Data lives only on the phone. Sync between desktop and phone is not part of #27 to #37 and needs its own decision.
-- comdirect TAN approval on the same device that runs the app has not been tried; #32 must verify it.
+- comdirect TAN approval on the same device that runs the app has not been tried on a device. #35 implements it (see below); a manual check on Android is still open.
 
 ## Desktop views on the phone
 
@@ -44,3 +44,18 @@ The mockup is `Mockups/Expense Tracker Mobile.dc.html`. Navigation is a bottom b
 | import | left out | desktop only | CSV and MT940 need file handling that suits a desktop; comdirect sync replaces it on the phone. |
 
 The month-end forecast is a screen of its own, opened from Home and Budgets, because it needs the chart and four breakdown rows. Add expense opens full screen from the centre button, with the receipt photo as a bottom sheet (camera, gallery, and a notice when camera access is off).
+
+## comdirect on the phone (#35)
+
+Decision: the bank connection is part of the first release.
+
+The session logic runs in the WebView, not in a plugin. `src/app/comdirect/phone-session.ts`, `comdirect-client.ts` and `phone-comdirect.ts` are TypeScript counterparts of `electron/comdirect-session.js`, `comdirect-client.js` and `comdirect-sync.js`, behind the same `ComdirectBridge` interface, so the view is shared. They are kept as two copies because the Electron main process loads CommonJS from `electron/` and the Angular build compiles only `src/`. A change to the login rules or the API calls must be made in both places.
+
+Differences from the desktop:
+
+- Client id, client secret and the tokens live in the Android Keystore (`platform/keystore-secrets.ts`, #31). The device lock replaces the master password, so the form omits it (`ComdirectBridge.usesMasterPassword === false`) and there is no `locked` state.
+- HTTP goes through `CapacitorHttp` (`platform/native-http.ts`), which sends the request from native code. The WebView's `fetch` would need CORS headers that api.comdirect.de does not send for the app's origin. Only comdirect calls use it; the global `fetch` is not patched.
+- Push TAN on the same device: after `startLogin` the pending login stays in memory while the user approves in the comdirect app. The TAN form tells them to switch back and tap "I approved it", which calls `confirmTan`. If Android ends the app process in between, the pending login is gone and the user starts the sign-in again.
+- The lockout guard (two rejected entries, four unresolved challenges, 30 seconds between starts) is the same and also lives in memory. A process restart resets it, so on a phone it protects less than on the desktop.
+- Aborting a request (the 5 second limit on revoke) rejects in JavaScript but does not stop the native call; `connectTimeout` and `readTimeout` of 20 seconds end it. A revoke may therefore still reach the bank after the keystore entries are gone.
+- Not verified on a device: `CapacitorHttp.request` through `Capacitor.nativePromise` (body as object, PATCH, response header names) is covered by mocks only. Run one login with push TAN and one refresh on Android before release.

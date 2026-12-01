@@ -109,6 +109,17 @@ describe('nativeSecureStorage', () => {
   });
 });
 
+describe('removeToken', () => {
+  it('removes one token and ignores a missing one', async () => {
+    const { plugin, entries } = fakePlugin();
+    const secrets = createKeystoreSecrets(plugin);
+    await secrets.saveToken('session', 'x');
+    await secrets.removeToken('session');
+    await secrets.removeToken('session');
+    expect(entries.size).toBe(0);
+  });
+});
+
 describe('createStorageBridge on Capacitor', () => {
   function setup() {
     const { plugin, entries } = fakePlugin();
@@ -128,6 +139,13 @@ describe('createStorageBridge on Capacitor', () => {
     const written = filesystem.filter((c) => c.method === 'writeFile');
     expect(written.length).toBeGreaterThan(0);
     expect(JSON.stringify(written)).not.toContain('secret-1');
+  });
+
+  it('offers the comdirect bridge, which keeps its login in the keystore', async () => {
+    const { bridge, entries } = setup();
+    expect(bridge.comdirect?.usesMasterPassword).toBe(false);
+    await bridge.comdirect!.saveCredentials(credentials, '');
+    expect([...entries.keys()]).toEqual(['comdirect.credentials']);
   });
 
   it('offers the receipt camera', () => {
