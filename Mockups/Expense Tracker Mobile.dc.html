@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet"><style>body{margin:0;background:#d9cfbb;font-family:'Zen Maru Gothic',sans-serif}a{color:#d9432a}a:hover{color:#a82f1b}button{font-family:inherit}</style></helmet>
+<div style="padding:32px;display:flex;flex-direction:column;align-items:center;gap:16px;font-family:'Zen Maru Gothic',sans-serif;color:#23201d">
+<!-- phone frame -->
+<div style="flex:none;width:390px;height:844px;background:#f6f0e4;border-radius:48px;border:10px solid #23201d;box-sizing:content-box;box-shadow:0 30px 70px rgba(35,32,29,.28);overflow:hidden;display:flex;flex-direction:column;position:relative">
+<div style="height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:13px;font-weight:900"><span>9:41</span><span style="letter-spacing:2px">▂▄▆ ▮</span></div>
+
+<!-- screens -->
+<div style="flex:1;min-height:0;overflow-y:auto;padding:0 18px 24px;display:flex;flex-direction:column;gap:12px">
+
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px">
+<div style="font-size:24px;font-weight:900">Overview</div>
+<div style="display:flex;gap:6px;font-size:12px;font-weight:900"><span style="background:#f3b6c2;padding:6px 10px;border-radius:99px">炎 12 days</span><span style="background:#e3a63a;padding:6px 10px;border-radius:99px">Lv 9</span></div>
+</div>
+<div style="align-self:center;display:flex;align-items:center;gap:6px;background:#fffaf0;border-radius:99px;padding:4px 6px;font-size:13px;font-weight:700"><span style="width:26px;height:26px;border-radius:50%;background:#ebe3d0;display:flex;align-items:center;justify-content:center">‹</span><span style="padding:0 8px">November 2026</span><span style="width:26px;height:26px;border-radius:50%;background:#ebe3d0;display:flex;align-items:center;justify-content:center">›</span></div>
+
+<div style="display:flex;align-items:flex-end;gap:8px">
+<dc-import name="Mascot" size="84" head="{{ eq.head }}" face="{{ eq.face }}" neck="{{ eq.neck }}" cheer="true" hint-size="84px,84px"></dc-import>
+<div style="flex:1;margin-bottom:22px;background:#fffaf0;color:#23201d;border-radius:16px;padding:10px 12px;font-size:12px;font-weight:700;line-height:1.4;position:relative">{{ says }}<span style="position:absolute;left:-6px;bottom:14px;width:12px;height:12px;background:#fffaf0;transform:rotate(45deg)"></span></div>
+</div>
+
+<div style="background:#2b3f6b;color:#f6f0e4;border-radius:22px;padding:16px 18px;box-shadow:0 4px 0 #1b2a4b">
+<div style="font-size:12px;font-weight:700;opacity:.75">Left this month</div>
+<div style="font-size:38px;font-weight:900;line-height:1.15">{{ home.left }}</div>
+<div style="height:10px;border-radius:99px;background:rgba(246,240,228,.25);margin:8px 0 6px;overflow:hidden"><div style="width:{{ home.pct }};height:100%;background:#e3a63a;border-radius:99px"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;opacity:.85"><span>{{ home.spentLine }}</span><span>Day 24 of 30</span></div>
+</div>
+
+<div onClick="{{ goForecast }}" style="cursor:pointer;background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px">
+<span style="width:40px;height:40px;border-radius:12px;background:#e7efd6;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900">予</span>
+<div style="flex:1"><div style="font-size:12px;font-weight:700;color:#7a7264">Month-end forecast</div><div style="font-size:16px;font-weight:900">{{ home.teaser }}</div></div>
+<span style="font-size:20px;font-weight:900;color:#7a7264">›</span>
+</div>
+
+<div style="flex:none;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory">
+<div style="flex:none;width:100%;box-sizing:border-box;scroll-snap-align:start;background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:14px;display:flex;align-items:center;gap:16px">
+<div style="width:84px;height:84px;border-radius:50%;background:{{ donut }};position:relative;flex:none"><div style="position:absolute;inset:22px;border-radius:50%;background:#fffaf0"></div></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{ topCats }}" as="c" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700"><span style="width:12px;height:12px;border-radius:4px;background:{{ c.color }}"></span><span style="flex:1">{{ c.name }}</span><b>{{ c.spent }}</b></div></sc-for>
+</div>
+</div>
+<div style="flex:none;width:100%;box-sizing:border-box;scroll-snap-align:start;background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:14px">
+<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:900"><span>2026 at a glance</span><span style="color:#7a7264">21.318 € so far</span></div>
+<div style="display:flex;align-items:flex-end;gap:5px;height:66px;margin-top:10px">
+<sc-for list="{{ yearBars }}" as="m" hint-placeholder-count="12"><div style="flex:1;height:{{ m.h }};background:{{ m.c }};border-radius:4px 4px 0 0"></div></sc-for>
+</div>
+<div style="display:flex;gap:5px;margin-top:4px;font-size:9px;font-weight:700;color:#7a7264">
+<sc-for list="{{ yearBars }}" as="m" hint-placeholder-count="12"><span style="flex:1;text-align:center">{{ m.l }}</span></sc-for>
+</div>
+</div>
+</div>
+<div style="display:flex;justify-content:center;gap:6px;margin-top:-4px"><span style="width:6px;height:6px;border-radius:50%;background:#23201d"></span><span style="width:6px;height:6px;border-radius:50%;background:#c9bfa8"></span></div>
+
+<div style="background:#fffaf0;border-radius:20px;padding:4px 14px;border:2px solid #23201d">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 4px;font-size:13px;font-weight:900"><span>Recent</span><span onClick="{{ goTransactions }}" style="cursor:pointer;color:#d9432a">See all</span></div>
+<sc-for list="{{ recent }}" as="t" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed #d6ccb6;font-size:13px"><span style="width:32px;height:32px;border-radius:10px;background:{{ t.color }};display:flex;align-items:center;justify-content:center;font-weight:900">{{ t.icon }}</span><div style="flex:1"><b>{{ t.name }}</b><div style="font-size:11px;color:#7a7264">{{ t.cat }} · {{ t.date }}</div></div><b>{{ t.amt }}</b></div></sc-for>
+</div>
+</sc-if>
+
+<!-- transactions -->
+<sc-if value="{{ isTx }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:24px;font-weight:900;padding-top:4px">Transactions</div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:99px;padding:10px 16px;font-size:14px;color:#7a7264;display:flex;gap:8px"><b>検</b>Search payee or note</div>
+<div style="display:flex;gap:8px;overflow-x:auto;flex:none">
+<sc-for list="{{ txChips }}" as="c" hint-placeholder-count="5"><div onClick="{{ c.pick }}" style="cursor:pointer;flex:none;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:700;background:{{ c.bg }};border:2px solid {{ c.bd }}">{{ c.name }}</div></sc-for>
+</div>
+<div style="background:#fffaf0;border-radius:20px;padding:4px 14px;border:2px solid #23201d">
+<sc-for list="{{ txList }}" as="t" hint-placeholder-count="7"><div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #d6ccb6;font-size:13px"><span style="width:32px;height:32px;border-radius:10px;background:{{ t.color }};display:flex;align-items:center;justify-content:center;font-weight:900">{{ t.icon }}</span><div style="flex:1"><b>{{ t.name }}</b><div style="font-size:11px;color:#7a7264">{{ t.cat }} · {{ t.date }}</div></div><b>{{ t.amt }}</b></div></sc-for>
+</div>
+</sc-if>
+
+<!-- budgets -->
+<sc-if value="{{ isBudgets }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px"><div style="font-size:24px;font-weight:900">Budgets</div><span style="background:#fffaf0;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700">‹ Nov 2026 ›</span></div>
+<div onClick="{{ goForecast }}" style="cursor:pointer;background:#2b3f6b;color:#f6f0e4;border-radius:22px;padding:14px 18px;box-shadow:0 4px 0 #1b2a4b;display:flex;align-items:center;gap:12px">
+<div style="flex:1"><div style="font-size:12px;font-weight:700;opacity:.75">{{ home.spentLine }} spent</div><div style="font-size:20px;font-weight:900">Forecast: {{ home.teaser }}</div></div><span style="font-size:22px;font-weight:900">›</span></div>
+<div style="font-size:12px;color:#7a7264;padding:0 6px">Tap a category to edit its limit, colour and icon.</div>
+<sc-for list="{{ budgets }}" as="b" hint-placeholder-count="6"><div onClick="{{ b.edit }}" style="cursor:pointer;background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:12px 14px">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:34px;height:34px;border-radius:10px;background:{{ b.color }};display:flex;align-items:center;justify-content:center;font-weight:900">{{ b.icon }}</span><div style="flex:1"><b style="font-size:14px">{{ b.name }}</b><div style="font-size:12px;color:#7a7264">{{ b.spent }} of {{ b.limit }}</div></div><span style="padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;background:{{ b.tbg }}">{{ b.status }}</span></div>
+<div style="height:8px;border-radius:99px;background:#ebe3d0;margin-top:10px;overflow:hidden"><div style="width:{{ b.pct }};height:100%;background:{{ b.bar }};border-radius:99px"></div></div>
+</div></sc-for>
+</sc-if>
+
+<!-- forecast -->
+<sc-if value="{{ isForecast }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:10px;padding-top:4px"><span onClick="{{ goBack }}" style="cursor:pointer;width:32px;height:32px;border-radius:50%;background:#ebe3d0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900">‹</span><div style="font-size:22px;font-weight:900">Month-end forecast</div></div>
+<sc-if value="{{ fcEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="background:#fffaf0;border:2px dashed #23201d;border-radius:22px;padding:24px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+<dc-import name="Mascot" size="96" head="{{ eq.head }}" face="{{ eq.face }}" neck="{{ eq.neck }}" cheer="false" hint-size="96px,96px"></dc-import>
+<div style="font-size:16px;font-weight:900">No expenses this month yet</div>
+<div style="font-size:13px;color:#7a7264;line-height:1.5">Add one expense and I will start the forecast from your recurring costs and daily average.</div>
+<div onClick="{{ goAdd }}" style="cursor:pointer;background:#d9432a;color:#fff;font-weight:900;font-size:14px;padding:11px 20px;border-radius:99px;box-shadow:0 4px 0 #a82f1b">＋ Add expense</div>
+</div>
+</sc-if>
+<sc-if value="{{ fcFilled }}" hint-placeholder-val="{{ true }}">
+<div style="background:{{ fc.bg }};border:2px solid #23201d;border-radius:22px;padding:14px 18px">
+<div style="font-size:12px;font-weight:700;color:#7a7264">{{ fc.label }}</div>
+<div style="font-size:38px;font-weight:900;line-height:1.15">{{ fc.value }}</div>
+<div style="font-size:12px;font-weight:700;line-height:1.5">{{ fc.note }}</div>
+</div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:12px 10px 8px">
+<svg viewBox="0 0 334 140" style="width:100%;display:block">
+<line x1="8" x2="326" y1="{{ fc.budgetY }}" y2="{{ fc.budgetY }}" stroke="#d9432a" stroke-width="2" stroke-dasharray="5 4"></line>
+<text x="10" y="{{ fc.budgetLabelY }}" font-size="10" font-weight="700" fill="#d9432a">Budget 2.400 €</text>
+<line x1="{{ fc.todayX }}" x2="{{ fc.todayX }}" y1="6" y2="132" stroke="#c9bfa8" stroke-width="1.5"></line>
+<polyline points="{{ fc.actual }}" fill="none" stroke="#2b3f6b" stroke-width="3" stroke-linejoin="round"></polyline>
+<polyline points="{{ fc.projected }}" fill="none" stroke="#2b3f6b" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"></polyline>
+<circle cx="{{ fc.todayX }}" cy="{{ fc.todayY }}" r="5" fill="#d9432a" stroke="#23201d" stroke-width="2"></circle>
+</svg>
+<div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#7a7264;padding:0 4px"><span>1 Nov</span><span>Today · 24 Nov</span><span>30 Nov</span></div>
+</div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:4px 14px">
+<sc-for list="{{ fc.rows }}" as="r" hint-placeholder-count="4"><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed #d6ccb6;font-size:13px"><span style="font-weight:700">{{ r.label }}<span style="display:block;font-size:11px;color:#7a7264;font-weight:400">{{ r.sub }}</span></span><b>{{ r.val }}</b></div></sc-for>
+</div>
+</sc-if>
+</sc-if>
+
+<!-- more -->
+<sc-if value="{{ isMore }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:24px;font-weight:900;padding-top:4px">More</div>
+<div onClick="{{ goMochi }}" style="cursor:pointer;background:#fffaf0;border:2px solid #23201d;border-radius:20px;padding:12px 14px;display:flex;align-items:center;gap:12px">
+<dc-import name="Mascot" size="64" head="{{ eq.head }}" face="{{ eq.face }}" neck="{{ eq.neck }}" cheer="false" hint-size="64px,64px"></dc-import>
+<div style="flex:1"><div style="font-size:16px;font-weight:900">Mochi · Lv 9</div><div style="font-size:12px;color:#7a7264;line-height:1.5">4 quests active · Dec boss 260 / 600 HP</div></div><span style="font-size:20px;font-weight:900;color:#7a7264">›</span>
+</div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:20px;padding:2px 14px">
+<sc-for list="{{ moreRows }}" as="r" hint-placeholder-count="5"><div onClick="{{ r.go }}" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed #d6ccb6"><span style="width:34px;height:34px;border-radius:10px;background:{{ r.color }};display:flex;align-items:center;justify-content:center;font-weight:900">{{ r.icon }}</span><div style="flex:1"><b style="font-size:14px">{{ r.title }}</b><div style="font-size:12px;color:#7a7264">{{ r.sub }}</div></div><span style="font-size:18px;font-weight:900;color:#7a7264">›</span></div></sc-for>
+</div>
+<div style="font-size:12px;color:#7a7264;line-height:1.5;padding:0 6px">Statement import (CSV, MT940) stays on the desktop. On the phone, comdirect sync brings new transactions in.</div>
+</sc-if>
+
+<!-- mochi (quests, goals, boss battle, wardrobe) -->
+<sc-if value="{{ isMochi }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:10px;padding-top:4px"><span onClick="{{ goMore }}" style="cursor:pointer;width:32px;height:32px;border-radius:50%;background:#ebe3d0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900">‹</span><div style="font-size:22px;font-weight:900">Mochi</div></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+<dc-import name="Mascot" size="110" head="{{ eq.head }}" face="{{ eq.face }}" neck="{{ eq.neck }}" cheer="true" hint-size="110px,110px"></dc-import>
+<div style="font-size:13px;font-weight:900">Lv 9 · 1.240 / 1.500 XP</div>
+<div style="width:70%;height:8px;border-radius:99px;background:#ebe3d0;overflow:hidden"><div style="width:83%;height:100%;background:#e3a63a"></div></div>
+</div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:12px 14px">
+<div style="font-size:13px;font-weight:900;margin-bottom:6px">Quests</div>
+<sc-for list="{{ quests }}" as="q" hint-placeholder-count="4"><div style="padding:6px 0;font-size:13px"><div style="display:flex;justify-content:space-between"><b>{{ q.name }}</b><span style="color:#7a7264">{{ q.xp }}</span></div><div style="height:6px;border-radius:99px;background:#ebe3d0;margin-top:5px;overflow:hidden"><div style="width:{{ q.pct }};height:100%;background:{{ q.color }}"></div></div></div></sc-for>
+</div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:12px 14px">
+<div style="font-size:13px;font-weight:900;margin-bottom:6px">Boss battle · Dec Oni</div>
+<div style="height:12px;border-radius:99px;background:#ebe3d0;overflow:hidden"><div style="width:43%;height:100%;background:#d9432a"></div></div>
+<div style="font-size:12px;color:#7a7264;margin-top:5px">260 / 600 HP · every day under budget strikes</div>
+</div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:12px 14px">
+<div style="font-size:13px;font-weight:900;margin-bottom:6px">Savings goals</div>
+<sc-for list="{{ goals }}" as="g" hint-placeholder-count="2"><div style="padding:6px 0;font-size:13px"><div style="display:flex;justify-content:space-between"><b>{{ g.name }}</b><span style="color:#7a7264">{{ g.amt }}</span></div><div style="height:6px;border-radius:99px;background:#ebe3d0;margin-top:5px;overflow:hidden"><div style="width:{{ g.pct }};height:100%;background:#a9c46f"></div></div></div></sc-for>
+</div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:12px 14px">
+<div style="font-size:13px;font-weight:900;margin-bottom:8px">Wardrobe</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{ wardrobe }}" as="w" hint-placeholder-count="6"><span style="padding:6px 12px;border-radius:99px;font-size:12px;font-weight:700;background:{{ w.bg }};color:{{ w.fg }};opacity:{{ w.op }}">{{ w.name }}</span></sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- recurring -->
+<sc-if value="{{ isRecurring }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:10px;padding-top:4px"><span onClick="{{ goMore }}" style="cursor:pointer;width:32px;height:32px;border-radius:50%;background:#ebe3d0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900">‹</span><div style="font-size:22px;font-weight:900">Recurring</div></div>
+<div style="background:#fffaf0;border-radius:20px;padding:4px 14px;border:2px solid #23201d">
+<sc-for list="{{ recurring }}" as="r" hint-placeholder-count="6"><div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #d6ccb6;font-size:13px"><span style="width:32px;height:32px;border-radius:10px;background:{{ r.color }};display:flex;align-items:center;justify-content:center;font-weight:900">{{ r.icon }}</span><div style="flex:1"><b>{{ r.name }}</b><div style="font-size:11px;color:#7a7264">{{ r.when }}</div></div><b>{{ r.amt }}</b></div></sc-for>
+</div>
+<div style="align-self:center;background:#d9432a;color:#fff;font-weight:900;font-size:14px;padding:11px 20px;border-radius:99px;box-shadow:0 4px 0 #a82f1b">＋ Add recurring</div>
+</sc-if>
+
+<!-- comdirect -->
+<sc-if value="{{ isComdirect }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:10px;padding-top:4px"><span onClick="{{ goMore }}" style="cursor:pointer;width:32px;height:32px;border-radius:50%;background:#ebe3d0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900">‹</span><div style="font-size:22px;font-weight:900">comdirect</div></div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:20px;padding:16px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:12px;height:12px;border-radius:50%;background:{{ cd.dot }}"></span><b style="font-size:16px">{{ cd.title }}</b></div>
+<div style="font-size:13px;color:#7a7264;line-height:1.5">{{ cd.text }}</div>
+<div onClick="{{ cd.act }}" style="cursor:pointer;text-align:center;background:#2b3f6b;color:#fff;font-weight:900;font-size:14px;padding:12px;border-radius:99px;box-shadow:0 4px 0 #1b2a4b">{{ cd.button }}</div>
+</div>
+<div style="font-size:12px;color:#7a7264;line-height:1.5;padding:0 6px">Credentials stay in the phone keychain. The TAN is approved in the comdirect app on this phone.</div>
+</sc-if>
+
+</div>
+
+<!-- tab bar -->
+<div style="height:84px;flex:none;background:#2b3f6b;display:flex;align-items:flex-start;justify-content:space-around;padding:8px 6px 0;position:relative">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><div onClick="{{ t.go }}" style="cursor:pointer;width:{{ t.w }};display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:14px;background:{{ t.bg }};color:{{ t.fg }};visibility:{{ t.vis }}"><span style="font-size:20px;font-weight:700">{{ t.k }}</span><span style="font-size:10px;font-weight:700">{{ t.label }}</span></div></sc-for>
+<div onClick="{{ goAdd }}" style="cursor:pointer;position:absolute;left:50%;top:-26px;margin-left:-29px;width:58px;height:58px;border-radius:50%;background:#d9432a;color:#fff;font-size:32px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #a82f1b;border:4px solid #f6f0e4">＋</div>
+</div>
+
+<!-- add expense -->
+<sc-if value="{{ isAdd }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;top:0;right:0;bottom:0;z-index:5;background:#f6f0e4;display:flex;flex-direction:column">
+<div style="height:44px;flex:none"></div>
+<div style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 18px 8px">
+<span onClick="{{ cancelAdd }}" style="cursor:pointer;font-size:14px;font-weight:700;color:#7a7264">Cancel</span>
+<span style="font-size:18px;font-weight:900">Add expense</span>
+<span onClick="{{ saveAdd }}" style="cursor:pointer;font-size:14px;font-weight:900;color:#d9432a">Save</span>
+</div>
+<div style="flex:1;min-height:0;overflow-y:auto;padding:0 18px;display:flex;flex-direction:column;gap:12px">
+<div style="text-align:center;padding:6px 0 2px"><div style="font-size:12px;font-weight:700;color:#7a7264">Amount</div><div style="font-size:48px;font-weight:900;line-height:1.1">{{ amount }} €</div></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+<sc-for list="{{ catChips }}" as="c" hint-placeholder-count="6"><div onClick="{{ c.pick }}" style="cursor:pointer;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;font-size:13px;font-weight:700;background:{{ c.bg }};border:{{ c.border }}"><span style="font-weight:900">{{ c.icon }}</span>{{ c.name }}</div></sc-for>
+</div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:2px 14px">
+<div style="display:flex;justify-content:space-between;padding:11px 0;font-size:14px;border-bottom:1px dashed #d6ccb6"><span style="color:#7a7264;font-weight:700">Date</span><b>Today · 24 Nov</b></div>
+<div style="display:flex;justify-content:space-between;padding:11px 0;font-size:14px"><span style="color:#7a7264;font-weight:700">Note</span><span style="color:#7a7264">REWE Markt</span></div>
+</div>
+<sc-if value="{{ noReceipt }}" hint-placeholder-val="{{ true }}">
+<div onClick="{{ openSheet }}" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px dashed #23201d;border-radius:18px;background:#fffaf0">
+<span style="width:40px;height:40px;border-radius:12px;background:#f3b6c2;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900">写</span>
+<div style="flex:1"><div style="font-size:14px;font-weight:900">Add receipt photo</div><div style="font-size:12px;color:#7a7264">Camera or gallery</div></div>
+<span style="font-size:20px;font-weight:900;color:#7a7264">›</span>
+</div>
+</sc-if>
+<sc-if value="{{ hasReceipt }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 14px;border:2px solid #23201d;border-radius:18px;background:#fffaf0">
+<div style="width:44px;height:58px;flex:none;background:#fff;border:2px solid #23201d;border-radius:6px;padding:6px 5px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;transform:rotate(-3deg)"><div style="height:3px;background:#23201d;width:70%"></div><div style="height:3px;background:#c9bfa8"></div><div style="height:3px;background:#c9bfa8"></div><div style="height:3px;background:#c9bfa8;width:60%"></div><div style="height:3px;background:#23201d;width:45%;margin-top:4px"></div></div>
+<div style="flex:1"><div style="font-size:14px;font-weight:900">Receipt attached</div><div style="font-size:12px;color:#7a7264">1 photo · stays on this phone</div></div>
+<div style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:900;text-align:right"><span onClick="{{ openSheet }}" style="cursor:pointer;color:#2b3f6b">Retake</span><span onClick="{{ removeReceipt }}" style="cursor:pointer;color:#d9432a">Remove</span></div>
+</div>
+</sc-if>
+</div>
+<div style="flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 18px 24px">
+<sc-for list="{{ keys }}" as="k" hint-placeholder-count="12"><div onClick="{{ k.tap }}" style="cursor:pointer;text-align:center;padding:12px 0;border-radius:14px;background:#fffaf0;border:2px solid #23201d;font-size:20px;font-weight:900">{{ k.label }}</div></sc-for>
+</div>
+
+<!-- receipt sheet -->
+<sc-if value="{{ sheet }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeSheet }}" style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(35,32,29,.45);display:flex;flex-direction:column;justify-content:flex-end;z-index:10">
+<div onClick="{{ stop }}" style="background:#f6f0e4;border-radius:28px 28px 0 0;padding:18px 18px 28px;display:flex;flex-direction:column;gap:10px">
+<div style="align-self:center;width:44px;height:5px;border-radius:99px;background:#c9bfa8"></div>
+<div style="font-size:16px;font-weight:900;text-align:center">Receipt photo</div>
+<sc-if value="{{ camDenied }}" hint-placeholder-val="{{ false }}">
+<div style="background:#f6c4b8;border:2px solid #23201d;border-radius:14px;padding:10px 12px;font-size:12px;font-weight:700;line-height:1.5">Camera access is off for Kakeibo. Turn it on in Settings, or pick a photo from the gallery.</div>
+</sc-if>
+<div onClick="{{ takePhoto }}" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#fffaf0;border:2px solid #23201d;opacity:{{ camOpacity }}"><span style="width:34px;height:34px;border-radius:10px;background:#f3b6c2;display:flex;align-items:center;justify-content:center;font-weight:900">写</span><b style="font-size:14px">Take photo</b></div>
+<div onClick="{{ pickGallery }}" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#fffaf0;border:2px solid #23201d"><span style="width:34px;height:34px;border-radius:10px;background:#9db0dd;display:flex;align-items:center;justify-content:center;font-weight:900">画</span><b style="font-size:14px">Choose from gallery</b></div>
+<div onClick="{{ closeSheet }}" style="cursor:pointer;text-align:center;padding:10px;font-size:14px;font-weight:700;color:#7a7264">Cancel</div>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+<!-- edit category sheet -->
+<sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeEdit }}" style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(35,32,29,.45);display:flex;flex-direction:column;justify-content:flex-end;z-index:10">
+<div onClick="{{ stop }}" style="background:#f6f0e4;border-radius:28px 28px 0 0;padding:18px 18px 28px;display:flex;flex-direction:column;gap:12px">
+<div style="align-self:center;width:44px;height:5px;border-radius:99px;background:#c9bfa8"></div>
+<div style="font-size:16px;font-weight:900;text-align:center">Edit {{ edit.name }}</div>
+<div style="display:flex;justify-content:space-between;background:#fffaf0;border:2px solid #23201d;border-radius:14px;padding:11px 14px;font-size:14px"><span style="color:#7a7264;font-weight:700">Monthly limit</span><b>{{ edit.limit }}</b></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{ swatches }}" as="s" hint-placeholder-count="8"><span style="width:30px;height:30px;border-radius:50%;background:{{ s.c }};outline:{{ s.o }};outline-offset:2px"></span></sc-for></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{ glyphs }}" as="g" hint-placeholder-count="12"><span style="width:34px;height:34px;border-radius:10px;background:{{ g.bg }};display:flex;align-items:center;justify-content:center;font-weight:900">{{ g.t }}</span></sc-for></div>
+<div onClick="{{ closeEdit }}" style="cursor:pointer;text-align:center;background:#d9432a;color:#fff;font-weight:900;font-size:14px;padding:12px;border-radius:99px;box-shadow:0 4px 0 #a82f1b">Save</div>
+</div>
+</div>
+</sc-if>
+</div>
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#7a7264">Mockup only · camera permission
+<span onClick="{{ camAllow }}" style="cursor:pointer;padding:5px 12px;border-radius:99px;font-weight:900;background:{{ allowBg }}">Allowed</span>
+<span onClick="{{ camDeny }}" style="cursor:pointer;padding:5px 12px;border-radius:99px;font-weight:900;background:{{ denyBg }}">Denied</span></div>
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#7a7264">Mockup only · forecast month
+<sc-for list="{{ scenarios }}" as="s" hint-placeholder-count="3"><span onClick="{{ s.pick }}" style="cursor:pointer;padding:5px 12px;border-radius:99px;font-weight:900;background:{{ s.bg }}">{{ s.name }}</span></sc-for></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { view: 'home', from: 'budgets', cheer: '', amount: '31,48', cat: 'Groceries', receipt: false, sheet: false, cam: 'allowed', scenario: 'normal', txFilter: 'All', editCat: null, cd: 'out', lang: 'English', theme: 'Light', eq: { head: 'hachimaki', face: 'none', neck: 'scarf' } };
+  renderVals() {
+    const v = this.state.view;
+    const P = { red:'#e0674f', gold:'#e3a63a', matcha:'#a9c46f', sakura:'#f3b6c2', indigo:'#9db0dd', sky:'#8fd0d6' };
+    const go = view => () => this.setState({ view });
+    // The centre slot stays empty so the add button can sit between the tabs.
+    const tabDefs = [['home','◐','Home'], ['transactions','帳','Transactions'], [null,'','' ], ['budgets','枠','Budgets'], ['more','⋯','More']];
+    const onMore = ['mochi','recurring','comdirect'].includes(v);
+    const active = id => v === id || (id === 'budgets' && v === 'forecast') || (id === 'more' && onMore);
+    const tabs = tabDefs.map(([id, k, label]) => ({
+      k, label, w: id ? '64px' : '58px', vis: id ? 'visible' : 'hidden',
+      bg: active(id) ? '#f6f0e4' : 'transparent',
+      fg: active(id) ? '#2b3f6b' : '#f6f0e4',
+      go: id ? go(id) : () => {}
+    }));
+    const topCats = [
+      { name:'Rent', color:P.indigo, spent:'780 €' },
+      { name:'Groceries', color:P.gold, spent:'412 €' },
+      { name:'Dining', color:P.sakura, spent:'237 €' }
+    ];
+    const donut = 'conic-gradient(#9db0dd 0 42%, #e3a63a 42% 64%, #f3b6c2 64% 77%, #a9c46f 77% 83%, #d2b8ec 83% 86%, #8fd0d6 86% 90%, #ebe3d0 90% 100%)';
+    const recent = [
+      { name:'REWE Markt', cat:'Groceries', icon:'菜', color:P.gold, date:'24 Nov', amt:'−31,48 €' },
+      { name:'Deutsche Bahn', cat:'Transport', icon:'駅', color:P.matcha, date:'22 Nov', amt:'−54,90 €' },
+      { name:'Spotify', cat:'Subscriptions', icon:'録', color:'#d2b8ec', date:'21 Nov', amt:'−10,99 €' }
+    ];
+
+    const cats = [['Groceries','菜',P.gold],['Dining','食',P.sakura],['Transport','駅',P.matcha],['Leisure','遊',P.sky],['Health','薬',P.sky],['Subscriptions','録','#d2b8ec']];
+    const catChips = cats.map(([name, icon, color]) => ({
+      name, icon, bg: this.state.cat === name ? color : '#fffaf0', border: this.state.cat === name ? '2px solid #23201d' : '2px solid transparent',
+      pick: () => this.setState({ cat: name })
+    }));
+    const press = key => () => this.setState(st => {
+      let a = st.amount;
+      if (key === '⌫') a = a.length > 1 ? a.slice(0, -1) : '0';
+      else if (key === ',') a = a.includes(',') ? a : a + ',';
+      else if (a.length < 8 && !(a.includes(',') && a.split(',')[1].length >= 2)) a = a === '0' ? key : a + key;
+      return { amount: a };
+    });
+    const keys = ['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(k => ({ label: k, tap: press(k) }));
+    const denied = this.state.cam === 'denied';
+    const addVals = {
+      isAdd: v === 'add', amount: this.state.amount, catChips, keys, sheet: this.state.sheet,
+      hasReceipt: this.state.receipt, noReceipt: !this.state.receipt,
+      openSheet: () => this.setState({ sheet: true }), closeSheet: () => this.setState({ sheet: false }), stop: e => e.stopPropagation(),
+      removeReceipt: () => this.setState({ receipt: false }),
+      pickGallery: () => this.setState({ receipt: true, sheet: false }),
+      takePhoto: () => denied ? null : this.setState({ receipt: true, sheet: false }),
+      camDenied: denied, camOpacity: denied ? .5 : 1,
+      camAllow: () => this.setState({ cam: 'allowed' }), camDeny: () => this.setState({ cam: 'denied' }),
+      allowBg: denied ? '#ebe3d0' : '#a9c46f', denyBg: denied ? '#e0674f' : '#ebe3d0',
+      cancelAdd: () => this.setState({ view: 'home', sheet: false }),
+      saveAdd: () => this.setState({ view: 'home', sheet: false, receipt: false, amount: '31,48', cheer: 'Logged! +10 XP' })
+    };
+    const budgetRows = [['Dining','食',P.sakura,'95%','237 €','250 €','Almost full','#f3b6c2','#d9432a'],['Health','薬',P.sky,'100%','118 €','100 €','Over by 18 €','#f6c4b8','#d9432a'],['Groceries','菜',P.gold,'82%','412 €','500 €','On track','#e7efd6','#8fae5a'],['Transport','駅',P.matcha,'59%','119 €','200 €','On track','#e7efd6','#8fae5a'],['Leisure','遊',P.sky,'42%','84 €','200 €','On track','#e7efd6','#8fae5a'],['Subscriptions','録','#d2b8ec','78%','47 €','60 €','On track','#e7efd6','#8fae5a']]
+      .map(([name, icon, color, pct, spent, limit, status, tbg, bar]) => ({ name, icon, color, pct, spent, limit, status, tbg, bar, edit: () => this.setState({ editCat: name }) }));
+    const yearVals = [88,79,92,81,85,77,90,83,74,86,77,0];
+    const yearBars = yearVals.map((x, i) => ({ h: Math.max(x * .7, 3) + 'px', c: i === 10 ? '#d9432a' : (i === 11 ? '#ebe3d0' : '#9db0dd'), l: 'JFMAMJJASOND'[i] }));
+    const allTx = [
+      { name:'REWE Markt', cat:'Groceries', icon:'菜', color:P.gold, date:'24 Nov', amt:'−31,48 €' },
+      { name:'Deutsche Bahn', cat:'Transport', icon:'駅', color:P.matcha, date:'22 Nov', amt:'−54,90 €' },
+      { name:'Spotify', cat:'Subscriptions', icon:'録', color:'#d2b8ec', date:'21 Nov', amt:'−10,99 €' },
+      { name:'Trattoria Luna', cat:'Dining', icon:'食', color:P.sakura, date:'20 Nov', amt:'−46,20 €' },
+      { name:'Apotheke am Markt', cat:'Health', icon:'薬', color:P.sky, date:'18 Nov', amt:'−12,35 €' },
+      { name:'Miete November', cat:'Rent', icon:'家', color:P.indigo, date:'01 Nov', amt:'−780,00 €' }
+    ];
+    const txFilter = this.state.txFilter;
+    const txChips = ['All','Groceries','Dining','Transport','Health'].map(name => ({
+      name, bg: txFilter === name ? '#2b3f6b' : '#fffaf0', bd: txFilter === name ? '#2b3f6b' : '#23201d',
+      pick: () => this.setState({ txFilter: name })
+    }));
+    // Forecast numbers follow forecastMonthEnd in src/app/data/forecast.ts: variable spend per day
+    // times the remaining days, plus recurring items still due, against the monthly budget.
+    const sc = this.state.scenario, perDay = sc === 'over' ? 52 : 35, budget = 2400, today = 24, last = 30, upcoming = 64;
+    const recurringTo = d => 969 + (d >= 12 ? 13.99 : 0) + (d >= 15 ? 19.99 : 0);
+    const actualAt = d => recurringTo(d) + perDay * d;
+    const projectedAt = d => actualAt(today) + perDay * (d - today) + (d >= 28 ? upcoming : 0);
+    const X = d => 8 + (d - 1) * (318 / 29), Y = val => 132 - Math.min(val, 2800) / 2800 * 124;
+    const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    const pts = (days, f) => days.map(d => X(d).toFixed(1) + ',' + Y(f(d)).toFixed(1)).join(' ');
+    const spent = actualAt(today), projected = projectedAt(last), left = budget - projected;
+    const eur = n => Math.round(Math.abs(n)).toLocaleString('de-DE') + ' €';
+    const fc = {
+      bg: left >= 0 ? '#e7efd6' : '#f6c4b8',
+      label: left >= 0 ? 'Left at month end' : 'Over budget at month end',
+      value: eur(left),
+      note: left >= 0 ? 'Projected spend ' + eur(projected) + ' of ' + eur(budget) + '.' : 'Projected spend ' + eur(projected) + ' against ' + eur(budget) + '. Cut ' + eur(left / (last - today)) + ' a day to land on budget.',
+      budgetY: Y(budget), budgetLabelY: Y(budget) - 5, todayX: X(today), todayY: Y(spent),
+      actual: pts(range(1, today), actualAt), projected: pts(range(today, last), projectedAt),
+      rows: [
+        { label:'Booked so far', sub:'Day ' + today + ' of ' + last, val: eur(spent) },
+        { label:'Recurring still due', sub:'Insurance · 28 Nov', val: eur(upcoming) },
+        { label:'Daily average', sub: (last - today) + ' days left, recurring excluded', val: eur(perDay) + ' / day' },
+        { label:'Projected month spend', sub:'Booked + recurring + average × days left', val: eur(projected) }
+      ]
+    };
+    const scenarios = [['normal','Normal'],['over','Over budget'],['empty','No data']].map(([id, name]) => ({
+      name, bg: sc === id ? '#a9c46f' : '#ebe3d0', pick: () => this.setState({ scenario: id })
+    }));
+    const cdState = this.state.cd;
+    const spentNow = sc === 'empty' ? 0 : spent;
+    const home = {
+      left: eur(budget - spentNow), pct: Math.round(spentNow / budget * 100) + '%', spentLine: eur(spentNow) + ' of ' + eur(budget),
+      teaser: sc === 'empty' ? 'No forecast yet' : (left >= 0 ? eur(left) + ' left at month end' : eur(left) + ' over at month end'),
+      says: sc === 'over' ? 'Careful: at this pace you end the month ' + eur(left) + ' over.'
+        : sc === 'empty' ? 'A fresh month! Add your first expense.' : 'Hi! You are ' + eur(budget - spentNow) + ' under budget. Keep it up!'
+    };
+    const moreRows = [
+      { icon:'星', color:P.gold, title:'Quests and goals', sub:'Quests, savings goals, boss battle, wardrobe', go: go('mochi') },
+      { icon:'↻', color:P.matcha, title:'Recurring', sub:'6 items · next: Insurance, 28 Nov', go: go('recurring') },
+      { icon:'銀', color:P.indigo, title:'comdirect', sub: cdState === 'in' ? 'Connected' : (cdState === 'tan' ? 'Waiting for TAN' : 'Signed out'), go: go('comdirect') },
+      { icon:'言', color:P.sakura, title:'Language', sub: this.state.lang, go: () => this.setState(st => ({ lang: st.lang === 'English' ? 'Deutsch' : 'English' })) },
+      { icon:'月', color:'#d2b8ec', title:'Theme', sub: this.state.theme, go: () => this.setState(st => ({ theme: st.theme === 'Light' ? 'Dark' : 'Light' })) }
+    ];
+    const quests = [
+      { name:'Log an expense 5 days in a row', color:P.sakura, pct:'80%', xp:'+50 XP' },
+      { name:'Stay under 60 € on dining this week', color:P.gold, pct:'55%', xp:'+80 XP' },
+      { name:'No-spend weekend', color:P.matcha, pct:'50%', xp:'+60 XP' },
+      { name:'Categorize all imported items', color:P.indigo, pct:'10%', xp:'+40 XP' }
+    ];
+    const goals = [{ name:'Trip to Kyoto', amt:'640 € of 1.500 €', pct:'43%' }, { name:'Emergency fund', amt:'1.200 € of 3.000 €', pct:'40%' }];
+    const wardrobe = [['Hachimaki',1,1],['Matcha scarf',1,1],['Round glasses',1,0],['Straw kasa',1,0],['Gold crown',0,0],['Red bow tie',0,0]]
+      .map(([name, have, on]) => ({ name, bg: on ? '#d9432a' : (have ? '#e7efd6' : '#ebe3d0'), fg: on ? '#fff' : '#23201d', op: have ? 1 : .5 }));
+    const recurring = [
+      { name:'Rent', icon:'家', color:P.indigo, when:'1st of every month', amt:'780,00 €' },
+      { name:'Health insurance', icon:'薬', color:P.sakura, when:'1st of every month', amt:'189,00 €' },
+      { name:'Phone plan', icon:'話', color:P.gold, when:'15th of every month', amt:'19,99 €' },
+      { name:'Streaming', icon:'録', color:'#d2b8ec', when:'12th of every month', amt:'13,99 €' },
+      { name:'Gym', icon:'動', color:P.matcha, when:'every 3 months · 9 Dec', amt:'29,90 €' },
+      { name:'Cloud storage', icon:'雲', color:P.sky, when:'yearly · 3 Mar', amt:'99,90 €' }
+    ];
+    const cds = {
+      out: { dot:'#c9bfa8', title:'Signed out', text:'Sign in to bring new transactions in without a file.', button:'Sign in', act: () => this.setState({ cd: 'tan' }) },
+      tan: { dot:'#e3a63a', title:'Waiting for TAN', text:'Approve the login in the comdirect app (push TAN), then come back here.', button:'I approved it', act: () => this.setState({ cd: 'in' }) },
+      in: { dot:'#8fae5a', title:'Connected', text:'Session valid until 14:20. Last sync: just now, 12 new transactions.', button:'Sign out', act: () => this.setState({ cd: 'out' }) }
+    };
+    const swatches = [P.gold,P.red,P.sakura,P.matcha,P.indigo,P.sky,'#d2b8ec','#c9bfa8'].map((c, i) => ({ c, o: i === 0 ? '3px solid #23201d' : 'none' }));
+    const glyphs = '菜食家駅遊薬録服旅本猫花'.split('').map((g, i) => ({ t: g, bg: i === 0 ? '#e3a63a' : '#fffaf0' }));
+    const editRow = budgetRows.find(b => b.name === this.state.editCat);
+    const screenVals = {
+      isTx: v === 'transactions', isBudgets: v === 'budgets', isForecast: v === 'forecast', isMore: v === 'more',
+      txChips, txList: allTx.filter(x => txFilter === 'All' || x.cat === txFilter),
+      budgets: budgetRows, yearBars, fc, fcEmpty: sc === 'empty', fcFilled: sc !== 'empty', scenarios, moreRows,
+      goBudgets: go('budgets'), goBack: go(this.state.from), goMore: go('more'), goMochi: go('mochi'),
+      isMochi: v === 'mochi', isRecurring: v === 'recurring', isComdirect: v === 'comdirect',
+      quests, goals, wardrobe, recurring, cd: cds[cdState], swatches, glyphs,
+      editing: !!editRow, edit: editRow || {}, closeEdit: () => this.setState({ editCat: null })
+    };
+    return {
+      ...addVals, ...screenVals,
+      home, tabs, topCats, donut, recent, eq: this.state.eq,
+      says: this.state.cheer || home.says,
+      isHome: v === 'home',
+      goAdd: go('add'), goForecast: () => this.setState(st => ({ view: 'forecast', from: st.view })), goTransactions: go('transactions')
+    };
+  }
+}
+</script>
+</body>
+</html>

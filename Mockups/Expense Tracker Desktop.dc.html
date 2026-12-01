@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet"><style>body{margin:0;background:#d9cfbb;font-family:'Zen Maru Gothic',sans-serif}a{color:#d9432a}a:hover{color:#a82f1b}button{font-family:inherit}</style></helmet>
+<div style="padding:32px;display:flex;justify-content:center;font-family:'Zen Maru Gothic',sans-serif;color:#23201d">
+<div style="flex:none;min-width:1280px;width:1280px;height:820px;background:#f6f0e4;border-radius:16px;box-shadow:0 30px 70px rgba(35,32,29,.28);overflow:hidden;display:flex;flex-direction:column;position:relative">
+<div style="height:38px;background:#ebe3d0;display:flex;align-items:center;padding:0 16px;gap:8px;flex:none"><span style="width:12px;height:12px;border-radius:50%;background:#e0674f"></span><span style="width:12px;height:12px;border-radius:50%;background:#e3a63a"></span><span style="width:12px;height:12px;border-radius:50%;background:#8fae5a"></span><span style="flex:1;text-align:center;font-size:12px;font-weight:700;color:#7a7264">Kakeibo · 家計簿</span></div>
+<div style="flex:1;display:flex;min-height:0">
+<!-- sidebar -->
+<div style="width:220px;background:#2b3f6b;color:#f6f0e4;padding:22px 14px;display:flex;flex-direction:column;gap:6px;flex:none">
+<div style="display:flex;align-items:center;gap:10px;padding:0 8px 18px"><span style="width:38px;height:38px;border-radius:10px;background:#d9432a;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;transform:rotate(-6deg)">家</span><div><div style="font-weight:900;font-size:17px">Kakeibo</div><div style="font-size:11px;opacity:.7">expense book</div></div></div>
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="6"><div onClick="{{ n.go }}" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:700;background:{{ n.bg }};color:{{ n.fg }}"><span style="font-size:17px;width:22px;text-align:center">{{ n.k }}</span>{{ n.label }}</div></sc-for>
+<div style="flex:1"></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div style="background:#fffaf0;color:#23201d;border-radius:16px;padding:10px 12px;font-size:12px;font-weight:700;line-height:1.4;position:relative">{{ says }}<span style="position:absolute;left:50%;bottom:-6px;margin-left:-6px;width:12px;height:12px;background:#fffaf0;transform:rotate(45deg)"></span></div><dc-import name="Mascot" size="104" head="{{ eq.head }}" face="{{ eq.face }}" neck="{{ eq.neck }}" cheer="true" hint-size="104px,104px"></dc-import></div>
+</div>
+<!-- main -->
+<div style="flex:1;min-width:0;display:flex;flex-direction:column">
+<div style="height:72px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 32px">
+<div style="display:flex;align-items:center;gap:14px;white-space:nowrap"><div style="font-size:26px;font-weight:900">{{ title }}</div><div style="display:flex;align-items:center;gap:6px;background:#fffaf0;border-radius:99px;padding:4px 6px;font-size:13px;font-weight:700"><span style="width:26px;height:26px;border-radius:50%;background:#ebe3d0;display:flex;align-items:center;justify-content:center">‹</span><span style="padding:0 6px">November 2026</span><span style="width:26px;height:26px;border-radius:50%;background:#ebe3d0;display:flex;align-items:center;justify-content:center">›</span></div></div>
+<div style="display:flex;align-items:center;gap:14px;white-space:nowrap"><div style="display:flex;gap:8px;font-size:13px;font-weight:900"><span style="background:#f3b6c2;padding:7px 12px;border-radius:99px">炎 12 days</span><span style="background:#e3a63a;padding:7px 12px;border-radius:99px">Lv 9</span></div><div onClick="{{ openAdd }}" style="cursor:pointer;background:#d9432a;color:#fff;font-weight:900;font-size:14px;padding:11px 20px;border-radius:99px;box-shadow:0 4px 0 #a82f1b">＋ Add expense</div></div></div>
+<div style="flex:1;overflow:hidden;padding:0 32px 28px">
+
+<sc-if value="{{ isOverview }}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:340px 1fr;gap:20px">
+<div style="background:#fffaf0;border-radius:24px;padding:24px;display:flex;flex-direction:column;align-items:center;border:2px solid #23201d">
+<div style="width:200px;height:200px;border-radius:50%;background:{{ donut }};display:flex;align-items:center;justify-content:center"><div style="width:132px;height:132px;border-radius:50%;background:#fffaf0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:11px;font-weight:700;color:#7a7264">spent</div><div style="font-size:24px;font-weight:900">1.842 €</div></div></div>
+<div style="margin-top:18px;font-size:13px;font-weight:700;text-align:center">of 2.400 € budget · <span style="color:#5c7a2e">557 € left</span></div>
+<div style="margin-top:12px;font-size:12px;background:#f3b6c2;padding:6px 12px;border-radius:99px;font-weight:700">Dining is at 95% of its limit</div></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+<sc-for list="{{ cats }}" as="c" hint-placeholder-count="6"><div style="background:{{ c.color }};border-radius:20px;padding:16px;border:2px solid #23201d;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:28px;font-weight:900">{{ c.icon }}</span><span style="font-size:11px;font-weight:700;background:rgba(255,255,255,.55);padding:3px 8px;border-radius:99px">{{ c.pct }}</span></div><div style="font-size:13px;font-weight:700">{{ c.name }}</div><div style="font-size:20px;font-weight:900">{{ c.spent }}</div><div style="height:6px;border-radius:9px;background:rgba(35,32,29,.15)"><div style="height:6px;border-radius:9px;background:#23201d;width:{{ c.pct }}"></div></div></div></sc-for></div></div>
+<div style="margin-top:20px;background:#fffaf0;border-radius:20px;padding:6px 20px;border:2px solid #23201d">
+<sc-for list="{{ recent }}" as="t" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px dashed #d6ccb6;font-size:14px"><span style="width:34px;height:34px;border-radius:11px;background:{{ t.color }};display:flex;align-items:center;justify-content:center;font-weight:900">{{ t.icon }}</span><b style="flex:1">{{ t.name }}</b><span style="color:#7a7264;width:120px">{{ t.cat }}</span><span style="color:#7a7264;width:80px">{{ t.date }}</span><b style="width:90px;text-align:right">{{ t.amt }}</b></div></sc-for></div>
+</sc-if>
+
+<sc-if value="{{ isCategories }}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:1fr 340px;gap:20px">
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-content:start">
+<sc-for list="{{ cats }}" as="c" hint-placeholder-count="6"><div style="background:#fffaf0;border-radius:20px;padding:18px;border:2px solid #23201d;display:flex;align-items:center;gap:14px"><span style="width:52px;height:52px;border-radius:16px;background:{{ c.color }};display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900">{{ c.icon }}</span><b>{{ c.name }}</b></div></sc-for>
+<div style="border:2px dashed #b3a78d;border-radius:20px;padding:18px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#7a7264">＋ New category</div></div>
+<div style="background:#fffaf0;border-radius:24px;padding:22px;border:2px solid #23201d"><div style="display:flex;flex-direction:column;align-items:center;gap:8px"><span style="width:84px;height:84px;border-radius:26px;background:#e3a63a;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;transform:rotate(-4deg)">菜</span><b style="font-size:18px">Groceries</b></div>
+<div style="font-size:11px;font-weight:900;letter-spacing:.1em;color:#7a7264;margin:18px 0 8px">COLOR</div><div style="display:flex;gap:10px;flex-wrap:wrap">
+<sc-for list="{{ swatches }}" as="s" hint-placeholder-count="8"><span style="width:32px;height:32px;border-radius:50%;background:{{ s.c }};outline:{{ s.o }};outline-offset:3px"></span></sc-for></div>
+<div style="font-size:11px;font-weight:900;letter-spacing:.1em;color:#7a7264;margin:18px 0 8px">ICON</div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">
+<sc-for list="{{ glyphs }}" as="g" hint-placeholder-count="12"><span style="aspect-ratio:1;border-radius:12px;background:{{ g.bg }};display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700">{{ g.t }}</span></sc-for></div></div></div>
+</sc-if>
+
+<sc-if value="{{ isRecurring }}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:1fr 280px;gap:20px">
+<div style="background:#fffaf0;border-radius:20px;padding:6px 20px;border:2px solid #23201d">
+<sc-for list="{{ recurring }}" as="r" hint-placeholder-count="6"><div style="display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px dashed #d6ccb6;font-size:14px"><span style="width:38px;height:38px;border-radius:12px;background:{{ r.color }};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px">{{ r.icon }}</span><b style="flex:1">{{ r.name }}</b><span style="color:#7a7264;width:180px">{{ r.when }}</span><span style="background:#e7efd6;color:#5c7a2e;font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px">auto</span><b style="width:90px;text-align:right">{{ r.amt }}</b></div></sc-for></div>
+<div style="background:#d9432a;color:#fff;border-radius:24px;padding:24px;align-self:start"><div style="font-size:13px;font-weight:700;opacity:.9">Fixed costs / month</div><div style="font-size:36px;font-weight:900;margin-top:4px">1.126,97 €</div><div style="font-size:12px;margin-top:10px;line-height:1.5;opacity:.9">Booked automatically on the due date. Pause or edit any item.</div></div></div>
+</sc-if>
+
+<sc-if value="{{ isImport }}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:300px 1fr;gap:20px">
+<div style="display:flex;flex-direction:column;gap:14px;align-self:start"><div style="border:2px dashed #2b3f6b;background:#e3e8f2;border-radius:24px;padding:30px 20px;text-align:center"><div style="font-size:40px;font-weight:900;color:#2b3f6b">取</div><b style="display:block;margin-top:6px">Drop CSV or MT940</b><div style="font-size:12px;color:#55608a;margin-top:4px">or browse files</div></div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:14px;font-size:13px;line-height:1.6"><b>statement_2026-11.sta</b><br>38 new · 4 duplicates skipped<br><span style="color:#7a7264">Rules map payees to categories.</span></div>
+<div style="background:#2b3f6b;color:#fff;font-weight:900;text-align:center;padding:13px;border-radius:99px;box-shadow:0 4px 0 #1b2a4b">Import 38 transactions</div></div>
+<div style="background:#fffaf0;border-radius:20px;padding:6px 20px;border:2px solid #23201d">
+<sc-for list="{{ imports }}" as="t" hint-placeholder-count="7"><div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px dashed #d6ccb6;font-size:14px"><b style="flex:1">{{ t.name }}</b><span style="color:#7a7264;width:70px">{{ t.date }}</span><b style="width:90px;text-align:right">{{ t.amt }}</b><span style="width:130px;text-align:center;padding:5px 0;border-radius:99px;font-size:12px;font-weight:700;background:{{ t.color }}">{{ t.cat }}</span></div></sc-for></div></div>
+</sc-if>
+
+<sc-if value="{{ isBudgets }}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px">
+<sc-for list="{{ budgets }}" as="b" hint-placeholder-count="6"><div style="background:#fffaf0;border-radius:20px;padding:18px 20px;border:2px solid #23201d"><div style="display:flex;align-items:center;gap:12px"><span style="width:40px;height:40px;border-radius:13px;background:{{ b.color }};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900">{{ b.icon }}</span><b style="flex:1;font-size:15px">{{ b.name }}</b><span style="font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:{{ b.tbg }}">{{ b.status }}</span></div><div style="height:12px;border-radius:99px;background:#ebe3d0;margin-top:16px;overflow:hidden"><div style="height:12px;border-radius:99px;background:{{ b.bar }};width:{{ b.pct }}"></div></div><div style="display:flex;justify-content:space-between;font-size:13px;margin-top:8px"><b>{{ b.spent }}</b><span style="color:#7a7264">limit {{ b.limit }}</span></div></div></sc-for></div>
+</sc-if>
+
+<sc-if value="{{ isAnnual }}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:1fr 360px;gap:20px">
+<div style="background:#fffaf0;border-radius:24px;padding:24px;border:2px solid #23201d"><div style="display:flex;justify-content:space-between;align-items:baseline"><div><div style="font-size:12px;font-weight:700;color:#7a7264">2026 total</div><div style="font-size:34px;font-weight:900">21.318 €</div></div><div style="font-size:12px;font-weight:700;color:#5c7a2e">avg 1.938 € / month</div></div>
+<div style="margin-top:18px;height:300px;display:flex;align-items:flex-end;gap:12px;border-bottom:2px solid #23201d;position:relative"><div style="position:absolute;left:0;right:0;top:40px;border-top:2px dashed #d9432a"></div><div style="position:absolute;right:0;top:18px;font-size:11px;font-weight:700;color:#d9432a">budget 2.400 €</div>
+<sc-for list="{{ months }}" as="m" hint-placeholder-count="12"><div style="flex:1;height:{{ m.h }};background:{{ m.c }};border-radius:10px 10px 0 0;border:2px solid #23201d;border-bottom:none"></div></sc-for></div>
+<div style="display:flex;gap:12px;margin-top:8px;font-size:12px;font-weight:700;color:#7a7264;text-align:center"><sc-for list="{{ mlabels }}" as="l" hint-placeholder-count="12"><span style="flex:1">{{ l }}</span></sc-for></div></div>
+<div style="background:#fffaf0;border-radius:24px;padding:20px;border:2px solid #23201d;align-self:start;display:flex;flex-direction:column;gap:14px"><b>By category</b>
+<sc-for list="{{ yearCats }}" as="y" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:10px;font-size:14px"><span style="width:30px;height:30px;border-radius:10px;background:{{ y.color }};display:flex;align-items:center;justify-content:center;font-weight:900">{{ y.icon }}</span><b style="flex:1">{{ y.name }}</b><span style="color:#7a7264">{{ y.share }}</span><b style="width:80px;text-align:right">{{ y.amt }}</b></div></sc-for></div></div>
+</sc-if>
+
+<sc-if value="{{ isQuests }}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:1fr 340px;gap:18px">
+<div style="background:#1d1b2e;border-radius:28px;border:2px solid #23201d;height:640px;position:relative;overflow:hidden;color:#f6f0e4">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,rgba(217,67,42,.28),transparent 62%)"></div>
+<div style="position:absolute;left:28px;top:24px"><div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:#e0674f">NOVEMBER BOSS · {{ daysLeft }}</div><div style="font-size:28px;font-weight:900;margin-top:4px">Waste Oni <span style="font-size:18px;opacity:.6">無駄鬼</span></div></div>
+<div style="position:absolute;right:28px;top:28px;background:#e3a63a;color:#23201d;font-weight:900;font-size:13px;padding:7px 14px;border-radius:99px">Reward: Gold crown</div>
+<div style="position:absolute;left:50%;top:92px;margin-left:-150px;width:300px;height:270px;opacity:{{ bossOp }};filter:{{ bossFilter }}">
+<div style="position:absolute;left:56px;top:0;width:56px;height:90px;background:#e8dcc0;clip-path:polygon(50% 0,100% 100%,0 100%);transform:rotate(-14deg)"></div>
+<div style="position:absolute;left:188px;top:0;width:56px;height:90px;background:#e8dcc0;clip-path:polygon(50% 0,100% 100%,0 100%);transform:rotate(14deg)"></div>
+<div style="position:absolute;left:20px;top:44px;width:260px;height:220px;border-radius:46% 46% 40% 40%;background:#2a2640;border:5px solid #0f0d1a;box-sizing:border-box;box-shadow:inset -22px -26px 0 rgba(0,0,0,.28)"></div>
+<div style="position:absolute;left:130px;top:62px;width:40px;text-align:center;font-size:30px;font-weight:900;color:#d9432a">無</div>
+<div style="position:absolute;left:66px;top:104px;width:84px;height:14px;background:#0f0d1a;border-radius:8px;transform:rotate(22deg)"></div>
+<div style="position:absolute;left:150px;top:104px;width:84px;height:14px;background:#0f0d1a;border-radius:8px;transform:rotate(-22deg)"></div>
+<div style="position:absolute;left:78px;top:122px;width:56px;height:42px;border-radius:50%;background:#ffd23a;box-shadow:0 0 24px #ff7a3a;transform:rotate(14deg)"><div style="margin:6px auto 0;width:10px;height:30px;border-radius:50%;background:#0f0d1a"></div></div>
+<div style="position:absolute;left:166px;top:122px;width:56px;height:42px;border-radius:50%;background:#ffd23a;box-shadow:0 0 24px #ff7a3a;transform:rotate(-14deg)"><div style="margin:6px auto 0;width:10px;height:30px;border-radius:50%;background:#0f0d1a"></div></div>
+<div style="position:absolute;left:80px;top:182px;width:140px;height:58px;background:#0f0d1a;border-radius:0 0 70px 70px"></div>
+<div style="position:absolute;left:92px;top:182px;width:24px;height:28px;background:#fffaf0;clip-path:polygon(0 0,100% 0,50% 100%)"></div>
+<div style="position:absolute;left:184px;top:182px;width:24px;height:28px;background:#fffaf0;clip-path:polygon(0 0,100% 0,50% 100%)"></div>
+<div style="position:absolute;left:0;top:160px;width:34px;height:34px;border-radius:50%;background:#e3a63a;border:3px solid #0f0d1a;display:flex;align-items:center;justify-content:center;font-weight:900;color:#0f0d1a">€</div>
+<div style="position:absolute;left:268px;top:130px;width:30px;height:30px;border-radius:50%;background:#e3a63a;border:3px solid #0f0d1a;display:flex;align-items:center;justify-content:center;font-weight:900;color:#0f0d1a">€</div>
+</div>
+<sc-if value="{{ bossDead }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:50%;top:170px;margin-left:-90px;width:180px;height:180px;border:8px solid #d9432a;border-radius:20px;color:#d9432a;font-size:84px;font-weight:900;display:flex;align-items:center;justify-content:center;transform:rotate(-10deg);background:rgba(29,27,46,.6)">撃破</div></sc-if>
+<div style="position:absolute;left:50%;margin-left:-250px;top:404px;width:500px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:8px"><span>Boss HP</span><span>{{ hpText }}</span></div><div style="height:24px;border-radius:99px;background:#3a3550;border:3px solid #0f0d1a;overflow:hidden"><div style="height:100%;background:linear-gradient(90deg,#d9432a,#e0674f);width:{{ hpPct }}"></div></div><div style="font-size:12px;margin-top:8px;opacity:.7;text-align:center">Every euro you stay under budget or move to savings hurts the Oni.</div></div>
+<div style="position:absolute;left:24px;bottom:18px;display:flex;align-items:flex-end;gap:6px"><dc-import name="Mascot" size="120" head="{{ eq.head }}" face="{{ eq.face }}" neck="{{ eq.neck }}" cheer="true" hint-size="120px,120px"></dc-import><div style="background:#fffaf0;color:#23201d;border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:13px;font-weight:700;max-width:230px;margin-bottom:60px;line-height:1.4">{{ bossSays }}</div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:24px;padding:18px 20px"><b>Attack</b><div style="font-size:12px;color:#7a7264;margin:4px 0 12px">Move money to savings to deal damage.</div><div onClick="{{ strike }}" style="cursor:pointer;text-align:center;font-weight:900;color:#fff;background:{{ strikeBg }};padding:13px;border-radius:99px;box-shadow:0 4px 0 #1d1b2e">{{ strikeLabel }}</div></div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:24px;padding:6px 20px"><div style="padding:12px 0 4px;font-weight:700">Damage log</div>
+<sc-for list="{{ log }}" as="l" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed #d6ccb6;font-size:13px"><span style="flex:1">{{ l.t }}</span><b style="color:#d9432a">{{ l.d }}</b></div></sc-for></div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:24px;padding:16px 20px"><b>Past bosses</b><div style="display:flex;gap:8px;margin-top:10px">
+<sc-for list="{{ past }}" as="p" hint-placeholder-count="4"><div style="flex:1;text-align:center;background:{{ p.bg }};border-radius:14px;padding:8px 0;font-size:11px;font-weight:700"><div style="font-size:16px;font-weight:900">{{ p.icon }}</div>{{ p.m }}</div></sc-for></div></div>
+</div></div>
+</sc-if>
+
+<sc-if value="{{ isWardrobe }}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:380px 1fr;gap:20px">
+<div style="background:#f3b6c2;border:2px solid #23201d;border-radius:28px;height:640px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden"><div style="position:absolute;left:-40px;bottom:-60px;width:460px;height:260px;border-radius:50%;background:#e8a0b0"></div>
+<div style="position:relative"><dc-import name="Mascot" size="250" head="{{ eq.head }}" face="{{ eq.face }}" neck="{{ eq.neck }}" cheer="{{ isCheer }}" hint-size="250px,250px"></dc-import></div>
+<div style="position:relative;margin-top:20px;font-size:22px;font-weight:900">Mochi</div><div style="position:relative;font-size:13px;font-weight:700;margin-top:2px">{{ wearing }}</div></div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="font-size:13px;color:#55574f;font-weight:700">Beat the monthly boss to unlock a new piece. Tap an owned item to wear or remove it.</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+<sc-for list="{{ items }}" as="i" hint-placeholder-count="6"><div onClick="{{ i.tap }}" style="cursor:pointer;background:#fffaf0;border:{{ i.border }};border-radius:22px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:4px;opacity:{{ i.op }}"><div style="height:96px;display:flex;align-items:center"><dc-import name="Mascot" size="90" head="{{ i.head }}" face="{{ i.face }}" neck="{{ i.neck }}" hint-size="90px,90px"></dc-import></div><b style="font-size:14px">{{ i.name }}</b><span style="font-size:11px;color:#7a7264;font-weight:700">{{ i.how }}</span><span style="margin-top:4px;font-size:11px;font-weight:900;padding:4px 12px;border-radius:99px;background:{{ i.tbg }};color:{{ i.tfg }}">{{ i.tag }}</span></div></sc-for></div></div></div>
+</sc-if>
+
+</sc-if>
+
+</div></div></div>
+
+<!-- add modal -->
+<sc-if value="{{ modal }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeAdd }}" style="position:absolute;inset:0;background:rgba(35,32,29,.45);display:flex;align-items:center;justify-content:center">
+<div onClick="{{ stop }}" style="width:520px;background:#fffaf0;border-radius:28px;border:2px solid #23201d;padding:28px;box-shadow:0 10px 0 #23201d">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">New expense</b><span onClick="{{ closeAdd }}" style="cursor:pointer;width:30px;height:30px;border-radius:50%;background:#ebe3d0;display:flex;align-items:center;justify-content:center">✕</span></div>
+<div style="text-align:center;font-size:60px;font-weight:900;margin:16px 0 8px;letter-spacing:-.02em">23,40 <span style="color:#b3a78d">€</span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+<sc-for list="{{ chips }}" as="c" hint-placeholder-count="6"><span style="padding:8px 14px;border-radius:99px;font-size:13px;font-weight:700;background:{{ c.bg }};border:2px solid #23201d">{{ c.icon }} {{ c.name }}</span></sc-for></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;font-size:13px">
+<div style="background:#f6f0e4;border-radius:14px;padding:12px 14px"><div style="font-size:11px;color:#7a7264;font-weight:700">DATE</div><b>Today, 26 Nov 2026</b></div>
+<div style="background:#f6f0e4;border-radius:14px;padding:12px 14px"><div style="font-size:11px;color:#7a7264;font-weight:700">NOTE</div><b>Lunch with Anna</b></div></div>
+<div style="margin-top:12px;border:2px dashed #b3a78d;border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;font-size:13px;color:#7a7264"><span style="width:48px;height:36px;border-radius:8px;background:repeating-linear-gradient(135deg,#e6dcc6 0 5px,#f1e9d6 5px 10px);font:9px monospace;display:flex;align-items:center;justify-content:center">receipt</span>Drop a receipt photo (optional)</div>
+<div onClick="{{ closeAdd }}" style="margin-top:20px;background:#d9432a;color:#fff;text-align:center;font-weight:900;padding:14px;border-radius:99px;box-shadow:0 4px 0 #a82f1b;cursor:pointer">Save expense</div>
+</div></div></sc-if>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { view: 'overview', modal: false, hp: 260, cheer: '', eq: { head: 'hachimaki', face: 'none', neck: 'scarf' }, owned: ['hachimaki','glasses','scarf','kasa'] };
+  gameVals(v) {
+    const s = this.state, dead = s.hp <= 0, max = 600, hp = Math.max(s.hp, 0);
+    const owned = dead ? [...s.owned, 'crown'] : s.owned;
+    const defs = [
+      { id:'hachimaki', slot:'head', name:'Hachimaki', how:'Beat the Oct boss' },
+      { id:'kasa', slot:'head', name:'Straw kasa', how:'Beat the Jul boss' },
+      { id:'crown', slot:'head', name:'Gold crown', how:'Beat the Nov boss' },
+      { id:'glasses', slot:'face', name:'Round glasses', how:'Beat the Sep boss' },
+      { id:'scarf', slot:'neck', name:'Matcha scarf', how:'Beat the Aug boss' },
+      { id:'bowtie', slot:'neck', name:'Red bow tie', how:'Beat the Dec boss' }
+    ];
+    const items = defs.map(d => {
+      const have = owned.includes(d.id), on = s.eq[d.slot] === d.id;
+      const o = { head:'none', face:'none', neck:'none' }; o[d.slot] = d.id;
+      return { ...o, name:d.name, how:d.how, op: have ? 1 : .45, border: on ? '3px solid #d9432a' : '2px solid #23201d',
+        tag: on ? 'Wearing' : (have ? 'Wear' : 'Locked'), tbg: on ? '#d9432a' : (have ? '#e7efd6' : '#ebe3d0'), tfg: on ? '#fff' : '#23201d',
+        tap: () => { if (have) this.setState(st => ({ eq: { ...st.eq, [d.slot]: on ? 'none' : d.id } })); } };
+    });
+    const eq = dead && s.eq.head === 'none' ? s.eq : s.eq;
+    const names = defs.filter(d => s.eq[d.slot] === d.id).map(d => d.name);
+    const says = { overview:'Hi! You are 557 € under budget. Keep it up!', categories:'Pick colors you love. Everything gets easier.', recurring:'Fixed costs book themselves. Nice and calm.', import:'Drop your statement and I will sort it with you.', budgets:'Dining is almost full. You can do it!', annual:'Look at that steady line. Proud of you!', quests:'The Oni is weak! One more strike!', wardrobe:'Ooh, how do I look?' };
+    return {
+      eq, says: s.cheer || says[v], isCheer: true,
+      daysLeft: '4 DAYS LEFT', bossDead: dead, bossOp: dead ? .35 : 1, bossFilter: dead ? 'grayscale(1)' : 'none',
+      hpPct: (hp / max * 100) + '%', hpText: dead ? 'Defeated' : hp + ' / ' + max + ' € left',
+      bossSays: dead ? 'You did it! The gold crown is yours. Check the wardrobe!' : 'Only ' + hp + ' € of HP left. Strike now!',
+      strikeLabel: dead ? 'Boss defeated · crown unlocked' : '⚔ Save 130 € and strike', strikeBg: dead ? '#8fae5a' : '#d9432a',
+      strike: () => this.setState(st => ({ hp: st.hp - 130, cheer: st.hp - 130 <= 0 ? 'Victory! The Oni is gone!' : 'Great hit! −130 HP' })),
+      log: [{ t:'Cooked at home 3 times', d:'−90' }, { t:'Skipped takeaway coffee', d:'−35' }, { t:'Moved 150 € to savings', d:'−150' }, { t:'No-spend Sunday', d:'−65' }],
+      past: [{ m:'Jul', icon:'笠', bg:'#e7efd6' }, { m:'Aug', icon:'巾', bg:'#e7efd6' }, { m:'Sep', icon:'眼', bg:'#e7efd6' }, { m:'Oct', icon:'鉢', bg:'#e7efd6' }],
+      items, wearing: names.length ? 'Wearing ' + names.join(' + ') : 'Wearing nothing yet'
+    };
+  }
+  renderVals() {
+    const v = this.state.view;
+    const P = { red:'#e0674f', gold:'#e3a63a', matcha:'#a9c46f', sakura:'#f3b6c2', indigo:'#9db0dd', sky:'#8fd0d6' };
+    const items = [['overview','◐','Overview'],['categories','色','Categories'],['recurring','↻','Recurring'],['import','取','Import'],['budgets','枠','Budgets'],['annual','年','Annual'],['quests','鬼','Boss battle'],['wardrobe','衣','Wardrobe']];
+    const nav = items.map(([id, k, label]) => ({ k, label, bg: v === id ? '#f6f0e4' : 'transparent', fg: v === id ? '#2b3f6b' : '#f6f0e4', go: () => this.setState({ view: id }) }));
+    const titles = { overview:'Overview', categories:'Categories', recurring:'Recurring', import:'Import', budgets:'Budgets', annual:'2026 at a glance', quests:'Boss battle', wardrobe:'Wardrobe' };
+    const quests = [
+      { name:'Log an expense 5 days in a row', icon:'記', color:P.sakura, pct:'80%', prog:'4/5', xp:'+50 XP' },
+      { name:'Stay under 60 € on dining this week', icon:'食', color:P.gold, pct:'55%', prog:'33 €', xp:'+80 XP' },
+      { name:'No-spend weekend', icon:'休', color:P.matcha, pct:'50%', prog:'1/2', xp:'+60 XP' },
+      { name:'Categorize all imported items', icon:'取', color:P.indigo, pct:'10%', prog:'4/38', xp:'+40 XP' }
+    ];
+    const week = ['M','T','W','T','F','S','S'].map((l, i) => ({ l, bg: i < 5 ? '#d9432a' : '#fffaf0', fg: i < 5 ? '#fff' : '#7a7264' }));
+    const badges = [['初','First log',P.gold,1],['炎','7-day streak',P.red,1],['貯','100 € saved',P.matcha,1],['枠','Budget keeper',P.indigo,.35],['旅','Trip ready',P.sky,.35],['王','Level 10',P.sakura,.35]].map(([icon, name, color, op]) => ({ icon, name, color, op }));
+    const cats = [
+      { name:'Rent', icon:'家', color:P.indigo, spent:'780 €', pct:'100%' },
+      { name:'Groceries', icon:'菜', color:P.gold, spent:'412 €', pct:'82%' },
+      { name:'Dining', icon:'食', color:P.sakura, spent:'237 €', pct:'95%' },
+      { name:'Transport', icon:'駅', color:P.matcha, spent:'119 €', pct:'59%' },
+      { name:'Subscriptions', icon:'録', color:'#d2b8ec', spent:'47 €', pct:'78%' },
+      { name:'Leisure', icon:'遊', color:P.sky, spent:'84 €', pct:'42%' }
+    ];
+    const donut = 'conic-gradient(#9db0dd 0 42%, #e3a63a 42% 64%, #f3b6c2 64% 77%, #a9c46f 77% 83%, #d2b8ec 83% 86%, #8fd0d6 86% 90%, #ebe3d0 90% 100%)';
+    const recent = [
+      { name:'REWE Markt', cat:'Groceries', icon:'菜', color:P.gold, date:'24 Nov', amt:'−31,48 €' },
+      { name:'Trattoria Luna', cat:'Dining', icon:'食', color:P.sakura, date:'20 Nov', amt:'−46,20 €' },
+      { name:'Deutsche Bahn', cat:'Transport', icon:'駅', color:P.matcha, date:'22 Nov', amt:'−54,90 €' },
+      { name:'Spotify', cat:'Subscriptions', icon:'録', color:'#d2b8ec', date:'21 Nov', amt:'−10,99 €' }
+    ];
+    const swatches = [P.gold,P.red,P.sakura,P.matcha,P.indigo,P.sky,'#d2b8ec','#c9bfa8'].map((c, i) => ({ c, o: i === 0 ? '3px solid #23201d' : 'none' }));
+    const glyphs = '菜食家駅遊薬録服旅本猫花'.split('').map((t, i) => ({ t, bg: i === 0 ? '#e3a63a' : '#f6f0e4' }));
+    const recurring = [
+      { name:'Rent', icon:'家', color:P.indigo, when:'1st of every month', amt:'780,00 €' },
+      { name:'Health insurance', icon:'薬', color:P.sakura, when:'1st of every month', amt:'189,00 €' },
+      { name:'Phone plan', icon:'話', color:P.gold, when:'15th of every month', amt:'19,99 €' },
+      { name:'Streaming', icon:'録', color:'#d2b8ec', when:'12th of every month', amt:'13,99 €' },
+      { name:'Gym', icon:'動', color:P.matcha, when:'every 3 months · 9 Dec', amt:'29,90 €' },
+      { name:'Cloud storage', icon:'雲', color:P.sky, when:'yearly · 3 Mar', amt:'99,90 €' }
+    ];
+    const imports = [
+      { name:'REWE Markt Berlin', date:'24 Nov', amt:'−31,48 €', cat:'Groceries', color:P.gold },
+      { name:'Deutsche Bahn', date:'22 Nov', amt:'−54,90 €', cat:'Transport', color:P.matcha },
+      { name:'Spotify AB', date:'21 Nov', amt:'−10,99 €', cat:'Subscriptions', color:'#d2b8ec' },
+      { name:'Trattoria Luna', date:'20 Nov', amt:'−46,20 €', cat:'Dining', color:P.sakura },
+      { name:'PayPal *4F7K2', date:'19 Nov', amt:'−18,00 €', cat:'Choose…', color:'#ebe3d0' },
+      { name:'Apotheke am Markt', date:'18 Nov', amt:'−12,35 €', cat:'Health', color:P.sky },
+      { name:'Miete November', date:'01 Nov', amt:'−780,00 €', cat:'Rent', color:P.indigo }
+    ];
+    const bs = [['Dining','食',P.sakura,'95%','237 €','250 €','Almost full','#f3b6c2','#d9432a'],['Health','薬',P.sky,'100%','118 €','100 €','Over by 18 €','#f6c4b8','#d9432a'],['Groceries','菜',P.gold,'82%','412 €','500 €','On track','#e7efd6','#8fae5a'],['Transport','駅',P.matcha,'59%','119 €','200 €','On track','#e7efd6','#8fae5a'],['Leisure','遊',P.sky,'42%','84 €','200 €','On track','#e7efd6','#8fae5a'],['Subscriptions','録','#d2b8ec','78%','47 €','60 €','On track','#e7efd6','#8fae5a']];
+    const budgets = bs.map(([name, icon, color, pct, spent, limit, status, tbg, bar]) => ({ name, icon, color, pct, spent, limit, status, tbg, bar }));
+    const vals = [88,79,92,81,85,77,90,83,74,86,77,0];
+    const months = vals.map((x, i) => ({ h: Math.max(x * 2.8, 4) + 'px', c: i === 10 ? '#d9432a' : (i === 11 ? '#ebe3d0' : '#9db0dd') }));
+    const mlabels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const yearCats = [
+      { name:'Rent', icon:'家', color:P.indigo, share:'39%', amt:'8.580 €' },
+      { name:'Groceries', icon:'菜', color:P.gold, share:'24%', amt:'5.116 €' },
+      { name:'Dining', icon:'食', color:P.sakura, share:'13%', amt:'2.771 €' },
+      { name:'Transport', icon:'駅', color:P.matcha, share:'9%', amt:'1.918 €' },
+      { name:'Other', icon:'他', color:'#ebe3d0', share:'15%', amt:'2.933 €' }
+    ];
+    const chips = [['食','Dining',P.sakura],['菜','Groceries','#fffaf0'],['駅','Transport','#fffaf0'],['遊','Leisure','#fffaf0'],['薬','Health','#fffaf0']].map(([icon, name, bg]) => ({ icon, name, bg }));
+    return {
+      nav, title: titles[v], cats, donut, recent, swatches, glyphs, recurring, imports, budgets, months, mlabels, yearCats, chips,
+      isOverview: v === 'overview', isCategories: v === 'categories', isRecurring: v === 'recurring', isImport: v === 'import', isBudgets: v === 'budgets', isAnnual: v === 'annual', isQuests: v === 'quests', isWardrobe: v === 'wardrobe', ...this.gameVals(v), quests, week, badges,
+      modal: this.state.modal, openAdd: () => this.setState({ modal: true }), closeAdd: () => this.setState({ modal: false }), stop: e => e.stopPropagation()
+    };
+  }
+}
+</script>
+</body>
+</html>
