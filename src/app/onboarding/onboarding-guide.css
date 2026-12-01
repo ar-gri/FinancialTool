@@ -94,7 +94,7 @@ button {
   margin: 0 0 12px;
 }
 
-.custom input {
+.custom input[type='text'] {
   flex: 1;
   min-width: 0;
   font: inherit;
@@ -103,4 +103,12 @@ button {
   border-radius: 999px;
   background: var(--color-surface);
   color: var(--color-ink);
+}
+
+.fixed-choice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  white-space: nowrap;
 }

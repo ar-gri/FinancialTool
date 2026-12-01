@@ -5,6 +5,7 @@ import {
   IsoDate,
   MonthKey,
   PocketMoneyEntry,
+  PocketMoneySpend,
   Transaction,
 } from './model';
 import { addMonths } from './month';
@@ -74,6 +75,21 @@ export function categorySpend(
       usedRatio: limitCents ? spentCents / limitCents : null,
     };
   });
+}
+
+const FIXED_DEFAULT_NAMES = new Set(['rent', 'miete', 'subscriptions', 'abos']);
+
+/**
+ * Whether a category's spend counts toward the forecast. An explicit choice wins; categories saved
+ * before the choice existed are fixed when they carry the default name Rent or Subscriptions.
+ */
+export function isVariableCategory(category: Category): boolean {
+  return category.variable ?? !FIXED_DEFAULT_NAMES.has(category.name.trim().toLowerCase());
+}
+
+/** Total spent from the pocket money in `month`. */
+export function pocketSpentTotal(spends: readonly PocketMoneySpend[], month: MonthKey): Cents {
+  return spends.filter((s) => monthOf(s.date) === month).reduce((sum, s) => sum + s.amountCents, 0);
 }
 
 /** Pocket money paid out per month: the sum over all persons. */

@@ -279,6 +279,7 @@ describe('Store categories', () => {
       icon: '花',
       color: '#000',
       monthlyLimitCents: limit,
+      variable: false,
     });
   });
 
@@ -861,6 +862,31 @@ describe('Store pocket money', () => {
     expect(store.removePocketMoney('nope')).toBe(false);
     expect(store.removePocketMoney(id)).toBe(true);
     expect(store.pocketMoney()).toEqual([]);
+  });
+});
+
+describe('Store pocket money spends', () => {
+  it('records a spend with a trimmed note and removes it', () => {
+    const { store } = setup(withCategories());
+    const id = store.addPocketSpend(2500, ' Game X ', '2026-11-03')!;
+    expect(store.pocketSpends()).toEqual([
+      { id, amountCents: 2500, date: '2026-11-03', note: 'Game X' },
+    ]);
+    expect(store.transactions().length).toBe(withCategories().transactions.length);
+    expect(store.removePocketSpend('nope')).toBe(false);
+    expect(store.removePocketSpend(id)).toBe(true);
+    expect(store.pocketSpends()).toEqual([]);
+  });
+
+  it.each([
+    [0, '2026-11-03'],
+    [-5, '2026-11-03'],
+    [10.5, '2026-11-03'],
+    [100, 'yesterday'],
+  ])('rejects %s cents on %s', (cents, date) => {
+    const { store } = setup(withCategories());
+    expect(store.addPocketSpend(cents, '', date)).toBeNull();
+    expect(store.pocketSpends()).toEqual([]);
   });
 });
 

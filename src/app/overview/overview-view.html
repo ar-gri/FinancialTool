@@ -118,6 +118,82 @@
     </ul>
   </section>
 
+  @if (pocketCents() > 0) {
+    <section class="pocket" data-testid="pocket-card">
+      <header class="pocket-head">
+        <h2 class="pocket-title">{{ 'pocket.title' | t }}</h2>
+        <span class="pocket-left">
+          <span class="label">{{
+            (pocketLeftCents() < 0 ? 'overview.pocketOver' : 'overview.pocketLeft') | t
+          }}</span>
+          <b class="value" [class.negative]="pocketLeftCents() < 0" data-testid="pocket-left">{{
+            (pocketLeftCents() < 0 ? -pocketLeftCents() : pocketLeftCents()) | money
+          }}</b>
+        </span>
+      </header>
+      <p class="pocket-sub" data-testid="pocket-summary">
+        {{
+          'overview.pocketSummary'
+            | t: { spent: (pocketSpentCents() | money), total: (pocketCents() | money) }
+        }}
+      </p>
+
+      <ul class="pocket-list">
+        @for (s of pocketSpends(); track s.id) {
+          <li class="pocket-row" data-testid="pocket-spend">
+            <span class="pocket-note-text">
+              <b data-testid="pocket-spend-note">{{ s.note || ('overview.pocketNoNote' | t) }}</b>
+              <span class="tx-meta">{{ shortDate(s.date) }}</span>
+            </span>
+            <b data-testid="pocket-spend-amount">{{ s.amountCents | money }}</b>
+            <button
+              type="button"
+              class="pocket-remove"
+              data-testid="pocket-spend-remove"
+              [attr.aria-label]="'overview.pocketRemoveAria' | t: { note: s.note }"
+              (click)="removePocketSpend(s.id)"
+            >
+              {{ 'pocket.remove' | t }}
+            </button>
+          </li>
+        }
+      </ul>
+
+      <form
+        class="pocket-form"
+        (submit)="$event.preventDefault(); addPocketSpend(spendAmount, spendNote)"
+      >
+        <input
+          class="pocket-input"
+          data-testid="pocket-spend-amount-input"
+          type="text"
+          inputmode="decimal"
+          [attr.aria-label]="'overview.pocketSpendAmountAria' | t"
+          [placeholder]="'pocket.amountPlaceholder' | t"
+          [attr.aria-invalid]="pocketSpendInvalid()"
+          #spendAmount
+        />
+        <input
+          class="pocket-input"
+          data-testid="pocket-spend-note-input"
+          type="text"
+          maxlength="80"
+          [attr.aria-label]="'overview.pocketSpendNoteAria' | t"
+          [placeholder]="'overview.pocketSpendNotePlaceholder' | t"
+          #spendNote
+        />
+        <button type="submit" class="pocket-add" data-testid="pocket-spend-add">
+          {{ 'overview.pocketSpendAdd' | t }}
+        </button>
+      </form>
+      @if (pocketSpendInvalid()) {
+        <p class="pocket-error" role="alert" data-testid="pocket-spend-error">
+          {{ 'pocket.errorAmount' | t }}
+        </p>
+      }
+    </section>
+  }
+
   @if (recent().length > 0) {
     <section class="recent">
       <h2 class="recent-title">{{ 'overview.recent' | t }}</h2>

@@ -18,6 +18,12 @@ export interface Category {
   monthlyLimitCents: Cents | null;
   /** Carry the unspent part of last month's limit into this month; missing means off. */
   rollover?: boolean;
+  /**
+   * Whether the spend varies from day to day (groceries) and so counts toward the month-end forecast.
+   * Fixed costs (rent, subscriptions) do not. Missing means variable, except for the default names
+   * Rent and Subscriptions; see `isVariableCategory`.
+   */
+  variable?: boolean;
 }
 
 export type TransactionSource = 'manual' | 'import' | 'recurring';
@@ -82,6 +88,15 @@ export interface PocketMoneyEntry {
   name: string;
   /** Paid every month. */
   amountCents: Cents;
+}
+
+/** Money a person took from the pocket money, entered by hand. It is not linked to any transaction. */
+export interface PocketMoneySpend {
+  id: string;
+  amountCents: Cents;
+  date: IsoDate;
+  /** What it was spent on, for example `Game X`. */
+  note: string;
 }
 
 export type EquipSlot = 'head' | 'face' | 'neck';
@@ -191,6 +206,8 @@ export interface StoreData {
   deposits?: Deposit[];
   /** Monthly pocket money per person; missing in files saved before pocket money, which means none. */
   pocketMoney?: PocketMoneyEntry[];
+  /** Amounts spent from the pocket money; missing in files saved before they were tracked, which means none. */
+  pocketSpends?: PocketMoneySpend[];
   /** Bank references of synced purchases the user deleted; the sync does not book them again. */
   dismissedBankRefs?: string[];
 }

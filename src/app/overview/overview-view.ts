@@ -1,4 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { parseEuros } from '../budgets/parse-euros';
 import { forecastMonthEnd } from '../data/forecast';
 import { monthKeyOf } from '../data/month';
 import { MoneyPipe } from '../data/money.pipe';
@@ -11,6 +12,7 @@ import {
   monthOf,
   monthTotal,
   pocketMoneyTotal,
+  pocketSpentTotal,
   recentTransactions,
 } from '../data/selectors';
 import { Store } from '../data/store';
@@ -63,6 +65,7 @@ export class OverviewView {
     const today = `${this.month()}-${String(now.getDate()).padStart(2, '0')}`;
     const f = forecastMonthEnd(
       this.store.transactions(),
+      this.store.categories(),
       this.store.recurring(),
       this.budgetCents() - this.pocketCents(),
       today,
@@ -100,6 +103,21 @@ export class OverviewView {
         return segment;
       });
   });
+
+  /** This month's amounts spent from the pocket money, newest first. They are not transactions. */
+  protected readonly pocketSpends = computed(() =>
+    this.store
+      .pocketSpends()
+      .filter((s) => monthOf(s.date) === this.month())
+      .reverse()
+      .sort((a, b) => b.date.localeCompare(a.date)),
+  );
+  protected readonly pocketSpentCents = computed(() =>
+    pocketSpentTotal(this.store.pocketSpends(), this.month()),
+  );
+  /** Negative when more was spent than the pocket money of the month. */
+  protected readonly pocketLeftCents = computed(() => this.pocketCents() - this.pocketSpentCents());
+  protected readonly pocketSpendInvalid = signal(false);
 
   protected readonly pocketRow = computed(() =>
     this.pocketCents() > 0 ? { ...POCKET_MONEY, spentCents: this.pocketCents() } : null,
@@ -151,6 +169,27 @@ export class OverviewView {
       }),
     };
   });
+
+  /** Records a pocket money spend dated today, or the 1st when a past month is shown. */
+  protected addPocketSpend(amount: HTMLInputElement, note: HTMLInputElement): void {
+    const cents = parseEuros(amount.value);
+    const now = new Date();
+    const date =
+      this.month() === monthKeyOf(now)
+        ? `${this.month()}-${String(now.getDate()).padStart(2, '0')}`
+        : `${this.month()}-01`;
+    if (cents === null || this.store.addPocketSpend(cents, note.value, date) === null) {
+      this.pocketSpendInvalid.set(true);
+      return;
+    }
+    this.pocketSpendInvalid.set(false);
+    amount.value = '';
+    note.value = '';
+  }
+
+  protected removePocketSpend(id: string): void {
+    this.store.removePocketSpend(id);
+  }
 
   protected shortDate(isoDate: string): string {
     return this.i18n.formatShortDate(isoDate);

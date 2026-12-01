@@ -40,6 +40,8 @@ export class OnboardingGuide {
   protected readonly selected = signal<ReadonlySet<string>>(new Set());
 
   protected readonly customName = signal('');
+  /** Ticked when the custom category is a fixed cost such as insurance; otherwise it is variable. */
+  protected readonly customFixed = signal(false);
 
   /** Recommended categories the user does not have yet, named in the UI language. */
   protected readonly options = computed(() => {
@@ -65,7 +67,12 @@ export class OnboardingGuide {
   protected addSelected(): void {
     for (const option of this.options()) {
       if (this.selected().has(option.id)) {
-        this.store.addCategory({ name: option.label, icon: option.icon, color: option.color });
+        this.store.addCategory({
+          name: option.label,
+          icon: option.icon,
+          color: option.color,
+          variable: option.variable,
+        });
       }
     }
     this.selected.set(new Set());
@@ -79,8 +86,9 @@ export class OnboardingGuide {
       .some((c) => c.name.trim().toLowerCase() === name.toLowerCase());
     if (!name || exists) return;
     const color = CATEGORY_COLORS[this.store.categories().length % CATEGORY_COLORS.length].value;
-    this.store.addCategory({ name, icon: 'more', color });
+    this.store.addCategory({ name, icon: 'more', color, variable: !this.customFixed() });
     this.customName.set('');
+    this.customFixed.set(false);
   }
 
   protected addExpense(): void {

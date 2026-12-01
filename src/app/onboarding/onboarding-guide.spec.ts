@@ -108,6 +108,7 @@ describe('OnboardingGuide', () => {
       const fixture = await render();
       const root = fixture.nativeElement as HTMLElement;
       await type(fixture, '  Pets ');
+      (root.querySelector('[data-testid=guide-custom-fixed]') as HTMLInputElement).click();
       button(root, 'guide-add-custom').click();
       await fixture.whenStable();
       expect(
@@ -115,6 +116,7 @@ describe('OnboardingGuide', () => {
           .categories()
           .map((c) => c.name),
       ).toEqual(['Pets']);
+      expect(TestBed.inject(Store).categories()[0].variable).toBe(false);
       expect(
         (root.querySelector('[data-testid=guide-custom-name]') as HTMLInputElement).value,
       ).toBe('');

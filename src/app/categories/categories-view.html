@@ -105,6 +105,31 @@
         }
       </div>
 
+      <div class="label" id="category-cost-type">{{ 'categories.costType' | t }}</div>
+      <div class="cost-type" role="group" aria-labelledby="category-cost-type">
+        <button
+          type="button"
+          class="cost-option"
+          data-testid="cost-variable"
+          [class.chosen]="d.variable === true"
+          [attr.aria-pressed]="d.variable === true"
+          (click)="patch({ variable: true })"
+        >
+          {{ 'categories.variable' | t }}
+        </button>
+        <button
+          type="button"
+          class="cost-option"
+          data-testid="cost-fixed"
+          [class.chosen]="d.variable === false"
+          [attr.aria-pressed]="d.variable === false"
+          (click)="patch({ variable: false })"
+        >
+          {{ 'categories.fixed' | t }}
+        </button>
+      </div>
+      <p class="cost-hint">{{ 'categories.costTypeHint' | t }}</p>
+
       @if (d.id) {
         <div class="label">{{ 'keywords.title' | t }}</div>
         <app-keyword-editor [categoryId]="d.id" />

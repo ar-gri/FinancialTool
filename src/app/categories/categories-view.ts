@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { categorySpend } from '../data/selectors';
+import { categorySpend, isVariableCategory } from '../data/selectors';
 import { MoneyPipe } from '../data/money.pipe';
 import { Store } from '../data/store';
 import { TPipe } from '../i18n/t.pipe';
@@ -16,6 +16,8 @@ interface Draft {
   name: string;
   icon: string;
   color: string;
+  /** `null` until the user picks one; a new category cannot be saved before. */
+  variable: boolean | null;
 }
 
 @Component({
@@ -39,7 +41,9 @@ export class CategoriesView {
     const draft = this.draft();
     return !!draft && this.store.isCategoryNameTaken(draft.name, draft.id ?? undefined);
   });
-  protected readonly canSave = computed(() => !!this.draft()?.name.trim() && !this.nameTaken());
+  protected readonly canSave = computed(
+    () => !!this.draft()?.name.trim() && !this.nameTaken() && this.draft()?.variable != null,
+  );
 
   /** Set while the user picks where to move the transactions of the category being deleted. */
   protected readonly moveTarget = signal<string | null>(null);
@@ -66,6 +70,7 @@ export class CategoriesView {
       name: '',
       icon: CATEGORY_ICONS[0],
       color: CATEGORY_COLORS[0].value,
+      variable: null,
     });
   }
 
@@ -73,7 +78,13 @@ export class CategoriesView {
     const category = this.store.categories().find((c) => c.id === id);
     if (category) {
       this.moveTarget.set(null);
-      this.draft.set({ id, name: category.name, icon: category.icon, color: category.color });
+      this.draft.set({
+        id,
+        name: category.name,
+        icon: category.icon,
+        color: category.color,
+        variable: isVariableCategory(category),
+      });
     }
   }
 
@@ -84,7 +95,12 @@ export class CategoriesView {
   protected save(): void {
     const draft = this.draft();
     if (!draft || !this.canSave()) return;
-    const fields = { name: draft.name, icon: draft.icon, color: draft.color };
+    const fields = {
+      name: draft.name,
+      icon: draft.icon,
+      color: draft.color,
+      variable: draft.variable ?? true,
+    };
     if (draft.id) {
       this.store.updateCategory(draft.id, fields);
     } else {
