@@ -17,14 +17,19 @@ function webPreferences(preload, env = process.env) {
   };
 }
 
-/** True for the app's own page; a different hash (the router's route) still counts. */
+/**
+ * True for the app's own page. A different hash (the router's route) still counts. After the
+ * first route change the page URL is the folder (`.../browser/#/overview`), not `index.html`, so
+ * the folder URL counts too.
+ */
 function isAppUrl(url, appFileUrl) {
   try {
     const target = new URL(url);
-    target.hash = '';
     const app = new URL(appFileUrl);
-    app.hash = '';
-    return target.href === app.href;
+    if (target.protocol !== app.protocol || target.host !== app.host) return false;
+    if (target.search !== '') return false;
+    const folder = app.pathname.slice(0, app.pathname.lastIndexOf('/') + 1);
+    return target.pathname === app.pathname || target.pathname === folder;
   } catch {
     return false;
   }
@@ -47,4 +52,24 @@ function hardenWindow(win, indexPath) {
   contents.session.setPermissionCheckHandler(() => false);
 }
 
-module.exports = { webPreferences, hardenWindow, isAppUrl };
+/**
+ * Returns a check for IPC events: true only when the call comes from the top frame of the app's
+ * own page. A frame or page that ended up elsewhere cannot use the bridge.
+ */
+function createSenderCheck(indexPath) {
+  const appFileUrl = pathToFileURL(indexPath).href;
+  return (event) => {
+    const frame = event?.senderFrame;
+    return Boolean(frame && frame === event.sender?.mainFrame && isAppUrl(frame.url, appFileUrl));
+  };
+}
+
+/** Wraps an `ipcMain.handle` function so untrusted senders are refused before it runs. */
+function guardIpc(isTrusted, handler) {
+  return (event, ...args) => {
+    if (!isTrusted(event)) throw new Error('IPC call from an untrusted sender');
+    return handler(...args);
+  };
+}
+
+module.exports = { webPreferences, hardenWindow, isAppUrl, createSenderCheck, guardIpc };

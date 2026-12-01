@@ -5,11 +5,15 @@ const { ComdirectError } = require('./comdirect-session');
  * `{ ok: true, status }` (fetch: `{ ok: true, rows }`) or
  * `{ ok: false, code, message }`: Electron prefixes thrown errors with internal text, and only
  * the safe message of a ComdirectError may reach the UI. There is deliberately no handler that
- * returns credentials or tokens.
+ * returns credentials or tokens. `isTrustedSender(event)` must accept only the app's own page;
+ * every other sender gets `FORBIDDEN` and nothing runs.
  */
-function registerComdirectIpc(ipcMain, session, sync) {
+function registerComdirectIpc(ipcMain, session, sync, isTrustedSender) {
   const respond = (channel, action, wrap) =>
-    ipcMain.handle(channel, async (_event, ...args) => {
+    ipcMain.handle(channel, async (event, ...args) => {
+      if (!isTrustedSender(event)) {
+        return { ok: false, code: 'FORBIDDEN', message: 'This request is not allowed.' };
+      }
       try {
         return { ok: true, ...wrap(await action(...args)) };
       } catch (err) {
