@@ -111,3 +111,34 @@ describe('Store keywords', () => {
     expect(saved.at(-1)?.categoryKeywords?.['groceries']).toContain('hofladen');
   });
 });
+
+describe('Store.importBankTransactions with keywords', () => {
+  const buy = (reference: string, payee: string) => ({
+    reference,
+    bookingDate: '2026-11-30',
+    amountCents: -1250,
+    payee,
+  });
+
+  it('categorizes a synced purchase by keyword, also behind a field marker', async () => {
+    const { store } = await setup();
+    store.importBankTransactions([buy('r1', '01aldi nord, damme  de 02karte nr. 4871')]);
+    expect(store.transactions().at(-1)?.categoryId).toBe('groceries');
+  });
+
+  it('lets a learned payee rule win over a keyword', async () => {
+    const { store } = await setup();
+    store.update((d) => ({ ...d, importRules: { rewe: 'leisure' } }));
+    store.importBankTransactions([buy('r1', 'REWE'), buy('r2', 'REWE Markt')]);
+    const [ruled, keyword] = store.transactions().slice(-2);
+    expect(ruled.categoryId).toBe('leisure');
+    expect(keyword.categoryId).toBe('groceries');
+  });
+
+  it('falls back to Other when no keyword matches, and skips keywords of deleted categories', async () => {
+    const { store } = await setup();
+    store.deleteCategory('groceries');
+    store.importBankTransactions([buy('r1', 'REWE'), buy('r2', 'Anna Muster')]);
+    expect(store.transactions().map((t) => t.categoryId)).toEqual(['other', 'other']);
+  });
+});

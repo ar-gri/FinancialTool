@@ -25,7 +25,7 @@ import {
   nextOccurrence,
   parseIsoDate,
 } from './recurrence';
-import { defaultKeywords, normalizeKeyword } from './keywords';
+import { defaultKeywords, keywordMatcher, normalizeKeyword } from './keywords';
 import { STORAGE } from './storage';
 
 export type CategoryFields = Pick<Category, 'name' | 'icon' | 'color'>;
@@ -680,7 +680,7 @@ export class Store {
   /**
    * Books synced bank rows in one update: negative amounts become imported expenses, positive
    * ones deposits (categorised by a payee rule when one exists). Rows whose `reference` is already stored or was deleted by the user are skipped, so overlapping syncs are
-   * safe. A purchase takes its category from the payee rule, else from a category named `Other` (or `Sonstiges`, its German recommended name);
+   * safe. A purchase takes its category from the payee rule, else from a matching keyword, else from a category named `Other` (or `Sonstiges`, its German recommended name);
    * with neither it is left out and counted in `needCategory`, and the next sync offers it again.
    */
   importBankTransactions(rows: readonly BankRow[]): BankImportResult {
@@ -694,6 +694,7 @@ export class Store {
       FALLBACK_CATEGORY_NAMES.includes(c.name.trim().toLowerCase()),
     )?.id;
     const known = new Set(data.categories.map((c) => c.id));
+    const byKeyword = keywordMatcher(this.categoryKeywords(), data.categories);
     const purchases: Transaction[] = [];
     const deposits: Deposit[] = [];
     const conflicts: BankConflict[] = [];
@@ -734,7 +735,7 @@ export class Store {
         continue;
       }
       const ruled = data.importRules?.[normalizePayee(payee)];
-      const categoryId = ruled && known.has(ruled) ? ruled : other;
+      const categoryId = ruled && known.has(ruled) ? ruled : (byKeyword(payee) ?? other);
       if (!categoryId) {
         needCategory++;
         seen.delete(row.reference);
