@@ -96,12 +96,11 @@
     padding: 0 16px;
   }
 
-  [data-testid='goal-form'] .row > button,
-  [data-testid='goal-deposit'] {
+  .row > button {
     flex: none;
   }
 
-  [data-testid='goal-deposit-amount'] {
+  .row > .field.amount {
     flex: 1 1 0;
   }
 }
