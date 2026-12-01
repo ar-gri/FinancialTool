@@ -146,6 +146,25 @@
             >
               {{ 'expense.remove' | t }}
             </button>
+          } @else if (camera) {
+            <button
+              type="button"
+              class="link"
+              data-testid="receipt-camera"
+              [disabled]="capturing()"
+              (click)="capture('camera')"
+            >
+              {{ 'expense.takePhoto' | t }}
+            </button>
+            <button
+              type="button"
+              class="link"
+              data-testid="receipt-gallery"
+              [disabled]="capturing()"
+              (click)="capture('gallery')"
+            >
+              {{ 'expense.chooseGallery' | t }}
+            </button>
           } @else {
             <span class="drop-text">{{ 'expense.dropReceipt' | t }}</span>
             <label class="link">

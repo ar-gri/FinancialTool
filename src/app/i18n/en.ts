@@ -154,6 +154,15 @@ export const en = {
   'expense.errorType': 'Use a PNG, JPEG, WebP, GIF or HEIC image.',
   'expense.errorSize': 'The image is larger than 10 MB.',
   'expense.errorSave': 'The receipt could not be saved. Remove it or try again.',
+  'expense.takePhoto': 'Take photo',
+  'expense.chooseGallery': 'Choose from gallery',
+  'expense.errorCameraDenied':
+    'Camera access is denied. Allow it for this app in the phone settings, then try again.',
+  'expense.errorGalleryDenied':
+    'Photo access is denied. Allow it for this app in the phone settings, then try again.',
+  'expense.errorCapture': 'The photo could not be loaded. Try again.',
+  'transactions.receipt': 'Receipt',
+  'transactions.receiptClose': 'Close receipt',
   'import.dropTitle': 'Drop a bank statement here',
   'import.dropHint': '.csv, .sta or .mt940',
   'import.chooseFile': 'Choose file',

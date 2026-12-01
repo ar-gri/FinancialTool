@@ -236,3 +236,21 @@ describe('capacitor reset', () => {
     await expect(createCapacitorBridge(fakeFilesystem().api).reset!()).resolves.toBeUndefined();
   });
 });
+
+describe('capacitor receipt url', () => {
+  it('turns the stored file into a WebView url', async () => {
+    const { api } = fakeFilesystem();
+    const getUri = vi.fn().mockResolvedValue({ uri: 'file:///data/receipts/a.jpg' });
+    const bridge = createCapacitorBridge({ ...api, getUri }, (uri) =>
+      uri.replace('file://', 'http://localhost/_capacitor_file_'),
+    );
+    expect(await bridge.receiptUrl!('receipts/a.jpg')).toBe(
+      'http://localhost/_capacitor_file_/data/receipts/a.jpg',
+    );
+    expect(getUri).toHaveBeenCalledWith({ path: 'receipts/a.jpg', directory: 'DATA' });
+  });
+
+  it('is absent without a url converter', () => {
+    expect(createCapacitorBridge(fakeFilesystem().api).receiptUrl).toBeUndefined();
+  });
+});

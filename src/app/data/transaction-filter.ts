@@ -12,6 +12,8 @@ export interface Filterable {
 export interface TransactionRow extends Filterable {
   id: string;
   kind: 'expense' | 'income';
+  /** Receipt of an expense, as stored on the transaction. */
+  receipt?: string;
 }
 
 /** Expenses and income as list rows, expenses with a negative sign. */
@@ -27,6 +29,7 @@ export function toRows(
       categoryId: t.categoryId,
       date: t.date,
       note: t.note,
+      ...(t.receipt && { receipt: t.receipt }),
     })),
     ...deposits.map((d): TransactionRow => ({
       id: d.id,

@@ -4,14 +4,16 @@ import { defaultCategories } from '../data/seed';
 import { emptyData, Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
 import { GameEvents } from '../mascot/game-events';
+import { ReceiptCamera } from '../platform/capacitor-camera';
 import { AddExpenseDialog } from './add-expense-dialog';
 import { ExpenseDialog } from './expense-dialog';
 
-async function render(saveReceipt?: StorageBridge['saveReceipt']) {
+async function render(saveReceipt?: StorageBridge['saveReceipt'], camera?: ReceiptCamera) {
   const bridge: StorageBridge = {
     load: () => Promise.resolve({ ...emptyData(), categories: defaultCategories() }),
     save: () => Promise.resolve(),
     saveReceipt,
+    camera,
   };
   TestBed.configureTestingModule({
     providers: [{ provide: STORAGE, useValue: bridge }],
@@ -227,6 +229,81 @@ describe('AddExpenseDialog', () => {
       expect(saveReceipt).toHaveBeenCalledWith(new Uint8Array([1, 2, 3]), 'image/png');
       expect(store.transactions()[0].receipt).toBe('receipts/abc.png');
       expect(dialog.isOpen()).toBe(false);
+    });
+
+    describe('on the phone', () => {
+      const photo = () => new File([new Uint8Array([9])], 'receipt.jpg', { type: 'image/jpeg' });
+      const withCamera = (capture: ReceiptCamera['capture']) =>
+        render(vi.fn().mockResolvedValue('receipts/p.jpg'), { capture });
+
+      it('offers the camera and the gallery instead of the file picker', async () => {
+        const { q, open } = await withCamera(vi.fn());
+        await open();
+        expect(q('receipt-camera')).toBeTruthy();
+        expect(q('receipt-gallery')).toBeTruthy();
+        expect(q('receipt-input')).toBeNull();
+      });
+
+      it('attaches the photo and saves it through the receipt store', async () => {
+        const capture = vi.fn().mockResolvedValue({ ok: true, file: photo() });
+        const { q, type, open, store, fixture } = await withCamera(capture);
+        await open();
+        q<HTMLButtonElement>('receipt-camera')!.click();
+        await fixture.whenStable();
+        expect(capture).toHaveBeenCalledWith('camera');
+        expect(q('receipt-name')!.textContent).toContain('receipt.jpg');
+        await type('amount', '5');
+        q<HTMLButtonElement>('save')!.click();
+        await flush();
+        expect(store.transactions()[0].receipt).toBe('receipts/p.jpg');
+      });
+
+      it('picks from the gallery', async () => {
+        const capture = vi.fn().mockResolvedValue({ ok: true, file: photo() });
+        const { q, open, fixture } = await withCamera(capture);
+        await open();
+        q<HTMLButtonElement>('receipt-gallery')!.click();
+        await fixture.whenStable();
+        expect(capture).toHaveBeenCalledWith('gallery');
+        expect(q('receipt-name')).toBeTruthy();
+      });
+
+      it('explains a denied camera permission', async () => {
+        const capture = vi.fn().mockResolvedValue({ ok: false, reason: 'denied' });
+        const { q, open, fixture } = await withCamera(capture);
+        await open();
+        q<HTMLButtonElement>('receipt-camera')!.click();
+        await fixture.whenStable();
+        expect(q('receipt-error')!.textContent).toContain('Camera access is denied');
+        expect(q('receipt-name')).toBeNull();
+      });
+
+      it('explains a denied photo permission', async () => {
+        const capture = vi.fn().mockResolvedValue({ ok: false, reason: 'denied' });
+        const { q, open, fixture } = await withCamera(capture);
+        await open();
+        q<HTMLButtonElement>('receipt-gallery')!.click();
+        await fixture.whenStable();
+        expect(q('receipt-error')!.textContent).toContain('Photo access is denied');
+      });
+
+      it('stays quiet when the user cancels', async () => {
+        const capture = vi.fn().mockResolvedValue({ ok: false, reason: 'cancelled' });
+        const { q, open, fixture } = await withCamera(capture);
+        await open();
+        q<HTMLButtonElement>('receipt-camera')!.click();
+        await fixture.whenStable();
+        expect(q('receipt-error')).toBeNull();
+      });
+
+      it('shows an error when the photo cannot be loaded', async () => {
+        const capture = vi.fn().mockResolvedValue({ ok: false, reason: 'failed' });
+        const { q, open, fixture } = await withCamera(capture);
+        await open();
+        q<HTMLButtonElement>('receipt-gallery')!.click();
+        await fixture.whenStable();
+        expect(q('receipt-error')!.textContent).toContain('could not be loaded');
+      });
     });
 
     it('saves without a receipt when none was dropped', async () => {
