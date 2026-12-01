@@ -67,3 +67,16 @@ The native shell lives in `mobile/` and loads the Angular build from `dist/finan
 3. Run `npm run mobile:open` to open the project in Android Studio, then run it on an emulator or device. This needs the Android SDK and a JDK.
 
 The Android app stores `kakeibo.json` and `receipts/` in the app's private files folder through `@capacitor/filesystem`, in the same format as the desktop app. Data saved in the WebView's `localStorage` by earlier debug builds is not migrated. Comdirect secrets go to the Android Keystore through `capacitor-secure-storage-plugin` (installed in `mobile/`), and resetting the app removes them.
+
+### Release build (Android)
+
+Needs a JDK 21 and the Android SDK (`ANDROID_HOME` set, or `sdk.dir` in `mobile/android/local.properties`).
+
+1. Create a signing key once, outside the repo: `keytool -genkeypair -v -keystore ~/.config/financialtool/release.jks -alias financialtool -keyalg RSA -keysize 2048 -validity 10000`.
+2. Create `~/.config/financialtool/keystore.properties` with `storeFile=/home/<you>/.config/financialtool/release.jks`, `storePassword=...`, `keyAlias=financialtool` and `keyPassword=...`. Set `FINANCIALTOOL_KEYSTORE_PROPERTIES` to use another path.
+3. From the repo root run `npm run mobile:release`. This builds Angular, syncs it into `mobile/` and runs Gradle. From `mobile/`, `npm run release` runs only Gradle, so run `npm run mobile:sync` at the root first.
+4. Find the APK at `mobile/android/app/build/outputs/apk/release/app-release.apk`. Install it with `adb install -r <file>`.
+
+Keep the `.jks` file and its passwords backed up: a new key cannot update an installed app. Without `keystore.properties` the build still runs but produces `app-release-unsigned.apk`, which Android refuses to install. The keystore patterns are in `.gitignore`.
+
+The release build enables R8 minification, so test the release APK, not just debug. The manual test list is in `docs/mobile-test-checklist.md`, the iOS decision in `docs/mobile-release.md`.

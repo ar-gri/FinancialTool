@@ -12,7 +12,8 @@
     "electron": "ng build && electron .",
     "mobile:install": "npm --prefix mobile install",
     "mobile:sync": "ng build && npm --prefix mobile run sync",
-    "mobile:open": "npm --prefix mobile run open"
+    "mobile:open": "npm --prefix mobile run open",
+    "mobile:release": "npm run mobile:sync && npm --prefix mobile run release"
   },
   "private": true,
   "packageManager": "npm@12.2.3",

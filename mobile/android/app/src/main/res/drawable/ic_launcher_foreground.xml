@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ledger book on the pink launcher background. Content stays inside the 66dp adaptive-icon safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFAFB"
+        android:pathData="M36,30h36a4,4 0 0 1 4,4v40a4,4 0 0 1 -4,4h-36a4,4 0 0 1 -4,-4v-40a4,4 0 0 1 4,-4z" />
+    <path
+        android:fillColor="#F9C6D3"
+        android:pathData="M32,34a4,4 0 0 1 4,-4h6v48h-6a4,4 0 0 1 -4,-4z" />
+    <path
+        android:fillColor="#D8386A"
+        android:pathData="M49,40h20v4h-20z M49,50h20v4h-20z M49,60h12v4h-12z" />
+</vector>

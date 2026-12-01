@@ -5,7 +5,8 @@
   "description": "Native Capacitor shell; the UI is the Angular build from the repo root.",
   "scripts": {
     "sync": "cap sync android",
-    "open": "cap open android"
+    "open": "cap open android",
+    "release": "cd android && ./gradlew assembleRelease"
   },
   "dependencies": {
     "@capacitor/android": "^9.0.0",
