@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { App } from './app';
 import { appConfig } from './app.config';
 import { Transaction } from './data/model';
+import { parseMonthKey } from './data/month';
 import { Store } from './data/store';
 import { HeaderEvents } from './header-events';
 import { CHEER_DURATION_MS, GameEvents } from './mascot/game-events';
@@ -133,7 +134,8 @@ describe('App', () => {
       const fixture = TestBed.createComponent(App);
       const store = TestBed.inject(Store);
       await TestBed.inject(Router).navigateByUrl('/overview');
-      store.stepMonth(-8);
+      const { year, month } = parseMonthKey(store.selectedMonth());
+      store.stepMonth((2026 - year) * 12 + (3 - month));
       await fixture.whenStable();
       const el = fixture.nativeElement as HTMLElement;
 
@@ -166,6 +168,8 @@ describe('App', () => {
   });
 
   describe('mascot', () => {
+    afterEach(() => vi.useRealTimers());
+
     const bubble = (fixture: { nativeElement: unknown }) =>
       (fixture.nativeElement as HTMLElement).querySelector('[data-testid="mascot-bubble"]')!
         .textContent;
@@ -183,6 +187,8 @@ describe('App', () => {
     });
 
     it('computes the overview message from the store', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-11-26T12:00:00'));
       const fixture = TestBed.createComponent(App);
       await fixture.whenStable();
       const store = TestBed.inject(Store);
