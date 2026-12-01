@@ -12,6 +12,9 @@ import {
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 
+/** Rows per table page. */
+export const PAGE_SIZE = 20;
+
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 @Component({
@@ -33,6 +36,15 @@ export class TransactionsView {
 
   protected readonly rows = computed(() =>
     filterTransactions(toRows(this.store.transactions(), this.store.deposits()), this.filter()),
+  );
+  private readonly requestedPage = signal(1);
+  protected readonly pageCount = computed(() =>
+    Math.max(1, Math.ceil(this.rows().length / PAGE_SIZE)),
+  );
+  /** The requested page, clamped so deleting rows never leaves the user on an empty page. */
+  protected readonly page = computed(() => Math.min(this.requestedPage(), this.pageCount()));
+  protected readonly pageRows = computed(() =>
+    this.rows().slice((this.page() - 1) * PAGE_SIZE, this.page() * PAGE_SIZE),
   );
   protected readonly selection = signal<ReadonlySet<string>>(new Set());
   /** Selected ids that are still in the filtered result; bulk actions never touch hidden rows. */
@@ -66,6 +78,10 @@ export class TransactionsView {
     };
     return activeCriteria(f).map((key) => ({ key, label: label[key] }));
   });
+
+  protected goTo(page: number): void {
+    this.requestedPage.set(Math.min(Math.max(1, page), this.pageCount()));
+  }
 
   protected categoryOf(id: string | null) {
     return id === null ? undefined : this.categories().find((c) => c.id === id);
@@ -102,6 +118,7 @@ export class TransactionsView {
     this.minText.set('');
     this.maxText.set('');
     this.invalidAmount.set(null);
+    this.requestedPage.set(1);
   }
 
   protected toggle(id: string): void {
@@ -146,5 +163,6 @@ export class TransactionsView {
 
   private patch(change: Partial<TransactionFilter>): void {
     this.filter.update((f) => ({ ...f, ...change }));
+    this.requestedPage.set(1);
   }
 }

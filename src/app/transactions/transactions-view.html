@@ -163,7 +163,7 @@
     <span role="columnheader">{{ 'transactions.colCategory' | t }}</span>
     <span class="num" role="columnheader">{{ 'transactions.colAmount' | t }}</span>
   </div>
-  @for (t of rows(); track t.id) {
+  @for (t of pageRows(); track t.id) {
     <div class="tx tx-row" role="row" data-testid="tx-row" [class.selected]="selection().has(t.id)">
       <input
         type="checkbox"
@@ -206,3 +206,27 @@
     </div>
   }
 </section>
+
+@if (pageCount() > 1) {
+  <nav class="pager" data-testid="pager" [attr.aria-label]="'transactions.pagerAria' | t">
+    <button
+      type="button"
+      data-testid="page-prev"
+      [disabled]="page() === 1"
+      (click)="goTo(page() - 1)"
+    >
+      {{ 'transactions.prev' | t }}
+    </button>
+    <span class="muted" data-testid="page-info">
+      {{ 'transactions.pageInfo' | t: { page: page(), pages: pageCount() } }}
+    </span>
+    <button
+      type="button"
+      data-testid="page-next"
+      [disabled]="page() === pageCount()"
+      (click)="goTo(page() + 1)"
+    >
+      {{ 'transactions.next' | t }}
+    </button>
+  </nav>
+}
