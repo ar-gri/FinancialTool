@@ -178,10 +178,17 @@
         t.note || ('transactions.noNote' | t)
       }}</span>
       <span class="tag" role="cell" data-testid="tx-category">
-        {{ categoryOf(t.categoryId)?.icon }}
-        {{ categoryOf(t.categoryId)?.name ?? ('transactions.unknown' | t) }}
+        @if (categoryOf(t.categoryId); as c) {
+          {{ c.icon }} {{ c.name }}
+        } @else if (t.categoryId !== null) {
+          {{ 'transactions.unknown' | t }}
+        } @else {
+          {{ 'transactions.noCategory' | t }}
+        }
       </span>
-      <strong class="num" role="cell" data-testid="tx-amount">{{ t.amountCents | money }}</strong>
+      <strong class="num" role="cell" data-testid="tx-amount" [class.income]="t.kind === 'income'"
+        >{{ t.kind === 'income' ? '+' : '' }}{{ t.amountCents | money }}</strong
+      >
     </div>
   } @empty {
     <div data-testid="no-transactions">

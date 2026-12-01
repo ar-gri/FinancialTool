@@ -1,13 +1,52 @@
-import { Cents, IsoDate, Transaction } from './model';
+import { Cents, Deposit, IsoDate, Transaction } from './model';
+
+/** What the filter reads from an entry. `amountCents` may be signed; the bounds compare its size. */
+export interface Filterable {
+  note: string;
+  categoryId: string | null;
+  amountCents: Cents;
+  date: IsoDate;
+}
+
+/** One line of the transaction list: an expense (negative amount) or income (positive amount). */
+export interface TransactionRow extends Filterable {
+  id: string;
+  kind: 'expense' | 'income';
+}
+
+/** Expenses and income as list rows, expenses with a negative sign. */
+export function toRows(
+  transactions: readonly Transaction[],
+  deposits: readonly Deposit[],
+): TransactionRow[] {
+  return [
+    ...transactions.map((t): TransactionRow => ({
+      id: t.id,
+      kind: 'expense',
+      amountCents: -t.amountCents,
+      categoryId: t.categoryId,
+      date: t.date,
+      note: t.note,
+    })),
+    ...deposits.map((d): TransactionRow => ({
+      id: d.id,
+      kind: 'income',
+      amountCents: d.amountCents,
+      categoryId: d.categoryId ?? null,
+      date: d.date,
+      note: d.payee,
+    })),
+  ];
+}
 
 /** Criteria for the transaction list. A criterion that is empty or `null` does not restrict. */
 export interface TransactionFilter {
   /** Words that must all appear in the note (payee and purpose), ignoring case. */
   text: string;
   categoryId: string | null;
-  /** Inclusive lower bound of the amount. */
+  /** Inclusive lower bound of the amount, ignoring the sign. */
   minCents: Cents | null;
-  /** Inclusive upper bound of the amount. */
+  /** Inclusive upper bound of the amount, ignoring the sign. */
   maxCents: Cents | null;
   /** First day, inclusive. */
   from: IsoDate | null;
@@ -34,20 +73,21 @@ export function isFilterActive(filter: TransactionFilter): boolean {
   return activeCriteria(filter).length > 0;
 }
 
-/** Transactions matching every criterion, newest first; equal dates keep their stored order. */
-export function filterTransactions(
-  transactions: readonly Transaction[],
+/** Entries matching every criterion, newest first; equal dates keep their stored order. */
+export function filterTransactions<T extends Filterable>(
+  transactions: readonly T[],
   filter: TransactionFilter,
-): Transaction[] {
+): T[] {
   const words = filter.text.toLowerCase().split(/\s+/).filter(Boolean);
   return transactions
     .filter((t) => {
       const note = t.note.toLowerCase();
+      const size = Math.abs(t.amountCents);
       return (
         words.every((w) => note.includes(w)) &&
         (filter.categoryId === null || t.categoryId === filter.categoryId) &&
-        (filter.minCents === null || t.amountCents >= filter.minCents) &&
-        (filter.maxCents === null || t.amountCents <= filter.maxCents) &&
+        (filter.minCents === null || size >= filter.minCents) &&
+        (filter.maxCents === null || size <= filter.maxCents) &&
         (filter.from === null || t.date >= filter.from) &&
         (filter.to === null || t.date <= filter.to)
       );

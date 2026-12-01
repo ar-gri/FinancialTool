@@ -7,6 +7,7 @@ import {
   EMPTY_FILTER,
   filterTransactions,
   TransactionFilter,
+  toRows,
 } from '../data/transaction-filter';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
@@ -31,7 +32,7 @@ export class TransactionsView {
   protected readonly invalidAmount = signal<'min' | 'max' | null>(null);
 
   protected readonly rows = computed(() =>
-    filterTransactions(this.store.transactions(), this.filter()),
+    filterTransactions(toRows(this.store.transactions(), this.store.deposits()), this.filter()),
   );
   protected readonly selection = signal<ReadonlySet<string>>(new Set());
   /** Selected ids that are still in the filtered result; bulk actions never touch hidden rows. */
@@ -66,8 +67,8 @@ export class TransactionsView {
     return activeCriteria(f).map((key) => ({ key, label: label[key] }));
   });
 
-  protected categoryOf(id: string) {
-    return this.categories().find((c) => c.id === id);
+  protected categoryOf(id: string | null) {
+    return id === null ? undefined : this.categories().find((c) => c.id === id);
   }
 
   protected setText(text: string): void {
