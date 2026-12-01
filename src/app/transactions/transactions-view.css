@@ -353,7 +353,8 @@
 }
 
 .page-list button:hover,
-.page-list [aria-selected='true'] button {
+.page-list button:focus-visible,
+.page-list .current button {
   background: var(--color-surface-deep);
   font-weight: 700;
 }

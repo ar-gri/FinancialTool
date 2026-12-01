@@ -506,6 +506,7 @@ export const de: Record<keyof typeof en, string> = {
   'transactions.noMatch': 'Keine Buchungen gefunden.',
   'transactions.pagerAria': 'Buchungsseiten',
   'transactions.pageLabel': 'Seite',
+  'transactions.pagePick': 'Seite wählen',
   'transactions.pageOf': 'von {pages}',
   'transactions.prev': 'Zurück',
   'transactions.next': 'Weiter',

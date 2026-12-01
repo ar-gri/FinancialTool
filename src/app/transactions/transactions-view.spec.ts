@@ -262,8 +262,15 @@ describe('TransactionsView', () => {
     expect(q('page-list')!.querySelectorAll('li')).toHaveLength(3);
     await click(q('page-option-3'));
     expect(q('page-list')).toBeNull();
-    expect(q('page-info')!.textContent).toContain('3');
+    expect(q('page-info')!.textContent).toMatch(/Page\s+3/);
     expect(all('tx-row')).toHaveLength(5);
+  });
+
+  it('closes the page dropdown on a click outside it', async () => {
+    const { q, click } = await render(false, 42);
+    await click(q('page-current'));
+    await click(q('pager'));
+    expect(q('page-list')).toBeNull();
   });
 
   it('closes the page dropdown on Escape', async () => {

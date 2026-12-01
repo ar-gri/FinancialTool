@@ -223,17 +223,22 @@
         type="button"
         class="page-current"
         data-testid="page-current"
-        aria-haspopup="listbox"
+        [attr.aria-label]="'transactions.pagePick' | t"
         [attr.aria-expanded]="pickerOpen()"
         (click)="pickerOpen.set(!pickerOpen())"
       >
-        {{ page() }} ▾
+        {{ page() }} <span aria-hidden="true">▾</span>
       </button>
       @if (pickerOpen()) {
-        <ul class="page-list" role="listbox" data-testid="page-list">
+        <ul class="page-list" data-testid="page-list">
           @for (n of pageNumbers(); track n) {
-            <li role="option" [attr.aria-selected]="n === page()">
-              <button type="button" [attr.data-testid]="'page-option-' + n" (click)="pick(n)">
+            <li [class.current]="n === page()">
+              <button
+                type="button"
+                [attr.data-testid]="'page-option-' + n"
+                [attr.aria-current]="n === page() ? 'page' : null"
+                (click)="pick(n)"
+              >
                 {{ n }}
               </button>
             </li>

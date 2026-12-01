@@ -499,6 +499,7 @@ export const en = {
   'transactions.noMatch': 'No transactions match.',
   'transactions.pagerAria': 'Transactions pages',
   'transactions.pageLabel': 'Page',
+  'transactions.pagePick': 'Choose page',
   'transactions.pageOf': 'of {pages}',
   'transactions.prev': 'Previous',
   'transactions.next': 'Next',

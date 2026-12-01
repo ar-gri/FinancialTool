@@ -24,7 +24,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
   templateUrl: './transactions-view.html',
   host: {
     '(document:click)': 'closePicker($event)',
-    '(document:keydown.escape)': 'pickerOpen.set(false)',
+    '(document:keydown.escape)': 'closePickerOnEscape()',
   },
 })
 export class TransactionsView {
@@ -89,7 +89,14 @@ export class TransactionsView {
 
   /** Closes the page list on any click outside the pager's page picker. */
   protected closePicker(event: Event): void {
-    if (!(event.target as Element).closest('.page-picker')) this.pickerOpen.set(false);
+    if (!this.pickerOpen()) return;
+    if (!(event.target instanceof Element) || !event.target.closest('.page-picker')) {
+      this.pickerOpen.set(false);
+    }
+  }
+
+  protected closePickerOnEscape(): void {
+    if (this.pickerOpen()) this.pickerOpen.set(false);
   }
 
   protected pick(page: number): void {
