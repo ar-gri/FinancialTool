@@ -445,6 +445,7 @@ export const en = {
   'transactions.selectAll': 'Select all',
   'transactions.count': '{found} found, {selected} selected',
   'transactions.bulkCategoryAria': 'Change category of the selected transactions',
+  'transactions.rowCategoryAria': 'Change category of {note}',
   'transactions.bulkCategory': 'Change category…',
   'transactions.deleteConfirm': 'Delete {count} for good',
   'transactions.cancel': 'Cancel',

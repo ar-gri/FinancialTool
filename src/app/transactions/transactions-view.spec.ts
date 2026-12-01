@@ -65,9 +65,22 @@ describe('TransactionsView', () => {
 
   it('shows the income category, or a note when it has none', async () => {
     const { all } = await render(true);
-    const cats = all('tx-category').map((e) => e.textContent!.trim());
+    const cats = all('tx-category').map((e) => {
+      const select = e.querySelector('select')!;
+      return select.selectedOptions[0].textContent!.trim();
+    });
     expect(cats[0]).toContain(defaultCategories()[2].name);
     expect(cats[4]).toBe('No category');
+  });
+
+  it('changes the category of a single stored row and learns the payee', async () => {
+    const { store, all, fixture, b } = await render();
+    const select = all('tx-category-select')[2] as HTMLSelectElement;
+    select.value = b;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(store.transactions().find((t) => t.id === 't1')!.categoryId).toBe(b);
+    expect(store.importRules()['rewe markt']).toBe(b);
   });
 
   it('bulk-deletes income together with expenses', async () => {

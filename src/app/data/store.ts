@@ -349,7 +349,9 @@ export class Store {
 
   /**
    * Moves the transactions and income with these ids to `categoryId` in one update. Returns the
-   * number of entries that changed; 0, changing nothing, when the category is unknown.
+   * number of entries that changed; 0, changing nothing, when the category is unknown. Each
+   * changed entry with a payee teaches a payee rule, so later imports and syncs of the same payee
+   * get this category.
    */
   setTransactionsCategory(ids: readonly string[], categoryId: string): number {
     if (!this.state().categories.some((c) => c.id === categoryId)) return 0;
@@ -359,12 +361,23 @@ export class Store {
     const data = this.state();
     const count = data.transactions.filter(hit).length + (data.deposits ?? []).filter(hit).length;
     if (count === 0) return 0;
+    const payees = [
+      ...data.transactions.filter(hit).map((t) => t.note),
+      ...(data.deposits ?? []).filter(hit).map((x) => x.payee),
+    ];
+    const learned = Object.fromEntries(
+      payees
+        .map(normalizePayee)
+        .filter(Boolean)
+        .map((p) => [p, categoryId]),
+    );
     this.update((d) => ({
       ...d,
       transactions: d.transactions.map((t) => (hit(t) ? { ...t, categoryId } : t)),
       ...(d.deposits
         ? { deposits: d.deposits.map((x) => (hit(x) ? { ...x, categoryId } : x)) }
         : {}),
+      importRules: { ...d.importRules, ...learned },
     }));
     return count;
   }
@@ -503,7 +516,7 @@ export class Store {
 
   /**
    * Books synced bank rows in one update: negative amounts become imported expenses, positive
-   * ones deposits. Rows whose `reference` is already stored or was deleted by the user are skipped, so overlapping syncs are
+   * ones deposits (categorised by a payee rule when one exists). Rows whose `reference` is already stored or was deleted by the user are skipped, so overlapping syncs are
    * safe. A purchase takes its category from the payee rule, else from a category named `Other` (or `Sonstiges`, its German recommended name);
    * with neither it is left out and counted in `needCategory`, and the next sync offers it again.
    */
@@ -540,12 +553,14 @@ export class Store {
           conflicts.push({ row, kind: 'income', entryId: income.id });
           continue;
         }
+        const incomeRule = data.importRules?.[normalizePayee(payee)];
         deposits.push({
           id: crypto.randomUUID(),
           amountCents: row.amountCents,
           date: row.bookingDate,
           payee,
           externalId: row.reference,
+          ...(incomeRule && known.has(incomeRule) ? { categoryId: incomeRule } : {}),
         });
         continue;
       }
