@@ -46,22 +46,28 @@
       [attr.aria-invalid]="invalidAmount() === 'max'"
       (input)="setAmount('max', $any($event.target).value)"
     />
-    <input
-      class="field"
-      data-testid="filter-from"
-      type="date"
-      [attr.aria-label]="'transactions.fromAria' | t"
-      [value]="filter().from ?? ''"
-      (input)="setDay('from', $any($event.target).value)"
-    />
-    <input
-      class="field"
-      data-testid="filter-to"
-      type="date"
-      [attr.aria-label]="'transactions.toAria' | t"
-      [value]="filter().to ?? ''"
-      (input)="setDay('to', $any($event.target).value)"
-    />
+    <label class="date-field">
+      <span class="date-label">{{ 'transactions.fromLabel' | t }}</span>
+      <input
+        class="field date"
+        data-testid="filter-from"
+        type="date"
+        [attr.aria-label]="'transactions.fromAria' | t"
+        [value]="filter().from ?? ''"
+        (input)="setDay('from', $any($event.target).value)"
+      />
+    </label>
+    <label class="date-field">
+      <span class="date-label">{{ 'transactions.toLabel' | t }}</span>
+      <input
+        class="field date"
+        data-testid="filter-to"
+        type="date"
+        [attr.aria-label]="'transactions.toAria' | t"
+        [value]="filter().to ?? ''"
+        (input)="setDay('to', $any($event.target).value)"
+      />
+    </label>
   </div>
   @if (invalidAmount()) {
     <p class="error" data-testid="filter-error">
@@ -69,22 +75,29 @@
     </p>
   }
   @if (chips().length > 0) {
-    <div class="row" data-testid="filter-chips">
+    <div class="row chips" data-testid="filter-chips">
       @for (chip of chips(); track chip.key) {
-        <span class="tag" data-testid="filter-chip">
+        <span class="chip" data-testid="filter-chip">
           {{ chip.label }}
           <button
             type="button"
-            class="ghost"
+            class="chip-x"
             data-testid="chip-clear"
             [attr.aria-label]="'transactions.clearChip' | t: { label: chip.label }"
             (click)="clear(chip.key)"
           >
-            ×
+            <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+              <path
+                d="M2 2l8 8M10 2l-8 8"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
           </button>
         </span>
       }
-      <button type="button" class="ghost" data-testid="clear-all" (click)="clearAll()">
+      <button type="button" class="clear-all" data-testid="clear-all" (click)="clearAll()">
         {{ 'transactions.clearAll' | t }}
       </button>
     </div>
@@ -137,26 +150,34 @@
   </div>
 </section>
 
-@for (t of rows(); track t.id) {
-  <section class="card row" data-testid="tx-row">
-    <input
-      type="checkbox"
-      data-testid="tx-select"
-      [attr.aria-label]="'transactions.selectRow' | t: { note: t.note }"
-      [checked]="selection().has(t.id)"
-      (change)="toggle(t.id)"
-    />
-    <span class="muted">{{ t.date }}</span>
-    <span data-testid="tx-note">{{ t.note || ('transactions.noNote' | t) }}</span>
-    <span class="tag" data-testid="tx-category">
-      {{ categoryOf(t.categoryId)?.icon }}
-      {{ categoryOf(t.categoryId)?.name ?? ('transactions.unknown' | t) }}
-    </span>
-    <span class="spacer"></span>
-    <strong data-testid="tx-amount">{{ t.amountCents | money }}</strong>
-  </section>
-} @empty {
-  <section class="card" data-testid="no-transactions">
-    <p class="muted">{{ 'transactions.noMatch' | t }}</p>
-  </section>
-}
+<section class="card table" data-testid="tx-table">
+  <div class="tx tx-head" aria-hidden="true">
+    <span></span>
+    <span>{{ 'transactions.colDate' | t }}</span>
+    <span>{{ 'transactions.colNote' | t }}</span>
+    <span>{{ 'transactions.colCategory' | t }}</span>
+    <span class="num">{{ 'transactions.colAmount' | t }}</span>
+  </div>
+  @for (t of rows(); track t.id) {
+    <div class="tx tx-row" data-testid="tx-row" [class.selected]="selection().has(t.id)">
+      <input
+        type="checkbox"
+        data-testid="tx-select"
+        [attr.aria-label]="'transactions.selectRow' | t: { note: t.note }"
+        [checked]="selection().has(t.id)"
+        (change)="toggle(t.id)"
+      />
+      <span class="muted">{{ t.date }}</span>
+      <span class="note" data-testid="tx-note">{{ t.note || ('transactions.noNote' | t) }}</span>
+      <span class="tag" data-testid="tx-category">
+        {{ categoryOf(t.categoryId)?.icon }}
+        {{ categoryOf(t.categoryId)?.name ?? ('transactions.unknown' | t) }}
+      </span>
+      <strong class="num" data-testid="tx-amount">{{ t.amountCents | money }}</strong>
+    </div>
+  } @empty {
+    <div data-testid="no-transactions">
+      <p class="muted empty">{{ 'transactions.noMatch' | t }}</p>
+    </div>
+  }
+</section>
