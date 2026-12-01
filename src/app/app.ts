@@ -21,6 +21,9 @@ import { AddExpenseDialog } from './transactions/add-expense-dialog';
 import { MonthPicker } from './ui/month-picker';
 import { Icon } from './ui/icon';
 
+/** Entries with their own phone tab; every other entry sits behind More. */
+const TAB_PATHS = ['overview', 'transactions', 'budgets'];
+
 @Component({
   imports: [
     Icon,
@@ -67,6 +70,11 @@ export class App {
     const title = this.entry()?.title;
     return title ? this.i18n.t(title) : '';
   });
+  /** The phone "More" sheet holds the entries that have no tab of their own. */
+  protected readonly moreOpen = signal(false);
+  protected readonly moreActive = computed(
+    () => this.moreOpen() || (!!this.entry() && !TAB_PATHS.includes(this.entry()!.path)),
+  );
   protected readonly showMonthSwitcher = computed(() => this.entry()?.usesMonth ?? false);
 
   protected readonly store = inject(Store);
@@ -99,6 +107,14 @@ export class App {
         (key, params) => this.i18n.t(key, params),
       ),
   );
+  protected toggleMore(): void {
+    this.moreOpen.update((open) => !open);
+  }
+
+  protected closeMore(): void {
+    this.moreOpen.set(false);
+  }
+
   protected selectLanguage(event: Event): void {
     this.i18n.setLanguage((event.target as HTMLSelectElement).value as Language);
   }
@@ -107,6 +123,10 @@ export class App {
   protected readonly equipped = computed(() => this.store.game().equipped);
 
   constructor() {
+    effect(() => {
+      this.url();
+      this.moreOpen.set(false);
+    });
     effect(() => {
       const event = this.gameEvents.latest();
       if (!event) return;

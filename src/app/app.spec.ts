@@ -39,6 +39,45 @@ describe('App', () => {
     expect(el.querySelector('[data-testid="mascot-slot"]')).toBeTruthy();
   });
 
+  it('renders the phone tab bar with home, transactions, budgets, more and the add button', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const labels = [...el.querySelectorAll('.tab-bar .tab')].map((tab) => tab.textContent?.trim());
+    expect(labels).toEqual(['Home', 'Transactions', 'Budgets', 'More']);
+    expect(el.querySelector('[data-testid="tab-add-expense"]')).toBeTruthy();
+  });
+
+  it('opens the More sheet, closes it on navigation and marks More active for other views', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    const el = fixture.nativeElement as HTMLElement;
+    const sheet = () => el.querySelector('[data-testid="more-sheet"]') as HTMLElement;
+    const more = () => el.querySelector('[data-testid="tab-more"]') as HTMLButtonElement;
+    await router.navigateByUrl('/overview');
+    await fixture.whenStable();
+    expect(sheet().classList).not.toContain('open');
+
+    more().click();
+    await fixture.whenStable();
+    expect(sheet().classList).toContain('open');
+    expect(more().getAttribute('aria-expanded')).toBe('true');
+
+    await router.navigateByUrl('/quests');
+    await fixture.whenStable();
+    expect(sheet().classList).not.toContain('open');
+    expect(more().classList).toContain('active');
+  });
+
+  it('adds an expense from the centre tab button', async () => {
+    const fixture = TestBed.createComponent(App);
+    const events = TestBed.inject(HeaderEvents);
+    const spy = vi.spyOn(events, 'requestAddExpense');
+    await fixture.whenStable();
+    (fixture.nativeElement.querySelector('[data-testid="tab-add-expense"]') as HTMLElement).click();
+    expect(spy).toHaveBeenCalled();
+  });
+
   it('highlights the entry of the active route', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
