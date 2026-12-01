@@ -265,10 +265,15 @@ export function normalizeKeyword(word: string): string {
  */
 export function defaultKeywords(categories: readonly Category[]): Record<string, string[]> {
   const result: Record<string, string[]> = {};
+  const claimed = new Set<string>();
   for (const c of categories) {
     const seedId = SEED_IDS.get(c.name.trim().toLowerCase()) ?? c.id;
     const words = DEFAULT_KEYWORDS[seedId];
-    if (words) result[c.id] = [...words];
+    // A second category with the same name gets none: a keyword belongs to one category.
+    if (words && !claimed.has(seedId)) {
+      claimed.add(seedId);
+      result[c.id] = [...words];
+    }
   }
   return result;
 }

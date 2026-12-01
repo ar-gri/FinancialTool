@@ -36,6 +36,15 @@ describe('defaultKeywords', () => {
   });
 });
 
+describe('defaultKeywords with duplicate names', () => {
+  it('gives the defaults to the first category of that name only', () => {
+    const twin = { ...seeded[1], id: 'twin' };
+    const keywords = defaultKeywords([...seeded, twin]);
+    expect(keywords['groceries']).toContain('rewe');
+    expect(keywords['twin']).toBeUndefined();
+  });
+});
+
 describe('keywordMatcher', () => {
   it('matches merchants from the task and the stored bank data', () => {
     expect(match('REWE Markt GmbH')).toBe('groceries');

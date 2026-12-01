@@ -104,6 +104,14 @@ describe('Store keywords', () => {
     expect(store.categoryKeywords()[id]).toContain('apotheke');
   });
 
+  it('keeps the default keywords of a category that is renamed before any keyword change', async () => {
+    const { store } = await setup();
+    store.updateCategory('groceries', { name: 'Supermarkt', icon: '菜', color: '#fff' });
+    store.updateCategory('leisure', { name: 'Groceries', icon: '遊', color: '#fff' });
+    expect(store.categoryKeywords()['groceries']).toContain('rewe');
+    expect(store.categoryKeywords()['leisure']).toContain('kino');
+  });
+
   it('saves the keywords with the user data', async () => {
     const { store, saved } = await setup();
     store.addKeyword('groceries', 'hofladen');

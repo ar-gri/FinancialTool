@@ -266,6 +266,8 @@ export class Store {
     this.update((d) => ({
       ...d,
       categories: d.categories.map((c) => (c.id === id ? { ...c, ...fields, name } : c)),
+      // Defaults are linked by name, so store them under the old names before a rename.
+      categoryKeywords: d.categoryKeywords ?? defaultKeywords(d.categories),
     }));
     return true;
   }
