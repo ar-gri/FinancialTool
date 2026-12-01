@@ -83,7 +83,8 @@
 <div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px"><div style="font-size:24px;font-weight:900">Budgets</div><span style="background:#fffaf0;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700">‹ Nov 2026 ›</span></div>
 <div onClick="{{ goForecast }}" style="cursor:pointer;background:#2b3f6b;color:#f6f0e4;border-radius:22px;padding:14px 18px;box-shadow:0 4px 0 #1b2a4b;display:flex;align-items:center;gap:12px">
 <div style="flex:1"><div style="font-size:12px;font-weight:700;opacity:.75">1.843 € of 2.400 € spent</div><div style="font-size:20px;font-weight:900">Forecast: 283 € left</div></div><span style="font-size:22px;font-weight:900">›</span></div>
-<sc-for list="{{ budgets }}" as="b" hint-placeholder-count="6"><div style="background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:12px 14px">
+<div style="font-size:12px;color:#7a7264;padding:0 6px">Tap a category to edit its limit, colour and icon.</div>
+<sc-for list="{{ budgets }}" as="b" hint-placeholder-count="6"><div onClick="{{ b.edit }}" style="cursor:pointer;background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:12px 14px">
 <div style="display:flex;align-items:center;gap:10px"><span style="width:34px;height:34px;border-radius:10px;background:{{ b.color }};display:flex;align-items:center;justify-content:center;font-weight:900">{{ b.icon }}</span><div style="flex:1"><b style="font-size:14px">{{ b.name }}</b><div style="font-size:12px;color:#7a7264">{{ b.spent }} of {{ b.limit }}</div></div><span style="padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;background:{{ b.tbg }}">{{ b.status }}</span></div>
 <div style="height:8px;border-radius:99px;background:#ebe3d0;margin-top:10px;overflow:hidden"><div style="width:{{ b.pct }};height:100%;background:{{ b.bar }};border-radius:99px"></div></div>
 </div></sc-for>
@@ -126,14 +127,63 @@
 <!-- more -->
 <sc-if value="{{ isMore }}" hint-placeholder-val="{{ false }}">
 <div style="font-size:24px;font-weight:900;padding-top:4px">More</div>
-<div style="background:#fffaf0;border:2px solid #23201d;border-radius:20px;padding:12px 14px;display:flex;align-items:center;gap:12px">
+<div onClick="{{ goMochi }}" style="cursor:pointer;background:#fffaf0;border:2px solid #23201d;border-radius:20px;padding:12px 14px;display:flex;align-items:center;gap:12px">
 <dc-import name="Mascot" size="64" head="{{ eq.head }}" face="{{ eq.face }}" neck="{{ eq.neck }}" cheer="false" hint-size="64px,64px"></dc-import>
 <div style="flex:1"><div style="font-size:16px;font-weight:900">Mochi · Lv 9</div><div style="font-size:12px;color:#7a7264;line-height:1.5">4 quests active · Dec boss 260 / 600 HP</div></div><span style="font-size:20px;font-weight:900;color:#7a7264">›</span>
 </div>
 <div style="background:#fffaf0;border:2px solid #23201d;border-radius:20px;padding:2px 14px">
-<sc-for list="{{ moreRows }}" as="r" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed #d6ccb6"><span style="width:34px;height:34px;border-radius:10px;background:{{ r.color }};display:flex;align-items:center;justify-content:center;font-weight:900">{{ r.icon }}</span><div style="flex:1"><b style="font-size:14px">{{ r.title }}</b><div style="font-size:12px;color:#7a7264">{{ r.sub }}</div></div><span style="font-size:18px;font-weight:900;color:#7a7264">›</span></div></sc-for>
+<sc-for list="{{ moreRows }}" as="r" hint-placeholder-count="5"><div onClick="{{ r.go }}" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed #d6ccb6"><span style="width:34px;height:34px;border-radius:10px;background:{{ r.color }};display:flex;align-items:center;justify-content:center;font-weight:900">{{ r.icon }}</span><div style="flex:1"><b style="font-size:14px">{{ r.title }}</b><div style="font-size:12px;color:#7a7264">{{ r.sub }}</div></div><span style="font-size:18px;font-weight:900;color:#7a7264">›</span></div></sc-for>
 </div>
 <div style="font-size:12px;color:#7a7264;line-height:1.5;padding:0 6px">Statement import (CSV, MT940) stays on the desktop. On the phone, comdirect sync brings new transactions in.</div>
+</sc-if>
+
+<!-- mochi (quests, goals, boss battle, wardrobe) -->
+<sc-if value="{{ isMochi }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:10px;padding-top:4px"><span onClick="{{ goMore }}" style="cursor:pointer;width:32px;height:32px;border-radius:50%;background:#ebe3d0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900">‹</span><div style="font-size:22px;font-weight:900">Mochi</div></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+<dc-import name="Mascot" size="110" head="{{ eq.head }}" face="{{ eq.face }}" neck="{{ eq.neck }}" cheer="true" hint-size="110px,110px"></dc-import>
+<div style="font-size:13px;font-weight:900">Lv 9 · 1.240 / 1.500 XP</div>
+<div style="width:70%;height:8px;border-radius:99px;background:#ebe3d0;overflow:hidden"><div style="width:83%;height:100%;background:#e3a63a"></div></div>
+</div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:12px 14px">
+<div style="font-size:13px;font-weight:900;margin-bottom:6px">Quests</div>
+<sc-for list="{{ quests }}" as="q" hint-placeholder-count="4"><div style="padding:6px 0;font-size:13px"><div style="display:flex;justify-content:space-between"><b>{{ q.name }}</b><span style="color:#7a7264">{{ q.xp }}</span></div><div style="height:6px;border-radius:99px;background:#ebe3d0;margin-top:5px;overflow:hidden"><div style="width:{{ q.pct }};height:100%;background:{{ q.color }}"></div></div></div></sc-for>
+</div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:12px 14px">
+<div style="font-size:13px;font-weight:900;margin-bottom:6px">Boss battle · Dec Oni</div>
+<div style="height:12px;border-radius:99px;background:#ebe3d0;overflow:hidden"><div style="width:43%;height:100%;background:#d9432a"></div></div>
+<div style="font-size:12px;color:#7a7264;margin-top:5px">260 / 600 HP · every day under budget strikes</div>
+</div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:12px 14px">
+<div style="font-size:13px;font-weight:900;margin-bottom:6px">Savings goals</div>
+<sc-for list="{{ goals }}" as="g" hint-placeholder-count="2"><div style="padding:6px 0;font-size:13px"><div style="display:flex;justify-content:space-between"><b>{{ g.name }}</b><span style="color:#7a7264">{{ g.amt }}</span></div><div style="height:6px;border-radius:99px;background:#ebe3d0;margin-top:5px;overflow:hidden"><div style="width:{{ g.pct }};height:100%;background:#a9c46f"></div></div></div></sc-for>
+</div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:12px 14px">
+<div style="font-size:13px;font-weight:900;margin-bottom:8px">Wardrobe</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{ wardrobe }}" as="w" hint-placeholder-count="6"><span style="padding:6px 12px;border-radius:99px;font-size:12px;font-weight:700;background:{{ w.bg }};color:{{ w.fg }};opacity:{{ w.op }}">{{ w.name }}</span></sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- recurring -->
+<sc-if value="{{ isRecurring }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:10px;padding-top:4px"><span onClick="{{ goMore }}" style="cursor:pointer;width:32px;height:32px;border-radius:50%;background:#ebe3d0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900">‹</span><div style="font-size:22px;font-weight:900">Recurring</div></div>
+<div style="background:#fffaf0;border-radius:20px;padding:4px 14px;border:2px solid #23201d">
+<sc-for list="{{ recurring }}" as="r" hint-placeholder-count="6"><div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #d6ccb6;font-size:13px"><span style="width:32px;height:32px;border-radius:10px;background:{{ r.color }};display:flex;align-items:center;justify-content:center;font-weight:900">{{ r.icon }}</span><div style="flex:1"><b>{{ r.name }}</b><div style="font-size:11px;color:#7a7264">{{ r.when }}</div></div><b>{{ r.amt }}</b></div></sc-for>
+</div>
+<div style="align-self:center;background:#d9432a;color:#fff;font-weight:900;font-size:14px;padding:11px 20px;border-radius:99px;box-shadow:0 4px 0 #a82f1b">＋ Add recurring</div>
+</sc-if>
+
+<!-- comdirect -->
+<sc-if value="{{ isComdirect }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:10px;padding-top:4px"><span onClick="{{ goMore }}" style="cursor:pointer;width:32px;height:32px;border-radius:50%;background:#ebe3d0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900">‹</span><div style="font-size:22px;font-weight:900">comdirect</div></div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:20px;padding:16px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:12px;height:12px;border-radius:50%;background:{{ cd.dot }}"></span><b style="font-size:16px">{{ cd.title }}</b></div>
+<div style="font-size:13px;color:#7a7264;line-height:1.5">{{ cd.text }}</div>
+<div onClick="{{ cd.act }}" style="cursor:pointer;text-align:center;background:#2b3f6b;color:#fff;font-weight:900;font-size:14px;padding:12px;border-radius:99px;box-shadow:0 4px 0 #1b2a4b">{{ cd.button }}</div>
+</div>
+<div style="font-size:12px;color:#7a7264;line-height:1.5;padding:0 6px">Credentials stay in the phone keychain. The TAN is approved in the comdirect app on this phone.</div>
 </sc-if>
 
 </div>
@@ -198,6 +248,19 @@
 </sc-if>
 </div>
 </sc-if>
+<!-- edit category sheet -->
+<sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeEdit }}" style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(35,32,29,.45);display:flex;flex-direction:column;justify-content:flex-end;z-index:10">
+<div onClick="{{ stop }}" style="background:#f6f0e4;border-radius:28px 28px 0 0;padding:18px 18px 28px;display:flex;flex-direction:column;gap:12px">
+<div style="align-self:center;width:44px;height:5px;border-radius:99px;background:#c9bfa8"></div>
+<div style="font-size:16px;font-weight:900;text-align:center">Edit {{ edit.name }}</div>
+<div style="display:flex;justify-content:space-between;background:#fffaf0;border:2px solid #23201d;border-radius:14px;padding:11px 14px;font-size:14px"><span style="color:#7a7264;font-weight:700">Monthly limit</span><b>{{ edit.limit }}</b></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{ swatches }}" as="s" hint-placeholder-count="8"><span style="width:30px;height:30px;border-radius:50%;background:{{ s.c }};outline:{{ s.o }};outline-offset:2px"></span></sc-for></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{ glyphs }}" as="g" hint-placeholder-count="12"><span style="width:34px;height:34px;border-radius:10px;background:{{ g.bg }};display:flex;align-items:center;justify-content:center;font-weight:900">{{ g.t }}</span></sc-for></div>
+<div onClick="{{ closeEdit }}" style="cursor:pointer;text-align:center;background:#d9432a;color:#fff;font-weight:900;font-size:14px;padding:12px;border-radius:99px;box-shadow:0 4px 0 #a82f1b">Save</div>
+</div>
+</div>
+</sc-if>
 </div>
 <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#7a7264">Mockup only · camera permission
 <span onClick="{{ camAllow }}" style="cursor:pointer;padding:5px 12px;border-radius:99px;font-weight:900;background:{{ allowBg }}">Allowed</span>
@@ -208,17 +271,19 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { view: 'home', cheer: '', amount: '31,48', cat: 'Groceries', receipt: false, sheet: false, cam: 'allowed', scenario: 'normal', txFilter: 'All', eq: { head: 'hachimaki', face: 'none', neck: 'scarf' } };
+  state = { view: 'home', cheer: '', amount: '31,48', cat: 'Groceries', receipt: false, sheet: false, cam: 'allowed', scenario: 'normal', txFilter: 'All', editCat: null, cd: 'out', lang: 'English', theme: 'Light', eq: { head: 'hachimaki', face: 'none', neck: 'scarf' } };
   renderVals() {
     const v = this.state.view;
     const P = { red:'#e0674f', gold:'#e3a63a', matcha:'#a9c46f', sakura:'#f3b6c2', indigo:'#9db0dd', sky:'#8fd0d6' };
     const go = view => () => this.setState({ view });
     // The centre slot stays empty so the add button can sit between the tabs.
     const tabDefs = [['home','◐','Home'], ['transactions','帳','Transactions'], [null,'','' ], ['budgets','枠','Budgets'], ['more','⋯','More']];
+    const onMore = ['mochi','recurring','comdirect'].includes(v);
+    const active = id => v === id || (id === 'budgets' && v === 'forecast') || (id === 'more' && onMore);
     const tabs = tabDefs.map(([id, k, label]) => ({
       k, label, w: id ? '64px' : '58px', vis: id ? 'visible' : 'hidden',
-      bg: v === id || (id === 'budgets' && v === 'forecast') ? '#f6f0e4' : 'transparent',
-      fg: v === id || (id === 'budgets' && v === 'forecast') ? '#2b3f6b' : '#f6f0e4',
+      bg: active(id) ? '#f6f0e4' : 'transparent',
+      fg: active(id) ? '#2b3f6b' : '#f6f0e4',
       go: id ? go(id) : () => {}
     }));
     const topCats = [
@@ -261,7 +326,7 @@ class Component extends DCLogic {
       saveAdd: () => this.setState({ view: 'home', sheet: false, receipt: false, amount: '31,48', cheer: 'Logged! +10 XP' })
     };
     const budgetRows = [['Dining','食',P.sakura,'95%','237 €','250 €','Almost full','#f3b6c2','#d9432a'],['Health','薬',P.sky,'100%','118 €','100 €','Over by 18 €','#f6c4b8','#d9432a'],['Groceries','菜',P.gold,'82%','412 €','500 €','On track','#e7efd6','#8fae5a'],['Transport','駅',P.matcha,'59%','119 €','200 €','On track','#e7efd6','#8fae5a'],['Leisure','遊',P.sky,'42%','84 €','200 €','On track','#e7efd6','#8fae5a'],['Subscriptions','録','#d2b8ec','78%','47 €','60 €','On track','#e7efd6','#8fae5a']]
-      .map(([name, icon, color, pct, spent, limit, status, tbg, bar]) => ({ name, icon, color, pct, spent, limit, status, tbg, bar }));
+      .map(([name, icon, color, pct, spent, limit, status, tbg, bar]) => ({ name, icon, color, pct, spent, limit, status, tbg, bar, edit: () => this.setState({ editCat: name }) }));
     const yearVals = [88,79,92,81,85,77,90,83,74,86,77,0];
     const yearBars = yearVals.map((x, i) => ({ h: Math.max(x * .7, 3) + 'px', c: i === 10 ? '#d9432a' : (i === 11 ? '#ebe3d0' : '#9db0dd'), l: 'JFMAMJJASOND'[i] }));
     const allTx = [
@@ -305,18 +370,47 @@ class Component extends DCLogic {
     const scenarios = [['normal','Normal'],['over','Over budget'],['empty','No data']].map(([id, name]) => ({
       name, bg: sc === id ? '#a9c46f' : '#ebe3d0', pick: () => this.setState({ scenario: id })
     }));
+    const cdState = this.state.cd;
     const moreRows = [
-      { icon:'星', color:P.gold, title:'Quests and goals', sub:'Quests, savings goals, boss battle, wardrobe' },
-      { icon:'↻', color:P.matcha, title:'Recurring', sub:'6 items · next: Insurance, 28 Nov' },
-      { icon:'銀', color:P.indigo, title:'comdirect', sub:'Signed out · tap to sync' },
-      { icon:'言', color:P.sakura, title:'Language', sub:'English' },
-      { icon:'月', color:'#d2b8ec', title:'Theme', sub:'Light' }
+      { icon:'星', color:P.gold, title:'Quests and goals', sub:'Quests, savings goals, boss battle, wardrobe', go: go('mochi') },
+      { icon:'↻', color:P.matcha, title:'Recurring', sub:'6 items · next: Insurance, 28 Nov', go: go('recurring') },
+      { icon:'銀', color:P.indigo, title:'comdirect', sub: cdState === 'in' ? 'Connected' : (cdState === 'tan' ? 'Waiting for TAN' : 'Signed out'), go: go('comdirect') },
+      { icon:'言', color:P.sakura, title:'Language', sub: this.state.lang, go: () => this.setState(st => ({ lang: st.lang === 'English' ? 'Deutsch' : 'English' })) },
+      { icon:'月', color:'#d2b8ec', title:'Theme', sub: this.state.theme, go: () => this.setState(st => ({ theme: st.theme === 'Light' ? 'Dark' : 'Light' })) }
     ];
+    const quests = [
+      { name:'Log an expense 5 days in a row', color:P.sakura, pct:'80%', xp:'+50 XP' },
+      { name:'Stay under 60 € on dining this week', color:P.gold, pct:'55%', xp:'+80 XP' },
+      { name:'No-spend weekend', color:P.matcha, pct:'50%', xp:'+60 XP' },
+      { name:'Categorize all imported items', color:P.indigo, pct:'10%', xp:'+40 XP' }
+    ];
+    const goals = [{ name:'Trip to Kyoto', amt:'640 € of 1.500 €', pct:'43%' }, { name:'Emergency fund', amt:'1.200 € of 3.000 €', pct:'40%' }];
+    const wardrobe = [['Hachimaki',1,1],['Matcha scarf',1,1],['Round glasses',1,0],['Straw kasa',1,0],['Gold crown',0,0],['Red bow tie',0,0]]
+      .map(([name, have, on]) => ({ name, bg: on ? '#d9432a' : (have ? '#e7efd6' : '#ebe3d0'), fg: on ? '#fff' : '#23201d', op: have ? 1 : .5 }));
+    const recurring = [
+      { name:'Rent', icon:'家', color:P.indigo, when:'1st of every month', amt:'780,00 €' },
+      { name:'Health insurance', icon:'薬', color:P.sakura, when:'1st of every month', amt:'189,00 €' },
+      { name:'Phone plan', icon:'話', color:P.gold, when:'15th of every month', amt:'19,99 €' },
+      { name:'Streaming', icon:'録', color:'#d2b8ec', when:'12th of every month', amt:'13,99 €' },
+      { name:'Gym', icon:'動', color:P.matcha, when:'every 3 months · 9 Dec', amt:'29,90 €' },
+      { name:'Cloud storage', icon:'雲', color:P.sky, when:'yearly · 3 Mar', amt:'99,90 €' }
+    ];
+    const cds = {
+      out: { dot:'#c9bfa8', title:'Signed out', text:'Sign in to bring new transactions in without a file.', button:'Sign in', act: () => this.setState({ cd: 'tan' }) },
+      tan: { dot:'#e3a63a', title:'Waiting for TAN', text:'Approve the login in the comdirect app (push TAN), then come back here.', button:'I approved it', act: () => this.setState({ cd: 'in' }) },
+      in: { dot:'#8fae5a', title:'Connected', text:'Session valid until 14:20. Last sync: just now, 12 new transactions.', button:'Sign out', act: () => this.setState({ cd: 'out' }) }
+    };
+    const swatches = [P.gold,P.red,P.sakura,P.matcha,P.indigo,P.sky,'#d2b8ec','#c9bfa8'].map((c, i) => ({ c, o: i === 0 ? '3px solid #23201d' : 'none' }));
+    const glyphs = '菜食家駅遊薬録服旅本猫花'.split('').map((g, i) => ({ t: g, bg: i === 0 ? '#e3a63a' : '#fffaf0' }));
+    const editRow = budgetRows.find(b => b.name === this.state.editCat);
     const screenVals = {
       isTx: v === 'transactions', isBudgets: v === 'budgets', isForecast: v === 'forecast', isMore: v === 'more',
       txChips, txList: allTx.filter(x => txFilter === 'All' || x.cat === txFilter),
       budgets: budgetRows, yearBars, fc, fcEmpty: sc === 'empty', fcFilled: sc !== 'empty', scenarios, moreRows,
-      goBudgets: go('budgets')
+      goBudgets: go('budgets'), goMore: go('more'), goMochi: go('mochi'),
+      isMochi: v === 'mochi', isRecurring: v === 'recurring', isComdirect: v === 'comdirect',
+      quests, goals, wardrobe, recurring, cd: cds[cdState], swatches, glyphs,
+      editing: !!editRow, edit: editRow || {}, closeEdit: () => this.setState({ editCat: null })
     };
     return {
       ...addVals, ...screenVals,
