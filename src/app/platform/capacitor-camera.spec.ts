@@ -13,7 +13,7 @@ function setup(overrides: Partial<CameraApi> = {}, type?: string) {
     ...overrides,
   };
   const fetchImage = vi.fn().mockImplementation(async () => image(type));
-  return { api, fetchImage, camera: createReceiptCamera(api, fetchImage as never) };
+  return { api, fetchImage, camera: createReceiptCamera(api, fetchImage as never, async (b) => b) };
 }
 
 describe('createReceiptCamera', () => {
@@ -29,6 +29,18 @@ describe('createReceiptCamera', () => {
     expect(fetchImage).toHaveBeenCalledWith('http://localhost/_capacitor_file_/a.jpg');
     expect(result.ok && result.file.type).toBe('image/jpeg');
     expect(result.ok && result.file.name).toBe('receipt.jpg');
+  });
+
+  it('scales the photo from either source', async () => {
+    const small = new Blob([new Uint8Array([7])], { type: 'image/jpeg' });
+    const scale = vi.fn().mockResolvedValue(small);
+    const { api, fetchImage } = setup();
+    const camera = createReceiptCamera(api, fetchImage as never, scale);
+    for (const source of ['camera', 'gallery'] as const) {
+      const result = await camera.capture(source);
+      expect(result.ok && result.file.size).toBe(1);
+    }
+    expect(scale).toHaveBeenCalledTimes(2);
   });
 
   it('picks from the gallery with the same scaling', async () => {
@@ -83,7 +95,11 @@ describe('nativeCamera', () => {
   it('calls the Camera plugin through nativePromise', async () => {
     const nativePromise = vi.fn().mockResolvedValue({ webPath: 'x' });
     const fetchImage = vi.fn().mockImplementation(async () => image());
-    await nativeCamera({ Capacitor: { nativePromise } }, fetchImage as never)!.capture('camera');
+    await nativeCamera(
+      { Capacitor: { nativePromise } },
+      fetchImage as never,
+      async (b) => b,
+    )!.capture('camera');
     expect(nativePromise).toHaveBeenCalledWith('Camera', 'takePhoto', expect.any(Object));
   });
 });

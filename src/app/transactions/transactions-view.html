@@ -269,7 +269,14 @@
 </nav>
 
 @if (receiptUrl(); as url) {
-  <div class="viewer" data-testid="receipt-viewer" (click)="closeReceipt()">
+  <div
+    class="viewer"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'transactions.receipt' | t"
+    data-testid="receipt-viewer"
+    (click)="closeReceipt()"
+  >
     <img [src]="url" [alt]="'transactions.receipt' | t" />
     <button type="button" class="viewer-close" data-testid="receipt-close">
       {{ 'transactions.receiptClose' | t }}

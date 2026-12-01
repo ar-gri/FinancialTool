@@ -54,6 +54,7 @@ const CANCELLED_CODES = ['OS-PLUG-CAMR-0006', 'OS-PLUG-CAMR-0020'];
 export function nativeCamera(
   win: object = window,
   fetchImage: typeof fetch = (input, init) => fetch(input, init),
+  scale: ImageScaler = scaleToFit,
 ): ReceiptCamera | null {
   const capacitor = (win as CapacitorWindow).Capacitor;
   const call = capacitor?.nativePromise;
@@ -68,12 +69,44 @@ export function nativeCamera(
       chooseFromGallery: method('chooseFromGallery'),
     },
     fetchImage,
+    scale,
   );
 }
+
+/** Shrinks an image to fit `RECEIPT_MAX_EDGE`; returns it as it is when it is small enough or cannot be decoded. */
+export type ImageScaler = (image: Blob) => Promise<Blob>;
+
+/**
+ * The plugin applies `targetWidth`/`targetHeight` to camera photos but, on Android, not to
+ * gallery picks, so both sources are scaled here.
+ */
+export const scaleToFit: ImageScaler = async (image) => {
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(image, { imageOrientation: 'from-image' });
+  } catch {
+    return image;
+  }
+  try {
+    const ratio = Math.min(1, RECEIPT_MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+    if (ratio === 1) return image;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * ratio);
+    canvas.height = Math.round(bitmap.height * ratio);
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const scaled = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY / 100),
+    );
+    return scaled ?? image;
+  } finally {
+    bitmap.close();
+  }
+};
 
 export function createReceiptCamera(
   camera: CameraApi,
   fetchImage: typeof fetch = (input, init) => fetch(input, init),
+  scale: ImageScaler = scaleToFit,
 ): ReceiptCamera {
   return {
     async capture(source) {
@@ -83,7 +116,7 @@ export function createReceiptCamera(
             ? (await camera.takePhoto(PHOTO_OPTIONS)).webPath
             : (await camera.chooseFromGallery(PHOTO_OPTIONS)).results[0]?.webPath;
         if (!webPath) return { ok: false, reason: 'cancelled' };
-        const blob = await (await fetchImage(webPath)).blob();
+        const blob = await scale(await (await fetchImage(webPath)).blob());
         const type = blob.type || 'image/jpeg';
         return { ok: true, file: new File([blob], `receipt.${extensionOf(type)}`, { type }) };
       } catch (err) {
