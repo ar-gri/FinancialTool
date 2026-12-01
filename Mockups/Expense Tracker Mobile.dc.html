@@ -8,7 +8,7 @@
 <body>
 <x-dc>
 <helmet><link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet"><style>body{margin:0;background:#d9cfbb;font-family:'Zen Maru Gothic',sans-serif}a{color:#d9432a}a:hover{color:#a82f1b}button{font-family:inherit}</style></helmet>
-<div style="padding:32px;display:flex;justify-content:center;font-family:'Zen Maru Gothic',sans-serif;color:#23201d">
+<div style="padding:32px;display:flex;flex-direction:column;align-items:center;gap:16px;font-family:'Zen Maru Gothic',sans-serif;color:#23201d">
 <!-- phone frame -->
 <div style="flex:none;width:390px;height:844px;background:#f6f0e4;border-radius:48px;border:10px solid #23201d;box-sizing:content-box;box-shadow:0 30px 70px rgba(35,32,29,.28);overflow:hidden;display:flex;flex-direction:column;position:relative">
 <div style="height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:13px;font-weight:900"><span>9:41</span><span style="letter-spacing:2px">▂▄▆ ▮</span></div>
@@ -61,12 +61,70 @@
 <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><div onClick="{{ t.go }}" style="cursor:pointer;width:{{ t.w }};display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:14px;background:{{ t.bg }};color:{{ t.fg }};visibility:{{ t.vis }}"><span style="font-size:20px;font-weight:700">{{ t.k }}</span><span style="font-size:10px;font-weight:700">{{ t.label }}</span></div></sc-for>
 <div onClick="{{ goAdd }}" style="cursor:pointer;position:absolute;left:50%;top:-26px;margin-left:-29px;width:58px;height:58px;border-radius:50%;background:#d9432a;color:#fff;font-size:32px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #a82f1b;border:4px solid #f6f0e4">＋</div>
 </div>
+
+<!-- add expense -->
+<sc-if value="{{ isAdd }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;top:0;right:0;bottom:0;z-index:5;background:#f6f0e4;display:flex;flex-direction:column">
+<div style="height:44px;flex:none"></div>
+<div style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 18px 8px">
+<span onClick="{{ cancelAdd }}" style="cursor:pointer;font-size:14px;font-weight:700;color:#7a7264">Cancel</span>
+<span style="font-size:18px;font-weight:900">Add expense</span>
+<span onClick="{{ saveAdd }}" style="cursor:pointer;font-size:14px;font-weight:900;color:#d9432a">Save</span>
 </div>
+<div style="flex:1;min-height:0;overflow-y:auto;padding:0 18px;display:flex;flex-direction:column;gap:12px">
+<div style="text-align:center;padding:6px 0 2px"><div style="font-size:12px;font-weight:700;color:#7a7264">Amount</div><div style="font-size:48px;font-weight:900;line-height:1.1">{{ amount }} €</div></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+<sc-for list="{{ catChips }}" as="c" hint-placeholder-count="6"><div onClick="{{ c.pick }}" style="cursor:pointer;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;font-size:13px;font-weight:700;background:{{ c.bg }};border:{{ c.border }}"><span style="font-weight:900">{{ c.icon }}</span>{{ c.name }}</div></sc-for>
+</div>
+<div style="background:#fffaf0;border:2px solid #23201d;border-radius:18px;padding:2px 14px">
+<div style="display:flex;justify-content:space-between;padding:11px 0;font-size:14px;border-bottom:1px dashed #d6ccb6"><span style="color:#7a7264;font-weight:700">Date</span><b>Today · 24 Nov</b></div>
+<div style="display:flex;justify-content:space-between;padding:11px 0;font-size:14px"><span style="color:#7a7264;font-weight:700">Note</span><span style="color:#7a7264">REWE Markt</span></div>
+</div>
+<sc-if value="{{ noReceipt }}" hint-placeholder-val="{{ true }}">
+<div onClick="{{ openSheet }}" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px dashed #23201d;border-radius:18px;background:#fffaf0">
+<span style="width:40px;height:40px;border-radius:12px;background:#f3b6c2;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900">写</span>
+<div style="flex:1"><div style="font-size:14px;font-weight:900">Add receipt photo</div><div style="font-size:12px;color:#7a7264">Camera or gallery</div></div>
+<span style="font-size:20px;font-weight:900;color:#7a7264">›</span>
+</div>
+</sc-if>
+<sc-if value="{{ hasReceipt }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 14px;border:2px solid #23201d;border-radius:18px;background:#fffaf0">
+<div style="width:44px;height:58px;flex:none;background:#fff;border:2px solid #23201d;border-radius:6px;padding:6px 5px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;transform:rotate(-3deg)"><div style="height:3px;background:#23201d;width:70%"></div><div style="height:3px;background:#c9bfa8"></div><div style="height:3px;background:#c9bfa8"></div><div style="height:3px;background:#c9bfa8;width:60%"></div><div style="height:3px;background:#23201d;width:45%;margin-top:4px"></div></div>
+<div style="flex:1"><div style="font-size:14px;font-weight:900">Receipt attached</div><div style="font-size:12px;color:#7a7264">1 photo · stays on this phone</div></div>
+<div style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:900;text-align:right"><span onClick="{{ openSheet }}" style="cursor:pointer;color:#2b3f6b">Retake</span><span onClick="{{ removeReceipt }}" style="cursor:pointer;color:#d9432a">Remove</span></div>
+</div>
+</sc-if>
+</div>
+<div style="flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 18px 24px">
+<sc-for list="{{ keys }}" as="k" hint-placeholder-count="12"><div onClick="{{ k.tap }}" style="cursor:pointer;text-align:center;padding:12px 0;border-radius:14px;background:#fffaf0;border:2px solid #23201d;font-size:20px;font-weight:900">{{ k.label }}</div></sc-for>
+</div>
+
+<!-- receipt sheet -->
+<sc-if value="{{ sheet }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeSheet }}" style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(35,32,29,.45);display:flex;flex-direction:column;justify-content:flex-end;z-index:10">
+<div onClick="{{ stop }}" style="background:#f6f0e4;border-radius:28px 28px 0 0;padding:18px 18px 28px;display:flex;flex-direction:column;gap:10px">
+<div style="align-self:center;width:44px;height:5px;border-radius:99px;background:#c9bfa8"></div>
+<div style="font-size:16px;font-weight:900;text-align:center">Receipt photo</div>
+<sc-if value="{{ camDenied }}" hint-placeholder-val="{{ false }}">
+<div style="background:#f6c4b8;border:2px solid #23201d;border-radius:14px;padding:10px 12px;font-size:12px;font-weight:700;line-height:1.5">Camera access is off for Kakeibo. Turn it on in Settings, or pick a photo from the gallery.</div>
+</sc-if>
+<div onClick="{{ takePhoto }}" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#fffaf0;border:2px solid #23201d;opacity:{{ camOpacity }}"><span style="width:34px;height:34px;border-radius:10px;background:#f3b6c2;display:flex;align-items:center;justify-content:center;font-weight:900">写</span><b style="font-size:14px">Take photo</b></div>
+<div onClick="{{ pickGallery }}" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#fffaf0;border:2px solid #23201d"><span style="width:34px;height:34px;border-radius:10px;background:#9db0dd;display:flex;align-items:center;justify-content:center;font-weight:900">画</span><b style="font-size:14px">Choose from gallery</b></div>
+<div onClick="{{ closeSheet }}" style="cursor:pointer;text-align:center;padding:10px;font-size:14px;font-weight:700;color:#7a7264">Cancel</div>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#7a7264">Mockup only · camera permission
+<span onClick="{{ camAllow }}" style="cursor:pointer;padding:5px 12px;border-radius:99px;font-weight:900;background:{{ allowBg }}">Allowed</span>
+<span onClick="{{ camDeny }}" style="cursor:pointer;padding:5px 12px;border-radius:99px;font-weight:900;background:{{ denyBg }}">Denied</span></div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { view: 'home', eq: { head: 'hachimaki', face: 'none', neck: 'scarf' } };
+  state = { view: 'home', cheer: '', amount: '31,48', cat: 'Groceries', receipt: false, sheet: false, cam: 'allowed', eq: { head: 'hachimaki', face: 'none', neck: 'scarf' } };
   renderVals() {
     const v = this.state.view;
     const P = { red:'#e0674f', gold:'#e3a63a', matcha:'#a9c46f', sakura:'#f3b6c2', indigo:'#9db0dd', sky:'#8fd0d6' };
@@ -90,9 +148,38 @@ class Component extends DCLogic {
       { name:'Deutsche Bahn', cat:'Transport', icon:'駅', color:P.matcha, date:'22 Nov', amt:'−54,90 €' },
       { name:'Spotify', cat:'Subscriptions', icon:'録', color:'#d2b8ec', date:'21 Nov', amt:'−10,99 €' }
     ];
+
+    const cats = [['Groceries','菜',P.gold],['Dining','食',P.sakura],['Transport','駅',P.matcha],['Leisure','遊',P.sky],['Health','薬',P.sky],['Subscriptions','録','#d2b8ec']];
+    const catChips = cats.map(([name, icon, color]) => ({
+      name, icon, bg: this.state.cat === name ? color : '#fffaf0', border: this.state.cat === name ? '2px solid #23201d' : '2px solid transparent',
+      pick: () => this.setState({ cat: name })
+    }));
+    const press = key => () => this.setState(st => {
+      let a = st.amount;
+      if (key === '⌫') a = a.length > 1 ? a.slice(0, -1) : '0';
+      else if (key === ',') a = a.includes(',') ? a : a + ',';
+      else if (a.length < 8 && !(a.includes(',') && a.split(',')[1].length >= 2)) a = a === '0' ? key : a + key;
+      return { amount: a };
+    });
+    const keys = ['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(k => ({ label: k, tap: press(k) }));
+    const denied = this.state.cam === 'denied';
+    const addVals = {
+      isAdd: v === 'add', amount: this.state.amount, catChips, keys, sheet: this.state.sheet,
+      hasReceipt: this.state.receipt, noReceipt: !this.state.receipt,
+      openSheet: () => this.setState({ sheet: true }), closeSheet: () => this.setState({ sheet: false }), stop: e => e.stopPropagation(),
+      removeReceipt: () => this.setState({ receipt: false }),
+      pickGallery: () => this.setState({ receipt: true, sheet: false }),
+      takePhoto: () => denied ? null : this.setState({ receipt: true, sheet: false }),
+      camDenied: denied, camOpacity: denied ? .5 : 1,
+      camAllow: () => this.setState({ cam: 'allowed' }), camDeny: () => this.setState({ cam: 'denied' }),
+      allowBg: denied ? '#ebe3d0' : '#a9c46f', denyBg: denied ? '#e0674f' : '#ebe3d0',
+      cancelAdd: () => this.setState({ view: 'home', sheet: false }),
+      saveAdd: () => this.setState({ view: 'home', sheet: false, receipt: false, amount: '31,48', cheer: 'Logged! +10 XP' })
+    };
     return {
+      ...addVals,
       tabs, topCats, donut, recent, eq: this.state.eq,
-      says: 'Hi! You are 557 € under budget. Keep it up!',
+      says: this.state.cheer || 'Hi! You are 557 € under budget. Keep it up!',
       isHome: v === 'home',
       goAdd: go('add'), goForecast: go('forecast'), goTransactions: go('transactions')
     };
