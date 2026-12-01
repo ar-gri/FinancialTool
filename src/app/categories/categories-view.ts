@@ -42,7 +42,8 @@ export class CategoriesView {
     const id = this.draft()?.id;
     return (
       this.store.transactions().filter((t) => t.categoryId === id).length +
-      this.store.recurring().filter((r) => r.categoryId === id).length
+      this.store.recurring().filter((r) => r.categoryId === id).length +
+      this.store.deposits().filter((d) => d.categoryId === id).length
     );
   });
 

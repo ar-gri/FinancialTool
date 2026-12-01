@@ -60,6 +60,14 @@ export class AddExpenseDialog {
       !this.saving(),
   );
 
+  /** Switching back to an expense needs a category again; income may have none. */
+  protected setKind(kind: 'expense' | 'income'): void {
+    this.kind.set(kind);
+    if (kind === 'expense' && this.categoryId() === null) {
+      this.categoryId.set(this.store.categories()[0]?.id ?? null);
+    }
+  }
+
   constructor() {
     // Each click on the header's add button bumps the counter; zero means no click yet.
     effect(() => {

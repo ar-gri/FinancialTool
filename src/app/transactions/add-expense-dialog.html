@@ -31,7 +31,7 @@
           data-testid="kind-expense"
           [attr.aria-checked]="kind() === 'expense'"
           [class.chosen]="kind() === 'expense'"
-          (click)="kind.set('expense')"
+          (click)="setKind('expense')"
         >
           {{ 'expense.kindExpense' | t }}
         </button>
@@ -42,7 +42,7 @@
           data-testid="kind-income"
           [attr.aria-checked]="kind() === 'income'"
           [class.chosen]="kind() === 'income'"
-          (click)="kind.set('income')"
+          (click)="setKind('income')"
         >
           {{ 'expense.kindIncome' | t }}
         </button>

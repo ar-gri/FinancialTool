@@ -164,6 +164,18 @@ describe('CategoriesView', () => {
       expect(root.querySelector('[data-testid=move-prompt]')).toBeNull();
     });
 
+    it('asks where to move income when only income uses the category', async () => {
+      const { store, fixture, root } = await render(seedData());
+      const id = store.addCategory({ name: 'Salary', icon: '給', color: '#fff' })!;
+      store.addIncome({ amountCents: 1000, categoryId: id, date: '2026-11-01', note: '' });
+      await fixture.whenStable();
+      await open(fixture, root, 7);
+      q(root, 'delete').click();
+      await fixture.whenStable();
+      expect(q(root, 'move-prompt')).toBeTruthy();
+      expect(store.categories().some((c) => c.id === id)).toBe(true);
+    });
+
     it('asks where to move transactions and moves them', async () => {
       const { store, fixture, root } = await render(seedData());
       await open(fixture, root, 6); // Health
