@@ -42,6 +42,57 @@ describe('OverviewView', () => {
   });
   afterEach(() => vi.useRealTimers());
 
+  describe('pocket money', () => {
+    const pocket = [
+      { id: 'a', name: 'Anna', amountCents: 2000 },
+      { id: 'b', name: 'Ben', amountCents: 1500 },
+    ];
+
+    it('counts the total as spent and takes it off the remaining budget', async () => {
+      const { text } = await render(
+        withData((d) => {
+          setBudget(d, 200000);
+          d.transactions = [];
+          d.pocketMoney = pocket;
+        }),
+      );
+      expect(text('spent')).toBe('35 €');
+      expect(text('budget')).toBe('2.000 €');
+      expect(text('remaining')).toBe('1.965 €');
+    });
+
+    it('shows one pocket money row and a donut segment, even without expenses', async () => {
+      const { root, text } = await render(
+        withData((d) => {
+          setBudget(d, 200000);
+          d.transactions = [];
+          d.pocketMoney = pocket;
+        }),
+      );
+      expect(root.querySelector('[data-testid=empty]')).toBeNull();
+      expect(text('pocket-spent')).toBe('35 €');
+      expect(root.querySelectorAll('[data-testid=donut-segment]').length).toBe(1);
+    });
+
+    it('shows no pocket money row without entries', async () => {
+      const { root } = await render(withData(() => undefined));
+      expect(root.querySelector('[data-testid=pocket-row]')).toBeNull();
+    });
+
+    it('updates when an entry is added', async () => {
+      const { store, fixture, text } = await render(
+        withData((d) => {
+          setBudget(d, 200000);
+          d.transactions = [];
+        }),
+      );
+      expect(text('spent')).toBe('0 €');
+      store.addPocketMoney('Anna', 2000);
+      fixture.detectChanges();
+      expect(text('spent')).toBe('20 €');
+    });
+  });
+
   it('shows spent, budget and remaining for the month', async () => {
     const { text } = await render(
       withData((d) => {
