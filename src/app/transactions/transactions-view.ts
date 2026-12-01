@@ -22,6 +22,10 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
   imports: [MoneyPipe, TPipe],
   styleUrl: './transactions-view.css',
   templateUrl: './transactions-view.html',
+  host: {
+    '(document:click)': 'closePicker($event)',
+    '(document:keydown.escape)': 'pickerOpen.set(false)',
+  },
 })
 export class TransactionsView {
   private readonly store = inject(Store);
@@ -46,6 +50,10 @@ export class TransactionsView {
   protected readonly pageRows = computed(() =>
     this.rows().slice((this.page() - 1) * PAGE_SIZE, this.page() * PAGE_SIZE),
   );
+  protected readonly pageNumbers = computed(() =>
+    Array.from({ length: this.pageCount() }, (_, i) => i + 1),
+  );
+  protected readonly pickerOpen = signal(false);
   protected readonly selection = signal<ReadonlySet<string>>(new Set());
   /** Selected ids that are still in the filtered result; bulk actions never touch hidden rows. */
   protected readonly selectedIds = computed(() =>
@@ -78,6 +86,16 @@ export class TransactionsView {
     };
     return activeCriteria(f).map((key) => ({ key, label: label[key] }));
   });
+
+  /** Closes the page list on any click outside the pager's page picker. */
+  protected closePicker(event: Event): void {
+    if (!(event.target as Element).closest('.page-picker')) this.pickerOpen.set(false);
+  }
+
+  protected pick(page: number): void {
+    this.goTo(page);
+    this.pickerOpen.set(false);
+  }
 
   protected goTo(page: number): void {
     this.requestedPage.set(Math.min(Math.max(1, page), this.pageCount()));
