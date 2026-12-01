@@ -6,14 +6,17 @@ const { createComdirectSession, CREDENTIALS_KEY } = require('./electron/comdirec
 const { createComdirectClient } = require('./electron/comdirect-client');
 const { createComdirectSync } = require('./electron/comdirect-sync');
 const { registerComdirectIpc } = require('./electron/comdirect-ipc');
+const { webPreferences, hardenWindow } = require('./electron/window-security');
 
 function createWindow() {
+  const indexPath = path.join(__dirname, 'dist', 'financial-tool', 'browser', 'index.html');
   const win = new BrowserWindow({
     width: 1200,
     height: 800,
-    webPreferences: { preload: path.join(__dirname, 'preload.js') },
+    webPreferences: webPreferences(path.join(__dirname, 'preload.js')),
   });
-  win.loadFile(path.join(__dirname, 'dist', 'financial-tool', 'browser', 'index.html'));
+  hardenWindow(win, indexPath);
+  win.loadFile(indexPath);
 }
 
 app.whenReady().then(() => {
