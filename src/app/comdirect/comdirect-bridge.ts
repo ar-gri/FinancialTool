@@ -14,6 +14,18 @@ export type ComdirectStatus =
 export type ComdirectResult =
   { ok: true; status: ComdirectStatus } | { ok: false; code: string; message: string };
 
+/** A booked transaction from the bank; outgoing amounts are negative. */
+export interface BankTransaction {
+  reference: string;
+  bookingDate: string;
+  amountCents: number;
+  payee: string;
+  text: string;
+}
+
+export type ComdirectFetchResult =
+  { ok: true; rows: BankTransaction[] } | { ok: false; code: string; message: string };
+
 export interface ComdirectCredentials {
   clientId: string;
   clientSecret: string;
@@ -32,6 +44,8 @@ export interface ComdirectBridge {
   startLogin(): Promise<ComdirectResult>;
   confirmTan(tan: string): Promise<ComdirectResult>;
   cancelLogin(): Promise<ComdirectResult>;
+  /** Booked transactions of the last `windowDays` days. Fails with `SIGNED_OUT` or `SESSION_EXPIRED` without a session. */
+  fetchTransactions(windowDays: number): Promise<ComdirectFetchResult>;
 }
 
 /** `null` in a plain browser, where there is no keychain to hold the login. */

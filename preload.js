@@ -11,5 +11,6 @@ contextBridge.exposeInMainWorld('kakeibo', {
     startLogin: () => ipcRenderer.invoke('comdirect:start-login'),
     confirmTan: (tan) => ipcRenderer.invoke('comdirect:confirm-tan', tan),
     cancelLogin: () => ipcRenderer.invoke('comdirect:cancel-login'),
+    fetchTransactions: (windowDays) => ipcRenderer.invoke('comdirect:fetch', windowDays),
   },
 });

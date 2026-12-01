@@ -4,6 +4,7 @@ const { createStorage, createReceiptStore } = require('./electron/storage');
 const { createSecretStore } = require('./electron/secrets');
 const { createComdirectSession, CREDENTIALS_KEY } = require('./electron/comdirect-session');
 const { createComdirectClient } = require('./electron/comdirect-client');
+const { createComdirectSync } = require('./electron/comdirect-sync');
 const { registerComdirectIpc } = require('./electron/comdirect-ipc');
 
 function createWindow() {
@@ -27,7 +28,7 @@ app.whenReady().then(() => {
     readCredentials: async () => JSON.parse(await secrets.get(CREDENTIALS_KEY)),
   });
   const comdirect = createComdirectSession({ secrets, client });
-  registerComdirectIpc(ipcMain, comdirect);
+  registerComdirectIpc(ipcMain, comdirect, createComdirectSync({ session: comdirect, client }));
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

@@ -15,6 +15,7 @@ function fakeBridge(initial: ComdirectStatus) {
     ),
     confirmTan: vi.fn(async () => ok({ state: 'active', sessionExpiresAt: null })),
     cancelLogin: vi.fn(async () => ok({ state: 'signed-out' })),
+    fetchTransactions: vi.fn(async () => ({ ok: true as const, rows: [] })),
   } satisfies ComdirectBridge;
   return bridge;
 }
