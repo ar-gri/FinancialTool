@@ -6,6 +6,7 @@ import {
 } from '@angular/core';
 import { provideRouter, withHashLocation } from '@angular/router';
 import { routes } from './app.routes';
+import { ComdirectSync } from './comdirect/comdirect-sync';
 import { Store } from './data/store';
 import { isoDateOf } from './transactions/add-expense-dialog';
 
@@ -16,8 +17,11 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withHashLocation()),
     provideAppInitializer(async () => {
       const store = inject(Store);
+      const comdirectSync = inject(ComdirectSync);
       await store.init();
       store.bookDueRecurring(isoDateOf(new Date()));
+      // Not awaited: a slow bank must not delay the first render.
+      void comdirectSync.start();
     }),
   ],
 };

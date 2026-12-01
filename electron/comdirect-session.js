@@ -144,16 +144,24 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
     return status();
   }
 
+  /** Drops the tokens and marks the session expired; ignored when the account changed meanwhile. */
+  async function expire(startedIn = generation) {
+    if (startedIn !== generation) return;
+    expired = true;
+    await secrets.remove(TOKENS_KEY).catch(() => {});
+  }
+
   async function refresh(tokens, startedIn) {
     let next;
     try {
       next = await client.refresh(tokens);
       if (!validTokens(next)) throw new Error('invalid tokens');
-    } catch {
-      if (startedIn === generation) {
-        expired = true;
-        await secrets.remove(TOKENS_KEY).catch(() => {});
+    } catch (err) {
+      // No connection or a bank outage says nothing about the session: keep the tokens, try next time.
+      if (err?.transient) {
+        throw new ComdirectError('REFRESH_UNAVAILABLE', 'comdirect could not be reached.');
       }
+      await expire(startedIn);
       throw SESSION_EXPIRED();
     }
     if (startedIn !== generation) throw SESSION_EXPIRED();
@@ -181,7 +189,16 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
     return (await refreshing).accessToken;
   }
 
-  return { status, saveCredentials, clear, startLogin, confirmTan, cancelLogin, getAccessToken };
+  return {
+    status,
+    saveCredentials,
+    clear,
+    startLogin,
+    confirmTan,
+    cancelLogin,
+    getAccessToken,
+    expire,
+  };
 }
 
-module.exports = { createComdirectSession, ComdirectError };
+module.exports = { createComdirectSession, ComdirectError, CREDENTIALS_KEY };

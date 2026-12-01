@@ -1,0 +1,124 @@
+import { TestBed } from '@angular/core/testing';
+import { StorageBridge, STORAGE } from '../data/storage';
+import { Store } from '../data/store';
+import { BankTransaction, COMDIRECT, ComdirectFetchResult } from './comdirect-bridge';
+import { ComdirectSync, SYNC_INTERVAL_MS } from './comdirect-sync';
+
+const row = (reference: string, amountCents: number): BankTransaction => ({
+  reference,
+  bookingDate: '2026-11-30',
+  amountCents,
+  payee: 'REWE',
+  text: '',
+});
+
+async function setup(state: 'active' | 'signed-out' = 'active', bridgeless = false) {
+  const fetchTransactions = vi.fn(async (_days: number): Promise<ComdirectFetchResult> => ({
+    ok: true,
+    rows: [row('r1', -500)],
+  }));
+  const bridge = {
+    status: vi.fn(async () => ({ ok: true as const, status: { state, sessionExpiresAt: null } })),
+    fetchTransactions,
+  };
+  const storage: StorageBridge = { load: async () => null, save: async () => undefined };
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: STORAGE, useValue: storage },
+      { provide: COMDIRECT, useValue: bridgeless ? null : bridge },
+    ],
+  });
+  const store = TestBed.inject(Store);
+  await store.init();
+  store.addCategory({ name: 'Other', icon: '他', color: '#888888' });
+  return { sync: TestBed.inject(ComdirectSync), store, fetchTransactions };
+}
+
+describe('ComdirectSync', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('syncs at start with a stored session and books the rows', async () => {
+    const { sync, store, fetchTransactions } = await setup();
+    await sync.start();
+    expect(fetchTransactions).toHaveBeenCalledWith(90);
+    expect(store.transactions()).toHaveLength(1);
+    expect(sync.lastResult()).toEqual({ purchases: 1, deposits: 0, needCategory: 0 });
+    expect(sync.lastSyncAt()).not.toBeNull();
+  });
+
+  it('does nothing at start without an active session or without the bridge', async () => {
+    const signedOut = await setup('signed-out');
+    await signedOut.sync.start();
+    expect(signedOut.fetchTransactions).not.toHaveBeenCalled();
+    TestBed.resetTestingModule();
+    const none = await setup('active', true);
+    await none.sync.start();
+    await none.sync.sync();
+    expect(none.fetchTransactions).not.toHaveBeenCalled();
+    expect(none.sync.available()).toBe(false);
+  });
+
+  it('syncs again every hour and sends the chosen window', async () => {
+    const { sync, store, fetchTransactions } = await setup();
+    store.setComdirectWindowDays(30);
+    await sync.start();
+    await vi.advanceTimersByTimeAsync(SYNC_INTERVAL_MS);
+    await vi.advanceTimersByTimeAsync(SYNC_INTERVAL_MS);
+    expect(fetchTransactions.mock.calls.map((c) => c[0])).toEqual([30, 30, 30]);
+    expect(store.transactions()).toHaveLength(1);
+  });
+
+  it('stops the timer and asks for a sign-in when the session is gone', async () => {
+    const { sync, fetchTransactions } = await setup();
+    await sync.start();
+    fetchTransactions.mockResolvedValueOnce({
+      ok: false,
+      code: 'SESSION_EXPIRED',
+      message: 'expired',
+    });
+    await vi.advanceTimersByTimeAsync(SYNC_INTERVAL_MS);
+    expect(sync.needsSignIn()).toBe(true);
+    expect(sync.error()).toBeNull();
+    await vi.advanceTimersByTimeAsync(3 * SYNC_INTERVAL_MS);
+    expect(fetchTransactions).toHaveBeenCalledTimes(2);
+    await sync.signedIn();
+    expect(sync.needsSignIn()).toBe(false);
+    expect(fetchTransactions).toHaveBeenCalledTimes(3);
+  });
+
+  it('keeps the timer after a failed fetch and shows the error', async () => {
+    const { sync, fetchTransactions } = await setup();
+    await sync.start();
+    fetchTransactions.mockResolvedValueOnce({ ok: false, code: 'SYNC_FAILED', message: 'no' });
+    await vi.advanceTimersByTimeAsync(SYNC_INTERVAL_MS);
+    expect(sync.error()).toEqual({ code: 'SYNC_FAILED', message: 'no' });
+    expect(sync.needsSignIn()).toBe(false);
+    await vi.advanceTimersByTimeAsync(SYNC_INTERVAL_MS);
+    expect(sync.error()).toBeNull();
+  });
+
+  it('reports a missing answer from the main process', async () => {
+    const { sync, fetchTransactions } = await setup();
+    fetchTransactions.mockRejectedValueOnce(new Error('ipc'));
+    await sync.sync();
+    expect(sync.error()?.code).toBe('NO_ANSWER');
+    expect(sync.syncing()).toBe(false);
+  });
+
+  it('runs one follow-up when a sync is asked for during a running sync', async () => {
+    const { sync, store, fetchTransactions } = await setup();
+    const first = sync.sync();
+    store.setComdirectWindowDays(365);
+    await Promise.all([sync.sync(), sync.sync(), first]);
+    expect(fetchTransactions.mock.calls.map((c) => c[0])).toEqual([90, 365]);
+  });
+
+  it('drops the queued follow-up when the session is gone', async () => {
+    const { sync, fetchTransactions } = await setup();
+    fetchTransactions.mockResolvedValueOnce({ ok: false, code: 'SIGNED_OUT', message: '' });
+    await Promise.all([sync.sync(), sync.sync()]);
+    expect(fetchTransactions).toHaveBeenCalledTimes(1);
+    expect(sync.needsSignIn()).toBe(true);
+  });
+});

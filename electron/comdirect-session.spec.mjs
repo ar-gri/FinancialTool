@@ -136,6 +136,24 @@ describe('comdirect session', () => {
     expect(secrets.map.has('comdirect.tokens')).toBe(false);
   });
 
+  it('keeps the tokens and the session when the bank cannot be reached for a refresh', async () => {
+    await signIn();
+    time += 600_000;
+    client.refresh.mockRejectedValueOnce(Object.assign(new Error('offline'), { transient: true }));
+    await expect(session.getAccessToken()).rejects.toMatchObject({ code: 'REFRESH_UNAVAILABLE' });
+    expect((await session.status()).state).toBe('active');
+    expect(secrets.map.has('comdirect.tokens')).toBe(true);
+    expect(await session.getAccessToken()).toBe('access-2');
+  });
+
+  it('expire() drops the tokens and marks the session expired', async () => {
+    await signIn();
+    await session.expire();
+    expect((await session.status()).state).toBe('expired');
+    expect(secrets.map.has('comdirect.tokens')).toBe(false);
+    await expect(session.getAccessToken()).rejects.toMatchObject({ code: 'SESSION_EXPIRED' });
+  });
+
   it('expires without calling the client once the session lifetime passed', async () => {
     await signIn();
     time += 3_600_000;

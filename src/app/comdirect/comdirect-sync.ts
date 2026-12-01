@@ -1,0 +1,94 @@
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { BankImportResult, Store } from '../data/store';
+import { COMDIRECT } from './comdirect-bridge';
+
+/** The comdirect session is refreshed by every fetch, so one call an hour keeps it alive. */
+export const SYNC_INTERVAL_MS = 60 * 60 * 1000;
+
+/** Errors after which only a new TAN login in the comdirect view helps. */
+const SIGN_IN_CODES = ['SIGNED_OUT', 'SESSION_EXPIRED'];
+
+/**
+ * Fetches the bank transactions and books them in the store: once after sign-in (or app start
+ * with a stored session) and then every hour while the app is open. When the session is gone the
+ * timer stops and `needsSignIn` turns on; the comdirect view asks for the TAN, never this service.
+ */
+@Injectable({ providedIn: 'root' })
+export class ComdirectSync {
+  private readonly bridge = inject(COMDIRECT);
+  private readonly store = inject(Store);
+
+  private timer: ReturnType<typeof setInterval> | undefined;
+  /** A sync was asked for while one ran, for example after a window change. */
+  private again = false;
+  private readonly running = signal(false);
+  private readonly finishedAt = signal<number | null>(null);
+  private readonly failure = signal<{ code: string; message: string } | null>(null);
+  private readonly outcome = signal<BankImportResult | null>(null);
+  private readonly signInNeeded = signal(false);
+
+  readonly syncing = this.running.asReadonly();
+  /** When the last successful sync finished, epoch ms. Not kept across restarts. */
+  readonly lastSyncAt = this.finishedAt.asReadonly();
+  readonly lastResult = this.outcome.asReadonly();
+  readonly error = this.failure.asReadonly();
+  readonly needsSignIn = this.signInNeeded.asReadonly();
+  readonly available = computed(() => this.bridge !== null);
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.stop());
+  }
+
+  /** Call at app start: syncs now and hourly when a session is stored. */
+  async start(): Promise<void> {
+    if (!this.bridge) return;
+    const result = await this.bridge.status().catch(() => null);
+    if (result?.ok && result.status.state === 'active') await this.signedIn();
+  }
+
+  /** Call when the comdirect view reports an active session. */
+  async signedIn(): Promise<void> {
+    if (!this.bridge) return;
+    this.signInNeeded.set(false);
+    clearInterval(this.timer);
+    this.timer = setInterval(() => void this.sync(), SYNC_INTERVAL_MS);
+    await this.sync();
+  }
+
+  /** One sync; a call during a running sync queues one follow-up. Also the "Sync now" button. */
+  async sync(): Promise<void> {
+    if (!this.bridge) return;
+    if (this.running()) {
+      this.again = true;
+      return;
+    }
+    this.running.set(true);
+    try {
+      const result = await this.bridge.fetchTransactions(this.store.comdirectWindowDays());
+      if (result.ok) {
+        this.outcome.set(this.store.importBankTransactions(result.rows));
+        this.finishedAt.set(Date.now());
+        this.failure.set(null);
+      } else if (SIGN_IN_CODES.includes(result.code)) {
+        this.stop();
+        this.signInNeeded.set(true);
+      } else {
+        this.failure.set({ code: result.code, message: result.message });
+      }
+    } catch {
+      this.failure.set({ code: 'NO_ANSWER', message: '' });
+    } finally {
+      this.running.set(false);
+    }
+    if (this.again && !this.signInNeeded()) {
+      this.again = false;
+      await this.sync();
+    }
+    this.again = false;
+  }
+
+  private stop(): void {
+    clearInterval(this.timer);
+    this.timer = undefined;
+  }
+}

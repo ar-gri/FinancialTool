@@ -328,6 +328,21 @@ export const de: Record<keyof typeof en, string> = {
   'comdirect.error.TAN_FAILED': 'Die TAN wurde nicht akzeptiert. Starte die Anmeldung neu.',
   'comdirect.error.SIGNED_OUT': 'Melde dich zuerst bei comdirect an.',
   'comdirect.error.UNEXPECTED': 'Etwas ist schiefgelaufen.',
+  'comdirect.window': 'ZEITRAUM',
+  'comdirect.windowDays': 'Letzte {days} Tage',
+  'comdirect.syncNow': 'Jetzt abgleichen',
+  'comdirect.syncing': 'Abgleich mit comdirect läuft …',
+  'comdirect.lastSync': 'Zuletzt abgeglichen um {time}.',
+  'comdirect.lastResult': '{purchases} neue Ausgaben und {deposits} neue Eingänge.',
+  'comdirect.neverSynced':
+    'Noch nicht abgeglichen. Die App holt neue Umsätze jede Stunde, solange sie geöffnet ist.',
+  'comdirect.needCategory':
+    '{count} Ausgaben brauchen eine Kategorie. Lege eine Kategorie „Other“ an oder importiere sie einmal, damit die App die Zuordnung lernt.',
+  'comdirect.photoTanAlt': 'photoTAN-Grafik',
+  'comdirect.error.SYNC_FAILED': 'Umsätze konnten nicht von comdirect geholt werden.',
+  'comdirect.error.INVALID_WINDOW': 'Wähle einen unterstützten Zeitraum.',
+  'comdirect.error.REFRESH_UNAVAILABLE':
+    'comdirect war nicht erreichbar. Der nächste Abgleich versucht es erneut.',
   'overview.forecastOver': 'PROGNOSE ÜBER BUDGET',
   'overview.forecastLeft': 'PROGNOSE ÜBRIG',
   'overview.forecastNote':

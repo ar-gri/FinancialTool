@@ -1,12 +1,15 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import {
   COMDIRECT,
   ComdirectCredentials,
   ComdirectResult,
   ComdirectStatus,
 } from './comdirect-bridge';
+import { COMDIRECT_WINDOWS, Store } from '../data/store';
+import { MoneyPipe } from '../data/money.pipe';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
+import { ComdirectSync } from './comdirect-sync';
 
 const EMPTY_FORM: ComdirectCredentials = {
   clientId: '',
@@ -17,7 +20,7 @@ const EMPTY_FORM: ComdirectCredentials = {
 
 @Component({
   selector: 'app-comdirect-view',
-  imports: [TPipe],
+  imports: [MoneyPipe, TPipe],
   styleUrl: './comdirect-view.css',
   templateUrl: './comdirect-view.html',
 })
@@ -29,17 +32,34 @@ export class ComdirectView implements OnInit {
   protected readonly status = signal<ComdirectStatus | null>(null);
   private readonly failure = signal<{ code: string; message: string } | null>(null);
   /** Translated by code so it follows language switches; unknown codes show the main-process text. */
-  protected readonly error = computed(() => {
-    const failure = this.failure();
-    if (!failure) return null;
-    const key =
-      failure.code === 'NO_ANSWER' ? 'comdirect.noAnswer' : `comdirect.error.${failure.code}`;
-    const text = this.i18n.t(key);
-    return text === key ? failure.message : text;
+  protected readonly error = computed(() => this.describe(this.failure() ?? this.sync.error()));
+  protected readonly sync = inject(ComdirectSync);
+  private readonly store = inject(Store);
+  protected readonly windows = COMDIRECT_WINDOWS;
+  protected readonly windowDays = this.store.comdirectWindowDays;
+  protected readonly lastSyncTime = computed(() => {
+    const at = this.sync.lastSyncAt();
+    return at === null
+      ? null
+      : new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   });
+  /** The newest deposits, so the user can see that incoming money was picked up. */
+  protected readonly recentDeposits = computed(() =>
+    [...this.store.deposits()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5),
+  );
+  protected readonly isPhotoTan = (hint: string) => hint.startsWith('data:image/png;base64,');
   protected readonly busy = signal(false);
   protected readonly form = signal<ComdirectCredentials>({ ...EMPTY_FORM });
   protected readonly tan = signal('');
+
+  constructor() {
+    // The hourly sync found the session gone: show the sign-in prompt for the real state.
+    effect(() => {
+      if (this.sync.needsSignIn() && this.bridge) {
+        untracked(() => void this.run(() => this.bridge!.status()));
+      }
+    });
+  }
 
   async ngOnInit(): Promise<void> {
     if (this.bridge) await this.run(() => this.bridge!.status());
@@ -78,6 +98,14 @@ export class ComdirectView implements OnInit {
     return this.run(() => this.bridge!.cancelLogin());
   }
 
+  protected syncNow(): Promise<void> {
+    return this.sync.sync();
+  }
+
+  protected setWindow(days: string): Promise<void> {
+    return this.store.setComdirectWindowDays(Number(days)) ? this.sync.sync() : Promise.resolve();
+  }
+
   protected remove(): Promise<void> {
     return this.run(() => this.bridge!.clear());
   }
@@ -92,7 +120,12 @@ export class ComdirectView implements OnInit {
     try {
       const result = await action();
       if (result.ok) {
+        const before = this.status()?.state;
         this.status.set(result.status);
+        // A fresh sign-in starts the sync; the TAN prompt itself never comes from the sync.
+        if (result.status.state === 'active' && before && before !== 'active') {
+          void this.sync.signedIn();
+        }
       } else {
         this.failure.set({ code: result.code, message: result.message });
         const refreshed = await this.bridge!.status();
@@ -103,5 +136,13 @@ export class ComdirectView implements OnInit {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  private describe(failure: { code: string; message: string } | null): string | null {
+    if (!failure) return null;
+    const key =
+      failure.code === 'NO_ANSWER' ? 'comdirect.noAnswer' : `comdirect.error.${failure.code}`;
+    const text = this.i18n.t(key);
+    return text === key ? failure.message : text;
   }
 }

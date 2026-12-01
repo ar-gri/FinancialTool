@@ -757,3 +757,107 @@ describe('localStorage bridge', () => {
     });
   });
 });
+
+describe('Store.importBankTransactions', () => {
+  const buy = (reference: string, amountCents: number, payee = 'REWE') => ({
+    reference,
+    bookingDate: '2026-11-30',
+    amountCents,
+    payee,
+  });
+
+  async function ready() {
+    const { store } = setup(null);
+    await store.init();
+    const [a] = store.categories();
+    store.addCategory({ name: 'Other', icon: '他', color: '#888888' });
+    return { store, a: a.id, other: store.categories().at(-1)!.id };
+  }
+
+  it('books purchases as imported expenses and deposits apart, in one update', async () => {
+    const { store, other } = await ready();
+    let updates = 0;
+    const original = store.update.bind(store);
+    store.update = (recipe) => {
+      updates++;
+      original(recipe);
+    };
+    const result = store.importBankTransactions([buy('r1', -1250), buy('r2', 200000, 'Employer')]);
+    expect(result).toEqual({ purchases: 1, deposits: 1, needCategory: 0 });
+    expect(updates).toBe(1);
+    expect(store.transactions().at(-1)).toMatchObject({
+      amountCents: 1250,
+      categoryId: other,
+      note: 'REWE',
+      source: 'import',
+      externalId: 'r1',
+    });
+    expect(store.deposits()).toMatchObject([
+      { amountCents: 200000, payee: 'Employer', date: '2026-11-30', externalId: 'r2' },
+    ]);
+  });
+
+  it('skips references that are already stored, also across calls and inside a batch', async () => {
+    const { store } = await ready();
+    store.importBankTransactions([buy('r1', -500), buy('r2', 900)]);
+    const before = store.data();
+    const result = store.importBankTransactions([buy('r1', -500), buy('r2', 900)]);
+    expect(result).toEqual({ purchases: 0, deposits: 0, needCategory: 0 });
+    expect(store.data()).toBe(before);
+    expect(store.importBankTransactions([buy('r3', -1), buy('r3', -1)]).purchases).toBe(1);
+  });
+
+  it('does not book a deleted bank purchase again', async () => {
+    const { store } = await ready();
+    store.importBankTransactions([buy('r1', -500)]);
+    store.deleteTransactions([store.transactions()[0].id]);
+    expect(store.importBankTransactions([buy('r1', -500)]).purchases).toBe(0);
+    expect(store.transactions()).toHaveLength(0);
+  });
+
+  it('prefers a payee rule over Other and ignores a rule for a deleted category', async () => {
+    const { store, a, other } = await ready();
+    store.importTransactions([
+      { amountCents: 100, categoryId: a, date: '2026-11-01', payee: 'rewe', chosenByHand: true },
+    ]);
+    store.importBankTransactions([buy('r1', -500, ' REWE ')]);
+    expect(store.transactions().at(-1)?.categoryId).toBe(a);
+    store.update((d) => ({ ...d, importRules: { rewe: 'gone' } }));
+    store.importBankTransactions([buy('r2', -500, 'REWE')]);
+    expect(store.transactions().at(-1)?.categoryId).toBe(other);
+  });
+
+  it('leaves purchases without a category out and offers them again later', async () => {
+    const { store, other } = await ready();
+    store.deleteCategory(other, store.categories()[0].id);
+    const first = store.importBankTransactions([buy('r1', -500)]);
+    expect(first).toEqual({ purchases: 0, deposits: 0, needCategory: 1 });
+    expect(store.transactions()).toHaveLength(0);
+    store.addCategory({ name: 'other', icon: '他', color: '#888888' });
+    expect(store.importBankTransactions([buy('r1', -500)]).purchases).toBe(1);
+  });
+
+  it('ignores zero amounts, bad dates and missing references', async () => {
+    const { store } = await ready();
+    const result = store.importBankTransactions([
+      buy('z', 0),
+      { ...buy('d', -5), bookingDate: 'soon' },
+      buy('', -5),
+      buy('f', -0.5),
+    ]);
+    expect(result).toEqual({ purchases: 0, deposits: 0, needCategory: 0 });
+    expect(store.deposits()).toEqual([]);
+  });
+});
+
+describe('Store.setComdirectWindowDays', () => {
+  it('stores a supported window and rejects others', async () => {
+    const { store } = setup(null);
+    await store.init();
+    expect(store.comdirectWindowDays()).toBe(90);
+    expect(store.setComdirectWindowDays(365)).toBe(true);
+    expect(store.comdirectWindowDays()).toBe(365);
+    expect(store.setComdirectWindowDays(45)).toBe(false);
+    expect(store.comdirectWindowDays()).toBe(365);
+  });
+});

@@ -2,6 +2,7 @@ import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import {
   Category,
   Cents,
+  Deposit,
   GameState,
   Goal,
   IsoDate,
@@ -44,10 +45,30 @@ export interface ImportRow {
   chosenByHand: boolean;
 }
 
+/** A booked bank transaction as the comdirect sync delivers it; outgoing amounts are negative. */
+export interface BankRow {
+  reference: string;
+  bookingDate: string;
+  amountCents: Cents;
+  payee: string;
+}
+
+/** What `importBankTransactions` did with a batch. */
+export interface BankImportResult {
+  purchases: number;
+  deposits: number;
+  /** Purchases left out because no payee rule or `Other` category gave them a category. */
+  needCategory: number;
+}
+
 /** Lower-cases and collapses whitespace so that payees compare equal across statements. */
 export function normalizePayee(payee: string): string {
   return payee.trim().replace(/\s+/g, ' ').toLowerCase();
 }
+
+/** Day windows the user can choose for the comdirect sync. */
+export const COMDIRECT_WINDOWS: readonly number[] = [30, 90, 365];
+export const DEFAULT_COMDIRECT_WINDOW = 90;
 
 export type RecurringFields = Pick<
   RecurringItem,
@@ -95,6 +116,10 @@ export class Store {
   readonly settings = computed(() => this.state().settings);
   readonly savingsTransfers = computed(() => this.state().savingsTransfers ?? []);
   readonly goals = computed(() => this.state().goals ?? []);
+  readonly deposits = computed(() => this.state().deposits ?? []);
+  readonly comdirectWindowDays = computed(
+    () => this.state().settings.comdirectWindowDays ?? DEFAULT_COMDIRECT_WINDOW,
+  );
   readonly importRules = computed(() => this.state().importRules ?? {});
 
   private readonly month = signal<MonthKey>(monthKeyOf(new Date()));
@@ -271,7 +296,21 @@ export class Store {
     const wanted = new Set(ids);
     const count = this.state().transactions.filter((t) => wanted.has(t.id)).length;
     if (count === 0) return 0;
-    this.update((d) => ({ ...d, transactions: d.transactions.filter((t) => !wanted.has(t.id)) }));
+    this.update((d) => {
+      const refs = d.transactions.filter((t) => wanted.has(t.id) && t.externalId);
+      return {
+        ...d,
+        transactions: d.transactions.filter((t) => !wanted.has(t.id)),
+        ...(refs.length > 0
+          ? {
+              dismissedBankRefs: [
+                ...(d.dismissedBankRefs ?? []),
+                ...refs.map((t) => t.externalId!),
+              ],
+            }
+          : {}),
+      };
+    });
     return count;
   }
 
@@ -371,6 +410,78 @@ export class Store {
       importRules: { ...d.importRules, ...learned },
     }));
     return added.length;
+  }
+
+  /** Sets how many days of bank history the sync asks for; `false` for an unsupported window. */
+  setComdirectWindowDays(days: number): boolean {
+    if (!COMDIRECT_WINDOWS.includes(days)) return false;
+    this.update((d) => ({ ...d, settings: { ...d.settings, comdirectWindowDays: days } }));
+    return true;
+  }
+
+  /**
+   * Books synced bank rows in one update: negative amounts become imported expenses, positive
+   * ones deposits. Rows whose `reference` is already stored or was deleted by the user are skipped, so overlapping syncs are
+   * safe. A purchase takes its category from the payee rule, else from a category named `Other`;
+   * with neither it is left out and counted in `needCategory`, and the next sync offers it again.
+   */
+  importBankTransactions(rows: readonly BankRow[]): BankImportResult {
+    const data = this.state();
+    const seen = new Set([
+      ...data.transactions.map((t) => t.externalId),
+      ...(data.deposits ?? []).map((d) => d.externalId),
+      ...(data.dismissedBankRefs ?? []),
+    ]);
+    const other = data.categories.find((c) => c.name.trim().toLowerCase() === 'other')?.id;
+    const known = new Set(data.categories.map((c) => c.id));
+    const purchases: Transaction[] = [];
+    const deposits: Deposit[] = [];
+    let needCategory = 0;
+    for (const row of rows) {
+      const valid =
+        row.reference &&
+        !seen.has(row.reference) &&
+        Number.isSafeInteger(row.amountCents) &&
+        row.amountCents !== 0 &&
+        /^\d{4}-\d{2}-\d{2}$/.test(row.bookingDate);
+      if (!valid) continue;
+      seen.add(row.reference);
+      const payee = row.payee.trim();
+      if (row.amountCents > 0) {
+        deposits.push({
+          id: crypto.randomUUID(),
+          amountCents: row.amountCents,
+          date: row.bookingDate,
+          payee,
+          externalId: row.reference,
+        });
+        continue;
+      }
+      const ruled = data.importRules?.[normalizePayee(payee)];
+      const categoryId = ruled && known.has(ruled) ? ruled : other;
+      if (!categoryId) {
+        needCategory++;
+        seen.delete(row.reference);
+        continue;
+      }
+      purchases.push({
+        id: crypto.randomUUID(),
+        amountCents: -row.amountCents,
+        categoryId,
+        date: row.bookingDate,
+        note: payee,
+        source: 'import',
+        externalId: row.reference,
+      });
+    }
+    if (purchases.length > 0 || deposits.length > 0) {
+      this.update((d) => ({
+        ...d,
+        transactions: [...d.transactions, ...purchases],
+        deposits: [...(d.deposits ?? []), ...deposits],
+      }));
+    }
+    return { purchases: purchases.length, deposits: deposits.length, needCategory };
   }
 
   /** Valid fields with trimmed name and derived day and month, or `null` when anything is invalid. */
