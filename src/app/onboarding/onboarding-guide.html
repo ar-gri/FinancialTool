@@ -1,8 +1,14 @@
 @if (onboarding.visible()) {
-  <section class="guide" role="dialog" aria-labelledby="guide-title" data-testid="onboarding-guide">
+  <section
+    class="guide"
+    role="complementary"
+    aria-labelledby="guide-title"
+    (keydown.escape)="onboarding.dismiss()"
+    data-testid="onboarding-guide"
+  >
     <app-mochi [size]="90" mood="happy" arms="up" />
     <div class="content">
-      <h2 id="guide-title">Welcome to Kakeibo</h2>
+      <h2 #title id="guide-title" tabindex="-1">Welcome to Kakeibo</h2>
       <p>Hi, I am Mochi. Three steps get your expense book going:</p>
       <ol class="steps">
         <li>

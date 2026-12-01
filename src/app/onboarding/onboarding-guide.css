@@ -6,7 +6,7 @@
   display: flex;
   gap: 16px;
   align-items: flex-start;
-  max-width: 440px;
+  max-width: min(440px, calc(100vw - 48px));
   padding: 20px;
   background: var(--color-surface);
   color: var(--color-ink);

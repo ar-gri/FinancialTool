@@ -120,7 +120,9 @@ describe('App', () => {
       await fixture.whenStable();
       expect(guide(el)).not.toBeNull();
 
-      click(el, 'guide-dismiss');
+      el.querySelector('[data-testid="onboarding-guide"]')!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape' }),
+      );
       await fixture.whenStable();
       expect(guide(el)).toBeNull();
     });
