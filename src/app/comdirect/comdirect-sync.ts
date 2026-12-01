@@ -21,6 +21,8 @@ export class ComdirectSync {
   private readonly bridge = inject(COMDIRECT);
   private readonly store = inject(Store);
 
+  /** Raised by `reset`, so a sync that was already running does not book its rows afterwards. */
+  private generation = 0;
   private timer: ReturnType<typeof setInterval> | undefined;
   /** A sync was asked for while one ran, for example after a window change. */
   private again = false;
@@ -69,8 +71,10 @@ export class ComdirectSync {
       return;
     }
     this.running.set(true);
+    const generation = this.generation;
     try {
       const result = await this.bridge.fetchTransactions(this.store.comdirectWindowDays());
+      if (generation !== this.generation) return;
       if (result.ok) {
         const imported = this.store.importBankTransactions(result.rows);
         this.outcome.set(imported);
@@ -84,10 +88,11 @@ export class ComdirectSync {
         this.failure.set({ code: result.code, message: result.message });
       }
     } catch {
-      this.failure.set({ code: 'NO_ANSWER', message: '' });
+      if (generation === this.generation) this.failure.set({ code: 'NO_ANSWER', message: '' });
     } finally {
-      this.running.set(false);
+      if (generation === this.generation) this.running.set(false);
     }
+    if (generation !== this.generation) return;
     if (this.again && !this.signInNeeded()) {
       this.again = false;
       await this.sync();
@@ -100,6 +105,19 @@ export class ComdirectSync {
     const done = this.store.resolveBankConflict(conflict, choice);
     this.held.update((list) => list.filter((c) => c !== conflict));
     return done;
+  }
+
+  /** Forgets the sync state and stops the hourly sync, after the comdirect login was deleted. */
+  reset(): void {
+    this.generation++;
+    this.stop();
+    this.again = false;
+    this.running.set(false);
+    this.finishedAt.set(null);
+    this.failure.set(null);
+    this.outcome.set(null);
+    this.signInNeeded.set(false);
+    this.held.set([]);
   }
 
   private stop(): void {

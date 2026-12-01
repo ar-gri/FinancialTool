@@ -14,25 +14,32 @@
       data-testid="reset-dialog"
       (click)="$event.stopPropagation()"
     >
-      <b id="reset-title" class="title">{{ 'reset.title' | t }}</b>
-      <p id="reset-body">{{ 'reset.body' | t }}</p>
-      @if (failed()) {
-        <p class="error" role="alert" data-testid="reset-error">{{ 'reset.failed' | t }}</p>
+      @if (done()) {
+        <b id="reset-title" class="title">{{ 'reset.doneTitle' | t }}</b>
+        <p id="reset-body" data-testid="reset-done">{{ 'reset.done' | t }}</p>
+        <div class="actions">
+          <button type="button" class="danger" data-testid="reset-ok" (click)="cancel()">
+            {{ 'reset.ok' | t }}
+          </button>
+        </div>
+      } @else if (working()) {
+        <b id="reset-title" class="title">{{ 'reset.title' | t }}</b>
+        <p id="reset-body" role="status" data-testid="reset-working">{{ 'reset.working' | t }}</p>
+      } @else {
+        <b id="reset-title" class="title">{{ 'reset.title' | t }}</b>
+        <p id="reset-body">{{ 'reset.body' | t }}</p>
+        @if (failed()) {
+          <p class="error" role="alert" data-testid="reset-error">{{ 'reset.failed' | t }}</p>
+        }
+        <div class="actions">
+          <button type="button" data-testid="reset-cancel" (click)="cancel()">
+            {{ 'reset.cancel' | t }}
+          </button>
+          <button type="button" class="danger" data-testid="reset-confirm" (click)="confirm()">
+            {{ 'reset.confirm' | t }}
+          </button>
+        </div>
       }
-      <div class="actions">
-        <button type="button" data-testid="reset-cancel" [disabled]="working()" (click)="cancel()">
-          {{ 'reset.cancel' | t }}
-        </button>
-        <button
-          type="button"
-          class="danger"
-          data-testid="reset-confirm"
-          [disabled]="working()"
-          (click)="confirm()"
-        >
-          {{ (working() ? 'reset.working' : 'reset.confirm') | t }}
-        </button>
-      </div>
     </div>
   </div>
 }

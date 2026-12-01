@@ -60,6 +60,21 @@ describe('ComdirectSync', () => {
     expect(sync.lastSyncAt()).not.toBeNull();
   });
 
+  it('stops the hourly sync and drops a running sync result on reset', async () => {
+    const { sync, store, fetchTransactions } = await setup();
+    let finish!: (r: ComdirectFetchResult) => void;
+    fetchTransactions.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
+    const running = sync.start();
+    await vi.advanceTimersByTimeAsync(0);
+    sync.reset();
+    finish({ ok: true, rows: [row('r2', -300)] });
+    await running;
+    expect(store.transactions()).toHaveLength(0);
+    expect(sync.syncing()).toBe(false);
+    await vi.advanceTimersByTimeAsync(SYNC_INTERVAL_MS * 2);
+    expect(fetchTransactions).toHaveBeenCalledTimes(1);
+  });
+
   it('does nothing at start without an active session or without the bridge', async () => {
     const signedOut = await setup('signed-out');
     await signedOut.sync.start();

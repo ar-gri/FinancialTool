@@ -513,7 +513,10 @@ export const en = {
     'This deletes every transaction, budget, category, goal and all game progress, the saved receipts and your comdirect login. You will have to set up the comdirect connection again. This cannot be undone.',
   'reset.cancel': 'Cancel',
   'reset.confirm': 'Delete everything',
-  'reset.working': 'Deleting…',
+  'reset.working': 'Resetting data …',
+  'reset.doneTitle': 'Reset successful',
+  'reset.done': 'The app was reset and is ready to use.',
+  'reset.ok': 'OK',
   'reset.failed': 'Not everything could be deleted. Try again or restart the app.',
 } satisfies Record<string, string>;
 

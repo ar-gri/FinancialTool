@@ -1,12 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { StoreData } from './model';
-import { AppReset, RELOAD_APP } from './app-reset';
+import { Router } from '@angular/router';
+import { AppReset } from './app-reset';
+import { ComdirectSync } from '../comdirect/comdirect-sync';
 import { STORAGE, StorageBridge } from './storage';
 import { emptyData, Store } from './store';
 
 function setup(reset: StorageBridge['reset']) {
   const saved: StoreData[] = [];
-  const reload = vi.fn();
+  const navigate = vi.fn().mockResolvedValue(true);
+  const syncReset = vi.fn();
   const bridge: StorageBridge = {
     load: () => Promise.resolve(emptyData()),
     save: (data) => {
@@ -18,14 +21,21 @@ function setup(reset: StorageBridge['reset']) {
   TestBed.configureTestingModule({
     providers: [
       { provide: STORAGE, useValue: bridge },
-      { provide: RELOAD_APP, useValue: reload },
+      { provide: Router, useValue: { navigateByUrl: navigate } },
+      { provide: ComdirectSync, useValue: { reset: syncReset } },
     ],
   });
-  return { appReset: TestBed.inject(AppReset), store: TestBed.inject(Store), saved, reload };
+  return {
+    appReset: TestBed.inject(AppReset),
+    store: TestBed.inject(Store),
+    saved,
+    navigate,
+    syncReset,
+  };
 }
 
 describe('AppReset', () => {
-  it('deletes the stored data, then reloads, without saving anything meanwhile', async () => {
+  it('deletes the stored data, then empties the running app, without saving old data', async () => {
     const order: string[] = [];
     let store!: Store;
     const { appReset, ...rest } = setup(async () => {
@@ -37,25 +47,34 @@ describe('AppReset', () => {
     store = rest.store;
     await store.init();
     TestBed.tick();
-    rest.reload.mockImplementation(() => order.push('reload'));
+    rest.saved.length = 0;
+    rest.syncReset.mockImplementation(() => order.push('sync'));
+    rest.navigate.mockImplementation(async () => order.push('navigate'));
     await appReset.run();
-    expect(order).toEqual(['reset', 'reload']);
-    expect(rest.saved).toEqual([]);
+    expect(order).toEqual(['reset', 'sync', 'navigate']);
+    expect(store.settings().monthlyBudgetCents).toBe(0);
+    TestBed.tick();
+    expect(rest.saved).toEqual([emptyData()]);
   });
 
-  it('reloads in a browser bridge without reset support', async () => {
-    const { appReset, reload } = setup(undefined);
+  it('works in a browser bridge without reset support', async () => {
+    const { appReset, navigate } = setup(undefined);
     await appReset.run();
-    expect(reload).toHaveBeenCalledOnce();
+    expect(navigate).toHaveBeenCalledWith('/');
   });
 
-  it('resumes saving, keeps the window and rethrows when the reset fails', async () => {
-    const { appReset, store, saved, reload } = setup(() => Promise.reject(new Error('disk')));
+  it('resumes saving, keeps the data and rethrows when the reset fails', async () => {
+    const { appReset, store, saved, syncReset, navigate } = setup(() =>
+      Promise.reject(new Error('disk')),
+    );
     await store.init();
     TestBed.tick();
+    store.update((d) => ({ ...d, settings: { ...d.settings, monthlyBudgetCents: 5 } }));
     await expect(appReset.run()).rejects.toThrow('disk');
     TestBed.tick();
-    expect(reload).not.toHaveBeenCalled();
-    expect(saved.length).toBe(1);
+    expect(syncReset).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+    expect(store.settings().monthlyBudgetCents).toBe(5);
+    expect(saved.at(-1)?.settings.monthlyBudgetCents).toBe(5);
   });
 });

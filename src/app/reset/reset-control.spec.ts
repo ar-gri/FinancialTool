@@ -49,11 +49,18 @@ describe('ResetControl', () => {
 
     await click('reset-open');
     await click('reset-confirm');
-    expect(q('reset-confirm')!.hasAttribute('disabled')).toBe(true);
+    expect(q('reset-working')).not.toBeNull();
+    expect(q('reset-confirm')).toBeNull();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await fixture.whenStable();
     expect(q('reset-dialog')).not.toBeNull();
     finish();
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+    expect(q('reset-done')).not.toBeNull();
+    expect(q('reset-working')).toBeNull();
+    await click('reset-ok');
+    expect(q('reset-dialog')).toBeNull();
   });
 
   it('shows an error and allows another try when the reset fails', async () => {
@@ -63,7 +70,7 @@ describe('ResetControl', () => {
     await click('reset-open');
     await click('reset-confirm');
     expect(q('reset-error')).not.toBeNull();
-    expect(q('reset-confirm')!.hasAttribute('disabled')).toBe(false);
+    expect(q('reset-confirm')).not.toBeNull();
     await click('reset-confirm');
     expect(run).toHaveBeenCalledTimes(2);
     expect(q('reset-error')).toBeNull();

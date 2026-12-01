@@ -520,7 +520,10 @@ export const de: Record<keyof typeof en, string> = {
     'Das löscht alle Buchungen, Budgets, Kategorien, Ziele und den gesamten Spielfortschritt, die gespeicherten Belege und deine comdirect-Anmeldung. Die comdirect-Verbindung musst du danach neu einrichten. Das lässt sich nicht rückgängig machen.',
   'reset.cancel': 'Abbrechen',
   'reset.confirm': 'Alles löschen',
-  'reset.working': 'Wird gelöscht …',
+  'reset.working': 'Daten werden zurückgesetzt …',
+  'reset.doneTitle': 'Zurücksetzen erfolgreich',
+  'reset.done': 'Die App wurde zurückgesetzt und ist wieder einsatzbereit.',
+  'reset.ok': 'OK',
   'reset.failed':
     'Es konnte nicht alles gelöscht werden. Versuche es erneut oder starte die App neu.',
 };
