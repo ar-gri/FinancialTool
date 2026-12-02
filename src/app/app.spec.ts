@@ -529,6 +529,37 @@ describe('App', () => {
       expect(await swipe('/budgets', 100, 300)).toBe('/transactions');
     });
 
+    it('moves the view with the finger and releases it when the swipe ends', async () => {
+      const fixture = TestBed.createComponent(App);
+      const router = TestBed.inject(Router);
+      await router.navigateByUrl('/transactions');
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      const main = el.querySelector('main')!;
+      const slide = el.querySelector<HTMLElement>('.view-slide')!;
+      vi.stubGlobal('matchMedia', () => ({ matches: true }));
+      touch(main, 'touchstart', 300);
+      touch(main, 'touchmove', 220);
+      fixture.detectChanges();
+      expect(slide.style.transform).toBe('translateX(-80px)');
+      touch(main, 'touchend', 100);
+      await fixture.whenStable();
+      expect(slide.style.transform).toBe('');
+      expect(slide.classList).toContain('slide-from-right');
+    });
+
+    it('dampens the drag where no neighbouring tab exists', async () => {
+      const fixture = TestBed.createComponent(App);
+      await TestBed.inject(Router).navigateByUrl('/overview');
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      vi.stubGlobal('matchMedia', () => ({ matches: true }));
+      touch(el.querySelector('main')!, 'touchstart', 100);
+      touch(el.querySelector('main')!, 'touchmove', 180);
+      fixture.detectChanges();
+      expect(el.querySelector<HTMLElement>('.view-slide')!.style.transform).toBe('translateX(20px)');
+    });
+
     it('stays put at the first and last tab and on views behind More', async () => {
       expect(await swipe('/overview', 100, 300)).toBe('/overview');
       expect(await swipe('/budgets', 300, 100)).toBe('/budgets');
