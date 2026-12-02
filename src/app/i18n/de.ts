@@ -766,7 +766,7 @@ export const de: Record<keyof typeof en, string> = {
   'lock.wrongCurrent': 'Das aktuelle Passwort ist falsch.',
   'lock.close': 'Schließen',
   'saveError.text':
-    'Deine Änderungen konnten nicht gespeichert werden. Schaffe Speicherplatz und versuche es erneut; die nächste Änderung wiederholt das Speichern.',
+    'Deine Änderungen konnten nicht gespeichert werden. Die nächste Änderung versucht es erneut.',
   'saveError.dismiss': 'Schließen',
   'update.checking': 'Suche nach Updates …',
   'update.updating': 'Aktualisiere auf {version} …',

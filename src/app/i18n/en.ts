@@ -751,7 +751,7 @@ export const en = {
   'lock.wrongCurrent': 'The current password is wrong.',
   'lock.close': 'Close',
   'saveError.text':
-    'Your changes could not be saved. Free up disk space and try again; the next change retries the save.',
+    'Your changes could not be saved. The next change retries the save.',
   'saveError.dismiss': 'Close',
   'update.checking': 'Checking for updates …',
   'update.updating': 'Updating to {version} …',

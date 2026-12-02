@@ -16,8 +16,10 @@ function setup() {
   return { store: TestBed.inject(Store), setFailing: (v: boolean) => (failing = v) };
 }
 
+let changes = 0;
+
 async function change(store: Store): Promise<void> {
-  store.update((d) => ({ ...d, settings: { ...d.settings, monthlyBudgetCents: Math.random() } }));
+  store.update((d) => ({ ...d, settings: { ...d.settings, monthlyBudgetCents: ++changes } }));
   TestBed.tick();
   await Promise.resolve();
   await Promise.resolve();
