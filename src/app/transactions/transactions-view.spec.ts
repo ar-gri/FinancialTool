@@ -1,3 +1,4 @@
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { StoreData } from '../data/model';
@@ -41,14 +42,25 @@ function stored(withIncome = false, extra = 0): StoreData {
   return d;
 }
 
-async function render(withIncome = false, extra = 0, receiptUrl?: StorageBridge['receiptUrl']) {
+async function render(
+  withIncome = false,
+  extra = 0,
+  receiptUrl?: StorageBridge['receiptUrl'],
+  query: Record<string, string> = {},
+) {
   const bridge: StorageBridge = {
     load: () => Promise.resolve(stored(withIncome, extra)),
     save: () => Promise.resolve(),
     receiptUrl,
   };
   TestBed.configureTestingModule({
-    providers: [{ provide: STORAGE, useValue: bridge }],
+    providers: [
+      { provide: STORAGE, useValue: bridge },
+      {
+        provide: ActivatedRoute,
+        useValue: { snapshot: { queryParamMap: convertToParamMap(query) } },
+      },
+    ],
   });
   const store = TestBed.inject(Store);
   await store.init();
@@ -453,5 +465,17 @@ describe('TransactionsView in German', () => {
       await fixture.whenStable();
       expect(q('receipt-viewer')).toBeNull();
     });
+  });
+
+  it('starts with the month and expenses a link asks for', async () => {
+    const { notes, all } = await render(true, 0, undefined, {
+      kind: 'expense',
+      from: '2026-11-01',
+      to: '2026-11-05',
+    });
+    expect(notes()).toEqual(['REWE Markt']);
+    expect(all('filter-chip').map((c) => c.textContent!.trim())).toEqual(
+      expect.arrayContaining(['Since 2026-11-01', 'Until 2026-11-05', 'Expenses only']),
+    );
   });
 });

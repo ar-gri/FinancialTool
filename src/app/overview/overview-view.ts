@@ -1,7 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { parseEuros } from '../budgets/parse-euros';
 import { forecastMonthEnd } from '../data/forecast';
-import { monthKeyOf } from '../data/month';
+import { monthKeyOf, parseMonthKey } from '../data/month';
+import { daysInMonth } from '../data/recurrence';
 import { MoneyPipe } from '../data/money.pipe';
 import {
   budgetWarning,
@@ -28,7 +30,7 @@ const POCKET_MONEY = { id: 'pocket-money', icon: 'coin', color: '#c9b8e8' };
 
 @Component({
   selector: 'app-overview-view',
-  imports: [Icon, EmptyState, MoneyPipe, TPipe],
+  imports: [RouterLink, Icon, EmptyState, MoneyPipe, TPipe],
   styleUrl: './overview-view.css',
   templateUrl: './overview-view.html',
 })
@@ -75,6 +77,16 @@ export class OverviewView {
       ...f,
       negative: f.forecastCents < 0,
       absCents: Math.abs(f.forecastCents),
+    };
+  });
+
+  /** Link to the expenses of the shown month, the ones that make up the spent amount. */
+  protected readonly spentQuery = computed(() => {
+    const { year, month } = parseMonthKey(this.month());
+    return {
+      kind: 'expense',
+      from: `${this.month()}-01`,
+      to: `${this.month()}-${String(daysInMonth(year, month)).padStart(2, '0')}`,
     };
   });
 

@@ -32,6 +32,15 @@ const filter = (over: Partial<TransactionFilter>): TransactionFilter => ({
 const ids = (list: Transaction[]) => list.map((t) => t.id);
 
 describe('filterTransactions', () => {
+  it('keeps only expenses or only income by kind', () => {
+    const rows = toRows(
+      [rewe],
+      [{ id: 'd', amountCents: 500, date: '2026-11-04', payee: 'Refund' }],
+    );
+    expect(filterTransactions(rows, filter({ kind: 'expense' })).map((r) => r.id)).toEqual(['a']);
+    expect(filterTransactions(rows, filter({ kind: 'income' })).map((r) => r.id)).toEqual(['d']);
+  });
+
   it('returns everything for the empty filter, newest first', () => {
     expect(ids(filterTransactions(all, EMPTY_FILTER))).toEqual(['b', 'c', 'a']);
   });

@@ -21,6 +21,17 @@
   gap: 4px;
 }
 
+.stat-link {
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-xl, 12px);
+}
+
+.stat-link:hover .value,
+.stat-link:focus-visible .value {
+  text-decoration: underline;
+}
+
 .label {
   font-size: 12px;
   font-weight: 700;
