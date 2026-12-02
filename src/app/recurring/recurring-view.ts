@@ -4,6 +4,7 @@ import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { RecurrenceInterval, RecurringItem } from '../data/model';
 import { intervalMonths, MAX_EVERY_MONTHS, monthlyTotal, scheduleText } from '../data/recurrence';
+import { fixedCostTransactions } from '../data/selectors';
 import { RecurringFields, Store } from '../data/store';
 import { parseAmount } from '../transactions/amount';
 import { isoDateOf } from '../transactions/add-expense-dialog';
@@ -46,6 +47,16 @@ export class RecurringView {
         schedule: scheduleText(item, this.i18n),
       }))
       .sort((a, b) => a.item.nextDue.localeCompare(b.item.nextDue));
+  });
+
+  /** Transactions of the selected month in fixed-cost categories that no recurring item booked. */
+  protected readonly fixedTransactions = computed(() => {
+    const categories = new Map(this.store.categories().map((c) => [c.id, c]));
+    return fixedCostTransactions(
+      this.store.categories(),
+      this.store.transactions(),
+      this.store.selectedMonth(),
+    ).map((transaction) => ({ transaction, category: categories.get(transaction.categoryId) }));
   });
 
   protected readonly draft = signal<Draft | null>(null);

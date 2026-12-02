@@ -3,6 +3,7 @@ import {
   budgetLimits,
   budgetStatus,
   budgetWarning,
+  fixedCostTransactions,
   isVariableCategory,
   categorySpend,
   monthOf,
@@ -285,5 +286,27 @@ describe('pocketSpentTotal', () => {
     ];
     expect(pocketSpentTotal(spends, '2026-11')).toBe(3000);
     expect(pocketSpentTotal([], '2026-11')).toBe(0);
+  });
+});
+
+describe('fixedCostTransactions', () => {
+  it("lists the month's transactions of fixed categories, newest first, without recurring bookings", () => {
+    const list = [
+      tx('a', 'food', '2026-11-20', 4620),
+      tx('b', 'rent', '2026-11-01', 78000),
+      tx('c', 'rent', '2026-10-01', 78000),
+      { ...tx('d', 'rent', '2026-11-03', 100), source: 'recurring' as const },
+      tx('e', 'rent', '2026-11-15', 200),
+    ];
+    expect(fixedCostTransactions([food, rent], list, '2026-11').map((t) => t.id)).toEqual([
+      'e',
+      'b',
+    ]);
+  });
+
+  it('honours an explicit fixed choice on a custom category', () => {
+    const gym = { ...food, id: 'gym', variable: false };
+    const list = [tx('a', 'gym', '2026-11-02', 3000), tx('b', 'food', '2026-11-02', 500)];
+    expect(fixedCostTransactions([food, gym], list, '2026-11').map((t) => t.id)).toEqual(['a']);
   });
 });
