@@ -111,6 +111,7 @@ describe('SyncService', () => {
     await service.save({ clientId: 'id', clientSecret: 's', passphrase: 'pw' });
     await service.connect();
     expect(service.problem()).toBe('failed');
+    expect(service.problemDetail()).toBe('invalid_client');
     expect(service.active).toBe(false);
   });
 

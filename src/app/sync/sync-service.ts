@@ -50,6 +50,8 @@ export class SyncService {
   readonly syncing = signal(false);
   readonly lastSyncAt = signal<number | null>(null);
   readonly problem = signal<SyncProblem | null>(null);
+  /** What Google or the network answered when `problem` is 'failed'; shown so the cause is visible. */
+  readonly problemDetail = signal<string | null>(null);
   /** The code the user enters at google.com/device while a login waits for approval. */
   readonly login = signal<DeviceCode | null>(null);
 
@@ -97,6 +99,7 @@ export class SyncService {
     }
     const token = ++this.loginToken;
     this.problem.set(null);
+    this.problemDetail.set(null);
     try {
       const client = { clientId: s.clientId, clientSecret: s.clientSecret };
       const code = await startDeviceLogin(platform.fetch, client);
@@ -110,6 +113,7 @@ export class SyncService {
     } catch (err) {
       this.login.set(null);
       if (token !== this.loginToken) return;
+      this.problemDetail.set(detailOf(err));
       this.problem.set(
         err instanceof LoginFailedError
           ? err.reason === 'expired'
@@ -150,6 +154,7 @@ export class SyncService {
     if (!platform || !storage || this.syncing() || !s.refreshToken) return;
     this.syncing.set(true);
     this.problem.set(null);
+    this.problemDetail.set(null);
     this.lastAttempt = Date.now();
     try {
       const drive = createAppDataDrive({
@@ -169,6 +174,7 @@ export class SyncService {
       });
       this.lastSyncAt.set(Date.now());
     } catch (err) {
+      this.problemDetail.set(detailOf(err));
       this.problem.set(problemOf(err));
     } finally {
       this.syncing.set(false);
@@ -192,6 +198,10 @@ export class SyncService {
     if (!this.active || Date.now() - this.lastAttempt < AUTO_SYNC_GAP_MS) return;
     await this.syncNow();
   }
+}
+
+function detailOf(err: unknown): string | null {
+  return err instanceof LoginFailedError || !(err instanceof Error) ? null : err.message;
 }
 
 function problemOf(err: unknown): SyncProblem {
