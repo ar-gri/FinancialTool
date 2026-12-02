@@ -16,6 +16,8 @@ export interface TransactionRow extends Filterable {
   kind: 'expense' | 'income';
   /** Receipt of an expense, as stored on the transaction. */
   receipt?: string;
+  /** False for entries that came from the bank or an import; only entries added in the app can be deleted. */
+  deletable: boolean;
 }
 
 /** Expenses and income as list rows, expenses with a negative sign. */
@@ -31,6 +33,7 @@ export function toRows(
       categoryId: t.categoryId,
       date: t.date,
       note: t.note,
+      deletable: t.source !== 'import' && t.externalId === undefined,
       ...(t.purpose && { purpose: t.purpose }),
       ...(t.receipt && { receipt: t.receipt }),
     })),
@@ -41,6 +44,7 @@ export function toRows(
       categoryId: d.categoryId ?? null,
       date: d.date,
       note: d.payee,
+      deletable: d.externalId === undefined,
       ...(d.purpose && { purpose: d.purpose }),
     })),
   ];

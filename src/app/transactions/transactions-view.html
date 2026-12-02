@@ -136,35 +136,61 @@
     <span class="muted" data-testid="result-count">
       {{ 'transactions.count' | t: { found: rows().length, selected: selectedIds().length } }}
     </span>
-    <span class="spacer"></span>
-    @if (selectedIds().length > 0) {
-      <select
-        #target
-        class="field"
-        data-testid="bulk-category"
-        [attr.aria-label]="'transactions.bulkCategoryAria' | t"
-        (change)="recategorize(target.value, target)"
-      >
-        <option value="">{{ 'transactions.bulkCategory' | t }}</option>
-        @for (c of categories(); track c.id) {
-          <option [value]="c.id">{{ c.name }}</option>
-        }
-      </select>
-      @if (confirming()) {
-        <button type="button" data-testid="bulk-delete-confirm" (click)="deleteSelected()">
-          {{ 'transactions.deleteConfirm' | t: { count: selectedIds().length } }}
-        </button>
-        <button type="button" class="ghost" data-testid="bulk-delete-cancel" (click)="cancel()">
-          {{ 'transactions.cancel' | t }}
-        </button>
-      } @else {
-        <button type="button" data-testid="bulk-delete" (click)="arm()">
-          {{ 'transactions.delete' | t }}
-        </button>
-      }
-    }
   </div>
 </section>
+
+@if (selectedIds().length > 0) {
+  <div
+    class="action-bar"
+    role="toolbar"
+    data-testid="action-bar"
+    [attr.aria-label]="'transactions.actionsAria' | t"
+  >
+    <span class="action-count" data-testid="action-count">
+      {{ 'transactions.selectedCount' | t: { count: selectedIds().length } }}
+    </span>
+    <select
+      #target
+      class="field"
+      data-testid="bulk-category"
+      [attr.aria-label]="'transactions.bulkCategoryAria' | t"
+      (change)="recategorize(target.value, target)"
+    >
+      <option value="">{{ 'transactions.bulkCategory' | t }}</option>
+      @for (c of categories(); track c.id) {
+        <option [value]="c.id">{{ c.name }}</option>
+      }
+    </select>
+    @if (confirming()) {
+      <button
+        type="button"
+        class="danger"
+        data-testid="bulk-delete-confirm"
+        (click)="deleteSelected()"
+      >
+        {{ 'transactions.deleteConfirm' | t: { count: deletableIds().length } }}
+      </button>
+      <button type="button" class="ghost" data-testid="bulk-delete-cancel" (click)="cancel()">
+        {{ 'transactions.cancel' | t }}
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="danger"
+        data-testid="bulk-delete"
+        [disabled]="deletableIds().length === 0"
+        (click)="arm()"
+      >
+        {{ 'transactions.delete' | t }}
+      </button>
+    }
+    @if (deletableIds().length < selectedIds().length) {
+      <p class="action-note" data-testid="bank-kept">
+        {{ 'transactions.bankKept' | t: { count: selectedIds().length - deletableIds().length } }}
+      </p>
+    }
+  </div>
+}
 
 <section
   class="card table"

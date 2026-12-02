@@ -136,6 +136,29 @@ describe('toRows', () => {
     ]);
   });
 
+  it('marks only entries added in the app as deletable', () => {
+    const rows = toRows(
+      [
+        tx('m', {}),
+        tx('r', { source: 'recurring' }),
+        tx('i', { source: 'import' }),
+        tx('b', { externalId: 'ref' }),
+      ],
+      [
+        { id: 'd1', amountCents: 1, date: '2026-11-04', payee: 'Manual' },
+        { id: 'd2', amountCents: 1, date: '2026-11-04', payee: 'Bank', externalId: 'ref' },
+      ],
+    );
+    expect(rows.map((r) => [r.id, r.deletable])).toEqual([
+      ['m', true],
+      ['r', true],
+      ['i', false],
+      ['b', false],
+      ['d1', true],
+      ['d2', false],
+    ]);
+  });
+
   it('compares amount bounds by size, so expenses and income filter alike', () => {
     const rows = toRows(
       [tx('e', { amountCents: 1250 })],

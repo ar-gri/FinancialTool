@@ -99,13 +99,19 @@ export class TransactionsView {
       .filter((t) => this.selection().has(t.id))
       .map((t) => t.id),
   );
+  /** Selected ids the user may delete: entries added by hand, never ones that came from the bank. */
+  protected readonly deletableIds = computed(() =>
+    this.rows()
+      .filter((t) => t.deletable && this.selection().has(t.id))
+      .map((t) => t.id),
+  );
   protected readonly allSelected = computed(
     () => this.rows().length > 0 && this.selectedIds().length === this.rows().length,
   );
   /** The selected ids the delete button was clicked for; the confirmation lapses when they change. */
   private readonly armedFor = signal<string | null>(null);
   protected readonly confirming = computed(
-    () => this.selectedIds().length > 0 && this.armedFor() === this.armKey(),
+    () => this.deletableIds().length > 0 && this.armedFor() === this.armKey(),
   );
 
   protected readonly chips = computed(() => {
@@ -270,6 +276,7 @@ export class TransactionsView {
   }
 
   protected arm(): void {
+    if (this.deletableIds().length === 0) return;
     this.armedFor.set(this.armKey());
   }
 
@@ -280,13 +287,14 @@ export class TransactionsView {
   protected deleteSelected(): void {
     this.saved.set(null);
     if (!this.confirming()) return;
-    this.store.deleteTransactions(this.selectedIds());
+    const deleted = new Set(this.deletableIds());
+    this.store.deleteTransactions([...deleted]);
     this.armedFor.set(null);
-    this.selection.set(new Set());
+    this.selection.update((set) => new Set([...set].filter((id) => !deleted.has(id))));
   }
 
   private armKey(): string {
-    return [...this.selectedIds()].sort().join('\n');
+    return [...this.deletableIds()].sort().join('\n');
   }
 
   private patch(change: Partial<TransactionFilter>): void {
