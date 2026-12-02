@@ -83,7 +83,9 @@
   class="main"
   [attr.inert]="lock.blocked() ? '' : null"
   (touchstart)="onTouchStart($event)"
+  (touchmove)="onTouchMove($event)"
   (touchend)="onTouchEnd($event)"
+  (touchcancel)="onTouchCancel()"
 >
   <header class="main-header">
     <h1 class="view-title">{{ viewTitle() }}</h1>
@@ -138,7 +140,15 @@
       </button>
     </div>
   </header>
-  <router-outlet />
+  <div
+    class="view-slide"
+    [class.dragging]="dragging()"
+    [class.slide-from-right]="slideFrom() === 1"
+    [class.slide-from-left]="slideFrom() === -1"
+    [style.transform]="dragX() ? 'translateX(' + dragX() + 'px)' : null"
+  >
+    <router-outlet />
+  </div>
 </main>
 
 <nav

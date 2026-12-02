@@ -121,6 +121,12 @@ export class App {
   );
   private swipeStart: { x: number; y: number } | null = null;
 
+  /** Horizontal offset in px of the view while a finger drags it. */
+  protected readonly dragX = signal(0);
+  protected readonly dragging = signal(false);
+  /** Side the new view slides in from after a swipe: `1` from the right, `-1` from the left. */
+  protected readonly slideFrom = signal<-1 | 0 | 1>(0);
+
   protected onTouchStart(event: TouchEvent): void {
     const touch = event.touches[0];
     const main = event.currentTarget as Element;
@@ -131,6 +137,20 @@ export class App {
       window.matchMedia?.('(max-width: 1023.98px)')?.matches &&
       canStartSwipe(event.target, main);
     this.swipeStart = eligible && touch ? { x: touch.clientX, y: touch.clientY } : null;
+    this.slideFrom.set(0);
+  }
+
+  /** Moves the view with the finger; it resists where no neighbouring tab exists. */
+  protected onTouchMove(event: TouchEvent): void {
+    const start = this.swipeStart;
+    const touch = event.touches[0];
+    if (!start || !touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (!this.dragging() && (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.5)) return;
+    this.dragging.set(true);
+    const hasNeighbour = this.neighbour(dx < 0 ? 1 : -1) !== undefined;
+    this.dragX.set(hasNeighbour ? dx : dx / 4);
   }
 
   /** Switches between the phone tabs; views behind More have no neighbour to swipe to. */
@@ -138,12 +158,26 @@ export class App {
     const start = this.swipeStart;
     const touch = event.changedTouches[0];
     this.swipeStart = null;
-    const path = this.entry()?.path;
-    if (!start || !touch || !path) return;
-    const index = TAB_PATHS.indexOf(path);
-    const target =
-      TAB_PATHS[index + swipeDirection(touch.clientX - start.x, touch.clientY - start.y)];
-    if (index >= 0 && target && target !== path) void this.router.navigateByUrl(`/${target}`);
+    this.dragging.set(false);
+    this.dragX.set(0);
+    if (!start || !touch) return;
+    const direction = swipeDirection(touch.clientX - start.x, touch.clientY - start.y);
+    const target = direction ? this.neighbour(direction) : undefined;
+    if (!target) return;
+    void this.router.navigateByUrl(`/${target}`).then((ok) => {
+      if (ok) this.slideFrom.set(direction);
+    });
+  }
+
+  protected onTouchCancel(): void {
+    this.swipeStart = null;
+    this.dragging.set(false);
+    this.dragX.set(0);
+  }
+
+  private neighbour(direction: -1 | 1): string | undefined {
+    const index = TAB_PATHS.indexOf(this.entry()?.path ?? '');
+    return index < 0 ? undefined : TAB_PATHS[index + direction];
   }
 
   protected toggleMore(): void {
