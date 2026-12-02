@@ -266,5 +266,28 @@ describe('ImportView in German', () => {
       await fixture.whenStable();
       expect(rows().map((r) => r.querySelector('select')!.value)).toEqual(['food', 'food']);
     });
+
+    it('offers to apply an accepted rule to stored transactions of that payee', async () => {
+      const { store, q, text, rows, upload, choose, fixture } = await render();
+      store.update((d) => ({
+        ...d,
+        transactions: [
+          {
+            id: 'old',
+            amountCents: 100,
+            categoryId: 'home',
+            date: '2026-10-01',
+            note: 'REWE Markt GmbH Filiale 12 Berlin',
+            source: 'manual',
+          },
+        ],
+      }));
+      await upload('october.sta', MT940_SAMPLE);
+      await choose(rows()[0].querySelector('select')!, 'food');
+      q<HTMLButtonElement>('offer-accept')!.click();
+      await fixture.whenStable();
+      expect(store.transactions()[0].categoryId).toBe('home');
+      expect(text('rule-apply')).toContain('Apply it to');
+    });
   });
 });

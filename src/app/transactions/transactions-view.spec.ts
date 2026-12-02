@@ -128,6 +128,36 @@ describe('TransactionsView', () => {
     expect(store.transactions().find((t) => t.id === 't1')!.categoryId).toBe(b);
   });
 
+  it('offers to apply an accepted rule to the other stored transactions', async () => {
+    const { store, all, q, click, fixture, b, c } = await render();
+    store.update((d) => ({
+      ...d,
+      transactions: [
+        ...d.transactions,
+        {
+          id: 't9',
+          note: 'REWE Markt Berlin',
+          amountCents: 100,
+          categoryId: c,
+          date: '2026-10-01',
+          source: 'manual',
+        },
+      ],
+    }));
+    await fixture.whenStable();
+    const select = all('tx-category-select')[2] as HTMLSelectElement;
+    select.value = b;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    await click(q('offer-accept'));
+    expect(q('rule-apply')!.textContent).toContain('Apply it to 1 stored transaction?');
+    await click(q('apply-existing'));
+    expect(q('apply-done')!.textContent).toContain('1 transaction updated.');
+    expect(store.transactions().find((t) => t.id === 't9')!.categoryId).toBe(b);
+    await click(q('apply-dismiss'));
+    expect(q('rule-apply')).toBeNull();
+  });
+
   it('offers a payee rule after a single row changes, and creates it on accept', async () => {
     const { store, all, q, click, fixture, b } = await render();
     const select = all('tx-category-select')[2] as HTMLSelectElement;

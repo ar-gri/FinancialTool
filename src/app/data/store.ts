@@ -27,7 +27,7 @@ import {
   nextOccurrence,
   parseIsoDate,
 } from './recurrence';
-import { applyRules, RuleOffer, rulesFromLegacy } from '../import/rules';
+import { applyRules, findRule, RuleOffer, rulesFromLegacy } from '../import/rules';
 import { defaultKeywords, keywordMatcher, normalizeKeyword } from './keywords';
 import { STORAGE } from './storage';
 
@@ -728,12 +728,47 @@ export class Store {
     return true;
   }
 
-  /** Carries out an accepted offer: changes the category of its rule, or appends a payee rule. */
-  applyRuleOffer(offer: RuleOffer): boolean {
+  /**
+   * Carries out an accepted offer: changes the category of its rule, or appends a payee rule.
+   * Returns the id of that rule, or `null`, changing nothing, when the offer is no longer valid.
+   */
+  applyRuleOffer(offer: RuleOffer): string | null {
     const existing = this.categoryRules().find((r) => r.id === offer.ruleId);
-    return existing
-      ? this.updateRule(existing.id, { ...existing, categoryId: offer.categoryId })
-      : this.addRule({ field: 'payee', text: offer.text, categoryId: offer.categoryId }) !== null;
+    if (existing) {
+      return this.updateRule(existing.id, { ...existing, categoryId: offer.categoryId })
+        ? existing.id
+        : null;
+    }
+    return this.addRule({ field: 'payee', text: offer.text, categoryId: offer.categoryId });
+  }
+
+  /**
+   * Ids of the stored expenses and income that this rule decides, because it is the first rule
+   * that matches them, and whose category is not the rule's yet.
+   */
+  ruleMatches(ruleId: string): string[] {
+    const data = this.state();
+    const rule = this.categoryRules().find((r) => r.id === ruleId);
+    if (!rule) return [];
+    const known = new Set(data.categories.map((c) => c.id));
+    const decided = (target: { payee: string; purpose?: string }) =>
+      findRule(this.categoryRules(), target, known)?.id === ruleId;
+    return [
+      ...data.transactions
+        .filter((t) => t.categoryId !== rule.categoryId)
+        .filter((t) => decided({ payee: t.note, purpose: t.purpose }))
+        .map((t) => t.id),
+      ...(data.deposits ?? [])
+        .filter((x) => x.categoryId !== rule.categoryId)
+        .filter((x) => decided({ payee: x.payee, purpose: x.purpose }))
+        .map((x) => x.id),
+    ];
+  }
+
+  /** Moves everything `ruleMatches` lists to the rule's category. Returns how many changed. */
+  applyRuleToExisting(ruleId: string): number {
+    const rule = this.categoryRules().find((r) => r.id === ruleId);
+    return rule ? this.setTransactionsCategory(this.ruleMatches(ruleId), rule.categoryId) : 0;
   }
 
   removeRule(id: string): void {

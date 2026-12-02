@@ -516,6 +516,91 @@ describe('Store category rules', () => {
     expect(store.categoryRules()).toEqual([]);
   });
 
+  describe('applying a rule to stored entries', () => {
+    async function withEntries() {
+      const store = await ready();
+      store.update((d) => ({
+        ...d,
+        transactions: [
+          {
+            id: 't1',
+            amountCents: 100,
+            categoryId: 'b',
+            date: '2026-11-01',
+            note: 'REWE Markt',
+            source: 'manual',
+          },
+          {
+            id: 't2',
+            amountCents: 100,
+            categoryId: 'a',
+            date: '2026-11-01',
+            note: 'REWE City',
+            source: 'manual',
+          },
+          {
+            id: 't3',
+            amountCents: 100,
+            categoryId: 'b',
+            date: '2026-11-01',
+            note: 'Shell',
+            source: 'manual',
+            purpose: 'Rewe Gutschein',
+          },
+          {
+            id: 't4',
+            amountCents: 100,
+            categoryId: 'b',
+            date: '2026-11-01',
+            note: 'Aldi',
+            source: 'manual',
+          },
+        ],
+        deposits: [{ id: 'd1', amountCents: 500, date: '2026-11-02', payee: 'REWE Erstattung' }],
+      }));
+      return store;
+    }
+
+    it('lists what the rule decides and that is not in its category yet', async () => {
+      const store = await withEntries();
+      const id = store.addRule({ field: 'payee', text: 'rewe', categoryId: 'a' })!;
+      expect(store.ruleMatches(id)).toEqual(['t1', 'd1']);
+    });
+
+    it('leaves out entries an earlier rule decides, and takes the purpose into account', async () => {
+      const store = await withEntries();
+      store.addRule({ field: 'payee', text: 'rewe markt', categoryId: 'b' });
+      const id = store.addRule({ field: 'any', text: 'rewe', categoryId: 'a' })!;
+      expect(store.ruleMatches(id)).toEqual(['t3', 'd1']);
+    });
+
+    it('moves them in one go, income included, and reports how many changed', async () => {
+      const store = await withEntries();
+      const id = store.addRule({ field: 'payee', text: 'rewe', categoryId: 'a' })!;
+      expect(store.applyRuleToExisting(id)).toBe(2);
+      expect(store.transactions().map((t) => t.categoryId)).toEqual(['a', 'a', 'b', 'b']);
+      expect(store.deposits()[0].categoryId).toBe('a');
+      expect(store.applyRuleToExisting(id)).toBe(0);
+    });
+
+    it('does nothing for an unknown rule and creates no rule itself', async () => {
+      const store = await withEntries();
+      expect(store.ruleMatches('nope')).toEqual([]);
+      expect(store.applyRuleToExisting('nope')).toBe(0);
+      expect(store.categoryRules()).toEqual([]);
+    });
+
+    it('returns the id of the rule an offer creates or changes', async () => {
+      const store = await withEntries();
+      const created = store.applyRuleOffer({ ruleId: null, text: 'Aldi', categoryId: 'a' });
+      expect(store.categoryRules().map((r) => r.id)).toEqual([created]);
+      expect(store.applyRuleOffer({ ruleId: created, text: 'Aldi', categoryId: 'b' })).toBe(
+        created,
+      );
+      expect(store.applyRuleOffer({ ruleId: null, text: 'x', categoryId: 'nope' })).toBeNull();
+    });
+  });
+
   it('converts legacy import rules into payee rules on load, longest text first', async () => {
     const { store } = setup({
       ...emptyData(),
