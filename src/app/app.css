@@ -260,6 +260,8 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    /* The add button overhangs the tab bar by 26 px; this keeps the last row clear of it. */
+    padding-bottom: 28px;
   }
 
   .main-header {
