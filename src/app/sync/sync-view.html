@@ -85,6 +85,9 @@
     }
     @if (problemKey(); as key) {
       <p role="alert" class="error" data-testid="sync-problem">{{ key | t }}</p>
+      @if (sync.problemDetail(); as detail) {
+        <p class="hint" data-testid="sync-problem-detail">{{ detail }}</p>
+      }
     }
     <button
       type="button"
