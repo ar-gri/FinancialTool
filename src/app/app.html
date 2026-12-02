@@ -5,7 +5,12 @@
   (click)="closeMore()"
 ></div>
 
-<aside class="sidebar" [class.open]="moreOpen()" data-testid="more-sheet">
+<aside
+  class="sidebar"
+  [class.open]="moreOpen()"
+  [attr.inert]="lock.blocked() ? '' : null"
+  data-testid="more-sheet"
+>
   <div class="logo">
     <span class="logo-mark">家</span>
     <div>
@@ -69,10 +74,12 @@
     }
   </select>
 
+  <app-lock-settings />
+
   <app-reset-control />
 </aside>
 
-<main class="main">
+<main class="main" [attr.inert]="lock.blocked() ? '' : null">
   <header class="main-header">
     <h1 class="view-title">{{ viewTitle() }}</h1>
     <div class="header-actions">
@@ -129,7 +136,12 @@
   <router-outlet />
 </main>
 
-<nav class="tab-bar" data-testid="tab-bar" [attr.aria-label]="'shell.tabBar' | t">
+<nav
+  class="tab-bar"
+  data-testid="tab-bar"
+  [attr.inert]="lock.blocked() ? '' : null"
+  [attr.aria-label]="'shell.tabBar' | t"
+>
   <a
     class="tab"
     data-testid="tab-home"
@@ -179,5 +191,7 @@
   </button>
 </nav>
 
-<app-add-expense-dialog />
-<app-onboarding-guide />
+<app-add-expense-dialog [attr.inert]="lock.blocked() ? '' : null" />
+<app-onboarding-guide [attr.inert]="lock.blocked() ? '' : null" />
+<app-update-notice [attr.inert]="lock.blocked() ? '' : null" />
+<app-lock-screen />

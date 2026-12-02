@@ -15,10 +15,14 @@ import { ThemeService } from './theme';
 import { CHEER_DURATION_MS, GameEvents } from './mascot/game-events';
 import { Mochi } from './mascot/mochi';
 import { cheerMessage, mochiMessage, MochiMessage } from './mascot/mochi-message';
+import { LockScreen } from './lock/lock-screen';
+import { LockSettings } from './lock/lock-settings';
+import { AppLock } from './lock/app-lock';
 import { Onboarding } from './onboarding/onboarding';
 import { OnboardingGuide } from './onboarding/onboarding-guide';
 import { ResetControl } from './reset/reset-control';
 import { AddExpenseDialog } from './transactions/add-expense-dialog';
+import { UpdateNotice } from './update/update-notice';
 import { MonthPicker } from './ui/month-picker';
 import { Icon } from './ui/icon';
 
@@ -29,6 +33,8 @@ const TAB_PATHS = ['overview', 'transactions', 'budgets'];
   imports: [
     Icon,
     AddExpenseDialog,
+    LockScreen,
+    LockSettings,
     Mochi,
     MonthPicker,
     OnboardingGuide,
@@ -37,6 +43,7 @@ const TAB_PATHS = ['overview', 'transactions', 'budgets'];
     ResetControl,
     RouterOutlet,
     TPipe,
+    UpdateNotice,
   ],
   selector: 'app-root',
   styleUrl: './app.css',
@@ -51,6 +58,7 @@ export class App {
   protected readonly languages: readonly Language[] = ['en', 'de'];
   protected readonly themeLabel = computed(() => this.i18n.t(`theme.${this.theme.preference()}`));
   protected readonly onboarding = inject(Onboarding);
+  protected readonly lock = inject(AppLock);
   protected readonly themeIcon = computed(
     () => ({ system: 'monitor', light: 'sun', dark: 'moon' })[this.theme.preference()],
   );
