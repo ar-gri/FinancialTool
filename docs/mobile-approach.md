@@ -59,3 +59,14 @@ Differences from the desktop:
 - The lockout guard (two rejected entries, four unresolved challenges, 30 seconds between starts) is the same and also lives in memory. A process restart resets it, so on a phone it protects less than on the desktop.
 - Aborting a request (the 5 second limit on revoke) rejects in JavaScript but does not stop the native call; `connectTimeout` and `readTimeout` of 20 seconds end it. A revoke may therefore still reach the bank after the keystore entries are gone.
 - Not verified on a device: `CapacitorHttp.request` through `Capacitor.nativePromise` (body as object, PATCH, response header names) is covered by mocks only. Run one login with push TAN and one refresh on Android before release.
+
+## App lock (#70)
+
+On Capacitor the app opens only after a password the user sets on first start. The lock exists on the phone only: `AppLock` (`src/app/lock/app-lock.ts`) is `off` in Electron and the browser.
+
+- The password is stored as a PBKDF2-SHA256 hash with a random salt in the Keystore plugin under `applock.record`, with the biometric flag and the lock interval. It is not in `kakeibo.json`, so it never travels to desktop, and the app reset (which clears `comdirect.`) keeps it.
+- Biometrics are opt-in. `@capgo/capacitor-native-biometric` only verifies the user; the password always works. The option needs one passed prompt to switch on.
+- The interval is "every time the app leaves the foreground", 1, 5 or 15 minutes. The WebView's `visibilitychange` marks leaving and returning; no `@capacitor/app` plugin. A clock set back while away locks the app.
+- Five wrong passwords block attempts for 30 s; each further wrong one doubles the wait, up to 15 minutes. Count and wait are saved in the Keystore, so a restart does not reset them.
+- Limits: the lock hides and disables the UI; `kakeibo.json` and the receipts are not encrypted. A system dialog such as the camera or share sheet counts as leaving the app, so with "every time" the user unlocks again afterwards. With a timed interval the app stays unlocked while in the background, so the app switcher preview shows data; only "every time" locks (and covers it) as soon as the app leaves the foreground. Opening the biometric prompt and pressing Home before it resolves leaves the app unlocked until the user returns. A forgotten password has no recovery: clear the app data in the Android settings, which deletes the data on the phone.
+

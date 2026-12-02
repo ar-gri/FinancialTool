@@ -1,0 +1,92 @@
+@if (lock.state() !== 'off') {
+  <button type="button" class="settings-button" data-testid="lock-settings-open" (click)="show()">
+    <span class="nav-icon"><app-icon name="lock" /></span>
+    {{ 'lock.settings' | t }}
+  </button>
+}
+
+@if (open()) {
+  <div class="backdrop" data-testid="lock-settings-backdrop" (click)="close()">
+    <div
+      class="panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lock-settings-title"
+      data-testid="lock-settings-dialog"
+      (click)="$event.stopPropagation()"
+    >
+      <b id="lock-settings-title" class="title">{{ 'lock.settings' | t }}</b>
+
+      <fieldset>
+        <legend>{{ 'lock.timeoutTitle' | t }}</legend>
+        @for (ms of timeouts; track ms) {
+          <label class="choice">
+            <input
+              type="radio"
+              name="lock-timeout"
+              [checked]="lock.options().timeoutMs === ms"
+              [attr.data-testid]="'lock-settings-timeout-' + ms"
+              (change)="setTimeout(ms)"
+            />
+            {{ 'lock.timeout.' + ms | t }}
+          </label>
+        }
+      </fieldset>
+
+      <label class="choice">
+        <input
+          type="checkbox"
+          data-testid="lock-settings-biometric"
+          [checked]="lock.options().biometric"
+          [disabled]="!lock.biometricAvailable()"
+          (change)="setBiometric($any($event.target).checked)"
+        />
+        {{ 'lock.biometricOption' | t }}
+      </label>
+      @if (!lock.biometricAvailable()) {
+        <p class="hint">{{ 'lock.biometricUnavailable' | t }}</p>
+      }
+
+      <form (submit)="changePassword($event, current, next)">
+        <b>{{ 'lock.changePassword' | t }}</b>
+        <label>
+          {{ 'lock.currentPassword' | t }}
+          <input
+            #current
+            type="password"
+            autocomplete="current-password"
+            data-testid="lock-settings-current"
+          />
+        </label>
+        <label>
+          {{ 'lock.newPassword' | t }}
+          <input
+            #next
+            type="password"
+            autocomplete="new-password"
+            data-testid="lock-settings-next"
+          />
+        </label>
+        <button type="submit" data-testid="lock-settings-save" [disabled]="busy()">
+          {{ 'lock.savePassword' | t }}
+        </button>
+      </form>
+
+      @if (message(); as m) {
+        <p
+          [class.error]="!m.ok"
+          [attr.role]="m.ok ? 'status' : 'alert'"
+          data-testid="lock-settings-message"
+        >
+          {{ m.text }}
+        </p>
+      }
+
+      <div class="actions">
+        <button type="button" data-testid="lock-settings-close" (click)="close()">
+          {{ 'lock.close' | t }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
