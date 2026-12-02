@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { Store } from '../data/store';
 import { SyncFetch } from './google-drive';
 import { SyncSecrets } from './sync-platform';
-import { SyncService } from './sync-service';
+import { CHANGE_SYNC_DELAY_MS, SyncService } from './sync-service';
 
 function memorySecrets(): SyncSecrets & { entries: Map<string, string> } {
   const entries = new Map<string, string>();
@@ -61,6 +61,7 @@ function setup(fetch: SyncFetch | null = googleFetch().fetch) {
 }
 
 beforeEach(() => localStorage.clear());
+afterEach(() => vi.useRealTimers());
 
 describe('SyncService', () => {
   it('is unavailable where the shell offers no sync', async () => {
@@ -166,5 +167,80 @@ describe('SyncService', () => {
     expect(secrets.entries.size).toBe(0);
     expect(localStorage.getItem('kakeibo.sync.ledger')).toBeNull();
     expect(service.active).toBe(false);
+  });
+
+  describe('sync after a change', () => {
+    async function connected(fetch?: SyncFetch) {
+      const ctx = setup(fetch);
+      await ctx.service.start();
+      await ctx.service.save({
+        clientId: 'id',
+        clientSecret: 's',
+        passphrase: 'pw',
+        refreshToken: 'r',
+        enabled: true,
+      });
+      TestBed.tick();
+      vi.useFakeTimers();
+      const syncNow = vi.spyOn(ctx.service, 'syncNow').mockResolvedValue();
+      const edit = () => {
+        ctx.store.update((d) => ({ ...d }));
+        TestBed.tick();
+      };
+      return { ...ctx, syncNow, edit };
+    }
+
+    it('syncs once, after the quiet time, for several quick changes', async () => {
+      const { syncNow, edit } = await connected();
+      edit();
+      await vi.advanceTimersByTimeAsync(CHANGE_SYNC_DELAY_MS - 1);
+      edit();
+      await vi.advanceTimersByTimeAsync(CHANGE_SYNC_DELAY_MS - 1);
+      expect(syncNow).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(syncNow).toHaveBeenCalledTimes(1);
+    });
+
+    it('does nothing while sync is off', async () => {
+      const { service, syncNow, edit } = await connected();
+      await service.setEnabled(false);
+      edit();
+      await vi.advanceTimersByTimeAsync(CHANGE_SYNC_DELAY_MS * 2);
+      expect(syncNow).not.toHaveBeenCalled();
+    });
+
+    it('does not sync again for data the sync itself wrote', async () => {
+      const { service, store, syncNow } = await connected();
+      const merged = { ...store.data() };
+      service['adopted'] = merged;
+      store.update(() => merged);
+      TestBed.tick();
+      await vi.advanceTimersByTimeAsync(CHANGE_SYNC_DELAY_MS * 2);
+      expect(syncNow).not.toHaveBeenCalled();
+    });
+
+    it('runs another sync for a change that came in during a sync', async () => {
+      let release: () => void = () => {};
+      const gate = new Promise<void>((resolve) => (release = resolve));
+      let driveCalls = 0;
+      const { fetch } = googleFetch({
+        'drive/v3/files': async () => {
+          driveCalls++;
+          await gate;
+          return { ok: false, status: 500, text: async () => '{}' };
+        },
+      });
+      const { syncNow, edit } = await connected(fetch);
+      syncNow.mockRestore();
+      edit();
+      await vi.advanceTimersByTimeAsync(CHANGE_SYNC_DELAY_MS);
+      expect(driveCalls).toBe(1);
+      edit();
+      await vi.advanceTimersByTimeAsync(CHANGE_SYNC_DELAY_MS);
+      expect(driveCalls).toBe(1);
+      release();
+      await vi.advanceTimersByTimeAsync(CHANGE_SYNC_DELAY_MS);
+      expect(driveCalls).toBe(2);
+    });
   });
 });
