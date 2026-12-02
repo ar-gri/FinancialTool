@@ -244,13 +244,13 @@
   background: var(--color-accent-dark);
 }
 
-/* Phone shell: below 768 px the sidebar becomes the "More" sheet and a tab bar takes over. */
+/* Phone shell: below 1024 px (tablets and landscape phones included; the sidebar needs about 800 px of content) the sidebar becomes the "More" sheet and a tab bar takes over. */
 .tab-bar,
 .backdrop {
   display: none;
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 1023.98px) {
   :host {
     height: 100dvh;
     flex-direction: column;

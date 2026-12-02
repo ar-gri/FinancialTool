@@ -180,7 +180,7 @@
   gap: 8px;
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 1023.98px) {
   :host {
     padding: 0 16px 16px;
   }
