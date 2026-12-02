@@ -38,8 +38,9 @@
 
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 10px 14px;
   padding: 14px 18px;
   border: var(--border-card);
   border-radius: var(--radius-xl);
@@ -60,16 +61,14 @@
 }
 
 .text {
-  flex: 1;
+  flex: 1 1 200px;
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
 .name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .target {
@@ -82,9 +81,27 @@
 }
 
 .row-actions {
-  flex: none;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 6px;
+  margin-left: auto;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.filter select {
+  padding: 6px 10px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: inherit;
 }
 
 .button {

@@ -72,6 +72,24 @@
   }
 }
 
+@if (filterOptions().length > 1) {
+  <label class="filter">
+    <span class="label">{{ 'rules.filterLabel' | t }}</span>
+    <select
+      data-testid="rule-filter"
+      [value]="activeFilter()"
+      (change)="setFilter($any($event.target).value)"
+    >
+      <option value="" [selected]="activeFilter() === ''">{{ 'rules.filterAll' | t }}</option>
+      @for (o of filterOptions(); track o.id) {
+        <option [value]="o.id" [selected]="activeFilter() === o.id">
+          {{ o.name }} ({{ o.count }})
+        </option>
+      }
+    </select>
+  </label>
+}
+
 <ol class="list">
   @for (row of rows(); track row.rule.id; let first = $first; let last = $last) {
     <li
@@ -128,7 +146,8 @@
               type="button"
               class="button ghost"
               data-testid="rule-up"
-              [disabled]="first"
+              [attr.title]="activeFilter() ? ('rules.moveNeedsAll' | t) : null"
+              [disabled]="first || activeFilter() !== ''"
               [attr.aria-label]="'rules.upAria' | t: { text: row.rule.text }"
               (click)="move(row.rule.id, -1)"
             >
@@ -138,7 +157,8 @@
               type="button"
               class="button ghost"
               data-testid="rule-down"
-              [disabled]="last"
+              [attr.title]="activeFilter() ? ('rules.moveNeedsAll' | t) : null"
+              [disabled]="last || activeFilter() !== ''"
               [attr.aria-label]="'rules.downAria' | t: { text: row.rule.text }"
               (click)="move(row.rule.id, 1)"
             >

@@ -157,6 +157,63 @@ describe('RulesView', () => {
     expect(texts()).toEqual(['Empfänger enthält „rewe“']);
   });
 
+  describe('filter by category', () => {
+    async function withRules() {
+      const ctx = await render();
+      ctx.store.addRule({ field: 'payee', text: 'rewe', categoryId: 'food' });
+      ctx.store.addRule({ field: 'payee', text: 'miete', categoryId: 'home' });
+      ctx.store.addRule({ field: 'payee', text: 'edeka', categoryId: 'food' });
+      await ctx.fixture.whenStable();
+      return ctx;
+    }
+
+    it('shows no filter with rules for only one category', async () => {
+      const { q, seed } = await render();
+      await seed('rewe', 'edeka');
+      expect(q('rule-filter')).toBeNull();
+    });
+
+    it('lists only categories with rules, with counts, and filters the rows', async () => {
+      const { q, type, texts } = await withRules();
+      const options = [...q('rule-filter')!.querySelectorAll('option')].map((o) =>
+        o.textContent!.replace(/\s+/g, ' ').trim(),
+      );
+      expect(options).toEqual(['All categories', 'Food (2)', 'Home (1)']);
+      await type('rule-filter', 'food');
+      expect(texts()).toEqual(['payee contains “rewe”', 'payee contains “edeka”']);
+      await type('rule-filter', '');
+      expect(texts()).toHaveLength(3);
+    });
+
+    it('disables reordering while filtered, because the neighbours are hidden', async () => {
+      const { q, type, rows } = await withRules();
+      await type('rule-filter', 'food');
+      expect(q<HTMLButtonElement>('rule-down', rows()[0])!.disabled).toBe(true);
+      expect(q<HTMLButtonElement>('rule-up', rows()[1])!.disabled).toBe(true);
+    });
+
+    it('starts a new rule in the filtered category and keeps a saved rule visible', async () => {
+      const { q, click, type, texts } = await withRules();
+      await type('rule-filter', 'home');
+      await click(q('new-rule'));
+      expect(q<HTMLSelectElement>('field-category')!.value).toBe('home');
+      await type('field-text', 'strom');
+      await type('field-category', 'food');
+      await click(q('save-rule'));
+      expect(q<HTMLSelectElement>('rule-filter')!.value).toBe('');
+      expect(texts()).toHaveLength(4);
+    });
+
+    it('drops the filter when its category has no rules left', async () => {
+      const { q, click, type, texts, rows, store } = await withRules();
+      await type('rule-filter', 'home');
+      await click(q('delete-rule', rows()[0]));
+      await click(q('confirm-delete'));
+      expect(store.categoryRules()).toHaveLength(2);
+      expect(texts()).toHaveLength(2);
+    });
+  });
+
   describe('applying to stored transactions', () => {
     const entry = (id: string, note: string, categoryId: string) => ({
       id,

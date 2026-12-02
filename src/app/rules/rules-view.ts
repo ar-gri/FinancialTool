@@ -45,15 +45,37 @@ export class RulesView {
 
   protected readonly categories = this.store.categories;
   protected readonly fields = Object.entries(FIELD_LABELS) as [RuleField, TextKey][];
+  /** Category the list is filtered by; empty shows all rules. */
+  protected readonly categoryFilter = signal('');
+  /** Categories that have at least one rule, with how many. */
+  protected readonly filterOptions = computed(() => {
+    const counts = new Map<string, number>();
+    for (const rule of this.store.categoryRules()) {
+      counts.set(rule.categoryId, (counts.get(rule.categoryId) ?? 0) + 1);
+    }
+    return this.store
+      .categories()
+      .filter((c) => counts.has(c.id))
+      .map((c) => ({ id: c.id, name: c.name, count: counts.get(c.id)! }));
+  });
+  /** The chosen filter, or empty when that category has no rules left. */
+  protected readonly activeFilter = computed(() => {
+    const id = this.categoryFilter();
+    return this.filterOptions().some((o) => o.id === id) ? id : '';
+  });
   protected readonly rows = computed(() => {
     const categories = new Map(this.store.categories().map((c) => [c.id, c]));
-    return this.store.categoryRules().map((rule) => ({
-      rule,
-      fieldKey: FIELD_LABELS[rule.field],
-      category: categories.get(rule.categoryId),
-      /** Stored transactions this rule decides and would move to its category. */
-      pending: this.store.ruleMatches(rule.id).length,
-    }));
+    const only = this.activeFilter();
+    return this.store
+      .categoryRules()
+      .filter((rule) => !only || rule.categoryId === only)
+      .map((rule) => ({
+        rule,
+        fieldKey: FIELD_LABELS[rule.field],
+        category: categories.get(rule.categoryId),
+        /** Stored transactions this rule decides and would move to its category. */
+        pending: this.store.ruleMatches(rule.id).length,
+      }));
   });
 
   /** After a save or an apply: the rule, how many stored transactions it would change, how many did. */
@@ -79,7 +101,7 @@ export class RulesView {
       id: null,
       field: 'payee',
       text: '',
-      categoryId: this.store.categories()[0]?.id ?? '',
+      categoryId: this.activeFilter() || (this.store.categories()[0]?.id ?? ''),
     });
     this.focus(EDITOR_TEXT);
   }
@@ -119,6 +141,9 @@ export class RulesView {
       return;
     }
     this.cancel();
+    // A saved rule must not vanish from a list that is filtered to another category.
+    if (this.activeFilter() && this.activeFilter() !== fields.categoryId)
+      this.categoryFilter.set('');
     const count = this.store.ruleMatches(id).length;
     this.saved.set(count > 0 ? { ruleId: id, count, done: null } : null);
   }
@@ -127,6 +152,11 @@ export class RulesView {
   protected applyToStored(ruleId: string): void {
     const done = this.store.applyRuleToExisting(ruleId);
     this.saved.set({ ruleId, count: done, done });
+  }
+
+  protected setFilter(categoryId: string): void {
+    this.saved.set(null);
+    this.categoryFilter.set(categoryId);
   }
 
   protected move(id: string, delta: -1 | 1): void {
