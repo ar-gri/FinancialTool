@@ -131,45 +131,48 @@ button:not(:disabled) {
   }
 }
 
-/* Bars grow into place when a view appears and glide when a value changes. */
-.bar-fill,
-.fill {
-  transform-origin: left center;
-  animation: bar-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s backwards;
-  transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-@keyframes bar-grow {
-  from {
-    transform: scaleX(0);
+/* Phone only: the desktop keeps its instant views. */
+@media (max-width: 1023.98px) {
+  /* Bars grow into place when a view appears and glide when a value changes. */
+  .bar-fill,
+  .fill {
+    transform-origin: left center;
+    animation: bar-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s backwards;
+    transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-}
 
-/* A new view fades up, its blocks one after the other. */
-.view-slide > router-outlet + * > * {
-  animation: view-enter 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-}
+  @keyframes bar-grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
 
-.view-slide > router-outlet + * > :nth-child(2) {
-  animation-delay: 0.04s;
-}
+  /* A new view fades up, its blocks one after the other. */
+  .view-slide > router-outlet + * > * {
+    animation: view-enter 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
 
-.view-slide > router-outlet + * > :nth-child(3) {
-  animation-delay: 0.08s;
-}
+  .view-slide > router-outlet + * > :nth-child(2) {
+    animation-delay: 0.04s;
+  }
 
-.view-slide > router-outlet + * > :nth-child(4) {
-  animation-delay: 0.12s;
-}
+  .view-slide > router-outlet + * > :nth-child(3) {
+    animation-delay: 0.08s;
+  }
 
-.view-slide > router-outlet + * > :nth-child(n + 5) {
-  animation-delay: 0.16s;
-}
+  .view-slide > router-outlet + * > :nth-child(4) {
+    animation-delay: 0.12s;
+  }
 
-@keyframes view-enter {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
+  .view-slide > router-outlet + * > :nth-child(n + 5) {
+    animation-delay: 0.16s;
+  }
+
+  @keyframes view-enter {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
   }
 }
 
@@ -180,6 +183,7 @@ button:not(:disabled) {
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
