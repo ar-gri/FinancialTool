@@ -184,3 +184,35 @@ describe('RecurringView in German', () => {
     expect(text(row(root, 'Rent'), 'recurring-schedule')).toBe('am 1. jedes Monats');
   });
 });
+
+describe('RecurringView fixed-category transactions', () => {
+  it('lists non-recurring transactions of fixed categories for the selected month', async () => {
+    const data = seedData();
+    const { root, fixture, store } = await render({
+      ...data,
+      transactions: [
+        ...data.transactions,
+        {
+          id: 'fx1',
+          amountCents: 4500,
+          categoryId: 'subscriptions',
+          date: '2026-11-12',
+          note: 'Streaming',
+          source: 'manual',
+        },
+      ],
+    });
+    store.selectMonth('2026-11');
+    fixture.detectChanges();
+    const names = [...root.querySelectorAll('[data-testid=fixed-transaction-name]')].map((e) =>
+      e.textContent!.trim(),
+    );
+    expect(names).toContain('Streaming');
+    expect(root.querySelector('[data-testid=fixed-transactions]')).toBeTruthy();
+  });
+
+  it('hides the list when no such transaction exists', async () => {
+    const { root } = await render({ ...seedData(), transactions: [] });
+    expect(root.querySelector('[data-testid=fixed-transactions]')).toBeNull();
+  });
+});

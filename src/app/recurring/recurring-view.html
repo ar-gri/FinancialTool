@@ -170,3 +170,25 @@
     </li>
   }
 </ul>
+
+@if (fixedTransactions().length > 0) {
+  <h2 class="section-title">{{ 'recurring.bookedTitle' | t }}</h2>
+  <ul class="list" data-testid="fixed-transactions">
+    @for (row of fixedTransactions(); track row.transaction.id) {
+      <li class="row" data-testid="fixed-transaction-row">
+        <span class="tile" [style.background]="row.category?.color"
+          ><app-icon [name]="row.category?.icon ?? 'tag'"
+        /></span>
+        <span class="text">
+          <b class="name" data-testid="fixed-transaction-name">{{
+            row.transaction.note || row.category?.name
+          }}</b>
+          <span class="schedule">{{ row.transaction.date }}</span>
+        </span>
+        <b class="amount" data-testid="fixed-transaction-amount">{{
+          row.transaction.amountCents | money
+        }}</b>
+      </li>
+    }
+  </ul>
+}

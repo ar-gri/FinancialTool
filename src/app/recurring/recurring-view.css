@@ -216,3 +216,11 @@
     min-height: 44px;
   }
 }
+
+.section-title {
+  margin: 24px 0 10px;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--color-muted);
+}

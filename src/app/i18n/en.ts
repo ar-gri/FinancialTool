@@ -114,6 +114,7 @@ export const en = {
   'recurring.delete': 'Delete',
   'recurring.deleteAria': 'Delete {name}',
   'recurring.empty': 'No recurring costs yet.',
+  'recurring.bookedTitle': 'BOOKED IN FIXED-COST CATEGORIES',
   'recurring.errorAmount': 'Enter an amount above 0, like 49 or 49,90.',
   'recurring.errorFields': 'Check name, date and the number of months (2 to {max}).',
   'recurring.scheduleMonthly': '{ordinal} of every month',
