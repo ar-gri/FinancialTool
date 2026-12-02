@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
+  effect,
   Component,
   computed,
   ElementRef,
@@ -58,10 +59,14 @@ export class RulesView {
       .filter((c) => counts.has(c.id))
       .map((c) => ({ id: c.id, name: c.name, count: counts.get(c.id)! }));
   });
-  /** The chosen filter, or empty when that category has no rules left. */
+  /**
+   * The chosen filter. Empty when that category has no rules left, and while the filter select is
+   * hidden (fewer than two categories with rules), so a filter never stays on without a control.
+   */
   protected readonly activeFilter = computed(() => {
     const id = this.categoryFilter();
-    return this.filterOptions().some((o) => o.id === id) ? id : '';
+    const options = this.filterOptions();
+    return options.length > 1 && options.some((o) => o.id === id) ? id : '';
   });
   protected readonly rows = computed(() => {
     const categories = new Map(this.store.categories().map((c) => [c.id, c]));
@@ -83,6 +88,14 @@ export class RulesView {
     null,
   );
   protected readonly draft = signal<Draft | null>(null);
+
+  constructor() {
+    // A dropped filter must not come back when a rule for that category is added later.
+    effect(() => {
+      if (this.categoryFilter() !== this.activeFilter())
+        this.categoryFilter.set(this.activeFilter());
+    });
+  }
   protected readonly error = signal(false);
   /** Id of the rule whose delete awaits confirmation. */
   protected readonly confirmingId = signal<string | null>(null);
@@ -156,6 +169,11 @@ export class RulesView {
 
   protected setFilter(categoryId: string): void {
     this.saved.set(null);
+    this.confirmingId.set(null);
+    const editing = this.draft();
+    const edited = editing?.id ? this.store.categoryRules().find((r) => r.id === editing.id) : null;
+    // An edited rule that the new filter hides would leave an editor nobody can see.
+    if (edited && categoryId && edited.categoryId !== categoryId) this.cancel();
     this.categoryFilter.set(categoryId);
   }
 

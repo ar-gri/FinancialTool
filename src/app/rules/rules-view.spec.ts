@@ -204,6 +204,41 @@ describe('RulesView', () => {
       expect(texts()).toHaveLength(4);
     });
 
+    it('hides the filter and its effect when only one category has rules left', async () => {
+      const { q, type, rows, texts, store, fixture } = await withRules();
+      await type('rule-filter', 'food');
+      store.removeRule(store.categoryRules().find((r) => r.text === 'miete')!.id);
+      await fixture.whenStable();
+      expect(q('rule-filter')).toBeNull();
+      expect(texts()).toHaveLength(2);
+      expect(q<HTMLButtonElement>('rule-down', rows()[0])!.disabled).toBe(false);
+    });
+
+    it('does not bring a dropped filter back when a rule for that category is added', async () => {
+      const { type, fixture, store, texts } = await withRules();
+      await type('rule-filter', 'home');
+      store.removeRule(store.categoryRules().find((r) => r.text === 'miete')!.id);
+      await fixture.whenStable();
+      store.addRule({ field: 'payee', text: 'strom', categoryId: 'home' });
+      await fixture.whenStable();
+      expect(texts()).toHaveLength(3);
+    });
+
+    it('closes the editor of a rule the new filter hides', async () => {
+      const { q, click, type, rows } = await withRules();
+      await click(q('edit-rule', rows()[1]));
+      expect(q('editor')).not.toBeNull();
+      await type('rule-filter', 'food');
+      expect(q('editor')).toBeNull();
+    });
+
+    it('keeps the editor of a rule the new filter still shows', async () => {
+      const { q, click, type, rows } = await withRules();
+      await click(q('edit-rule', rows()[0]));
+      await type('rule-filter', 'food');
+      expect(q('editor')).not.toBeNull();
+    });
+
     it('drops the filter when its category has no rules left', async () => {
       const { q, click, type, texts, rows, store } = await withRules();
       await type('rule-filter', 'home');

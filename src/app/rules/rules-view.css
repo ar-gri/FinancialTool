@@ -90,12 +90,14 @@
 
 .filter {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   margin-bottom: 14px;
 }
 
 .filter select {
+  max-width: 100%;
   padding: 6px 10px;
   border: 2px solid var(--color-ink);
   border-radius: var(--radius-sm);
