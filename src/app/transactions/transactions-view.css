@@ -378,7 +378,8 @@
 }
 
 .page-step:hover:not(:disabled) {
-  background: var(--color-accent);
+  border-color: var(--color-accent-dark);
+  background: var(--color-accent-dark);
   color: var(--color-on-accent);
 }
 
