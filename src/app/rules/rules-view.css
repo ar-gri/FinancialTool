@@ -203,3 +203,51 @@
   opacity: 0.35;
   cursor: default;
 }
+
+@media (max-width: 1023.98px) {
+  :host {
+    padding: 0 16px 16px;
+  }
+
+  .row {
+    padding: 12px 14px;
+  }
+
+  .editor {
+    padding: 14px;
+  }
+
+  .button,
+  .filter select,
+  .field input,
+  .field select {
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+
+  /* 16 px stops iOS from zooming the page when a field gets focus. */
+  .filter select,
+  .field input,
+  .field select {
+    font-size: 16px;
+  }
+
+  .field {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+  }
+
+  .top .button {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .actions .button {
+    flex: 1;
+  }
+}
