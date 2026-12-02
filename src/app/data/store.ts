@@ -132,7 +132,7 @@ export function emptyGameState(): GameState {
     completedQuests: [],
     badges: [],
     ownedItems: [],
-    equipped: { head: null, face: null, neck: null },
+    equipped: { head: null, face: null, neck: null, body: null },
     boss: null,
     pastBosses: [],
   };

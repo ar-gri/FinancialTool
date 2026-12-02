@@ -15,6 +15,11 @@
   <div class="part mouth"></div>
 
   @switch (face()) {
+    @case ('sunglasses') {
+      <div class="part shade shade-l"></div>
+      <div class="part shade shade-r"></div>
+      <div class="part bridge"></div>
+    }
     @case ('glasses') {
       <div class="part lens lens-l"></div>
       <div class="part lens lens-r"></div>
@@ -22,7 +27,33 @@
     }
   }
 
+  @switch (body()) {
+    @case ('xmas-hoodie') {
+      <div class="part hoodie"></div>
+      <div class="part hoodie-hood"></div>
+      <div class="part hoodie-string hoodie-string-l"></div>
+      <div class="part hoodie-string hoodie-string-r"></div>
+      <div class="part dog-tail"></div>
+      <div class="part dog-body"></div>
+      <div class="part dog-leg dog-leg-1"></div>
+      <div class="part dog-leg dog-leg-2"></div>
+      <div class="part dog-leg dog-leg-3"></div>
+      <div class="part dog-leg dog-leg-4"></div>
+      <div class="part dog-head"></div>
+      <div class="part dog-snout"></div>
+      <div class="part dog-ear"></div>
+      <div class="part dog-eye"></div>
+      <div class="part dog-hat"></div>
+      <div class="part dog-pom"></div>
+    }
+  }
+
   @switch (neck()) {
+    @case ('medal') {
+      <div class="part medal-ribbon-l"></div>
+      <div class="part medal-ribbon-r"></div>
+      <div class="part medal-disc"></div>
+    }
     @case ('scarf') {
       <div class="part scarf-band"></div>
       <div class="part scarf-tail"></div>
@@ -43,6 +74,11 @@
       <div class="part kasa-edge"></div>
       <div class="part kasa-fill"></div>
       <div class="part kasa-strap"></div>
+    }
+    @case ('partyhat') {
+      <div class="part party-edge"></div>
+      <div class="part party-fill"></div>
+      <div class="part party-pom"></div>
     }
     @case ('crown') {
       <div class="part crown-edge"></div>

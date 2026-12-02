@@ -41,9 +41,9 @@ async function render(
 }
 
 describe('WardrobeView', () => {
-  it('shows all six items with name and Locked tag when nothing is owned', async () => {
+  it('shows all ten items with name and Locked tag when nothing is owned', async () => {
     const { root, item, tag, summary } = await render([]);
-    expect(root.querySelectorAll('.item').length).toBe(6);
+    expect(root.querySelectorAll('.item').length).toBe(10);
     expect(item('crown').textContent).toContain('Gold crown');
     expect(item('crown').textContent).toContain('Defeat a monthly boss');
     expect(tag('crown')).toBe('Locked');
@@ -65,6 +65,16 @@ describe('WardrobeView', () => {
     expect(tag('hachimaki')).toBe('Wearing');
     expect(tag('glasses')).toBe('Wear');
     expect(tag('scarf')).toBe('Locked');
+  });
+
+  it('wears the Christmas hoodie in the body slot and draws the dachshund', async () => {
+    const { fixture, root, item, tag, summary } = await render(['xmas-hoodie']);
+    expect(root.querySelector('.dog-body')).toBeNull();
+    item('xmas-hoodie').click();
+    await fixture.whenStable();
+    expect(tag('xmas-hoodie')).toBe('Wearing');
+    expect(summary()).toBe('Wearing Christmas dachshund hoodie');
+    expect(root.querySelector('.dog-body')).not.toBeNull();
   });
 
   it('equips on tap, swaps within a slot and unequips on a second tap', async () => {

@@ -105,7 +105,7 @@ export interface PocketMoneySpend {
   note: string;
 }
 
-export type EquipSlot = 'head' | 'face' | 'neck';
+export type EquipSlot = 'head' | 'face' | 'neck' | 'body';
 
 export interface GameState {
   xp: number;
@@ -118,8 +118,8 @@ export interface GameState {
   badges: string[];
   /** Item ids the user has unlocked. */
   ownedItems: string[];
-  /** Equipped item id per slot; `null` when the slot is empty. */
-  equipped: Record<EquipSlot, string | null>;
+  /** Equipped item id per slot; `null` when the slot is empty. `body` is missing in older files. */
+  equipped: Omit<Record<EquipSlot, string | null>, 'body'> & { body?: string | null };
   boss: BossProgress | null;
   /** Earlier monthly bosses, oldest first; missing in files saved before the boss battle. */
   pastBosses?: PastBoss[];

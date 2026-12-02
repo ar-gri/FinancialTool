@@ -1,6 +1,7 @@
 import { BossProgress, GameState, IsoDate, PastBoss, StoreData } from '../data/model';
 import { totalBudget } from '../data/selectors';
 import { badgeStatuses } from './badges';
+import { WARDROBE_ITEMS } from './items';
 import { BOSS_NAME, bossMaxHp, damageEvents, remainingHp, rewardForMonth } from './boss';
 import { questStatuses } from './quests';
 import { currentStreak, loggedDays } from './streak';
@@ -10,7 +11,8 @@ export type GameEvent =
   | { kind: 'level-up'; level: number }
   | { kind: 'quest'; id: string; name: string; rewardXp: number }
   | { kind: 'badge'; id: string; name: string }
-  | { kind: 'boss-defeated'; name: string; rewardItem: string };
+  | { kind: 'boss-defeated'; name: string; rewardItem: string }
+  | { kind: 'item-unlocked'; id: string };
 
 /**
  * Brings the persisted game state in line with the data: pays out newly completed quests,
@@ -24,7 +26,22 @@ export function reconcileGame(
   const progress = reconcileProgress(data, today);
   const afterProgress = progress.game === data.game ? data : { ...data, game: progress.game };
   const boss = reconcileBoss(afterProgress, today);
-  return { game: boss.game, events: [...progress.events, ...boss.events] };
+  const items = reconcileItems(
+    boss.game === afterProgress.game ? afterProgress : { ...afterProgress, game: boss.game },
+    today,
+  );
+  return { game: items.game, events: [...progress.events, ...boss.events, ...items.events] };
+}
+
+/** Owns every catalog item whose unlock rule holds; an owned item stays owned. */
+function reconcileItems(data: StoreData, today: IsoDate): { game: GameState; events: GameEvent[] } {
+  const owned = data.game.ownedItems;
+  const added = WARDROBE_ITEMS.filter((i) => !owned.includes(i.id) && i.unlocked?.(data, today));
+  if (added.length === 0) return { game: data.game, events: [] };
+  return {
+    game: { ...data.game, ownedItems: [...owned, ...added.map((i) => i.id)] },
+    events: added.map((i) => ({ kind: 'item-unlocked', id: i.id })),
+  };
 }
 
 /**

@@ -211,7 +211,7 @@ describe('Store.toggleItem', () => {
     TestBed.tick();
     store.toggleItem('crown');
     TestBed.tick();
-    expect(store.game().equipped).toEqual({ head: null, face: null, neck: null });
+    expect(store.game().equipped).toEqual({ head: null, face: null, neck: null, body: null });
     expect(saved).toEqual([]);
   });
 });
