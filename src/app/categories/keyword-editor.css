@@ -36,14 +36,13 @@
   font: inherit;
 }
 
-.keyword-remove,
-.keyword-add .secondary,
 .keyword-remove {
   width: 28px;
   border: 0;
 }
 
 .keyword-add .secondary {
+  flex: none;
   padding: 8px 12px;
   border: 2px solid var(--color-ink);
   border-radius: var(--radius-md);
