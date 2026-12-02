@@ -282,7 +282,7 @@ export function defaultKeywords(categories: readonly Category[]): Record<string,
  * Bank statements put numbered field markers in front of each line (`01aldi nord, damme de
  * 02karte nr. …`), which glue to the next word. Cuts them off so `aldi` is a whole word.
  */
-function withoutFieldMarkers(text: string): string {
+export function withoutFieldMarkers(text: string): string {
   return text.replace(/(^|[^\d])0[1-9](?=\p{L})/gu, '$1 ');
 }
 

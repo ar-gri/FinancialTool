@@ -208,12 +208,12 @@ describe('ImportView in German', () => {
       await upload('october.sta', MT940_SAMPLE);
       await choose(rows()[0].querySelector('select')!, 'food');
       expect(text('rule-offer')).toContain(
-        'Always use Food for payee “REWE Markt GmbH Filiale 12”',
+        'Always use Food for payee “REWE Markt GmbH Filiale”',
       );
       q<HTMLButtonElement>('offer-accept')!.click();
       await fixture.whenStable();
       expect(store.categoryRules().map((r) => [r.field, r.text, r.categoryId])).toEqual([
-        ['payee', 'REWE Markt GmbH Filiale 12', 'food'],
+        ['payee', 'REWE Markt GmbH Filiale', 'food'],
       ]);
       expect(q('rule-offer')).toBeNull();
     });

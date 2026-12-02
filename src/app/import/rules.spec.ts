@@ -1,5 +1,5 @@
 import { CategoryRule } from '../data/model';
-import { applyRules, offerFor, ruleMatches, rulesFromLegacy } from './rules';
+import { applyRules, offerFor, ruleMatches, rulesFromLegacy, suggestRuleText } from './rules';
 
 function rule(text: string, categoryId: string, field: CategoryRule['field'] = 'payee') {
   return { id: text + categoryId, field, text, categoryId };
@@ -56,6 +56,22 @@ describe('rulesFromLegacy', () => {
   });
 });
 
+describe('suggestRuleText', () => {
+  it('cuts the payee before the first word with a digit', () => {
+    expect(suggestRuleText('AMAZON PAYMENTS EUROPE S.C.A. 302-1234567-1234567')).toBe(
+      'AMAZON PAYMENTS EUROPE S.C.A.',
+    );
+  });
+
+  it('removes statement field markers', () => {
+    expect(suggestRuleText('01Amazon Payments 302-123')).toBe('Amazon Payments');
+  });
+
+  it('falls back to the trimmed payee when nothing is left', () => {
+    expect(suggestRuleText(' 12345 ')).toBe('12345');
+  });
+});
+
 describe('offerFor', () => {
   const rules = [rule('rewe', 'food'), rule('shell', 'misc')];
 
@@ -65,6 +81,10 @@ describe('offerFor', () => {
       text: 'Aldi',
       categoryId: 'fun',
     });
+  });
+
+  it('pre-fills the new rule with the cleaned payee', () => {
+    expect(offerFor(rules, { payee: 'Amazon 302-1234' }, 'fun', known)?.text).toBe('Amazon');
   });
 
   it('offers to change the matching rule to the new category', () => {
