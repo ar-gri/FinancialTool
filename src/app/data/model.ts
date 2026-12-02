@@ -183,6 +183,17 @@ export interface Settings {
   comdirectWindowDays?: number;
 }
 
+/** Which text of a booking a rule looks at. */
+export type RuleField = 'payee' | 'purpose' | 'any';
+
+/** `text` found in the payee and/or purpose (ignoring case) assigns `categoryId`. */
+export interface CategoryRule {
+  id: string;
+  field: RuleField;
+  text: string;
+  categoryId: string;
+}
+
 export const STORE_VERSION = 1;
 
 /** Everything persisted in the JSON file. */
@@ -194,10 +205,14 @@ export interface StoreData {
   game: GameState;
   settings: Settings;
   /**
-   * Import rules: normalized payee (see `normalizePayee`) to category id. Missing in files saved
-   * before the import, which means no rules.
+   * Legacy import rules: normalized payee to category id. Converted into `categoryRules` when the
+   * data is loaded or imported, and not written any more.
    */
   importRules?: Record<string, string>;
+  /**
+   * Rules in priority order; the first match wins and beats the keywords. Missing means none.
+   */
+  categoryRules?: CategoryRule[];
   /**
    * Keywords per category id that categorize imported payees when no import rule matches. Ids of
    * deleted categories stay until the user resolves them. Missing in files saved before keywords,
