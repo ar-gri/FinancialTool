@@ -57,6 +57,13 @@ describe('Updater', () => {
     expect(updater.status()?.phase).toBe('failed');
   });
 
+  it('reports a rejected check with the HTTP status', async () => {
+    const check = vi.fn().mockRejectedValue({ code: 'HTTP', status: 404 });
+    const updater = setup(fake({ check }));
+    await updater.run();
+    expect(updater.status()).toEqual({ phase: 'checkFailed', version: '', status: 404 });
+  });
+
   it('checks only once per launch', async () => {
     const appUpdate = fake();
     const updater = setup(appUpdate);

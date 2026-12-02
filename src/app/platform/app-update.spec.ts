@@ -79,14 +79,12 @@ describe('createAppUpdate', () => {
     install: vi.fn().mockResolvedValue(undefined),
   });
   const respond = (ok: boolean, body: unknown): HttpFetch =>
-    vi
-      .fn()
-      .mockResolvedValue({
-        ok,
-        status: ok ? 200 : 403,
-        headers: { get: () => null },
-        json: async () => body,
-      });
+    vi.fn().mockResolvedValue({
+      ok,
+      status: ok ? 200 : 403,
+      headers: { get: () => null },
+      json: async () => body,
+    });
 
   it('finds a newer release for the installed version', async () => {
     const update = await createAppUpdate(plugin(), respond(true, release('v1.2.0'))).check();
@@ -99,10 +97,9 @@ describe('createAppUpdate', () => {
     ).toBeNull();
   });
 
-  it('finds nothing when GitHub answers with an error status', async () => {
-    expect(
-      await createAppUpdate(plugin(), respond(false, { message: 'limit' })).check(),
-    ).toBeNull();
+  it('rejects with the status when GitHub answers with an error', async () => {
+    const check = createAppUpdate(plugin(), respond(false, { message: 'limit' })).check();
+    await expect(check).rejects.toMatchObject({ code: 'HTTP', status: 403 });
   });
 
   it('finds nothing when the request fails', async () => {

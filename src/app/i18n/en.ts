@@ -742,6 +742,7 @@ export const en = {
   'update.permission':
     'To update to {version}, allow installing from this app, then restart the app.',
   'update.failed': 'The update to {version} failed. It will try again at the next start.',
+  'update.checkFailed': 'The update check failed (HTTP {status}).',
   'update.dismiss': 'Close',
 } satisfies Record<string, string>;
 

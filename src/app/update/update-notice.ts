@@ -19,7 +19,12 @@ export class UpdateNotice {
   protected readonly status = this.updater.status;
   protected readonly text = computed(() => {
     const status = this.status();
-    return status ? this.i18n.t(`update.${status.phase}`, { version: status.version }) : '';
+    return status
+      ? this.i18n.t(`update.${status.phase}`, {
+          version: status.version,
+          status: String(status.status ?? ''),
+        })
+      : '';
   });
   /** While the APK downloads there is nothing to dismiss; afterwards the user may close the notice. */
   protected readonly dismissible = computed(() => this.status()?.phase !== 'updating');

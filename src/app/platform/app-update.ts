@@ -15,7 +15,10 @@ export interface AvailableUpdate {
 }
 
 export interface AppUpdate {
-  /** The newer release, or `null` when the app is current or the check could not finish. */
+  /**
+   * The newer release, or `null` when the app is current or the device is offline. Rejects with
+   * `code` `HTTP` and the `status` when GitHub answers with an error (a private repository gives 404).
+   */
   check(): Promise<AvailableUpdate | null>;
   /** Downloads the APK and opens the system installer; rejects with `code` `PERMISSION` or `DOWNLOAD`. */
   install(update: AvailableUpdate): Promise<void>;
@@ -77,10 +80,15 @@ export function createAppUpdate(plugin: AppUpdatePlugin, fetch: HttpFetch): AppU
           plugin.getVersion(),
           fetch(LATEST_RELEASE_URL, { headers: { Accept: 'application/vnd.github+json' } }),
         ]);
-        if (!response.ok) return null;
+        if (!response.ok)
+          throw Object.assign(new Error('HTTP ' + response.status), {
+            code: 'HTTP',
+            status: response.status,
+          });
         return findUpdate(await response.json(), version);
-      } catch {
-        // Offline or rate-limited: the next launch tries again.
+      } catch (error) {
+        if ((error as { code?: string }).code === 'HTTP') throw error;
+        // Offline: the next launch tries again.
         return null;
       }
     },

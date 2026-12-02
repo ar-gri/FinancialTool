@@ -10,11 +10,13 @@ export const APP_UPDATE = new InjectionToken<AppUpdate | null>('APP_UPDATE', {
  * `updating`: downloading the APK. `installing`: the system installer is open and waits for the
  * user. `permission`: Android first needs the "install unknown apps" switch for this app.
  */
-export type UpdatePhase = 'updating' | 'installing' | 'permission' | 'failed';
+export type UpdatePhase = 'updating' | 'installing' | 'permission' | 'failed' | 'checkFailed';
 
 export interface UpdateStatus {
   phase: UpdatePhase;
   version: string;
+  /** The HTTP status GitHub answered with, for `checkFailed`. */
+  status?: number;
 }
 
 /** Checks GitHub for a newer release once per launch and hands it to the system installer. */
@@ -29,7 +31,14 @@ export class Updater {
   async run(): Promise<void> {
     if (!this.appUpdate || this.started) return;
     this.started = true;
-    const update = await this.appUpdate.check();
+    let update;
+    try {
+      update = await this.appUpdate.check();
+    } catch (error) {
+      const status = (error as { status?: number } | null)?.status;
+      this.status.set({ phase: 'checkFailed', version: '', status });
+      return;
+    }
     if (!update) return;
     const { version } = update;
     this.status.set({ phase: 'updating', version });

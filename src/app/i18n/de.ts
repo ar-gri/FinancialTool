@@ -758,5 +758,6 @@ export const de: Record<keyof typeof en, string> = {
     'Für das Update auf {version} erlaube die Installation aus dieser App und starte sie neu.',
   'update.failed':
     'Das Update auf {version} ist fehlgeschlagen. Beim nächsten Start wird es erneut versucht.',
+  'update.checkFailed': 'Die Update-Prüfung ist fehlgeschlagen (HTTP {status}).',
   'update.dismiss': 'Schließen',
 };
