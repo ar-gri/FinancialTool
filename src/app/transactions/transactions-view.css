@@ -309,48 +309,6 @@
   background-color: var(--color-surface-deep);
 }
 
-@supports (appearance: base-select) {
-  .row-category,
-  .row-category::picker(select) {
-    appearance: base-select;
-  }
-
-  .row-category::picker-icon {
-    color: var(--color-muted);
-  }
-
-  .row-category::picker(select) {
-    min-width: anchor-size(width);
-    margin-top: 6px;
-    padding: 6px;
-    border: var(--border-card);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-    box-shadow: 0 8px 24px rgb(58 32 48 / 18%);
-  }
-
-  .row-category option {
-    padding: 6px 10px;
-    border-radius: var(--radius-sm);
-    white-space: nowrap;
-    cursor: pointer;
-  }
-
-  .row-category option:hover,
-  .row-category option:focus-visible {
-    background: var(--color-surface-deep);
-  }
-
-  .row-category option:checked {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
-  }
-
-  .row-category option::checkmark {
-    display: none;
-  }
-}
-
 .pager {
   display: flex;
   align-items: center;
