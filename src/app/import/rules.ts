@@ -57,3 +57,33 @@ export function rulesFromLegacy(importRules: Readonly<Record<string, string>>): 
       categoryId,
     }));
 }
+
+/** A rule the user is asked to create or change after picking a category for a booking. */
+export interface RuleOffer {
+  /** Id of the rule to change; `null` offers a new payee rule. */
+  ruleId: string | null;
+  /** What the rule looks for: the booking's payee, or the text of the rule to change. */
+  text: string;
+  categoryId: string;
+}
+
+/**
+ * The offer after the user picked `categoryId` for a booking: change the rule that matches it
+ * when that sets another category, else create a payee rule. `null` without a payee, or when a
+ * rule already gives that category.
+ */
+export function offerFor(
+  rules: readonly CategoryRule[],
+  target: RuleTarget,
+  categoryId: string,
+  knownCategoryIds: ReadonlySet<string>,
+): RuleOffer | null {
+  const matching = findRule(rules, target, knownCategoryIds);
+  if (matching) {
+    return matching.categoryId === categoryId
+      ? null
+      : { ruleId: matching.id, text: matching.text, categoryId };
+  }
+  const text = target.payee.trim();
+  return text ? { ruleId: null, text, categoryId } : null;
+}

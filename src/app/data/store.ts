@@ -27,7 +27,7 @@ import {
   nextOccurrence,
   parseIsoDate,
 } from './recurrence';
-import { applyRules, rulesFromLegacy } from '../import/rules';
+import { applyRules, RuleOffer, rulesFromLegacy } from '../import/rules';
 import { defaultKeywords, keywordMatcher, normalizeKeyword } from './keywords';
 import { STORAGE } from './storage';
 
@@ -726,6 +726,14 @@ export class Store {
       categoryRules: (d.categoryRules ?? []).map((r) => (r.id === id ? { id, ...rule } : r)),
     }));
     return true;
+  }
+
+  /** Carries out an accepted offer: changes the category of its rule, or appends a payee rule. */
+  applyRuleOffer(offer: RuleOffer): boolean {
+    const existing = this.categoryRules().find((r) => r.id === offer.ruleId);
+    return existing
+      ? this.updateRule(existing.id, { ...existing, categoryId: offer.categoryId })
+      : this.addRule({ field: 'payee', text: offer.text, categoryId: offer.categoryId }) !== null;
   }
 
   removeRule(id: string): void {

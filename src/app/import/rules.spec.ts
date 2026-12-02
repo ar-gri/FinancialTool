@@ -1,5 +1,5 @@
 import { CategoryRule } from '../data/model';
-import { applyRules, ruleMatches, rulesFromLegacy } from './rules';
+import { applyRules, offerFor, ruleMatches, rulesFromLegacy } from './rules';
 
 function rule(text: string, categoryId: string, field: CategoryRule['field'] = 'payee') {
   return { id: text + categoryId, field, text, categoryId };
@@ -53,5 +53,30 @@ describe('rulesFromLegacy', () => {
       ['payee', 'rewe', 'a'],
     ]);
     expect(new Set(rules.map((r) => r.id)).size).toBe(2);
+  });
+});
+
+describe('offerFor', () => {
+  const rules = [rule('rewe', 'food'), rule('shell', 'misc')];
+
+  it('offers a new payee rule when no rule matches', () => {
+    expect(offerFor(rules, { payee: ' Aldi ' }, 'fun', known)).toEqual({
+      ruleId: null,
+      text: 'Aldi',
+      categoryId: 'fun',
+    });
+  });
+
+  it('offers to change the matching rule to the new category', () => {
+    expect(offerFor(rules, { payee: 'REWE' }, 'fun', known)).toEqual({
+      ruleId: 'rewefood',
+      text: 'rewe',
+      categoryId: 'fun',
+    });
+  });
+
+  it('offers nothing when the rule already gives the category or there is no payee', () => {
+    expect(offerFor(rules, { payee: 'REWE' }, 'food', known)).toBeNull();
+    expect(offerFor(rules, { payee: '  ' }, 'fun', known)).toBeNull();
   });
 });

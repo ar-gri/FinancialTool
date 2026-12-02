@@ -33,6 +33,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     usesMonth: false,
   },
   { path: 'import', label: 'nav.import', icon: 'download', title: 'nav.import', usesMonth: false },
+  { path: 'rules', label: 'nav.rules', icon: 'rules', title: 'nav.rules', usesMonth: false },
   { path: 'budgets', label: 'nav.budgets', icon: 'target', title: 'nav.budgets', usesMonth: true },
   { path: 'quests', label: 'nav.quests', icon: 'star', title: 'nav.quests', usesMonth: false },
   {
