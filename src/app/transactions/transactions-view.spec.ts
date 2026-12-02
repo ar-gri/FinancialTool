@@ -478,4 +478,11 @@ describe('TransactionsView in German', () => {
       expect.arrayContaining(['Since 2026-11-01', 'Until 2026-11-05', 'Expenses only']),
     );
   });
+
+  it('leaves out fixed-cost categories when a link asks for it', async () => {
+    const { notes, all, store, a } = await render(false, 0, undefined, { fixed: 'exclude' });
+    expect(store.categories().find((c) => c.id === a)!.name).toBe('Rent');
+    expect(notes()).toEqual(['Deutsche Bahn']);
+    expect(all('filter-chip').map((c) => c.textContent!.trim())).toEqual(['Without fixed costs']);
+  });
 });
