@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { ComdirectSync } from '../comdirect/comdirect-sync';
+import { SyncService } from '../sync/sync-service';
 import { STORAGE } from './storage';
 import { Store } from './store';
 
@@ -15,6 +16,7 @@ export class AppReset {
   private readonly storage = inject(STORAGE);
   private readonly store = inject(Store);
   private readonly sync = inject(ComdirectSync);
+  private readonly syncService = inject(SyncService);
   private readonly router = inject(Router);
 
   async run(): Promise<void> {
@@ -26,6 +28,7 @@ export class AppReset {
       throw err;
     }
     this.sync.reset();
+    this.syncService.clearLocalState();
     this.store.reset();
     await this.router.navigateByUrl('/');
   }

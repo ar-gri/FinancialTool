@@ -77,4 +77,11 @@ describe('AppReset', () => {
     expect(store.settings().monthlyBudgetCents).toBe(5);
     expect(saved.at(-1)?.settings.monthlyBudgetCents).toBe(5);
   });
+
+  it('forgets the sync ledger', async () => {
+    localStorage.setItem('kakeibo.sync.ledger', '{"a:1":{}}');
+    const { appReset } = setup(async () => {});
+    await appReset.run();
+    expect(localStorage.getItem('kakeibo.sync.ledger')).toBeNull();
+  });
 });
