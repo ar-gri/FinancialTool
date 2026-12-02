@@ -107,12 +107,7 @@
       <div class="fields">
         <label class="field">
           <span class="label">{{ 'expense.date' | t }}</span>
-          <input
-            type="date"
-            data-testid="date"
-            [value]="date()"
-            (input)="date.set($any($event.target).value)"
-          />
+          <app-date-picker data-testid="date" [(value)]="date" />
         </label>
         <label class="field">
           <span class="label">{{ 'expense.note' | t }}</span>

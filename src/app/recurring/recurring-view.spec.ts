@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { StoreData } from '../data/model';
 import { seedData } from '../data/test-data';
 import { STORAGE, StorageBridge } from '../data/storage';
@@ -88,7 +89,9 @@ describe('RecurringView editing', () => {
     type(root, 'field-repeat', values.repeat, 'change');
     fixture.detectChanges();
     if (values.every) type(root, 'field-every', values.every);
-    type(root, 'field-date', values.date);
+    fixture.debugElement
+      .query(By.css('[data-testid=field-date]'))
+      .componentInstance.value.set(values.date);
     click(root, '[data-testid=save-recurring]');
     await fixture.whenStable();
   }

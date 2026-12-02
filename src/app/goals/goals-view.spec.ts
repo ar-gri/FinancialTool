@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { StoreData } from '../data/model';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
@@ -37,11 +38,13 @@ async function render(stored: StoreData) {
     q(id)!.setAttribute('value', value);
     (q(id) as HTMLInputElement).value = value;
   };
+  const setDate = (id: string, value: string) =>
+    fixture.debugElement.query(By.css(`[data-testid="${id}"]`)).componentInstance.value.set(value);
   const click = async (id: string) => {
     q(id)!.click();
     await fixture.whenStable();
   };
-  return { root, q, store, type, click, fixture };
+  return { root, q, store, type, setDate, click, fixture };
 }
 
 describe('GoalsView', () => {
@@ -100,7 +103,7 @@ describe('GoalsView', () => {
   });
 
   it('adds a goal from the form and rejects bad input', async () => {
-    const { q, store, type, click } = await render(emptyData());
+    const { q, store, type, setDate, click } = await render(emptyData());
     type('goal-name', 'Bike');
     type('goal-target', 'abc');
     await click('goal-add');
@@ -108,7 +111,7 @@ describe('GoalsView', () => {
     expect(store.goals()).toEqual([]);
 
     type('goal-target', '800');
-    type('goal-date', '2027-05-31');
+    setDate('goal-date', '2027-05-31');
     await click('goal-add');
     expect(q('goal-error')).toBeNull();
     expect(store.goals()).toMatchObject([

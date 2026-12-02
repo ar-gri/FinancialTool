@@ -1,0 +1,69 @@
+<button
+  type="button"
+  class="trigger"
+  aria-haspopup="dialog"
+  [class.empty]="text() === ''"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="label() || null"
+  (click)="toggle()"
+>
+  <span class="text" data-testid="date-text">{{ text() || ('datePicker.none' | t) }}</span>
+  <span class="caret" aria-hidden="true">▾</span>
+</button>
+@if (open()) {
+  <div class="popover" role="dialog" data-testid="date-popover" [attr.aria-label]="label() || null">
+    <div class="month-row">
+      <button
+        type="button"
+        class="step"
+        data-testid="date-prev"
+        [attr.aria-label]="'shell.prevMonth' | t"
+        (click)="step(-1)"
+      >
+        ‹
+      </button>
+      <span class="month" data-testid="date-month">{{ monthLabel() }}</span>
+      <button
+        type="button"
+        class="step"
+        data-testid="date-next"
+        [attr.aria-label]="'shell.nextMonth' | t"
+        (click)="step(1)"
+      >
+        ›
+      </button>
+    </div>
+    <div class="grid">
+      @for (name of weekdays(); track $index) {
+        <span class="weekday" aria-hidden="true">{{ name }}</span>
+      }
+      @for (cell of days(); track $index) {
+        @if (cell) {
+          <button
+            type="button"
+            class="day"
+            [class.selected]="cell.selected"
+            [class.today]="cell.today"
+            [attr.data-testid]="'date-day-' + cell.day"
+            [attr.aria-pressed]="cell.selected"
+            (click)="pick(cell.iso)"
+          >
+            {{ cell.day }}
+          </button>
+        } @else {
+          <span></span>
+        }
+      }
+    </div>
+    <div class="footer">
+      <button type="button" class="link" data-testid="date-today" (click)="pickToday()">
+        {{ 'datePicker.today' | t }}
+      </button>
+      @if (clearable()) {
+        <button type="button" class="link" data-testid="date-clear" (click)="clear()">
+          {{ 'datePicker.clear' | t }}
+        </button>
+      }
+    </div>
+  </div>
+}

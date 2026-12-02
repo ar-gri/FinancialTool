@@ -73,12 +73,6 @@
   cursor: pointer;
 }
 
-.date::-webkit-calendar-picker-indicator {
-  cursor: pointer;
-  opacity: 0.6;
-}
-
-.date:focus-visible,
 .field:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;

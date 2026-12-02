@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { defaultCategories } from '../data/seed';
 import { emptyData, Store } from '../data/store';
@@ -27,6 +28,11 @@ async function render(saveReceipt?: StorageBridge['saveReceipt'], camera?: Recei
   const q = <T extends HTMLElement>(testId: string) =>
     root.querySelector<T>(`[data-testid="${testId}"]`);
   const type = async (testId: string, value: string) => {
+    if (testId === 'date') {
+      fixture.debugElement.query(By.css('[data-testid=date]')).componentInstance.value.set(value);
+      await fixture.whenStable();
+      return;
+    }
     const input = q<HTMLInputElement>(testId)!;
     input.value = value;
     input.dispatchEvent(new Event('input'));
@@ -53,10 +59,12 @@ describe('AddExpenseDialog', () => {
   });
 
   it('opens with an empty amount, today as date and the first category chosen', async () => {
-    const { q, root, open, store } = await render();
+    const { q, root, open, store, fixture } = await render();
     await open();
     expect(q<HTMLInputElement>('amount')!.value).toBe('');
-    expect(q<HTMLInputElement>('date')!.value).toBe('2026-11-26');
+    expect(fixture.debugElement.query(By.css('[data-testid=date]')).componentInstance.value()).toBe(
+      '2026-11-26',
+    );
     expect(q<HTMLButtonElement>('save')!.disabled).toBe(true);
     const chips = root.querySelectorAll('[data-testid="chip"]');
     expect(chips.length).toBe(store.categories().length);

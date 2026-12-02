@@ -1,0 +1,161 @@
+:host {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trigger.empty .text {
+  color: var(--color-muted);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.caret {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  width: 280px;
+  box-sizing: border-box;
+  padding: 12px;
+  border: var(--border-card);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 400;
+  box-shadow: 0 8px 24px rgb(58 32 48 / 18%);
+}
+
+.month-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.step {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.weekday {
+  padding-bottom: 4px;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.day {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.step:hover,
+.day:hover:not(.selected) {
+  background: var(--color-sidebar);
+  color: var(--color-on-sidebar);
+}
+
+.day.today {
+  border-color: var(--color-accent);
+}
+
+.day.selected {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.link {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-accent-dark);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.link:hover {
+  background: var(--color-surface-deep);
+}
+
+:root[data-theme='dark'] .link {
+  color: var(--color-accent);
+}
+
+@media (max-width: 1023.98px) {
+  .step {
+    width: 44px;
+    height: 44px;
+  }
+
+  .link {
+    min-height: 44px;
+  }
+
+  /* Centred on the viewport so a field near an edge cannot push the calendar off screen. */
+  .popover {
+    position: fixed;
+    top: auto;
+    left: 50%;
+    max-width: calc(100vw - 32px);
+    margin-top: 6px;
+    transform: translateX(-50%);
+  }
+}

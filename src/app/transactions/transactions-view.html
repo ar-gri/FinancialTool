@@ -48,24 +48,24 @@
     />
     <label class="date-field">
       <span class="date-label">{{ 'transactions.fromLabel' | t }}</span>
-      <input
+      <app-date-picker
         class="field date"
         data-testid="filter-from"
-        type="date"
-        [attr.aria-label]="'transactions.fromAria' | t"
+        [clearable]="true"
+        [label]="'transactions.fromAria' | t"
         [value]="filter().from ?? ''"
-        (input)="setDay('from', $any($event.target).value)"
+        (valueChange)="setDay('from', $event)"
       />
     </label>
     <label class="date-field">
       <span class="date-label">{{ 'transactions.toLabel' | t }}</span>
-      <input
+      <app-date-picker
         class="field date"
         data-testid="filter-to"
-        type="date"
-        [attr.aria-label]="'transactions.toAria' | t"
+        [clearable]="true"
+        [label]="'transactions.toAria' | t"
         [value]="filter().to ?? ''"
-        (input)="setDay('to', $any($event.target).value)"
+        (valueChange)="setDay('to', $event)"
       />
     </label>
   </div>
