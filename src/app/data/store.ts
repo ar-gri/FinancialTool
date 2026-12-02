@@ -157,6 +157,11 @@ export class Store {
   private persisted: StoreData | null = null;
   private loaded = false;
   private paused = false;
+  private saveCount = 0;
+  private readonly failedSave = signal(false);
+
+  /** True after the latest save failed and until a save succeeds or the user dismisses it. */
+  readonly saveFailed = this.failedSave.asReadonly();
 
   readonly data = this.state.asReadonly();
   readonly categories = computed(() => this.state().categories);
@@ -195,8 +200,23 @@ export class Store {
       const data = this.state();
       if (!this.loaded || this.paused || data === this.persisted) return;
       this.persisted = data;
-      this.storage.save(data).catch((err) => console.error('Saving failed', err));
+      const attempt = ++this.saveCount;
+      this.storage.save(data).then(
+        () => {
+          // An older save finishing late must not hide the failure of a newer one.
+          if (attempt === this.saveCount) this.failedSave.set(false);
+        },
+        (err) => {
+          console.error('Saving failed', err);
+          if (attempt === this.saveCount) this.failedSave.set(true);
+        },
+      );
     });
+  }
+
+  /** Hides the save error until the next save fails. */
+  dismissSaveError(): void {
+    this.failedSave.set(false);
   }
 
   /**
