@@ -138,13 +138,16 @@ export class AppLock {
     if (this.options().timeoutMs === 0) this.state.set('locked');
   }
 
-  /** The WebView is visible again. */
-  returnedToForeground(): void {
+  /** The WebView is visible again. True when it was really in the background before. */
+  returnedToForeground(): boolean {
     const left = this.hiddenAt;
     this.hiddenAt = null;
-    if (left === null || this.state() !== 'unlocked') return;
-    const away = this.deps.now() - left;
-    // A negative time means the clock was set back; lock rather than trust it.
-    if (away < 0 || away >= this.options().timeoutMs) this.state.set('locked');
+    if (left === null) return false;
+    if (this.state() === 'unlocked') {
+      const away = this.deps.now() - left;
+      // A negative time means the clock was set back; lock rather than trust it.
+      if (away < 0 || away >= this.options().timeoutMs) this.state.set('locked');
+    }
+    return true;
   }
 }

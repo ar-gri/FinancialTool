@@ -1,0 +1,133 @@
+@if (lock.blocked()) {
+  <div class="cover" data-testid="lock-screen" role="dialog" aria-modal="true">
+    <div class="panel">
+      @switch (lock.state()) {
+        @case ('loading') {
+          <p role="status" data-testid="lock-loading">{{ 'lock.loading' | t }}</p>
+        }
+        @case ('error') {
+          <b class="title">{{ 'lock.unlockTitle' | t }}</b>
+          <p class="error" role="alert" data-testid="lock-error">{{ 'lock.error' | t }}</p>
+        }
+        @case ('setup') {
+          @switch (step()) {
+            @case ('password') {
+              <form
+                (submit)="choosePassword($event, first, second)"
+                data-testid="lock-setup-password"
+              >
+                <b class="title">{{ 'lock.setupTitle' | t }}</b>
+                <p>{{ 'lock.setupIntro' | t }}</p>
+                <label>
+                  {{ 'lock.password' | t }}
+                  <input
+                    #first
+                    type="password"
+                    autocomplete="new-password"
+                    data-testid="lock-new"
+                  />
+                </label>
+                <label>
+                  {{ 'lock.passwordRepeat' | t }}
+                  <input
+                    #second
+                    type="password"
+                    autocomplete="new-password"
+                    data-testid="lock-repeat"
+                  />
+                </label>
+                @if (message()) {
+                  <p class="error" role="alert" data-testid="lock-message">{{ message() }}</p>
+                }
+                <button type="submit" class="primary" data-testid="lock-continue">
+                  {{ 'lock.continue' | t }}
+                </button>
+              </form>
+            }
+            @case ('biometric') {
+              <b class="title">{{ 'lock.biometricTitle' | t }}</b>
+              <p>{{ 'lock.biometricBody' | t }}</p>
+              @if (message()) {
+                <p class="error" role="alert" data-testid="lock-message">{{ message() }}</p>
+              }
+              <div class="actions">
+                <button type="button" data-testid="lock-biometric-no" (click)="skipBiometric()">
+                  {{ 'lock.biometricNo' | t }}
+                </button>
+                <button
+                  type="button"
+                  class="primary"
+                  data-testid="lock-biometric-yes"
+                  [disabled]="busy()"
+                  (click)="acceptBiometric()"
+                >
+                  {{ 'lock.biometricYes' | t }}
+                </button>
+              </div>
+            }
+            @case ('timeout') {
+              <b class="title">{{ 'lock.timeoutTitle' | t }}</b>
+              <p>{{ 'lock.timeoutBody' | t }}</p>
+              <div class="choices" role="radiogroup" [attr.aria-label]="'lock.timeoutTitle' | t">
+                @for (ms of timeouts; track ms) {
+                  <label class="choice">
+                    <input
+                      type="radio"
+                      name="timeout"
+                      [value]="ms"
+                      [checked]="timeout() === ms"
+                      [attr.data-testid]="'lock-timeout-' + ms"
+                      (change)="timeout.set(ms)"
+                    />
+                    {{ 'lock.timeout.' + ms | t }}
+                  </label>
+                }
+              </div>
+              @if (message()) {
+                <p class="error" role="alert" data-testid="lock-message">{{ message() }}</p>
+              }
+              <div class="actions">
+                <button
+                  type="button"
+                  class="primary"
+                  data-testid="lock-finish"
+                  [disabled]="busy()"
+                  (click)="finish()"
+                >
+                  {{ 'lock.finish' | t }}
+                </button>
+              </div>
+            }
+          }
+        }
+        @case ('locked') {
+          <form (submit)="unlock($event, password)" data-testid="lock-form">
+            <b class="title">{{ 'lock.unlockTitle' | t }}</b>
+            <label>
+              {{ 'lock.password' | t }}
+              <input
+                #password
+                type="password"
+                autocomplete="current-password"
+                data-testid="lock-password"
+              />
+            </label>
+            @if (message()) {
+              <p class="error" role="alert" data-testid="lock-message">{{ message() }}</p>
+            }
+            <div class="actions">
+              @if (showBiometricButton()) {
+                <button type="button" data-testid="lock-biometric" (click)="promptBiometric()">
+                  {{ 'lock.useBiometric' | t }}
+                </button>
+              }
+              <button type="submit" class="primary" data-testid="lock-unlock" [disabled]="busy()">
+                {{ 'lock.unlock' | t }}
+              </button>
+            </div>
+          </form>
+        }
+      }
+    </div>
+  </div>
+}
