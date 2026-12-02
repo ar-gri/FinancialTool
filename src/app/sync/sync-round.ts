@@ -3,6 +3,7 @@ import { AppDataDrive, DriveFile } from './google-drive';
 import { Ledger } from './sync-ledger';
 import { deriveKey, newSalt, openSnapshot, sealSnapshot, SyncKey } from './sync-crypto';
 import { mergeSync, SyncFile } from './sync-merge';
+import { ReceiptSync } from './sync-receipts';
 
 export const SYNC_FILE_NAME = 'kakeibo-sync.json';
 const MAX_ATTEMPTS = 3;
@@ -25,8 +26,8 @@ export interface RoundDeps {
   loadLedger(): Ledger;
   saveLedger(ledger: Ledger): void;
   now(): number;
-  /** Called with the key once the sync file is known, so receipts can be sealed with it. */
-  onKey?(key: SyncKey): void;
+  /** Moves receipt files along with the transactions; absent where the shell has no receipt files. */
+  receipts?: ReceiptSync;
 }
 
 export interface RoundResult {
@@ -61,11 +62,17 @@ export async function runSyncRound(deps: RoundDeps): Promise<RoundResult> {
     } else {
       key = await deriveKey(deps.passphrase, newSalt());
     }
-    deps.onKey?.(key);
 
-    const merged = mergeSync({ data: input, ledger: deps.loadLedger(), remote, now: deps.now() });
+    const portable = deps.receipts ? await deps.receipts.toPortable(input) : input;
+    const merged = mergeSync({
+      data: portable,
+      ledger: deps.loadLedger(),
+      remote,
+      now: deps.now(),
+    });
 
     if (file && (await deps.drive.modifiedTime(file.id)) !== file.modifiedTime) continue;
+    await deps.receipts?.upload(deps.drive, key, merged.file);
     await deps.drive.write(
       SYNC_FILE_NAME,
       await sealSnapshot(key, JSON.stringify(merged.file)),
@@ -73,7 +80,12 @@ export async function runSyncRound(deps: RoundDeps): Promise<RoundResult> {
     );
 
     if (deps.getData() !== input) continue;
-    if (merged.changedLocal) deps.setData(merged.data);
+    const next =
+      merged.changedLocal && deps.receipts
+        ? await deps.receipts.fromPortable(merged.data, deps.drive, key)
+        : merged.data;
+    if (deps.getData() !== input) continue;
+    if (merged.changedLocal) deps.setData(next);
     deps.saveLedger(merged.ledger);
     return { changedLocal: merged.changedLocal };
   }

@@ -14,6 +14,7 @@ import {
 import { WrongPassphraseError } from './sync-crypto';
 import { createSyncConfig, EMPTY_SYNC_SETTINGS, SyncConfig, SyncSettings } from './sync-config';
 import { clearLedger, loadLedger, saveLedger } from './sync-ledger';
+import { createReceiptSync } from './sync-receipts';
 import { runSyncRound, SyncConflictError } from './sync-round';
 
 /** Automatic syncs (start, return to the app) are at least this far apart. */
@@ -35,7 +36,8 @@ export type SyncProblem =
  */
 @Injectable({ providedIn: 'root' })
 export class SyncService {
-  private readonly platform = inject(STORAGE).sync;
+  private readonly storage = inject(STORAGE);
+  private readonly platform = this.storage.sync;
   private readonly store = inject(Store);
   private readonly doc = inject(DOCUMENT);
   private readonly config: SyncConfig | null = this.platform
@@ -163,6 +165,7 @@ export class SyncService {
         loadLedger: () => loadLedger(storage),
         saveLedger: (ledger) => saveLedger(storage, ledger),
         now: () => Date.now(),
+        receipts: this.receiptSync(storage),
       });
       this.lastSyncAt.set(Date.now());
     } catch (err) {
@@ -170,6 +173,19 @@ export class SyncService {
     } finally {
       this.syncing.set(false);
     }
+  }
+
+  /** Receipt sync needs a platform that reads and stores receipt files; the browser has none. */
+  private receiptSync(local: Storage) {
+    const { readReceipt, saveReceipt } = this.storage;
+    if (!readReceipt || !saveReceipt) return undefined;
+    return createReceiptSync(
+      {
+        read: (path) => readReceipt.call(this.storage, path),
+        save: (bytes, mime) => saveReceipt.call(this.storage, bytes, mime),
+      },
+      local,
+    );
   }
 
   private async autoSync(): Promise<void> {
