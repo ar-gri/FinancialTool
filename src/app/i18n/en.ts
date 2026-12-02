@@ -603,6 +603,7 @@ export const en = {
   'transactions.chipTo': 'Until {date}',
   'transactions.chipExpenses': 'Expenses only',
   'transactions.chipIncome': 'Income only',
+  'transactions.chipNoFixed': 'Without fixed costs',
   'reset.button': 'Reset app',
   'reset.title': 'Delete all data?',
   'reset.body':

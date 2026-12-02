@@ -563,7 +563,9 @@ describe('OverviewView derived budget', () => {
     const { root } = await render(withData((d) => setBudget(d, 200000)));
     const href = (id: string) =>
       root.querySelector<HTMLAnchorElement>(`[data-testid=${id}]`)?.getAttribute('href');
-    expect(href('spent-link')).toBe('/transactions?kind=expense&from=2026-11-01&to=2026-11-30');
+    expect(href('spent-link')).toBe(
+      '/transactions?kind=expense&fixed=exclude&from=2026-11-01&to=2026-11-30',
+    );
     expect(href('budget-link')).toBe('/budgets');
   });
 });

@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
 import { parseEuros } from '../budgets/parse-euros';
 import { MoneyPipe } from '../data/money.pipe';
+import { isVariableCategory } from '../data/selectors';
 import { STORAGE } from '../data/storage';
 import { Store } from '../data/store';
 import {
@@ -23,8 +24,8 @@ export const PAGE_SIZE = 20;
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-/** The filter a link carries as `from`, `to` and `kind` query parameters; anything invalid is ignored. */
-function filterFromQuery(query: ParamMap): TransactionFilter {
+/** The filter a link carries as `from`, `to`, `kind` and `fixed` query parameters; anything invalid is ignored. */
+function filterFromQuery(query: ParamMap, fixedIds: readonly string[]): TransactionFilter {
   const day = (key: string) => {
     const value = query.get(key);
     return value !== null && DAY.test(value) ? value : null;
@@ -35,6 +36,7 @@ function filterFromQuery(query: ParamMap): TransactionFilter {
     from: day('from'),
     to: day('to'),
     kind: kind === 'expense' || kind === 'income' ? kind : null,
+    excludeCategoryIds: query.get('fixed') === 'exclude' ? fixedIds : null,
   };
 }
 
@@ -61,7 +63,13 @@ export class TransactionsView {
   protected readonly categories = this.store.categories;
   /** Starts with the criteria a link brought along, such as the month from the overview. */
   protected readonly filter = signal<TransactionFilter>(
-    filterFromQuery(inject(ActivatedRoute).snapshot.queryParamMap),
+    filterFromQuery(
+      inject(ActivatedRoute).snapshot.queryParamMap,
+      this.store
+        .categories()
+        .filter((c) => !isVariableCategory(c))
+        .map((c) => c.id),
+    ),
   );
   /** The typed amount bounds, kept apart from the parsed filter so an invalid text stays visible. */
   protected readonly minText = signal('');
@@ -113,6 +121,7 @@ export class TransactionsView {
       maxCents: this.i18n.t('transactions.chipMax', { amount: money.transform(f.maxCents ?? 0) }),
       from: this.i18n.t('transactions.chipFrom', { date: f.from ?? '' }),
       to: this.i18n.t('transactions.chipTo', { date: f.to ?? '' }),
+      excludeCategoryIds: this.i18n.t('transactions.chipNoFixed'),
       kind: this.i18n.t(
         f.kind === 'income' ? 'transactions.chipIncome' : 'transactions.chipExpenses',
       ),

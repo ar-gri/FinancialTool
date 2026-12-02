@@ -80,11 +80,12 @@ export class OverviewView {
     };
   });
 
-  /** Link to the expenses of the shown month. Pocket money counts as spent but is no transaction, so the list totals less than the spent amount when it is set. */
+  /** Link to the expenses of the shown month that feed the forecast, so without fixed-cost categories. Pocket money counts as spent but is no transaction, so the list totals less than the spent amount when it is set. */
   protected readonly spentQuery = computed(() => {
     const { year, month } = parseMonthKey(this.month());
     return {
       kind: 'expense',
+      fixed: 'exclude',
       from: `${this.month()}-01`,
       to: `${this.month()}-${String(daysInMonth(year, month)).padStart(2, '0')}`,
     };
