@@ -1,0 +1,81 @@
+import { StoreData } from '../data/model';
+import { AppDataDrive, DriveFile } from './google-drive';
+import { Ledger } from './sync-ledger';
+import { deriveKey, newSalt, openSnapshot, sealSnapshot, SyncKey } from './sync-crypto';
+import { mergeSync, SyncFile } from './sync-merge';
+
+export const SYNC_FILE_NAME = 'kakeibo-sync.json';
+const MAX_ATTEMPTS = 3;
+
+/** Another device kept writing, or the data kept changing, through every attempt. */
+export class SyncConflictError extends Error {
+  constructor() {
+    super('The sync file kept changing; try again');
+    this.name = 'SyncConflictError';
+  }
+}
+
+export interface RoundDeps {
+  drive: AppDataDrive;
+  passphrase: string;
+  /** The current data of the app. */
+  getData(): StoreData;
+  /** Replaces the data of the app; only called when the data is still the one the merge started from. */
+  setData(data: StoreData): void;
+  loadLedger(): Ledger;
+  saveLedger(ledger: Ledger): void;
+  now(): number;
+  /** Called with the key once the sync file is known, so receipts can be sealed with it. */
+  onKey?(key: SyncKey): void;
+}
+
+export interface RoundResult {
+  /** Whether the merge changed the data of this device. */
+  changedLocal: boolean;
+}
+
+function parseFile(json: string): SyncFile {
+  const file = JSON.parse(json);
+  if (file?.format !== 1 || typeof file.entries !== 'object') {
+    throw new Error('The sync file in Drive is from a newer version of the app');
+  }
+  return { dismissedBankRefs: [], ...file } as SyncFile;
+}
+
+/**
+ * One sync: read the file, merge, upload, then apply the merge to the app. The upload comes first,
+ * so a failure leaves the data and the ledger as they were and the next round starts clean. A wrong
+ * passphrase throws before anything is written. If another device wrote in between, or the user
+ * edited meanwhile, the round starts over, at most three times.
+ */
+export async function runSyncRound(deps: RoundDeps): Promise<RoundResult> {
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    const input = deps.getData();
+    const file: DriveFile | null = await deps.drive.find(SYNC_FILE_NAME);
+    let remote: SyncFile | null = null;
+    let key: SyncKey;
+    if (file) {
+      const opened = await openSnapshot(deps.passphrase, await deps.drive.read(file.id));
+      remote = parseFile(opened.json);
+      key = opened.sync;
+    } else {
+      key = await deriveKey(deps.passphrase, newSalt());
+    }
+    deps.onKey?.(key);
+
+    const merged = mergeSync({ data: input, ledger: deps.loadLedger(), remote, now: deps.now() });
+
+    if (file && (await deps.drive.modifiedTime(file.id)) !== file.modifiedTime) continue;
+    await deps.drive.write(
+      SYNC_FILE_NAME,
+      await sealSnapshot(key, JSON.stringify(merged.file)),
+      file?.id,
+    );
+
+    if (deps.getData() !== input) continue;
+    if (merged.changedLocal) deps.setData(merged.data);
+    deps.saveLedger(merged.ledger);
+    return { changedLocal: merged.changedLocal };
+  }
+  throw new SyncConflictError();
+}
