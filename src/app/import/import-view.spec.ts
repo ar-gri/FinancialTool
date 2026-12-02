@@ -207,15 +207,29 @@ describe('ImportView in German', () => {
       const { store, q, text, rows, upload, choose, fixture } = await render();
       await upload('october.sta', MT940_SAMPLE);
       await choose(rows()[0].querySelector('select')!, 'food');
-      expect(text('rule-offer')).toContain(
-        'Always use Food for payee “REWE Markt GmbH Filiale”',
-      );
+      expect(text('rule-offer')).toContain('Always use Food when the payee contains');
+      expect(q<HTMLInputElement>('offer-text')!.value).toBe('REWE Markt GmbH Filiale');
       q<HTMLButtonElement>('offer-accept')!.click();
       await fixture.whenStable();
       expect(store.categoryRules().map((r) => [r.field, r.text, r.categoryId])).toEqual([
         ['payee', 'REWE Markt GmbH Filiale', 'food'],
       ]);
       expect(q('rule-offer')).toBeNull();
+    });
+
+    it('creates the rule with the text the user edited', async () => {
+      const { store, q, rows, upload, choose, fixture } = await render();
+      await upload('october.sta', MT940_SAMPLE);
+      await choose(rows()[0].querySelector('select')!, 'food');
+      const input = q<HTMLInputElement>('offer-text')!;
+      input.value = 'rewe';
+      input.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      q<HTMLButtonElement>('offer-accept')!.click();
+      await fixture.whenStable();
+      expect(store.categoryRules().map((r) => [r.field, r.text, r.categoryId])).toEqual([
+        ['payee', 'rewe', 'food'],
+      ]);
     });
 
     it('creates nothing when the offer is dismissed or the category is cleared', async () => {

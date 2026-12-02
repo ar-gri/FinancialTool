@@ -1,21 +1,40 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, linkedSignal, output } from '@angular/core';
 import { TPipe } from '../i18n/t.pipe';
 import { RuleOffer } from '../import/rules';
 
-/** Asks whether to create a rule, or change the one that matched, after a category was picked. */
+/**
+ * Asks whether to create a rule, or change the one that matched, after a category was picked.
+ * A new rule's text is editable, so the user can cut the payee down to its recognisable part.
+ */
 @Component({
   selector: 'app-rule-offer',
   imports: [TPipe],
   styleUrl: './rule-offer.css',
   template: `
     <div class="offer" data-testid="rule-offer" role="status">
-      <span>
-        {{
-          (offer().ruleId ? 'rules.offerChange' : 'rules.offerCreate')
-            | t: { text: offer().text, category: categoryName() }
-        }}
-      </span>
-      <button type="button" class="accept" data-testid="offer-accept" (click)="accepted.emit()">
+      @if (offer().ruleId) {
+        <span>{{ 'rules.offerChange' | t: { text: offer().text, category: categoryName() } }}</span>
+      } @else {
+        <label class="lead" for="offer-text">
+          {{ 'rules.offerCreate' | t: { category: categoryName() } }}
+        </label>
+        <input
+          id="offer-text"
+          class="text"
+          type="text"
+          data-testid="offer-text"
+          [value]="text()"
+          (input)="text.set($any($event.target).value)"
+          (keydown.enter)="accept()"
+        />
+      }
+      <button
+        type="button"
+        class="accept"
+        data-testid="offer-accept"
+        [disabled]="!text().trim()"
+        (click)="accept()"
+      >
         {{ (offer().ruleId ? 'rules.offerChangeButton' : 'rules.offerCreateButton') | t }}
       </button>
       <button type="button" class="ghost" data-testid="offer-dismiss" (click)="dismissed.emit()">
@@ -27,6 +46,13 @@ import { RuleOffer } from '../import/rules';
 export class RuleOfferBanner {
   readonly offer = input.required<RuleOffer>();
   readonly categoryName = input.required<string>();
-  readonly accepted = output<void>();
+  /** The text the rule looks for: the user's edit of a new rule's text, else the rule's own. */
+  protected readonly text = linkedSignal(() => this.offer().text);
+  readonly accepted = output<string>();
   readonly dismissed = output<void>();
+
+  protected accept(): void {
+    const text = this.text().trim();
+    if (text) this.accepted.emit(text);
+  }
 }
