@@ -209,6 +209,14 @@ describe('SyncService', () => {
       expect(syncNow).not.toHaveBeenCalled();
     });
 
+    it('drops a pending upload when the device disconnects', async () => {
+      const { service, syncNow, edit } = await connected();
+      edit();
+      await service.disconnect();
+      await vi.advanceTimersByTimeAsync(CHANGE_SYNC_DELAY_MS * 2);
+      expect(syncNow).not.toHaveBeenCalled();
+    });
+
     it('does not sync again for data the sync itself wrote', async () => {
       const { service, store, syncNow } = await connected();
       const merged = { ...store.data() };
