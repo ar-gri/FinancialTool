@@ -61,6 +61,30 @@ describe('RulesView', () => {
     expect(q('editor')).toBeNull();
   });
 
+  it('opens the editor of an edited rule inside its own row', async () => {
+    const { q, click, rows, seed } = await render();
+    await seed('rewe', 'aldi');
+    await click(q('edit-rule', rows()[1]));
+    expect(rows()).toHaveLength(2);
+    expect(q('editor', rows()[1])).not.toBeNull();
+    expect(q('editor', rows()[0])).toBeNull();
+    expect(q('rule-text', rows()[1])).toBeNull();
+    expect(q<HTMLInputElement>('field-text', rows()[1])!.value).toBe('aldi');
+    expect(q('rule-text', rows()[0])).not.toBeNull();
+    await click(q('cancel-rule'));
+    expect(q('editor')).toBeNull();
+    expect(q('rule-text', rows()[1])).not.toBeNull();
+  });
+
+  it('opens the editor of a new rule above the list and explains the matching', async () => {
+    const { q, click, rows, seed } = await render();
+    await seed('rewe');
+    await click(q('new-rule'));
+    expect(q('editor')).not.toBeNull();
+    expect(q('editor', rows()[0])).toBeNull();
+    expect(q('match-hint')!.textContent).toContain('REWE Markt Berlin');
+  });
+
   it('refuses a blank rule and keeps the editor open', async () => {
     const { q, click, store } = await render();
     await click(q('new-rule'));

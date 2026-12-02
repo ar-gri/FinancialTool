@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CategoryRule, RuleField } from '../data/model';
 import { Store } from '../data/store';
@@ -23,7 +24,7 @@ const FIELD_LABELS: Record<RuleField, TextKey> = {
 
 @Component({
   selector: 'app-rules-view',
-  imports: [TPipe, EmptyState, Icon, RuleApplyBanner],
+  imports: [TPipe, EmptyState, Icon, RuleApplyBanner, NgTemplateOutlet],
   styleUrl: './rules-view.css',
   templateUrl: './rules-view.html',
 })
