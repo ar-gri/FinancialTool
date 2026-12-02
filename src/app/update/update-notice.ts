@@ -26,8 +26,10 @@ export class UpdateNotice {
         })
       : '';
   });
-  /** While the APK downloads there is nothing to dismiss; afterwards the user may close the notice. */
-  protected readonly dismissible = computed(() => this.status()?.phase !== 'updating');
+  /** While the release is checked or the APK downloads there is nothing to dismiss; afterwards the user may close the notice. */
+  protected readonly dismissible = computed(
+    () => !['checking', 'updating'].includes(this.status()?.phase ?? ''),
+  );
 
   constructor() {
     afterNextRender(() => void this.updater.run());

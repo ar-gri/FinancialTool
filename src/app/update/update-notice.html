@@ -9,6 +9,9 @@
     role="status"
     data-testid="update-notice"
   >
+    @if (current.phase === 'checking' || current.phase === 'updating') {
+      <span class="spinner" aria-hidden="true"></span>
+    }
     <span class="text">{{ text() }}</span>
     @if (dismissible()) {
       <button

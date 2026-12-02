@@ -737,6 +737,7 @@ export const en = {
   'lock.passwordChanged': 'Password changed.',
   'lock.wrongCurrent': 'The current password is wrong.',
   'lock.close': 'Close',
+  'update.checking': 'Checking for updates …',
   'update.updating': 'Updating to {version} …',
   'update.installing': 'Updating to {version} … confirm the installation to finish.',
   'update.permission':

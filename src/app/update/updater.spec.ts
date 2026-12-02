@@ -24,6 +24,16 @@ describe('Updater', () => {
     expect(updater.status()).toBeNull();
   });
 
+  it('shows checking while the release is fetched, then clears it when current', async () => {
+    let finish!: (value: null) => void;
+    const updater = setup(fake({ check: () => new Promise((resolve) => (finish = resolve)) }));
+    const running = updater.run();
+    expect(updater.status()).toEqual({ phase: 'checking', version: '' });
+    finish(null);
+    await running;
+    expect(updater.status()).toBeNull();
+  });
+
   it('stays silent when the app is current', async () => {
     const appUpdate = fake({ check: vi.fn().mockResolvedValue(null) });
     const updater = setup(appUpdate);
