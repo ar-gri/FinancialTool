@@ -128,6 +128,20 @@ describe('TransactionsView', () => {
     expect(store.transactions().find((t) => t.id === 't1')!.categoryId).toBe(b);
   });
 
+  it('offers a payee rule after a single row changes, and creates it on accept', async () => {
+    const { store, all, q, click, fixture, b } = await render();
+    const select = all('tx-category-select')[2] as HTMLSelectElement;
+    select.value = b;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(q('rule-offer')!.textContent).toContain('payee “REWE Markt”');
+    await click(q('offer-accept'));
+    expect(store.categoryRules().map((r) => [r.field, r.text, r.categoryId])).toEqual([
+      ['payee', 'REWE Markt', b],
+    ]);
+    expect(q('rule-offer')).toBeNull();
+  });
+
   it('bulk-deletes income together with expenses', async () => {
     const { all, click, q, store } = await render(true);
     await click(all('tx-select')[0]);

@@ -72,7 +72,17 @@
         (ruleCount() === 1 ? 'import.ruleSaved' : 'import.rulesSaved') | t: { count: ruleCount() }
       }}
     }
+    <a routerLink="/rules">{{ 'import.editRules' | t }}</a>
   </p>
+
+  @if (offer(); as o) {
+    <app-rule-offer
+      [offer]="o"
+      [categoryName]="offerCategory()"
+      (accepted)="acceptOffer()"
+      (dismissed)="offer.set(null)"
+    />
+  }
 
   <ul class="rows">
     @for (row of rows(); track $index) {

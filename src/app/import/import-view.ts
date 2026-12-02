@@ -1,12 +1,15 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { MoneyPipe } from '../data/money.pipe';
 import { Store } from '../data/store';
 import { TextKey } from '../i18n/en';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
+import { RuleOfferBanner } from '../rules/rule-offer';
 import { ColumnMapping, CsvTable, guessMapping, parseCsvTable, rowsFromCsv } from './csv';
 import { PreviewRow, prepareImport, summaryLine } from './import-prep';
 import { parseMt940 } from './mt940';
+import { applyRules, offerFor, RuleOffer } from './rules';
 import { ParsedRow, StatementError } from './statement';
 
 interface ErrorText {
@@ -21,7 +24,7 @@ function errorText(err: unknown): ErrorText | null {
 
 @Component({
   selector: 'app-import-view',
-  imports: [MoneyPipe, TPipe],
+  imports: [MoneyPipe, TPipe, RouterLink, RuleOfferBanner],
   styleUrl: './import-view.css',
   templateUrl: './import-view.html',
 })
@@ -117,10 +120,37 @@ export class ImportView {
     this.applyMapping();
   }
 
+  protected readonly offer = signal<RuleOffer | null>(null);
+  protected readonly offerCategory = computed(() => {
+    const id = this.offer()?.categoryId;
+    return this.categories().find((c) => c.id === id)?.name ?? '';
+  });
+
   protected setCategory(index: number, categoryId: string): void {
+    const row = this.rows()[index];
     this.rows.update((rows) =>
-      rows.map((row, i) => (i === index ? { ...row, categoryId: categoryId || null } : row)),
+      rows.map((r, i) => (i === index ? { ...r, categoryId: categoryId || null } : r)),
     );
+    const known = new Set(this.categories().map((c) => c.id));
+    this.offer.set(
+      categoryId && row ? offerFor(this.store.categoryRules(), row, categoryId, known) : null,
+    );
+  }
+
+  /** Creates the offered rule, or changes the one that matched; rows still open may match it now. */
+  protected acceptOffer(): void {
+    const offer = this.offer();
+    if (!offer) return;
+    this.store.applyRuleOffer(offer);
+    const known = new Set(this.categories().map((c) => c.id));
+    this.rows.update((rows) =>
+      rows.map((r) =>
+        r.categoryId === null
+          ? { ...r, categoryId: applyRules(this.store.categoryRules(), r, known) }
+          : r,
+      ),
+    );
+    this.offer.set(null);
   }
 
   protected importAll(): void {
@@ -161,6 +191,7 @@ export class ImportView {
       this.store.categories(),
       this.store.categoryKeywords(),
     );
+    this.offer.set(null);
     this.rows.set(prepared.rows);
     this.duplicates.set(prepared.duplicates);
     this.credits.set(prepared.credits);
@@ -168,6 +199,7 @@ export class ImportView {
   }
 
   private reset(): void {
+    this.offer.set(null);
     this.fileName.set(null);
     this.error.set(null);
     this.done.set(null);

@@ -105,6 +105,14 @@
 </section>
 
 <h2 class="label">{{ 'transactions.title' | t }}</h2>
+@if (offer(); as o) {
+  <app-rule-offer
+    [offer]="o"
+    [categoryName]="offerCategory()"
+    (accepted)="acceptOffer()"
+    (dismissed)="offer.set(null)"
+  />
+}
 <section class="card" data-testid="bulk-bar">
   <div class="row">
     <label class="row">
