@@ -92,45 +92,49 @@
     <h1 class="view-title">{{ viewTitle() }}</h1>
     <div class="header-actions">
       @if (showMonthSwitcher()) {
-        <div class="month-switcher" data-testid="month-switcher">
-          <button
-            type="button"
-            class="month-step"
-            data-testid="month-prev"
-            [attr.aria-label]="'shell.prevMonth' | t"
-            (click)="store.stepMonth(-1)"
-          >
-            ‹
-          </button>
-          <app-month-picker />
-          <button
-            type="button"
-            class="month-step"
-            data-testid="month-next"
-            [attr.aria-label]="'shell.nextMonth' | t"
-            (click)="store.stepMonth(1)"
-          >
-            ›
-          </button>
+        <div class="header-month">
+          <div class="month-switcher" data-testid="month-switcher">
+            <button
+              type="button"
+              class="month-step"
+              data-testid="month-prev"
+              [attr.aria-label]="'shell.prevMonth' | t"
+              (click)="store.stepMonth(-1)"
+            >
+              ‹
+            </button>
+            <app-month-picker />
+            <button
+              type="button"
+              class="month-step"
+              data-testid="month-next"
+              [attr.aria-label]="'shell.nextMonth' | t"
+              (click)="store.stepMonth(1)"
+            >
+              ›
+            </button>
+          </div>
+          @if (!isCurrentMonth()) {
+            <button
+              type="button"
+              class="month-today"
+              data-testid="month-today"
+              (click)="showCurrentMonth()"
+            >
+              {{ 'shell.currentMonth' | t }}
+            </button>
+          }
         </div>
-        @if (!isCurrentMonth()) {
-          <button
-            type="button"
-            class="month-today"
-            data-testid="month-today"
-            (click)="showCurrentMonth()"
-          >
-            {{ 'shell.currentMonth' | t }}
-          </button>
-        }
       }
-      <span class="chip" data-testid="streak-chip"
-        ><app-icon name="flame" /> {{ store.game().streakDays }}
-        {{ (store.game().streakDays === 1 ? 'shell.day' : 'shell.days') | t }}</span
-      >
-      <span class="chip" data-testid="level-chip">{{
-        'shell.level' | t: { level: store.game().level, xp: store.game().xp }
-      }}</span>
+      <div class="header-chips">
+        <span class="chip" data-testid="streak-chip"
+          ><app-icon name="flame" /> {{ store.game().streakDays }}
+          {{ (store.game().streakDays === 1 ? 'shell.day' : 'shell.days') | t }}</span
+        >
+        <span class="chip" data-testid="level-chip">{{
+          'shell.level' | t: { level: store.game().level, xp: store.game().xp }
+        }}</span>
+      </div>
       <button
         type="button"
         class="add-expense"
