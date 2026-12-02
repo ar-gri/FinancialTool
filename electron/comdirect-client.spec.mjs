@@ -238,14 +238,14 @@ describe('listTransactions', () => {
         bookingDate: '2026-11-30',
         amountCents: -1250,
         payee: 'REWE',
-        text: 'Einkauf\nKarte 1',
+        purpose: 'Einkauf Karte 1',
       },
       {
         reference: 'ref-2',
         bookingDate: '2026-11-30',
         amountCents: 200000,
         payee: 'Employer GmbH',
-        text: 'Einkauf\nKarte 1',
+        purpose: 'Einkauf Karte 1',
       },
     ]);
   });
@@ -266,6 +266,24 @@ describe('listTransactions', () => {
     const rows = await client.listTransactions('a1', 'acc');
     expect(rows).toHaveLength(1);
     expect(rows[0].payee).toBe('Einkauf');
+    expect(rows[0].purpose).toBe('Karte 1');
+  });
+
+  it('cleans SEPA field markers from the purpose text', async () => {
+    doFetch.mockResolvedValueOnce(
+      reply({
+        values: [
+          row({
+            creditor: { holderName: 'PayPal Europe' },
+            remittanceInfo: '01 1234 PP.1234.PP . ZALANDO 02Ihr Einkauf E03Mandatsref: M1',
+          }),
+        ],
+      }),
+    );
+    doFetch.mockResolvedValueOnce(reply({ values: [] }));
+    const rows = await client.listTransactions('a1', 'acc');
+    expect(rows[0].payee).toBe('PayPal Europe');
+    expect(rows[0].purpose).toBe('1234 PP.1234.PP . ZALANDO Ihr Einkauf · Mandatsref: M1');
   });
 
   it('follows the pages until one is empty', async () => {

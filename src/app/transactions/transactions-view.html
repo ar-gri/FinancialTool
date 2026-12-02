@@ -182,7 +182,14 @@
           [attr.aria-expanded]="expanded().has(t.id)"
           (click)="toggleExpanded(t.id)"
         >
-          <span data-testid="tx-note">{{ t.note || ('transactions.noNote' | t) }}</span>
+          @if (t.note || !t.purpose) {
+            <span class="note-name" data-testid="tx-note">{{
+              t.note || ('transactions.noNote' | t)
+            }}</span>
+          }
+          @if (t.purpose) {
+            <span class="note-purpose" data-testid="tx-purpose">{{ t.purpose }}</span>
+          }
         </button>
         @if (t.receipt && canShowReceipts) {
           <button

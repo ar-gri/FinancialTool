@@ -1,3 +1,5 @@
+const { purposeFields, joinPurpose } = require('./purpose-text');
+
 const BASE = 'https://api.comdirect.de';
 const TOKEN_URL = `${BASE}/oauth/token`;
 const REVOKE_URL = `${BASE}/oauth/revoke`;
@@ -205,13 +207,15 @@ function createComdirectClient({ fetch: doFetch = fetch, readCredentials, now = 
         seen.add(t.reference);
         added++;
         const other = amountCents < 0 ? t.creditor : (t.remitter ?? t.debtor);
-        const text = String(t.remittanceInfo ?? '').trim();
+        const fields = purposeFields(String(t.remittanceInfo ?? ''));
+        const holder = String(other?.holderName ?? '').trim();
         rows.push({
           reference: t.reference,
           bookingDate: t.bookingDate,
           amountCents,
-          payee: String(other?.holderName ?? '').trim() || text.split('\n')[0].trim(),
-          text,
+          payee: holder || (fields[0] ?? ''),
+          // Without a holder name the first field is the payee; do not repeat it as purpose.
+          purpose: joinPurpose(holder ? fields : fields.slice(1)),
         });
       }
       const matches = json.paging?.matches;

@@ -908,6 +908,26 @@ describe('Store.importBankTransactions', () => {
     return { store, a: a.id, other: store.categories().at(-1)!.id };
   }
 
+  it('keeps the purpose text of a synced purchase and deposit', async () => {
+    const { store } = await ready();
+    store.importBankTransactions([
+      { ...buy('r1', -1250), purpose: ' Ihr Einkauf ' },
+      { ...buy('d1', 5000, 'Employer'), purpose: 'Lohn' },
+      buy('r2', -300),
+    ]);
+    expect(store.transactions().at(-2)!.purpose).toBe('Ihr Einkauf');
+    expect(store.transactions().at(-1)!.purpose).toBeUndefined();
+    expect(store.deposits().at(-1)!.purpose).toBe('Lohn');
+  });
+
+  it('adds the purpose text to an already synced entry without one', async () => {
+    const { store } = await ready();
+    store.importBankTransactions([buy('r1', -1250)]);
+    store.importBankTransactions([{ ...buy('r1', -1250), purpose: 'Ihr Einkauf' }]);
+    expect(store.transactions().filter((t) => t.externalId === 'r1')).toHaveLength(1);
+    expect(store.transactions().at(-1)!.purpose).toBe('Ihr Einkauf');
+  });
+
   it('gives a synced deposit the category of its payee rule', async () => {
     const { store, a } = await ready();
     store.addIncome({ amountCents: 100, categoryId: null, date: '2026-11-01', note: 'Employer' });

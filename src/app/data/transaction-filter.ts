@@ -3,6 +3,8 @@ import { Cents, Deposit, IsoDate, Transaction } from './model';
 /** What the filter reads from an entry. `amountCents` may be signed; the bounds compare its size. */
 export interface Filterable {
   note: string;
+  /** Purpose text of a synced booking; searched together with the note. */
+  purpose?: string;
   categoryId: string | null;
   amountCents: Cents;
   date: IsoDate;
@@ -29,6 +31,7 @@ export function toRows(
       categoryId: t.categoryId,
       date: t.date,
       note: t.note,
+      ...(t.purpose && { purpose: t.purpose }),
       ...(t.receipt && { receipt: t.receipt }),
     })),
     ...deposits.map((d): TransactionRow => ({
@@ -38,6 +41,7 @@ export function toRows(
       categoryId: d.categoryId ?? null,
       date: d.date,
       note: d.payee,
+      ...(d.purpose && { purpose: d.purpose }),
     })),
   ];
 }
@@ -84,7 +88,7 @@ export function filterTransactions<T extends Filterable>(
   const words = filter.text.toLowerCase().split(/\s+/).filter(Boolean);
   return transactions
     .filter((t) => {
-      const note = t.note.toLowerCase();
+      const note = `${t.note} ${t.purpose ?? ''}`.toLowerCase();
       const size = Math.abs(t.amountCents);
       return (
         words.every((w) => note.includes(w)) &&

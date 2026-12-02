@@ -1,5 +1,6 @@
 import { HttpFetch } from '../platform/native-http';
 import { BankTransaction, TanChallenge } from './comdirect-bridge';
+import { joinPurpose, purposeFields } from './purpose-text';
 
 /**
  * Phone counterpart of `electron/comdirect-client.js`: the same calls to the comdirect REST API
@@ -242,13 +243,15 @@ export function createComdirectClient(deps: {
         seen.add(t.reference);
         added++;
         const other = amountCents < 0 ? t.creditor : (t.remitter ?? t.debtor);
-        const text = String(t.remittanceInfo ?? '').trim();
+        const fields = purposeFields(String(t.remittanceInfo ?? ''));
+        const holder = String(other?.holderName ?? '').trim();
         rows.push({
           reference: t.reference,
           bookingDate: t.bookingDate,
           amountCents,
-          payee: String(other?.holderName ?? '').trim() || text.split('\n')[0].trim(),
-          text,
+          payee: holder || (fields[0] ?? ''),
+          // Without a holder name the first field is the payee; do not repeat it as purpose.
+          purpose: joinPurpose(holder ? fields : fields.slice(1)),
         });
       }
       const matches = json.paging?.matches;

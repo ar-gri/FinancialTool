@@ -59,6 +59,8 @@ export interface BankRow {
   bookingDate: string;
   amountCents: Cents;
   payee: string;
+  /** Purpose text without field markers. */
+  purpose?: string;
 }
 
 /** What `importBankTransactions` did with a batch. */
@@ -770,6 +772,7 @@ export class Store {
       if (!valid) continue;
       seen.add(row.reference);
       const payee = row.payee.trim();
+      const purpose = row.purpose?.trim() ?? '';
       if (row.amountCents > 0) {
         const income = this.findOwnEntry(data.deposits ?? [], row.amountCents, row, claimed);
         if (income) {
@@ -783,6 +786,7 @@ export class Store {
           amountCents: row.amountCents,
           date: row.bookingDate,
           payee,
+          ...(purpose && { purpose }),
           externalId: row.reference,
           ...(incomeRule && known.has(incomeRule) ? { categoryId: incomeRule } : {}),
         });
@@ -807,9 +811,30 @@ export class Store {
         categoryId,
         date: row.bookingDate,
         note: payee,
+        ...(purpose && { purpose }),
         source: 'import',
         externalId: row.reference,
       });
+    }
+    const backfill = new Map(
+      rows
+        .filter((r) => r.reference && r.purpose?.trim())
+        .map((r) => [r.reference, r.purpose!.trim()]),
+    );
+    const lacksPurpose = (e: { externalId?: string; purpose?: string }) =>
+      !e.purpose && e.externalId !== undefined && backfill.has(e.externalId);
+    const backfills =
+      data.transactions.some(lacksPurpose) || (data.deposits ?? []).some(lacksPurpose);
+    if (backfills) {
+      this.update((d) => ({
+        ...d,
+        transactions: d.transactions.map((t) =>
+          lacksPurpose(t) ? { ...t, purpose: backfill.get(t.externalId!)! } : t,
+        ),
+        deposits: (d.deposits ?? []).map((x) =>
+          lacksPurpose(x) ? { ...x, purpose: backfill.get(x.externalId!)! } : x,
+        ),
+      }));
     }
     if (purchases.length > 0 || deposits.length > 0) {
       this.update((d) => ({
@@ -860,6 +885,7 @@ export class Store {
     ]);
     if (known.has(row.reference)) return false;
     const payee = row.payee.trim();
+    const purpose = row.purpose?.trim() ?? '';
     if (kind === 'income') {
       const entry = (data.deposits ?? []).find((x) => x.id === entryId);
       if (!entry || entry.externalId || row.amountCents <= 0) return false;
@@ -871,6 +897,7 @@ export class Store {
               amountCents: row.amountCents,
               date: row.bookingDate,
               payee,
+              ...(purpose && { purpose }),
               externalId: row.reference,
             };
       this.update((d) => ({
@@ -901,6 +928,7 @@ export class Store {
                 amountCents: -row.amountCents,
                 date: row.bookingDate,
                 note: payee,
+                ...(purpose && { purpose }),
                 source: t.source === 'manual' ? 'import' : t.source,
                 externalId: row.reference,
               }
@@ -918,6 +946,7 @@ export class Store {
             categoryId: entry.categoryId,
             date: row.bookingDate,
             note: payee,
+            ...(purpose && { purpose }),
             source: 'import',
             externalId: row.reference,
           },

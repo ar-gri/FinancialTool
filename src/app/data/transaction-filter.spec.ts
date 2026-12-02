@@ -136,3 +136,22 @@ describe('toRows', () => {
     expect(hit.map((r) => r.id)).toEqual(['e']);
   });
 });
+
+describe('purpose text', () => {
+  const paypal = tx('p', { note: 'PayPal', purpose: 'Ihr Einkauf bei ZALANDO' });
+
+  it('matches words of the note and the purpose together', () => {
+    expect(filterTransactions([paypal, rewe], filter({ text: 'zalando' }))).toEqual([paypal]);
+    expect(filterTransactions([paypal, rewe], filter({ text: 'paypal einkauf' }))).toEqual([
+      paypal,
+    ]);
+  });
+
+  it('carries the purpose of expenses and deposits into the rows', () => {
+    const rows = toRows(
+      [paypal, rewe],
+      [{ id: 'd', amountCents: 100, date: '2026-11-01', payee: 'Boss', purpose: 'Lohn' }],
+    );
+    expect(rows.map((r) => r.purpose)).toEqual(['Ihr Einkauf bei ZALANDO', undefined, 'Lohn']);
+  });
+});

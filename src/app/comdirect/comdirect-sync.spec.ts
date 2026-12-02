@@ -14,7 +14,7 @@ const row = (reference: string, amountCents: number): BankTransaction => ({
   bookingDate: '2026-11-30',
   amountCents,
   payee: 'REWE',
-  text: '',
+  purpose: '',
 });
 
 async function setup(state: 'active' | 'signed-out' | 'locked' = 'active', bridgeless = false) {

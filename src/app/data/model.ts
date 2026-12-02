@@ -35,6 +35,8 @@ export interface Transaction {
   categoryId: string;
   date: IsoDate;
   note: string;
+  /** Purpose text of a synced bank booking, shown below the note; missing on other entries. */
+  purpose?: string;
   /** Path of the receipt file, if one was attached. */
   receipt?: string;
   source: TransactionSource;
@@ -49,6 +51,8 @@ export interface Deposit {
   date: IsoDate;
   /** Sender as shown in the statement. */
   payee: string;
+  /** Purpose text of a synced bank booking; missing on manual income. */
+  purpose?: string;
   /** Bank reference; used to skip the deposit when it comes again. Missing on manual income. */
   externalId?: string;
   /** Category the user gave the income; missing when it has none. */

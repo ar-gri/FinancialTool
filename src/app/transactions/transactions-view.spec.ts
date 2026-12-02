@@ -102,6 +102,23 @@ describe('TransactionsView', () => {
     expect(toggle().getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('shows the purpose text below the name and only where there is one', async () => {
+    const { store, all, notes, fixture } = await render();
+    expect(all('tx-purpose')).toHaveLength(0);
+    const first = store.transactions()[0];
+    store.update((d) => ({
+      ...d,
+      transactions: d.transactions.map((t) =>
+        t.id === first.id ? { ...t, purpose: 'Ihr Einkauf bei ZALANDO' } : t,
+      ),
+    }));
+    await fixture.whenStable();
+    expect(all('tx-purpose').map((e) => e.textContent!.trim())).toEqual([
+      'Ihr Einkauf bei ZALANDO',
+    ]);
+    expect(notes()).toContain(first.note);
+  });
+
   it('changes the category of a single stored row and learns the payee', async () => {
     const { store, all, fixture, b } = await render();
     const select = all('tx-category-select')[2] as HTMLSelectElement;
