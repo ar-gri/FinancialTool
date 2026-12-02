@@ -14,6 +14,16 @@
   border-radius: var(--radius-xl);
   max-height: calc(100vh - 48px);
   overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+app-mochi {
+  flex: none;
 }
 
 .categories {
@@ -115,10 +125,25 @@ button {
 
 @media (max-width: 767.98px) {
   .guide {
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
     right: 12px;
     bottom: calc(76px + env(safe-area-inset-bottom));
     left: 12px;
     max-width: none;
     max-height: calc(100dvh - 120px);
+  }
+
+  .content {
+    width: 100%;
+  }
+
+  .custom {
+    flex-wrap: wrap;
+  }
+
+  .custom input[type='text'] {
+    flex-basis: 100%;
   }
 }
