@@ -46,7 +46,7 @@
       [attr.aria-invalid]="invalidAmount() === 'max'"
       (input)="setAmount('max', $any($event.target).value)"
     />
-    <label class="date-field">
+    <div class="date-field">
       <span class="date-label">{{ 'transactions.fromLabel' | t }}</span>
       <app-date-picker
         class="field date"
@@ -56,8 +56,8 @@
         [value]="filter().from ?? ''"
         (valueChange)="setDay('from', $event)"
       />
-    </label>
-    <label class="date-field">
+    </div>
+    <div class="date-field">
       <span class="date-label">{{ 'transactions.toLabel' | t }}</span>
       <app-date-picker
         class="field date"
@@ -67,7 +67,7 @@
         [value]="filter().to ?? ''"
         (valueChange)="setDay('to', $event)"
       />
-    </label>
+    </div>
   </div>
   @if (invalidAmount()) {
     <p class="error" data-testid="filter-error">

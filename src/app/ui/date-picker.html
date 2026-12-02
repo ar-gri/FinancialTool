@@ -11,7 +11,13 @@
   <span class="caret" aria-hidden="true">▾</span>
 </button>
 @if (open()) {
-  <div class="popover" role="dialog" data-testid="date-popover" [attr.aria-label]="label() || null">
+  <div
+    class="popover"
+    role="dialog"
+    data-testid="date-popover"
+    [attr.aria-label]="label() || null"
+    (click)="$event.preventDefault()"
+  >
     <div class="month-row">
       <button
         type="button"

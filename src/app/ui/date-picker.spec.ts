@@ -74,6 +74,18 @@ describe('DatePicker', () => {
     expect(clearable.fixture.componentInstance.value()).toBe('');
   });
 
+  it('focuses the selected day on open and returns focus to the trigger on close', async () => {
+    const { fixture, root, q } = await render('2026-11-05');
+    const trigger = root.querySelector<HTMLElement>('.trigger')!;
+    document.body.append(root);
+    trigger.click();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(q('date-day-5'));
+    root.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it('closes on Escape', async () => {
     const { fixture, root, q } = await render('2026-01-10');
     root.querySelector<HTMLElement>('.trigger')!.click();

@@ -114,6 +114,9 @@ describe('GoalsView', () => {
     setDate('goal-date', '2027-05-31');
     await click('goal-add');
     expect(q('goal-error')).toBeNull();
+    expect(q('goal-date')!.querySelector('[data-testid="date-text"]')!.textContent).toBe(
+      'Pick a date',
+    );
     expect(store.goals()).toMatchObject([
       { name: 'Bike', targetCents: 80000, targetDate: '2027-05-31' },
     ]);

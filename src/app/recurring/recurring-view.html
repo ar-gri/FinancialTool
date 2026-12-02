@@ -74,14 +74,14 @@
         />
       </label>
     }
-    <label class="field">
+    <div class="field">
       <span class="label">{{ 'recurring.nextDue' | t }}</span>
       <app-date-picker
         data-testid="field-date"
         [value]="d.nextDue"
         (valueChange)="patch({ nextDue: $event })"
       />
-    </label>
+    </div>
     @if (error(); as message) {
       <p class="error" data-testid="editor-error" role="alert">{{ message }}</p>
     }
