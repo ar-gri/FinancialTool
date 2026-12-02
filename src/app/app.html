@@ -79,7 +79,12 @@
   <app-reset-control />
 </aside>
 
-<main class="main" [attr.inert]="lock.blocked() ? '' : null">
+<main
+  class="main"
+  [attr.inert]="lock.blocked() ? '' : null"
+  (touchstart)="onTouchStart($event)"
+  (touchend)="onTouchEnd($event)"
+>
   <header class="main-header">
     <h1 class="view-title">{{ viewTitle() }}</h1>
     <div class="header-actions">

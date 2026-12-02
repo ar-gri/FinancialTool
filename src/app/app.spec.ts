@@ -483,6 +483,58 @@ describe('App', () => {
       expect(events.addExpenseRequested()).toBe(2);
     });
   });
+
+  describe('swiping between phone tabs', () => {
+    function touch(main: Element, type: string, x: number, y = 0): void {
+      const point = [{ clientX: x, clientY: y }];
+      const event = new Event(type, { bubbles: true });
+      Object.assign(event, {
+        touches: type === 'touchend' ? [] : point,
+        changedTouches: point,
+      });
+      main.dispatchEvent(event);
+    }
+
+    async function swipe(path: string, from: number, to: number): Promise<string> {
+      const fixture = TestBed.createComponent(App);
+      const router = TestBed.inject(Router);
+      await router.navigateByUrl(path);
+      await fixture.whenStable();
+      const main = (fixture.nativeElement as HTMLElement).querySelector('main')!;
+      vi.stubGlobal('matchMedia', () => ({ matches: true }));
+      touch(main, 'touchstart', from);
+      touch(main, 'touchend', to);
+      await fixture.whenStable();
+      return router.url;
+    }
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('ignores swipes while the More sheet is open', async () => {
+      const fixture = TestBed.createComponent(App);
+      const router = TestBed.inject(Router);
+      await router.navigateByUrl('/overview');
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      (el.querySelector('[data-testid="tab-more"]') as HTMLButtonElement).click();
+      vi.stubGlobal('matchMedia', () => ({ matches: true }));
+      touch(el.querySelector('main')!, 'touchstart', 300);
+      touch(el.querySelector('main')!, 'touchend', 100);
+      await fixture.whenStable();
+      expect(router.url).toBe('/overview');
+    });
+
+    it('shows the next tab when swiping left and the previous when swiping right', async () => {
+      expect(await swipe('/overview', 300, 100)).toBe('/transactions');
+      expect(await swipe('/budgets', 100, 300)).toBe('/transactions');
+    });
+
+    it('stays put at the first and last tab and on views behind More', async () => {
+      expect(await swipe('/overview', 100, 300)).toBe('/overview');
+      expect(await swipe('/budgets', 300, 100)).toBe('/budgets');
+      expect(await swipe('/rules', 300, 100)).toBe('/rules');
+    });
+  });
 });
 
 describe('App navigation with sync', () => {

@@ -23,6 +23,7 @@ import { OnboardingGuide } from './onboarding/onboarding-guide';
 import { ResetControl } from './reset/reset-control';
 import { AddExpenseDialog } from './transactions/add-expense-dialog';
 import { UpdateNotice } from './update/update-notice';
+import { canStartSwipe, swipeDirection } from './swipe';
 import { MonthPicker } from './ui/month-picker';
 import { Icon } from './ui/icon';
 
@@ -118,6 +119,33 @@ export class App {
         (key, params) => this.i18n.t(key, params),
       ),
   );
+  private swipeStart: { x: number; y: number } | null = null;
+
+  protected onTouchStart(event: TouchEvent): void {
+    const touch = event.touches[0];
+    const main = event.currentTarget as Element;
+    const eligible =
+      event.touches.length === 1 &&
+      !this.moreOpen() &&
+      !this.lock.blocked() &&
+      window.matchMedia?.('(max-width: 1023.98px)')?.matches &&
+      canStartSwipe(event.target, main);
+    this.swipeStart = eligible && touch ? { x: touch.clientX, y: touch.clientY } : null;
+  }
+
+  /** Switches between the phone tabs; views behind More have no neighbour to swipe to. */
+  protected onTouchEnd(event: TouchEvent): void {
+    const start = this.swipeStart;
+    const touch = event.changedTouches[0];
+    this.swipeStart = null;
+    const path = this.entry()?.path;
+    if (!start || !touch || !path) return;
+    const index = TAB_PATHS.indexOf(path);
+    const target =
+      TAB_PATHS[index + swipeDirection(touch.clientX - start.x, touch.clientY - start.y)];
+    if (index >= 0 && target && target !== path) void this.router.navigateByUrl(`/${target}`);
+  }
+
   protected toggleMore(): void {
     this.moreOpen.update((open) => !open);
   }
