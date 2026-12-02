@@ -18,6 +18,8 @@ function fakeVault(password: string | null, saved: LockOptions | null) {
     },
     verify: async (p) => p === current,
     changePassword: async () => false,
+    loadAttempts: async () => ({ failed: 0, until: 0 }),
+    saveAttempts: async () => {},
     saveOptions: async (o) => {
       options = o;
     },
@@ -143,6 +145,7 @@ describe('LockScreen', () => {
       saved: { biometric: true, timeoutMs: 0 },
       biometrics: PASSED,
     });
+    await new Promise((resolve) => setTimeout(resolve));
     await t.settle();
     expect(t.q('lock-screen')).toBeNull();
   });

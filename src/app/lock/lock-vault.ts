@@ -27,9 +27,19 @@ export interface LockVault {
   /** False, without a change, when `current` is wrong. */
   changePassword(current: string, next: string): Promise<boolean>;
   saveOptions(options: LockOptions): Promise<void>;
+  /** Wrong-password count and the time until which attempts are refused; survives a restart. */
+  loadAttempts(): Promise<LockAttempts>;
+  saveAttempts(attempts: LockAttempts): Promise<void>;
+}
+
+export interface LockAttempts {
+  failed: number;
+  /** Epoch ms; 0 when attempts are allowed. */
+  until: number;
 }
 
 const KEY = 'applock.record';
+const ATTEMPTS_KEY = 'applock.attempts';
 const VERSION = 1;
 /** PBKDF2 rounds; the OWASP minimum for SHA-256. Tests pass a smaller number. */
 export const DEFAULT_ITERATIONS = 600_000;
@@ -106,6 +116,23 @@ export function createLockVault(
       if (!record || !(await matches(record, current))) return false;
       await create(next, { biometric: record.biometric, timeoutMs: record.timeoutMs });
       return true;
+    },
+    async loadAttempts() {
+      const { value: keys } = await plugin.keys();
+      if (!keys.includes(ATTEMPTS_KEY)) return { failed: 0, until: 0 };
+      try {
+        const data = JSON.parse((await plugin.get({ key: ATTEMPTS_KEY })).value);
+        if (Number.isInteger(data?.failed) && Number.isFinite(data?.until)) {
+          return { failed: data.failed, until: data.until };
+        }
+      } catch {
+        // handled below
+      }
+      // An unreadable counter must not hand out free attempts: start a full wait.
+      return { failed: 1_000, until: Number.MAX_SAFE_INTEGER };
+    },
+    async saveAttempts(attempts) {
+      await plugin.set({ key: ATTEMPTS_KEY, value: JSON.stringify(attempts) });
     },
     async saveOptions(options) {
       const record = await read();

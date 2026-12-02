@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { Biometrics } from '../platform/native-biometric';
-import { APP_LOCK_DEPS, AppLock, LOCKOUT_MS, MAX_FAILED_ATTEMPTS } from './app-lock';
+import { APP_LOCK_DEPS, AppLock, LOCKOUT_MS, lockoutAfter, MAX_FAILED_ATTEMPTS } from './app-lock';
 import { LockOptions, LockRecordError, LockVault } from './lock-vault';
 
 function fakeVault(password: string | null = null, saved: LockOptions | null = null) {
   let current = password;
   let options = saved;
+  let attempts = { failed: 0, until: 0 };
   const vault: LockVault = {
     load: async () => (current === null ? null : options),
     create: async (p, o) => {
@@ -14,6 +15,10 @@ function fakeVault(password: string | null = null, saved: LockOptions | null = n
     },
     verify: async (p) => p === current,
     changePassword: async (old, next) => (old === current ? ((current = next), true) : false),
+    loadAttempts: async () => attempts,
+    saveAttempts: async (a) => {
+      attempts = a;
+    },
     saveOptions: async (o) => {
       options = o;
     },
@@ -96,6 +101,33 @@ describe('AppLock', () => {
     expect(await lock.unlockWithPassword('long-enough')).toBe('wait');
     clock.t += LOCKOUT_MS;
     expect(await lock.unlockWithPassword('long-enough')).toBe('ok');
+  });
+
+  it('keeps the count and the wait after the app is restarted', async () => {
+    const vault = fakeVault('long-enough', SAVED);
+    const clock = { t: 1_000_000 };
+    const first = setup({ vault, clock });
+    await first.lock.init();
+    for (let i = 0; i < MAX_FAILED_ATTEMPTS; i++) await first.lock.unlockWithPassword('wrong-one');
+    TestBed.resetTestingModule();
+
+    const second = setup({ vault, clock });
+    await second.lock.init();
+    expect(await second.lock.unlockWithPassword('long-enough')).toBe('wait');
+    clock.t += LOCKOUT_MS;
+    // The count survived too, so one more wrong password waits twice as long.
+    expect(await second.lock.unlockWithPassword('wrong-one')).toBe('wrong');
+    clock.t += LOCKOUT_MS;
+    expect(await second.lock.unlockWithPassword('long-enough')).toBe('wait');
+    clock.t += LOCKOUT_MS;
+    expect(await second.lock.unlockWithPassword('long-enough')).toBe('ok');
+  });
+
+  it('doubles the wait with each further wrong password up to 15 minutes', () => {
+    expect(lockoutAfter(MAX_FAILED_ATTEMPTS - 1)).toBe(0);
+    expect(lockoutAfter(MAX_FAILED_ATTEMPTS)).toBe(30_000);
+    expect(lockoutAfter(MAX_FAILED_ATTEMPTS + 1)).toBe(60_000);
+    expect(lockoutAfter(MAX_FAILED_ATTEMPTS + 50)).toBe(900_000);
   });
 
   it('counts failures across attempts and resets the count on success', async () => {

@@ -191,6 +191,6 @@
   </button>
 </nav>
 
-<app-add-expense-dialog />
-<app-onboarding-guide />
+<app-add-expense-dialog [attr.inert]="lock.blocked() ? '' : null" />
+<app-onboarding-guide [attr.inert]="lock.blocked() ? '' : null" />
 <app-lock-screen />

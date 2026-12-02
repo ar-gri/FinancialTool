@@ -37,7 +37,7 @@ Record device model, Android version, date and tester at the bottom.
 - [ ] Interval "every time": leave the app for a few seconds, return, and the lock screen shows. Check that the app switcher preview shows no data.
 - [ ] Interval "1 minute": return after 30 s stays open; return after 70 s locks.
 - [ ] With biometrics on: the prompt appears on return; cancelling it leaves the password form; a passed prompt opens the app and does not prompt again by itself.
-- [ ] Five wrong passwords make the sixth attempt wait 30 s.
+- [ ] Five wrong passwords make the sixth attempt wait 30 s; force-stopping the app does not clear the wait.
 - [ ] Sidebar, App lock: change interval, switch biometrics on and off, change password (the old one stops working).
 - [ ] Taking a receipt photo with interval "every time" returns to the lock screen; the expense dialog is still there after unlocking.
 - [ ] Reset app keeps the lock.

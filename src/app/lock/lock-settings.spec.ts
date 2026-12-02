@@ -19,6 +19,8 @@ async function start(opts: { biometrics?: Biometrics | null; vault?: LockVault |
           verify: async (p) => p === password,
           changePassword: async (old, next) =>
             old === password ? ((password = next), true) : false,
+          loadAttempts: async () => ({ failed: 0, until: 0 }),
+          saveAttempts: async () => {},
           saveOptions: async (o) => {
             options = o;
           },

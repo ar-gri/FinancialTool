@@ -34,6 +34,13 @@ export function createAppLockDeps(win: Window): AppLockDeps {
 
 export const MAX_FAILED_ATTEMPTS = 5;
 export const LOCKOUT_MS = 30_000;
+const MAX_LOCKOUT_MS = 15 * 60_000;
+
+/** 30 s after the fifth wrong password, doubling with each further one, at most 15 minutes. */
+export function lockoutAfter(failed: number): number {
+  if (failed < MAX_FAILED_ATTEMPTS) return 0;
+  return Math.min(LOCKOUT_MS * 2 ** Math.min(failed - MAX_FAILED_ATTEMPTS, 10), MAX_LOCKOUT_MS);
+}
 
 export type UnlockResult = 'ok' | 'wrong' | 'wait';
 
@@ -64,6 +71,9 @@ export class AppLock {
     if (!vault) return;
     try {
       const saved = await vault.load();
+      const attempts = await vault.loadAttempts();
+      this.failedAttempts = attempts.failed;
+      this.lockoutUntil.set(attempts.until);
       this.biometricAvailable.set((await biometrics?.isAvailable()) ?? false);
       if (saved) {
         this.options.set(saved);
@@ -88,15 +98,17 @@ export class AppLock {
   async unlockWithPassword(password: string): Promise<UnlockResult> {
     if (this.state() !== 'locked') return 'wrong';
     if (this.deps.now() < this.lockoutUntil()) return 'wait';
-    if (await this.deps.vault!.verify(password)) {
-      this.failedAttempts = 0;
+    const vault = this.deps.vault!;
+    if (await vault.verify(password)) {
+      await this.clearAttempts();
       this.state.set('unlocked');
       return 'ok';
     }
-    if (++this.failedAttempts >= MAX_FAILED_ATTEMPTS) {
-      this.failedAttempts = 0;
-      this.lockoutUntil.set(this.deps.now() + LOCKOUT_MS);
-    }
+    this.failedAttempts++;
+    const wait = lockoutAfter(this.failedAttempts);
+    this.lockoutUntil.set(wait ? this.deps.now() + wait : 0);
+    // Saved before the answer, so force-stopping the app does not reset the count.
+    await vault.saveAttempts({ failed: this.failedAttempts, until: this.lockoutUntil() });
     return 'wrong';
   }
 
@@ -114,9 +126,16 @@ export class AppLock {
   async unlockWithBiometric(reason: string): Promise<boolean> {
     if (this.state() !== 'locked' || !this.options().biometric) return false;
     if (!(await this.confirmBiometric(reason))) return false;
-    this.failedAttempts = 0;
+    await this.clearAttempts();
     this.state.set('unlocked');
     return true;
+  }
+
+  private async clearAttempts(): Promise<void> {
+    if (this.failedAttempts === 0 && this.lockoutUntil() === 0) return;
+    this.failedAttempts = 0;
+    this.lockoutUntil.set(0);
+    await this.deps.vault!.saveAttempts({ failed: 0, until: 0 });
   }
 
   async updateOptions(options: LockOptions): Promise<void> {

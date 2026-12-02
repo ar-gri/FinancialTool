@@ -68,4 +68,14 @@ describe('lock vault', () => {
       await expect(vault.verify('x')).rejects.toBeInstanceOf(LockRecordError);
     }
   });
+
+  it('keeps the attempt counter and treats an unreadable one as a full wait', async () => {
+    const { plugin, items } = fakePlugin();
+    const vault = createLockVault(plugin, 10);
+    expect(await vault.loadAttempts()).toEqual({ failed: 0, until: 0 });
+    await vault.saveAttempts({ failed: 6, until: 123 });
+    expect(await vault.loadAttempts()).toEqual({ failed: 6, until: 123 });
+    items.set('applock.attempts', 'garbage');
+    expect((await vault.loadAttempts()).until).toBeGreaterThan(Date.now());
+  });
 });
