@@ -516,7 +516,8 @@
   }
 
   .action-bar {
-    bottom: 8px;
+    /* Clears the add button, which overhangs the tab bar by 26px. */
+    bottom: 34px;
   }
 
   .action-bar button {
