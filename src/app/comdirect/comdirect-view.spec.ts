@@ -314,14 +314,14 @@ describe('ComdirectView in German', () => {
             bookingDate: '2026-11-30',
             amountCents: 200000,
             payee: 'Employer',
-            text: '',
+            purpose: '',
           },
           {
             reference: 'p1',
             bookingDate: '2026-11-30',
             amountCents: -500,
             payee: 'REWE',
-            text: '',
+            purpose: '',
           },
         ],
       });
@@ -341,7 +341,7 @@ describe('ComdirectView in German', () => {
             bookingDate: '2026-11-30',
             amountCents: -500,
             payee: 'REWE',
-            text: '',
+            purpose: '',
           },
         ],
       });

@@ -20,8 +20,10 @@ export interface BankTransaction {
   reference: string;
   bookingDate: string;
   amountCents: number;
+  /** Holder name of the other party; the first purpose field when the bank sends none. */
   payee: string;
-  text: string;
+  /** Purpose text without field markers; may be empty. */
+  purpose: string;
 }
 
 export type ComdirectFetchResult =
