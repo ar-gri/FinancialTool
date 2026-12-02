@@ -160,4 +160,14 @@ describe('mergeSync', () => {
     expect(hashRecord({ a: 1, b: 2 })).toBe(hashRecord({ b: 2, a: 1 }));
     expect(hashRecord({ a: 1 })).not.toBe(hashRecord({ a: 2 }));
   });
+
+  it('keeps all local data and uploads it when the sync file has disappeared', () => {
+    const a = device(data([tx('t1'), tx('t2')]));
+    const file = sync(a, null, 1000);
+    expect(Object.keys(file.entries)).toContain('transactions:t1');
+    const again = mergeSync({ data: a.data, ledger: a.ledger, remote: null, now: 2000 });
+    expect(again.changedLocal).toBe(false);
+    expect(again.data.transactions.map((t) => t.id)).toEqual(['t1', 't2']);
+    expect(Object.keys(again.file.entries)).toContain('transactions:t2');
+  });
 });

@@ -111,7 +111,7 @@ export function mergeSync({ data, ledger, remote, now }: MergeInput): MergeResul
 
     if (!theirs) {
       if (!mine || mine.deleted) continue;
-      if (mine.base !== undefined && mine.base === mine.hash && !isSingleton(key)) {
+      if (remote && mine.base !== undefined && mine.base === mine.hash && !isSingleton(key)) {
         removed.add(key);
         continue;
       }
