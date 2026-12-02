@@ -1,6 +1,6 @@
 # Sync between devices
 
-Backlog #64. The phone and the desktop app keep their data equal through one encrypted file in the hidden app data folder of your own Google Drive. No server of ours is involved. Options that were considered and why Drive was chosen: [mobile-sync-options.md](mobile-sync-options.md).
+Backlog #64. The phone and the desktop app keep their data equal through one encrypted file in a folder "FinancialTool Sync" in your own Google Drive. No server of ours is involved. Options that were considered and why Drive was chosen: [mobile-sync-options.md](mobile-sync-options.md).
 
 Sync is off by default. The view "Sync" in the sidebar (phone and desktop app, not the browser build) switches it on.
 
@@ -11,7 +11,7 @@ The app has no shared Google client. You create your own, so no Google review of
 1. Open the Google Cloud console and create a project.
 2. Enable the Google Drive API for it.
 3. Configure the OAuth consent screen. User type "External" is fine.
-4. Set the publishing status to **In production**. In "Testing" Google expires the login after 7 days and sync stops until you connect again. The app only asks for the `drive.appdata` scope; I expect Google not to require verification for it, but that was not checked.
+4. Set the publishing status to **In production**. In "Testing" Google expires the login after 7 days and sync stops until you connect again. The app only asks for the `drive.file` scope, which reaches only files the app created. Google's device login rejects the hidden-folder scope `drive.appdata` ("Invalid device flow scope"), so the files are visible in My Drive. I expect Google not to require verification for `drive.file`, but that was not checked.
 5. Create an OAuth client ID of the type **TVs and limited-input devices**. Copy the client ID and the client secret.
 
 ## Connect a device
@@ -37,7 +37,7 @@ The app has no shared Google client. You create your own, so no Google review of
 - The order of rules and categories is kept per device. Records from another device are appended at the end.
 - After 60 days the deletion marker is dropped. A device that was offline for longer removes its unchanged copy of such a record; if it changed the record meanwhile, the record stays and is sent again.
 - If the sync file is deleted from Drive, the next sync uploads everything on each device again; nothing is removed locally.
-- A lost passphrase makes the file unreadable. Delete the file from Drive (app data of the project) and connect again; the data on each device stays.
+- A lost passphrase makes the file unreadable. Delete the folder "FinancialTool Sync" from Drive and connect again; the data on each device stays.
 - Receipt files that no transaction refers to any more stay in Drive.
 - If a receipt file is missing or unreadable in Drive, the transaction arrives without it, and the next sync on that device removes the receipt reference on the other devices too.
 - "Disconnect" removes the settings from this device only. "Reset all data" also removes the sync settings and the ledger.
