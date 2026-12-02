@@ -205,6 +205,7 @@ export const de: Record<keyof typeof en, string> = {
   'expense.save': 'Ausgabe speichern',
   'expense.errorType': 'Verwende ein PNG-, JPEG-, WebP-, GIF- oder HEIC-Bild.',
   'expense.errorSize': 'Das Bild ist größer als 10 MB.',
+  'expense.savedIncome': 'Einnahme gespeichert!',
   'expense.errorSave':
     'Der Beleg konnte nicht gespeichert werden. Entferne ihn oder versuche es erneut.',
   'expense.takePhoto': 'Foto aufnehmen',

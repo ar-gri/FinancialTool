@@ -26,6 +26,8 @@ import { UpdateNotice } from './update/update-notice';
 import { canStartSwipe, swipeDirection } from './swipe';
 import { MonthPicker } from './ui/month-picker';
 import { Icon } from './ui/icon';
+import { isHapticTarget, tapHaptic } from './ui/haptics';
+import { Toast } from './ui/toast';
 
 /** Entries with their own phone tab; every other entry sits behind More. */
 const TAB_PATHS = ['overview', 'transactions', 'budgets'];
@@ -43,9 +45,11 @@ const TAB_PATHS = ['overview', 'transactions', 'budgets'];
     RouterLinkActive,
     ResetControl,
     RouterOutlet,
+    Toast,
     TPipe,
     UpdateNotice,
   ],
+  host: { '(document:click)': 'onDocumentClick($event)' },
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -165,7 +169,10 @@ export class App {
     const target = direction ? this.neighbour(direction) : undefined;
     if (!target) return;
     void this.router.navigateByUrl(`/${target}`).then((ok) => {
-      if (ok) this.slideFrom.set(direction);
+      if (ok) {
+        this.slideFrom.set(direction);
+        tapHaptic();
+      }
     });
   }
 
@@ -178,6 +185,11 @@ export class App {
   private neighbour(direction: -1 | 1): string | undefined {
     const index = TAB_PATHS.indexOf(this.entry()?.path ?? '');
     return index < 0 ? undefined : TAB_PATHS[index + direction];
+  }
+
+  /** A short tick on every tap of an enabled control; a no-op on devices that cannot vibrate. */
+  protected onDocumentClick(event: Event): void {
+    if (isHapticTarget(event.target)) tapHaptic();
   }
 
   protected toggleMore(): void {

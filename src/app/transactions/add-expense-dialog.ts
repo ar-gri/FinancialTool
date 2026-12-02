@@ -5,6 +5,7 @@ import { HeaderEvents } from '../header-events';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { DatePicker } from '../ui/date-picker';
+import { successHaptic } from '../ui/haptics';
 import { GameEvents } from '../mascot/game-events';
 import { ReceiptSource } from '../platform/capacitor-camera';
 import { parseAmount } from './amount';
@@ -174,7 +175,11 @@ export class AddExpenseDialog {
         date: this.date(),
         note: this.note(),
       });
-      if (id) this.dialog.hide();
+      if (id) {
+        successHaptic();
+        this.gameEvents.emit('expense-added', this.i18n.t('expense.savedIncome'));
+        this.dialog.hide();
+      }
       return;
     }
     if (categoryId === null) return;
@@ -196,6 +201,7 @@ export class AddExpenseDialog {
         receipt,
       });
       if (id) {
+        successHaptic();
         this.gameEvents.emit('expense-added');
         this.dialog.hide();
       }
