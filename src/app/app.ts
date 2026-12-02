@@ -147,7 +147,7 @@ export class App {
     if (!start || !touch) return;
     const dx = touch.clientX - start.x;
     const dy = touch.clientY - start.y;
-    if (!this.dragging() && Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (!this.dragging() && (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.5)) return;
     this.dragging.set(true);
     const hasNeighbour = this.neighbour(dx < 0 ? 1 : -1) !== undefined;
     this.dragX.set(hasNeighbour ? dx : dx / 4);
@@ -164,8 +164,9 @@ export class App {
     const direction = swipeDirection(touch.clientX - start.x, touch.clientY - start.y);
     const target = direction ? this.neighbour(direction) : undefined;
     if (!target) return;
-    this.slideFrom.set(direction);
-    void this.router.navigateByUrl(`/${target}`);
+    void this.router.navigateByUrl(`/${target}`).then((ok) => {
+      if (ok) this.slideFrom.set(direction);
+    });
   }
 
   protected onTouchCancel(): void {
