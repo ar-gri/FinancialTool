@@ -41,6 +41,8 @@ export const de: Record<keyof typeof en, string> = {
   'rules.appliedOne': '{count} Transaktion geändert.',
   'rules.appliedMany': '{count} Transaktionen geändert.',
   'rules.applyClose': 'Schließen',
+  'rules.applyRow': 'Auf {count} anwenden',
+  'rules.applyRowAria': 'Regel {text} auf {count} gespeicherte Transaktionen anwenden',
   'import.editRules': 'Regeln bearbeiten',
   'nav.budgets': 'Budgets',
   'nav.quests': 'Quests',

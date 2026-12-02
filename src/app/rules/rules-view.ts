@@ -4,6 +4,7 @@ import { Store } from '../data/store';
 import { TextKey } from '../i18n/en';
 import { TPipe } from '../i18n/t.pipe';
 import { EmptyState } from '../ui/empty-state';
+import { RuleApplyBanner } from './rule-apply';
 import { Icon } from '../ui/icon';
 
 interface Draft {
@@ -22,7 +23,7 @@ const FIELD_LABELS: Record<RuleField, TextKey> = {
 
 @Component({
   selector: 'app-rules-view',
-  imports: [TPipe, EmptyState, Icon],
+  imports: [TPipe, EmptyState, Icon, RuleApplyBanner],
   styleUrl: './rules-view.css',
   templateUrl: './rules-view.html',
 })
@@ -37,15 +38,22 @@ export class RulesView {
       rule,
       fieldKey: FIELD_LABELS[rule.field],
       category: categories.get(rule.categoryId),
+      /** Stored transactions this rule decides and would move to its category. */
+      pending: this.store.ruleMatches(rule.id).length,
     }));
   });
 
+  /** After a save or an apply: the rule, how many stored transactions it would change, how many did. */
+  protected readonly saved = signal<{ ruleId: string; count: number; done: number | null } | null>(
+    null,
+  );
   protected readonly draft = signal<Draft | null>(null);
   protected readonly error = signal(false);
   /** Id of the rule whose delete awaits confirmation. */
   protected readonly confirmingId = signal<string | null>(null);
 
   protected startNew(): void {
+    this.saved.set(null);
     this.error.set(false);
     this.draft.set({
       id: null,
@@ -56,6 +64,7 @@ export class RulesView {
   }
 
   protected edit(rule: CategoryRule): void {
+    this.saved.set(null);
     this.error.set(false);
     this.confirmingId.set(null);
     this.draft.set({ ...rule });
@@ -74,16 +83,29 @@ export class RulesView {
     const d = this.draft();
     if (!d) return;
     const fields = { field: d.field, text: d.text, categoryId: d.categoryId };
-    const ok =
-      d.id === null ? this.store.addRule(fields) !== null : this.store.updateRule(d.id, fields);
-    if (!ok) {
+    const id =
+      d.id === null
+        ? this.store.addRule(fields)
+        : this.store.updateRule(d.id, fields)
+          ? d.id
+          : null;
+    if (!id) {
       this.error.set(true);
       return;
     }
     this.cancel();
+    const count = this.store.ruleMatches(id).length;
+    this.saved.set(count > 0 ? { ruleId: id, count, done: null } : null);
+  }
+
+  /** Moves the stored transactions this rule decides to its category. */
+  protected applyToStored(ruleId: string): void {
+    const done = this.store.applyRuleToExisting(ruleId);
+    this.saved.set({ ruleId, count: done, done });
   }
 
   protected move(id: string, delta: -1 | 1): void {
+    this.saved.set(null);
     this.store.moveRule(id, delta);
   }
 
@@ -92,6 +114,7 @@ export class RulesView {
   }
 
   protected confirmDelete(id: string): void {
+    this.saved.set(null);
     this.store.removeRule(id);
     this.confirmingId.set(null);
     if (this.draft()?.id === id) this.cancel();

@@ -5,6 +5,15 @@
   </button>
 </div>
 
+@if (saved(); as s) {
+  <app-rule-apply
+    [count]="s.count"
+    [done]="s.done"
+    (apply)="applyToStored(s.ruleId)"
+    (dismissed)="saved.set(null)"
+  />
+}
+
 @if (draft(); as d) {
   <form class="editor" data-testid="editor" (submit)="$event.preventDefault(); save()">
     <label class="field">
@@ -81,6 +90,19 @@
             {{ 'rules.keep' | t }}
           </button>
         } @else {
+          @if (row.pending > 0) {
+            <button
+              type="button"
+              class="button ghost"
+              data-testid="rule-apply-row"
+              [attr.aria-label]="
+                'rules.applyRowAria' | t: { text: row.rule.text, count: row.pending }
+              "
+              (click)="applyToStored(row.rule.id)"
+            >
+              {{ 'rules.applyRow' | t: { count: row.pending } }}
+            </button>
+          }
           <button
             type="button"
             class="button ghost"

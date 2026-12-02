@@ -107,5 +107,65 @@ describe('RulesView', () => {
     expect(texts()).toEqual(['Empfänger enthält „rewe“']);
   });
 
+  describe('applying to stored transactions', () => {
+    const entry = (id: string, note: string, categoryId: string) => ({
+      id,
+      amountCents: 100,
+      categoryId,
+      date: '2026-11-01',
+      note,
+      source: 'manual' as const,
+    });
+
+    async function withStored() {
+      const ctx = await render();
+      ctx.store.update((d) => ({
+        ...d,
+        transactions: [entry('t1', 'REWE Markt', 'home'), entry('t2', 'REWE City', 'home')],
+      }));
+      return ctx;
+    }
+
+    it('offers to apply a saved rule to the stored transactions it decides', async () => {
+      const { q, click, type, store, fixture } = await withStored();
+      await click(q('new-rule'));
+      await type('field-text', 'rewe');
+      await click(q('save-rule'));
+      expect(q('rule-apply')!.textContent).toContain('Apply it to 2 stored transactions?');
+      await click(q('apply-existing'));
+      expect(q('apply-done')!.textContent).toContain('2 transactions updated.');
+      expect(store.transactions().map((t) => t.categoryId)).toEqual(['food', 'food']);
+      await click(q('apply-dismiss'));
+      expect(q('rule-apply')).toBeNull();
+      await fixture.whenStable();
+    });
+
+    it('shows no banner when the saved rule changes nothing', async () => {
+      const { q, click, type } = await withStored();
+      await click(q('new-rule'));
+      await type('field-text', 'unrelated');
+      await click(q('save-rule'));
+      expect(q('rule-apply')).toBeNull();
+    });
+
+    it('applies a rule from its row, also after reordering, and hides the button when done', async () => {
+      const { q, click, rows, seed, store } = await withStored();
+      await seed('rewe');
+      expect(q('rule-apply-row', rows()[0])!.textContent).toContain('Apply to 2');
+      await click(q('rule-apply-row', rows()[0]));
+      expect(q('apply-done')!.textContent).toContain('2 transactions updated.');
+      expect(store.transactions().every((t) => t.categoryId === 'food')).toBe(true);
+      expect(q('rule-apply-row', rows()[0])).toBeNull();
+    });
+
+    it('lets an earlier rule keep the entries it decides', async () => {
+      const { q, rows, seed, click } = await withStored();
+      await seed('rewe markt', 'rewe');
+      expect(q('rule-apply-row', rows()[1])!.textContent).toContain('Apply to 1');
+      await click(q('rule-down', rows()[0]));
+      expect(q('rule-apply-row', rows()[0])!.textContent).toContain('Apply to 2');
+    });
+  });
+
   afterEach(() => TestBed.inject(I18n).setLanguage('en'));
 });

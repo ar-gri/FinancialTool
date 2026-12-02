@@ -39,6 +39,8 @@ export const en = {
   'rules.appliedOne': '{count} transaction updated.',
   'rules.appliedMany': '{count} transactions updated.',
   'rules.applyClose': 'Close',
+  'rules.applyRow': 'Apply to {count}',
+  'rules.applyRowAria': 'Apply rule {text} to {count} stored transactions',
   'import.editRules': 'Edit rules',
   'nav.budgets': 'Budgets',
   'nav.quests': 'Quests',
