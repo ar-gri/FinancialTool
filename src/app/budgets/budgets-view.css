@@ -19,7 +19,7 @@
 .label {
   display: block;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.1em;
 }
@@ -263,7 +263,7 @@
   text-align: right;
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 1023.98px) {
   :host {
     padding: 0 16px 16px;
   }

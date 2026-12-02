@@ -61,7 +61,7 @@
 
 .date-label {
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -155,7 +155,7 @@
 
 .tx-head {
   background: var(--color-surface-deep);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -240,7 +240,7 @@
   background: var(--color-bg);
 }
 
-@media (max-width: 560px) {
+@media (max-width: 1023.98px) {
   .tx-head {
     display: none;
   }
@@ -491,7 +491,7 @@
   cursor: pointer;
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 1023.98px) {
   :host {
     padding: 0 16px 16px;
   }

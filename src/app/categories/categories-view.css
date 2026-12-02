@@ -126,7 +126,7 @@
 .label {
   margin: 18px 0 8px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.1em;
 }
@@ -296,7 +296,7 @@
   font-size: 13px;
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 1023.98px) {
   :host {
     padding: 0 16px 16px;
   }

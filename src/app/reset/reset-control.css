@@ -14,7 +14,7 @@
   cursor: pointer;
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 1023.98px) {
   .reset-button {
     min-height: 44px;
   }
@@ -81,7 +81,7 @@
   cursor: default;
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 1023.98px) {
   .panel {
     box-sizing: border-box;
     max-height: calc(100dvh - 32px);

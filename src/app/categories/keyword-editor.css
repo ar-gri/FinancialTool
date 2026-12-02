@@ -36,14 +36,13 @@
   font: inherit;
 }
 
-.keyword-remove,
-.keyword-add .secondary,
 .keyword-remove {
   width: 28px;
   border: 0;
 }
 
 .keyword-add .secondary {
+  flex: none;
   padding: 8px 12px;
   border: 2px solid var(--color-ink);
   border-radius: var(--radius-md);
@@ -57,4 +56,23 @@
   background: var(--color-bg);
   color: var(--color-ink);
   font: inherit;
+}
+
+@media (max-width: 1023.98px) {
+  .keyword-input,
+  .name-input {
+    min-height: 44px;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+
+  .keyword-remove,
+  .keyword-add .secondary {
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+
+  .keyword-remove {
+    width: 44px;
+  }
 }
