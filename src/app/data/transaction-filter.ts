@@ -61,6 +61,8 @@ export interface TransactionFilter {
   to: IsoDate | null;
   /** Only expenses or only income. */
   kind: TransactionRow['kind'] | null;
+  /** Categories whose entries are left out. */
+  excludeCategoryIds: readonly string[] | null;
 }
 
 export const EMPTY_FILTER: TransactionFilter = {
@@ -71,6 +73,7 @@ export const EMPTY_FILTER: TransactionFilter = {
   from: null,
   to: null,
   kind: null,
+  excludeCategoryIds: null,
 };
 
 /** The criteria of `filter` that restrict the list, in display order. */
@@ -100,7 +103,10 @@ export function filterTransactions<T extends Filterable & { kind?: TransactionRo
         (filter.maxCents === null || size <= filter.maxCents) &&
         (filter.from === null || t.date >= filter.from) &&
         (filter.to === null || t.date <= filter.to) &&
-        (filter.kind === null || t.kind === filter.kind)
+        (filter.kind === null || t.kind === filter.kind) &&
+        (filter.excludeCategoryIds === null ||
+          t.categoryId === null ||
+          !filter.excludeCategoryIds.includes(t.categoryId))
       );
     })
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
