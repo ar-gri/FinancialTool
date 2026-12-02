@@ -31,6 +31,17 @@ Record device model, Android version, date and tester at the bottom.
 - [ ] Reset removes data and Comdirect secrets.
 - [ ] Share sheet opens for the export file.
 
+## App lock (#70)
+- [ ] Fresh install: the first screen asks for a password (twice, at least 6 characters), then the biometric question (only if the phone has fingerprint or face set up), then the lock interval.
+- [ ] Biometrics are off unless you accept; a cancelled prompt keeps them off.
+- [ ] Interval "every time": leave the app for a few seconds, return, and the lock screen shows. Check that the app switcher preview shows no data.
+- [ ] Interval "1 minute": return after 30 s stays open; return after 70 s locks.
+- [ ] With biometrics on: the prompt appears on return; cancelling it leaves the password form; a passed prompt opens the app and does not prompt again by itself.
+- [ ] Five wrong passwords make the sixth attempt wait 30 s.
+- [ ] Sidebar, App lock: change interval, switch biometrics on and off, change password (the old one stops working).
+- [ ] Taking a receipt photo with interval "every time" returns to the lock screen; the expense dialog is still there after unlocking.
+- [ ] Reset app keeps the lock.
+
 ## Result
 Device: 
 Android version: 
