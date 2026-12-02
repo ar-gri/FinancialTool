@@ -174,6 +174,7 @@ export const de: Record<keyof typeof en, string> = {
   'import.columnDate': 'DATUMSSPALTE',
   'import.columnPayee': 'EMPFÄNGERSPALTE',
   'import.columnAmount': 'BETRAGSSPALTE',
+  'import.columnPurpose': 'SPALTE VERWENDUNGSZWECK (OPTIONAL)',
   'import.choose': 'Auswählen…',
   'import.unreadable': '{count} unlesbare Zeilen ignoriert',
   'import.rulesHint':

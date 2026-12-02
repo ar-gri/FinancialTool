@@ -1,3 +1,4 @@
+import { rulesFromLegacy } from '../import/rules';
 import { defaultKeywords } from './keywords';
 import { StoreData } from './model';
 
@@ -133,13 +134,21 @@ function planMerge(current: StoreData, incoming: StoreData): ImportPlan {
   if (pocketMoney.added.length) data.pocketMoney = pocketMoney.merged;
   if (pocketSpends.added.length) data.pocketSpends = pocketSpends.merged;
 
-  // The device's own rule wins when both have one for the same payee.
-  if (incoming.importRules) {
-    const rules = { ...current.importRules };
-    for (const [payee, categoryId] of Object.entries(incoming.importRules)) {
-      if (!(payee in rules)) rules[payee] = mapId(categoryId);
+  // The device's own rules keep their order and come first; an incoming rule is added after them
+  // unless the device has one with the same field and text.
+  const incomingRules = [
+    ...(incoming.categoryRules ?? []),
+    ...(incoming.importRules ? rulesFromLegacy(incoming.importRules) : []),
+  ];
+  if (incomingRules.length) {
+    const rules = [...(current.categoryRules ?? [])];
+    const has = (field: string, text: string) =>
+      rules.some((r) => r.field === field && r.text.toLowerCase() === text.toLowerCase());
+    for (const rule of incomingRules) {
+      if (has(rule.field, rule.text)) continue;
+      rules.push({ ...rule, id: crypto.randomUUID(), categoryId: mapId(rule.categoryId) });
     }
-    data.importRules = rules;
+    data.categoryRules = rules;
   }
   if (incoming.categoryKeywords) {
     // Without custom keywords the device uses the defaults, so merge into those, not into nothing.

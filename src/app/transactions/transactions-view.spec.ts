@@ -119,14 +119,13 @@ describe('TransactionsView', () => {
     expect(notes()).toContain(first.note);
   });
 
-  it('changes the category of a single stored row and learns the payee', async () => {
+  it('changes the category of a single stored row', async () => {
     const { store, all, fixture, b } = await render();
     const select = all('tx-category-select')[2] as HTMLSelectElement;
     select.value = b;
     select.dispatchEvent(new Event('change'));
     await fixture.whenStable();
     expect(store.transactions().find((t) => t.id === 't1')!.categoryId).toBe(b);
-    expect(store.importRules()['rewe markt']).toBe(b);
   });
 
   it('bulk-deletes income together with expenses', async () => {

@@ -1,4 +1,4 @@
-import { Category, StoreData, Transaction } from './model';
+import { Category, StoreData, Transaction, RuleField } from './model';
 import { emptyData } from './store';
 import { planImport } from './transfer-plan';
 
@@ -59,12 +59,12 @@ describe('planImport merge', () => {
     const incoming = data({
       categories: [cat('c2', ' food '), cat('c3', 'Fun')],
       transactions: [tx('t', 'c2'), tx('u', 'c3')],
-      importRules: { shop: 'c2' },
+      categoryRules: [{ id: 'r1', field: 'payee', text: 'shop', categoryId: 'c2' }],
     });
     const plan = planImport(current, incoming, 'merge');
     expect(plan.data.categories.map((c) => c.id)).toEqual(['c1', 'c3']);
     expect(plan.data.transactions.map((t) => t.categoryId)).toEqual(['c1', 'c3']);
-    expect(plan.data.importRules).toEqual({ shop: 'c1' });
+    expect(plan.data.categoryRules?.map((r) => [r.text, r.categoryId])).toEqual([['shop', 'c1']]);
   });
 
   it('skips a transaction with a known bank reference under another id', () => {
@@ -75,13 +75,34 @@ describe('planImport merge', () => {
     expect(row(plan, 'transactions').skipped).toBe(1);
   });
 
-  it('keeps the device import rule when both have one', () => {
-    const current = data({ importRules: { shop: 'a' } });
-    const incoming = data({ importRules: { shop: 'b', cafe: 'b' } });
-    expect(planImport(current, incoming, 'merge').data.importRules).toEqual({
-      shop: 'a',
-      cafe: 'b',
+  it('keeps the device rules first and adds only new incoming rules', () => {
+    const rule = (id: string, text: string, categoryId: string, field: RuleField = 'payee') => ({
+      id,
+      field,
+      text,
+      categoryId,
     });
+    const current = data({ categoryRules: [rule('1', 'shop', 'a')] });
+    const incoming = data({
+      categoryRules: [
+        rule('2', 'SHOP', 'b'),
+        rule('3', 'cafe', 'b'),
+        rule('4', 'shop', 'b', 'any'),
+      ],
+    });
+    const merged = planImport(current, incoming, 'merge').data.categoryRules!;
+    expect(merged.map((r) => [r.field, r.text, r.categoryId])).toEqual([
+      ['payee', 'shop', 'a'],
+      ['payee', 'cafe', 'b'],
+      ['any', 'shop', 'b'],
+    ]);
+    expect(merged[0].id).toBe('1');
+  });
+
+  it('converts legacy import rules of the incoming file', () => {
+    const merged = planImport(data({}), data({ importRules: { shop: 'b' } }), 'merge').data
+      .categoryRules!;
+    expect(merged.map((r) => [r.field, r.text, r.categoryId])).toEqual([['payee', 'shop', 'b']]);
   });
 
   it('merges keywords without taking a word another category already has', () => {

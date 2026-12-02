@@ -5,6 +5,8 @@ import { TextKey } from '../i18n/en';
 export interface ParsedRow {
   date: IsoDate;
   payee: string;
+  /** Booking text (Verwendungszweck) when the file has one; rules can match on it. */
+  purpose?: string;
   amountCents: Cents;
 }
 

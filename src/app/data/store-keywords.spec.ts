@@ -134,13 +134,21 @@ describe('Store.importBankTransactions with keywords', () => {
     expect(store.transactions().at(-1)?.categoryId).toBe('groceries');
   });
 
-  it('lets a learned payee rule win over a keyword', async () => {
+  it('lets a rule win over a keyword, and also matches the purpose', async () => {
     const { store } = await setup();
-    store.update((d) => ({ ...d, importRules: { rewe: 'leisure' } }));
-    store.importBankTransactions([buy('r1', 'REWE'), buy('r2', 'REWE Markt')]);
-    const [ruled, keyword] = store.transactions().slice(-2);
-    expect(ruled.categoryId).toBe('leisure');
-    expect(keyword.categoryId).toBe('groceries');
+    store.addRule({ field: 'payee', text: 'rewe', categoryId: 'leisure' });
+    store.addRule({ field: 'purpose', text: 'urlaub', categoryId: 'leisure' });
+    store.importBankTransactions([
+      buy('r1', 'REWE Markt'),
+      { ...buy('r2', 'ALDI Nord'), purpose: 'Urlaub 2026' },
+      buy('r3', 'ALDI Nord'),
+    ]);
+    expect(
+      store
+        .transactions()
+        .slice(-3)
+        .map((t) => t.categoryId),
+    ).toEqual(['leisure', 'leisure', 'groceries']);
   });
 
   it('falls back to Other when no keyword matches, and skips keywords of deleted categories', async () => {

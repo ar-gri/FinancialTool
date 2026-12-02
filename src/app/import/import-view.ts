@@ -38,11 +38,17 @@ export class ImportView {
 
   /** Set for CSV files; the user can change the guessed columns. */
   protected readonly table = signal<CsvTable | null>(null);
-  protected readonly mapping = signal<ColumnMapping>({ date: -1, payee: -1, amount: -1 });
+  protected readonly mapping = signal<ColumnMapping>({
+    date: -1,
+    payee: -1,
+    amount: -1,
+    purpose: -1,
+  });
   protected readonly columns: readonly { key: keyof ColumnMapping; label: TextKey }[] = [
     { key: 'date', label: 'import.columnDate' },
     { key: 'payee', label: 'import.columnPayee' },
     { key: 'amount', label: 'import.columnAmount' },
+    { key: 'purpose', label: 'import.columnPurpose' },
   ];
   protected readonly unreadable = signal(0);
 
@@ -60,7 +66,7 @@ export class ImportView {
   protected readonly acceptedCount = computed(
     () => this.rows().filter((r) => r.categoryId !== null).length,
   );
-  protected readonly ruleCount = computed(() => Object.keys(this.store.importRules()).length);
+  protected readonly ruleCount = computed(() => this.store.categoryRules().length);
 
   protected onDragOver(event: DragEvent): void {
     event.preventDefault();
@@ -113,11 +119,7 @@ export class ImportView {
 
   protected setCategory(index: number, categoryId: string): void {
     this.rows.update((rows) =>
-      rows.map((row, i) =>
-        i === index
-          ? { ...row, categoryId: categoryId || null, chosenByHand: categoryId !== '' }
-          : row,
-      ),
+      rows.map((row, i) => (i === index ? { ...row, categoryId: categoryId || null } : row)),
     );
   }
 
@@ -129,7 +131,6 @@ export class ImportView {
         categoryId: r.categoryId!,
         date: r.date,
         payee: r.payee,
-        chosenByHand: r.chosenByHand,
       })),
     );
     this.reset();
@@ -156,7 +157,7 @@ export class ImportView {
     const prepared = prepareImport(
       parsed,
       this.store.transactions(),
-      this.store.importRules(),
+      this.store.categoryRules(),
       this.store.categories(),
       this.store.categoryKeywords(),
     );

@@ -170,6 +170,7 @@ export const en = {
   'import.columnDate': 'DATE COLUMN',
   'import.columnPayee': 'PAYEE COLUMN',
   'import.columnAmount': 'AMOUNT COLUMN',
+  'import.columnPurpose': 'PURPOSE COLUMN (OPTIONAL)',
   'import.choose': 'Choose…',
   'import.unreadable': '{count} unreadable rows ignored',
   'import.rulesHint':

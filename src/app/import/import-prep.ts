@@ -1,19 +1,20 @@
-import { Category, Cents, IsoDate, Transaction } from '../data/model';
+import { Category, CategoryRule, Cents, IsoDate, Transaction } from '../data/model';
 import { TextKey } from '../i18n/en';
 import { englishTranslate, Translate } from '../i18n/translate';
 import { CategoryKeywords, keywordMatcher } from '../data/keywords';
 import { normalizePayee } from '../data/store';
+import { applyRules } from './rules';
 import { ParsedRow } from './statement';
 
 /** A new expense in the preview. `categoryId` is `null` until a rule or the user picks one. */
 export interface PreviewRow {
   date: IsoDate;
   payee: string;
+  /** Booking text from the statement, if any; used to offer a rule. */
+  purpose?: string;
   /** Positive. */
   amountCents: Cents;
   categoryId: string | null;
-  /** True once the user picked the category; only those rows teach a rule. */
-  chosenByHand: boolean;
 }
 
 export interface PreparedImport {
@@ -31,13 +32,13 @@ function key(date: IsoDate, cents: Cents, payee: string): string {
  * Splits parsed rows into new expenses, duplicates and credits. A row is a duplicate when an
  * existing transaction has the same date, amount and payee (the note); each existing transaction
  * matches at most one row, so two identical bookings in one file both import the first time and
- * both count as duplicates the second time. New rows get the category of a matching rule,
- * provided that category still exists; without a rule, the category of a matching keyword.
+ * both count as duplicates the second time. New rows get the category of the first matching
+ * rule whose category still exists; without a rule, the category of a matching keyword.
  */
 export function prepareImport(
   parsed: readonly ParsedRow[],
   existing: readonly Transaction[],
-  rules: Readonly<Record<string, string>>,
+  rules: readonly CategoryRule[],
   categories: readonly Category[],
   keywords: CategoryKeywords = {},
 ): PreparedImport {
@@ -62,13 +63,12 @@ export function prepareImport(
       result.duplicates++;
       continue;
     }
-    const ruled = rules[normalizePayee(row.payee)];
     result.rows.push({
       date: row.date,
       payee: row.payee,
+      purpose: row.purpose,
       amountCents: cents,
-      categoryId: ruled && known.has(ruled) ? ruled : byKeyword(row.payee),
-      chosenByHand: false,
+      categoryId: applyRules(rules, row, known) ?? byKeyword(row.payee),
     });
   }
   return result;
