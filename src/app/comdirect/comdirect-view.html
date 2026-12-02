@@ -286,7 +286,10 @@
       <input
         data-testid="field-username"
         type="text"
-        autocomplete="off"
+        name="username"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
         [value]="login().username"
         (input)="patchLogin({ username: $any($event.target).value })"
       />
@@ -296,7 +299,8 @@
       <input
         data-testid="field-password"
         type="password"
-        autocomplete="off"
+        name="password"
+        autocomplete="current-password"
         [value]="login().password"
         (input)="patchLogin({ password: $any($event.target).value })"
       />

@@ -138,6 +138,12 @@ describe('ComdirectView', () => {
     expect(bridge.fetchTransactions).not.toHaveBeenCalled();
   });
 
+  it('marks the sign-in fields so a password manager can autofill them', async () => {
+    const { q } = await render(fakeBridge({ state: 'signed-out' }));
+    expect(q('field-username')?.getAttribute('autocomplete')).toBe('username');
+    expect(q('field-password')?.getAttribute('autocomplete')).toBe('current-password');
+  });
+
   it('sends Zugangsnummer and PIN with the sign-in and does not keep them', async () => {
     const bridge = fakeBridge({ state: 'signed-out' });
     bridge.startLogin.mockResolvedValueOnce({ ok: false, code: 'LOGIN_FAILED', message: 'x' });
