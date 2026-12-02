@@ -15,6 +15,7 @@ import { CHEER_DURATION_MS, GameEvents } from './mascot/game-events';
 import { Mochi } from './mascot/mochi';
 import { cheerMessage, mochiMessage, MochiMessage } from './mascot/mochi-message';
 import { LockScreen } from './lock/lock-screen';
+import { LockSettings } from './lock/lock-settings';
 import { AppLock } from './lock/app-lock';
 import { Onboarding } from './onboarding/onboarding';
 import { OnboardingGuide } from './onboarding/onboarding-guide';
@@ -31,6 +32,7 @@ const TAB_PATHS = ['overview', 'transactions', 'budgets'];
     Icon,
     AddExpenseDialog,
     LockScreen,
+    LockSettings,
     Mochi,
     MonthPicker,
     OnboardingGuide,
