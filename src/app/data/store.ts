@@ -743,26 +743,32 @@ export class Store {
   }
 
   /**
+   * For each entry that a rule decides (the first rule matching it) and whose category is not that
+   * rule's yet: the entry's id, grouped by rule id. Computed in one pass and cached.
+   */
+  private readonly pendingByRule = computed(() => {
+    const data = this.state();
+    const rules = data.categoryRules ?? [];
+    const byId = new Map(rules.map((r) => [r.id, r]));
+    const known = new Set(data.categories.map((c) => c.id));
+    const pending = new Map<string, string[]>();
+    if (rules.length === 0) return pending;
+    const visit = (id: string, categoryId: string | undefined, payee: string, purpose?: string) => {
+      const rule = findRule(rules, { payee, purpose }, known);
+      if (!rule || byId.get(rule.id)!.categoryId === categoryId) return;
+      pending.set(rule.id, [...(pending.get(rule.id) ?? []), id]);
+    };
+    for (const t of data.transactions) visit(t.id, t.categoryId, t.note, t.purpose);
+    for (const x of data.deposits ?? []) visit(x.id, x.categoryId, x.payee, x.purpose);
+    return pending;
+  });
+
+  /**
    * Ids of the stored expenses and income that this rule decides, because it is the first rule
    * that matches them, and whose category is not the rule's yet.
    */
   ruleMatches(ruleId: string): string[] {
-    const data = this.state();
-    const rule = this.categoryRules().find((r) => r.id === ruleId);
-    if (!rule) return [];
-    const known = new Set(data.categories.map((c) => c.id));
-    const decided = (target: { payee: string; purpose?: string }) =>
-      findRule(this.categoryRules(), target, known)?.id === ruleId;
-    return [
-      ...data.transactions
-        .filter((t) => t.categoryId !== rule.categoryId)
-        .filter((t) => decided({ payee: t.note, purpose: t.purpose }))
-        .map((t) => t.id),
-      ...(data.deposits ?? [])
-        .filter((x) => x.categoryId !== rule.categoryId)
-        .filter((x) => decided({ payee: x.payee, purpose: x.purpose }))
-        .map((x) => x.id),
-    ];
+    return this.pendingByRule().get(ruleId) ?? [];
   }
 
   /** Moves everything `ruleMatches` lists to the rule's category. Returns how many changed. */

@@ -148,7 +148,7 @@ describe('RulesView', () => {
       expect(q('rule-apply')).toBeNull();
     });
 
-    it('applies a rule from its row, also after reordering, and hides the button when done', async () => {
+    it('applies a rule from its row and hides the button when done', async () => {
       const { q, click, rows, seed, store } = await withStored();
       await seed('rewe');
       expect(q('rule-apply-row', rows()[0])!.textContent).toContain('Apply to 2');
@@ -156,6 +156,33 @@ describe('RulesView', () => {
       expect(q('apply-done')!.textContent).toContain('2 transactions updated.');
       expect(store.transactions().every((t) => t.categoryId === 'food')).toBe(true);
       expect(q('rule-apply-row', rows()[0])).toBeNull();
+    });
+
+    it('offers the apply banner after saving an edit of an existing rule', async () => {
+      const { q, click, type, rows, seed, store } = await withStored();
+      await seed('nothing');
+      await click(q('edit-rule', rows()[0]));
+      await type('field-text', 'rewe');
+      await click(q('save-rule'));
+      expect(q('rule-apply')!.textContent).toContain('Apply it to 2 stored transactions?');
+      expect(store.categoryRules()).toHaveLength(1);
+    });
+
+    it('closes the banner when a rule moves or is deleted', async () => {
+      const { q, click, type, rows, seed } = await withStored();
+      await seed('other');
+      await click(q('new-rule'));
+      await type('field-text', 'rewe');
+      await click(q('save-rule'));
+      expect(q('rule-apply')).not.toBeNull();
+      await click(q('rule-up', rows()[1]));
+      expect(q('rule-apply')).toBeNull();
+      await click(q('edit-rule', rows()[0]));
+      await click(q('save-rule'));
+      expect(q('rule-apply')).not.toBeNull();
+      await click(q('delete-rule', rows()[1]));
+      await click(q('confirm-delete'));
+      expect(q('rule-apply')).toBeNull();
     });
 
     it('lets an earlier rule keep the entries it decides', async () => {
