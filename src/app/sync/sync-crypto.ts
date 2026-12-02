@@ -1,6 +1,6 @@
 import { fromBase64, toBase64 } from '../data/transfer-file';
 
-/** PBKDF2 rounds for new files; the app lock uses the same count. */
+/** PBKDF2 rounds for new files. */
 export const ITERATIONS = 600_000;
 /** Files written before the count was stored in the envelope (v1) used this count. */
 const LEGACY_ITERATIONS = 250_000;

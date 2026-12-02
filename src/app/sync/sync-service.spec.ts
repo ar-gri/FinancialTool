@@ -98,6 +98,14 @@ describe('SyncService', () => {
     expect(service.login()).toBeNull();
   });
 
+  it('does not count surrounding spaces toward the minimum passphrase length', async () => {
+    const { service } = setup();
+    await service.start();
+    await service.save({ clientId: 'id', clientSecret: 's', passphrase: '   short       ' });
+    await service.connect();
+    expect(service.problem()).toBe('passphrase-short');
+  });
+
   it('logs in, stores the refresh token and turns sync on', async () => {
     const { fetch } = googleFetch({
       'drive/v3/files?': () => ({ ok: true, status: 200, text: async () => '{"files":[]}' }),

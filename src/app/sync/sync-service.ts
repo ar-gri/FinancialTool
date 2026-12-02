@@ -119,7 +119,7 @@ export class SyncService {
       this.problem.set('incomplete');
       return;
     }
-    if (s.passphrase.length < MIN_PASSPHRASE_LENGTH) {
+    if ([...s.passphrase.trim()].length < MIN_PASSPHRASE_LENGTH) {
       this.problem.set('passphrase-short');
       return;
     }
