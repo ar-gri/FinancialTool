@@ -42,6 +42,9 @@ function stored(withIncome = false, extra = 0): StoreData {
   return d;
 }
 
+/** Lets a test change the stored data before the view loads it. */
+let tweak: ((d: StoreData) => void) | undefined;
+
 async function render(
   withIncome = false,
   extra = 0,
@@ -49,7 +52,11 @@ async function render(
   query: Record<string, string> = {},
 ) {
   const bridge: StorageBridge = {
-    load: () => Promise.resolve(stored(withIncome, extra)),
+    load: () => {
+      const d = stored(withIncome, extra);
+      tweak?.(d);
+      return Promise.resolve(d);
+    },
     save: () => Promise.resolve(),
     receiptUrl,
   };
@@ -91,6 +98,38 @@ async function render(
   const [a, b, c] = store.categories().map((x) => x.id);
   return { store, q, all, notes, type, click, a, b, c, fixture };
 }
+
+describe('TransactionsView with bank entries', () => {
+  beforeEach(() => {
+    tweak = (d) => {
+      d.transactions[1] = { ...d.transactions[1], source: 'import', externalId: 'ref-1' };
+      d.deposits = [
+        { id: 'i1', amountCents: 500, date: '2026-11-12', payee: 'Bank', externalId: 'ref-2' },
+      ];
+    };
+  });
+  afterEach(() => (tweak = undefined));
+
+  it('keeps bank entries when deleting a mixed selection', async () => {
+    const { store, q, all, click } = await render();
+    await click(q('select-all'));
+    expect(q('bank-kept')!.textContent).toContain('2 kept');
+    await click(q('bulk-delete'));
+    expect(q('bulk-delete-confirm')!.textContent).toContain('Delete 2 for good');
+    await click(q('bulk-delete-confirm'));
+    expect(store.transactions().map((t) => t.id)).toEqual(['t2']);
+    expect(store.deposits().map((x) => x.id)).toEqual(['i1']);
+    expect(all('tx-select').filter((b) => (b as HTMLInputElement).checked)).toHaveLength(2);
+  });
+
+  it('disables delete when only bank entries are selected, but still allows recategorizing', async () => {
+    const { store, q, all, click, type, b } = await render();
+    await click(all('tx-select').find((_, i) => i === 1)!);
+    expect(q<HTMLButtonElement>('bulk-delete')!.disabled).toBe(true);
+    await type('bulk-category', b);
+    expect(store.transactions().find((t) => t.id === 't2')!.categoryId).toBe(b);
+  });
+});
 
 describe('TransactionsView', () => {
   it('shows expenses with a minus sign and income with a plus sign', async () => {
