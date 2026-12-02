@@ -467,6 +467,7 @@ export const de: Record<keyof typeof en, string> = {
   'overview.pocketSpendNoteAria': 'Wofür es ausgegeben wurde',
   'overview.pocketSpendNotePlaceholder': 'Wofür, zum Beispiel Spiel X',
   'overview.pocketSpendAdd': 'Ausgegeben',
+  'overview.pocketSpendPersonAria': 'Von wessen Taschengeld es ausgegeben wurde',
   'pocket.category': 'Taschengeld',
   'overview.pocketMonthly': 'monatlich',
   'pocket.title': 'TASCHENGELD',

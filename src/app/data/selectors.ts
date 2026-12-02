@@ -87,6 +87,18 @@ export function isVariableCategory(category: Category): boolean {
   return category.variable ?? !FIXED_DEFAULT_NAMES.has(category.name.trim().toLowerCase());
 }
 
+/** Spent in `month` from the pocket money entry `pocketId`. */
+export function pocketSpentBy(
+  spends: readonly PocketMoneySpend[],
+  pocketId: string,
+  month: MonthKey,
+): Cents {
+  return pocketSpentTotal(
+    spends.filter((s) => s.pocketId === pocketId),
+    month,
+  );
+}
+
 /**
  * Transactions of `month` in fixed-cost categories, newest first. Bookings made by a recurring item
  * are left out: the item itself is already listed as a fixed cost.

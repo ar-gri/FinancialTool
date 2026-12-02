@@ -878,6 +878,16 @@ describe('Store pocket money spends', () => {
     expect(store.pocketSpends()).toEqual([]);
   });
 
+  it('stores the person a spend was taken from and rejects an unknown one', () => {
+    const { store } = setup(withCategories());
+    const anna = store.addPocketMoney('Anna', 2000)!;
+    expect(store.addPocketSpend(500, '', '2026-11-03', 'nope')).toBeNull();
+    const id = store.addPocketSpend(500, '', '2026-11-03', anna)!;
+    expect(store.pocketSpends()).toEqual([
+      { id, amountCents: 500, date: '2026-11-03', pocketId: anna, note: '' },
+    ]);
+  });
+
   it.each([
     [0, '2026-11-03'],
     [-5, '2026-11-03'],

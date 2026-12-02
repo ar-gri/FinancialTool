@@ -676,13 +676,21 @@ export class Store {
 
   /**
    * Records an amount spent from the pocket money and returns its id. Returns `null`, adding
-   * nothing, when the amount is not a positive whole number of cents or the date is not `YYYY-MM-DD`.
+   * nothing, when the amount is not a positive whole number of cents, the date is not `YYYY-MM-DD`
+   * or `pocketId` names no pocket money entry. Without `pocketId` the spend belongs to no person.
    */
-  addPocketSpend(amountCents: Cents, note: string, date: IsoDate): string | null {
+  addPocketSpend(
+    amountCents: Cents,
+    note: string,
+    date: IsoDate,
+    pocketId?: string,
+  ): string | null {
     if (!Number.isSafeInteger(amountCents) || amountCents <= 0) return null;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    if (pocketId !== undefined && !this.pocketMoney().some((e) => e.id === pocketId)) return null;
     const id = crypto.randomUUID();
     const spend: PocketMoneySpend = { id, amountCents, date, note: note.trim() };
+    if (pocketId !== undefined) spend.pocketId = pocketId;
     this.update((d) => ({ ...d, pocketSpends: [...(d.pocketSpends ?? []), spend] }));
     return id;
   }
