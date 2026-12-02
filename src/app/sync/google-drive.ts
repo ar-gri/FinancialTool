@@ -232,9 +232,7 @@ export function createAppDataDrive(options: {
 
   let folderId: string | null = null;
 
-  /** The oldest sync folder; created on first use. Two devices that race may make two; the oldest wins. */
-  async function folder(): Promise<string> {
-    if (folderId) return folderId;
+  async function oldestFolder(): Promise<string | null> {
     const found = await json(
       await call(
         `${API}/files?${query({
@@ -245,8 +243,18 @@ export function createAppDataDrive(options: {
         })}`,
       ),
     );
-    const existing = (found['files'] ?? [])[0]?.id;
-    if (existing) return (folderId = String(existing));
+    const id = (found['files'] ?? [])[0]?.id;
+    return id ? String(id) : null;
+  }
+
+  /**
+   * The oldest sync folder; created on first use. After creating one, the lookup runs again: if
+   * another device created a folder at the same time, the older one wins and ours is removed.
+   */
+  async function folder(): Promise<string> {
+    if (folderId) return folderId;
+    const existing = await oldestFolder();
+    if (existing) return (folderId = existing);
     const created = await json(
       await call(`${API}/files?${query({ fields: 'id' })}`, {
         method: 'POST',
@@ -254,7 +262,10 @@ export function createAppDataDrive(options: {
         body: JSON.stringify({ name: FOLDER_NAME, mimeType: FOLDER_TYPE }),
       }),
     );
-    return (folderId = String(created['id']));
+    const own = String(created['id']);
+    const winner = (await oldestFolder()) ?? own;
+    if (winner !== own) await call(`${API}/files/${encodeURIComponent(own)}`, { method: 'DELETE' });
+    return (folderId = winner);
   }
 
   return {
