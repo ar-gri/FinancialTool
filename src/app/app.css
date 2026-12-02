@@ -219,6 +219,14 @@
   margin-left: auto;
 }
 
+.header-month {
+  display: contents;
+}
+
+.header-chips {
+  display: contents;
+}
+
 .month-switcher {
   display: flex;
   align-items: center;
@@ -307,9 +315,13 @@
     padding-bottom: 28px;
   }
 
+  /* Title and chips always share row 1 so they keep their position on every view; the month switcher and "current month" button go to row 2. */
   .main-header {
-    flex-wrap: wrap;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 8px;
     height: auto;
     min-height: 56px;
     padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 16px) 8px
@@ -317,11 +329,29 @@
   }
 
   .view-title {
+    grid-row: 1;
+    grid-column: 1;
+    overflow: hidden;
     font-size: 22px;
+    text-overflow: ellipsis;
   }
 
   .header-actions {
+    display: contents;
+  }
+
+  .header-chips {
+    display: flex;
+    grid-row: 1;
+    grid-column: 2;
+    gap: 8px;
+  }
+
+  .header-month {
+    display: flex;
     flex-wrap: wrap;
+    grid-row: 2;
+    grid-column: 1 / -1;
     gap: 8px;
   }
 
