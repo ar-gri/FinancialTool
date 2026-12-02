@@ -1,0 +1,21 @@
+@if (status(); as current) {
+  <div
+    class="notice"
+    [class.problem]="current.phase === 'failed' || current.phase === 'permission'"
+    role="status"
+    data-testid="update-notice"
+  >
+    <span class="text">{{ text() }}</span>
+    @if (dismissible()) {
+      <button
+        type="button"
+        class="close"
+        data-testid="update-dismiss"
+        [attr.aria-label]="'update.dismiss' | t"
+        (click)="dismiss()"
+      >
+        ×
+      </button>
+    }
+  </div>
+}

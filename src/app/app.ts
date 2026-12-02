@@ -18,6 +18,7 @@ import { Onboarding } from './onboarding/onboarding';
 import { OnboardingGuide } from './onboarding/onboarding-guide';
 import { ResetControl } from './reset/reset-control';
 import { AddExpenseDialog } from './transactions/add-expense-dialog';
+import { UpdateNotice } from './update/update-notice';
 import { MonthPicker } from './ui/month-picker';
 import { Icon } from './ui/icon';
 
@@ -36,6 +37,7 @@ const TAB_PATHS = ['overview', 'transactions', 'budgets'];
     ResetControl,
     RouterOutlet,
     TPipe,
+    UpdateNotice,
   ],
   selector: 'app-root',
   styleUrl: './app.css',
