@@ -235,10 +235,21 @@
 <nav class="pager" data-testid="pager" [attr.aria-label]="'transactions.pagerAria' | t">
   <button
     type="button"
+    class="page-step"
     data-testid="page-prev"
     [disabled]="page() === 1"
     (click)="goTo(page() - 1)"
   >
+    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+      <path
+        d="M7.5 2L3.5 6l4 4"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
     {{ 'transactions.prev' | t }}
   </button>
   <span class="muted page-info" data-testid="page-info">
@@ -275,11 +286,22 @@
   </span>
   <button
     type="button"
+    class="page-step"
     data-testid="page-next"
     [disabled]="page() === pageCount()"
     (click)="goTo(page() + 1)"
   >
     {{ 'transactions.next' | t }}
+    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+      <path
+        d="M4.5 2l4 4-4 4"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
   </button>
 </nav>
 
