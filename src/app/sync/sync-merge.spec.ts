@@ -1,0 +1,163 @@
+import { describe, expect, it } from 'vitest';
+import { STORE_VERSION, StoreData, Transaction } from '../data/model';
+import { emptyGameState } from '../data/store';
+import { hashRecord, Ledger, TOMBSTONE_MS } from './sync-ledger';
+import { mergeSync, SyncFile } from './sync-merge';
+
+const DAY = 24 * 60 * 60 * 1000;
+
+function tx(id: string, amountCents = 100): Transaction {
+  return {
+    id,
+    amountCents,
+    categoryId: 'c1',
+    date: '2026-12-01',
+    note: '',
+    source: 'manual',
+  };
+}
+
+function data(transactions: Transaction[] = []): StoreData {
+  return {
+    version: STORE_VERSION,
+    categories: [],
+    transactions,
+    recurring: [],
+    game: emptyGameState(),
+    settings: { monthlyBudgetCents: 100000, theme: 'dark', language: 'de' },
+  };
+}
+
+/** One device: its data and ledger, synced through a shared file. */
+function device(initial: StoreData) {
+  return { data: initial, ledger: {} as Ledger };
+}
+
+function sync(d: ReturnType<typeof device>, remote: SyncFile | null, now: number): SyncFile {
+  const result = mergeSync({ data: d.data, ledger: d.ledger, remote, now });
+  d.data = result.data;
+  d.ledger = result.ledger;
+  return result.file;
+}
+
+describe('mergeSync', () => {
+  it('uploads local records when no file exists', () => {
+    const a = device(data([tx('t1')]));
+    const file = sync(a, null, 1000);
+    expect(file.entries['transactions:t1'].value).toEqual(tx('t1'));
+    expect(a.ledger['transactions:t1'].base).toBe(a.ledger['transactions:t1'].hash);
+  });
+
+  it('adds records from the file that this device lacks', () => {
+    const a = device(data([tx('t1')]));
+    const file = sync(a, null, 1000);
+    const b = device(data());
+    sync(b, file, 2000);
+    expect(b.data.transactions).toEqual([tx('t1')]);
+  });
+
+  it('carries an edit to the other device', () => {
+    const a = device(data([tx('t1')]));
+    const b = device(data());
+    let file = sync(a, null, 1000);
+    sync(b, file, 2000);
+    a.data = data([tx('t1', 999)]);
+    file = sync(a, file, 3000);
+    sync(b, file, 4000);
+    expect(b.data.transactions[0].amountCents).toBe(999);
+  });
+
+  it('carries a deletion to the other device', () => {
+    const a = device(data([tx('t1'), tx('t2')]));
+    const b = device(data());
+    let file = sync(a, null, 1000);
+    sync(b, file, 2000);
+    a.data = data([tx('t2')]);
+    file = sync(a, file, 3000);
+    expect(file.entries['transactions:t1'].deleted).toBe(true);
+    sync(b, file, 4000);
+    expect(b.data.transactions.map((t) => t.id)).toEqual(['t2']);
+  });
+
+  it('lets the later change win when one device deletes and the other edits', () => {
+    const a = device(data([tx('t1')]));
+    const b = device(data());
+    let file = sync(a, null, 1000);
+    sync(b, file, 2000);
+    // B edits at 5000, A deleted at 3000 and synced first: the edit is newer and survives.
+    a.data = data();
+    file = sync(a, file, 3000);
+    b.data = data([tx('t1', 777)]);
+    file = sync(b, file, 5000);
+    sync(a, file, 6000);
+    expect(a.data.transactions.map((t) => t.amountCents)).toEqual([777]);
+    // The reverse: A deletes later than B's edit.
+    const c = device(data([tx('t9')]));
+    const d = device(data());
+    let f2 = sync(c, null, 1000);
+    sync(d, f2, 2000);
+    d.data = data([tx('t9', 5)]);
+    f2 = sync(d, f2, 3000);
+    c.data = data();
+    f2 = sync(c, f2, 4000);
+    sync(d, f2, 5000);
+    expect(d.data.transactions).toEqual([]);
+  });
+
+  it('does not bring back a record whose tombstone expired on a device that was offline', () => {
+    const a = device(data([tx('t1')]));
+    const b = device(data());
+    let file = sync(a, null, 1000);
+    sync(b, file, 2000);
+    a.data = data();
+    file = sync(a, file, 3000);
+    // Long after, the tombstone is dropped from the file by a later sync.
+    file = sync(a, file, 3000 + TOMBSTONE_MS + DAY);
+    expect(file.entries['transactions:t1']).toBeUndefined();
+    sync(b, file, 3000 + TOMBSTONE_MS + 2 * DAY);
+    expect(b.data.transactions).toEqual([]);
+  });
+
+  it('keeps a record the offline device changed although the file purged it', () => {
+    const a = device(data([tx('t1')]));
+    const b = device(data());
+    let file = sync(a, null, 1000);
+    sync(b, file, 2000);
+    a.data = data();
+    file = sync(a, file, 3000);
+    file = sync(a, file, 3000 + TOMBSTONE_MS + DAY);
+    b.data = data([tx('t1', 42)]);
+    file = sync(b, file, 3000 + TOMBSTONE_MS + 2 * DAY);
+    expect(file.entries['transactions:t1'].value?.['amountCents']).toBe(42);
+  });
+
+  it('does not report a change when both sides are equal', () => {
+    const a = device(data([tx('t1')]));
+    const file = sync(a, null, 1000);
+    const b = device(data([tx('t1')]));
+    const result = mergeSync({ data: b.data, ledger: b.ledger, remote: file, now: 2000 });
+    expect(result.changedLocal).toBe(false);
+  });
+
+  it('keeps theme and language of this device when settings arrive', () => {
+    const a = device(data());
+    a.data.settings = { monthlyBudgetCents: 555, theme: 'light', language: 'en' };
+    const file = sync(a, null, 1000);
+    const b = device(data());
+    sync(b, file, 2000);
+    expect(b.data.settings).toEqual({ monthlyBudgetCents: 555, theme: 'dark', language: 'de' });
+  });
+
+  it('unites the dismissed bank references', () => {
+    const a = device({ ...data(), dismissedBankRefs: ['x'] });
+    const b = device({ ...data(), dismissedBankRefs: ['y'] });
+    const file = sync(a, null, 1000);
+    sync(b, file, 2000);
+    expect(b.data.dismissedBankRefs?.sort()).toEqual(['x', 'y']);
+  });
+
+  it('hashes equal records equally whatever the key order', () => {
+    expect(hashRecord({ a: 1, b: 2 })).toBe(hashRecord({ b: 2, a: 1 }));
+    expect(hashRecord({ a: 1 })).not.toBe(hashRecord({ a: 2 }));
+  });
+});
