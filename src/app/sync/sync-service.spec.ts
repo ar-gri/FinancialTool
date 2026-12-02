@@ -115,6 +115,30 @@ describe('SyncService', () => {
     expect(service.active).toBe(false);
   });
 
+  it('shows the reason when Drive refuses a request', async () => {
+    const { service } = setup(async (url) =>
+      url.endsWith('/token')
+        ? { ok: true, status: 200, text: async () => '{"access_token":"a","expires_in":3600}' }
+        : {
+            ok: false,
+            status: 403,
+            text: async () => '{"error":{"message":"Google Drive API has not been used"}}',
+          },
+    );
+    await service.start();
+    await service.save({
+      clientId: 'id',
+      clientSecret: 's',
+      passphrase: 'pw',
+      refreshToken: 'r',
+    });
+    await service.syncNow();
+    expect(service.problem()).toBe('failed');
+    expect(service.problemDetail()).toBe(
+      'Google Drive answered 403: Google Drive API has not been used',
+    );
+  });
+
   it('asks to reconnect when Google rejects the refresh token', async () => {
     const { service } = setup(async (url) => ({
       ok: false,

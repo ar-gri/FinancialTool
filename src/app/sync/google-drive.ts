@@ -212,7 +212,12 @@ export function createAppDataDrive(options: {
     });
     if (response.status === 401) access = null;
     if (!response.ok) {
-      throw new DriveError(response.status, `Google Drive answered ${response.status}`);
+      const error = (await json(response))['error'];
+      const reason = typeof error === 'object' && error ? error['message'] : undefined;
+      throw new DriveError(
+        response.status,
+        `Google Drive answered ${response.status}${reason ? `: ${reason}` : ''}`,
+      );
     }
     return response;
   }

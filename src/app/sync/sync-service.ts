@@ -174,8 +174,9 @@ export class SyncService {
       });
       this.lastSyncAt.set(Date.now());
     } catch (err) {
-      this.problemDetail.set(detailOf(err));
-      this.problem.set(problemOf(err));
+      const problem = problemOf(err);
+      this.problemDetail.set(problem === 'failed' ? detailOf(err) : null);
+      this.problem.set(problem);
     } finally {
       this.syncing.set(false);
     }
