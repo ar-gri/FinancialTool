@@ -74,7 +74,12 @@
 
 <ol class="list">
   @for (row of rows(); track row.rule.id; let first = $first; let last = $last) {
-    <li class="row" data-testid="rule-row" [class.editing]="draft()?.id === row.rule.id">
+    <li
+      class="row"
+      data-testid="rule-row"
+      [attr.data-rule-id]="row.rule.id"
+      [class.editing]="draft()?.id === row.rule.id"
+    >
       @if (draft(); as d) {
         @if (d.id === row.rule.id) {
           <ng-container *ngTemplateOutlet="editorForm; context: { $implicit: d }" />

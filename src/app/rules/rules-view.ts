@@ -1,5 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+} from '@angular/core';
 import { CategoryRule, RuleField } from '../data/model';
 import { Store } from '../data/store';
 import { TextKey } from '../i18n/en';
@@ -16,6 +24,8 @@ interface Draft {
   categoryId: string;
 }
 
+const EDITOR_TEXT = '[data-testid=editor] [data-testid=field-text]';
+
 const FIELD_LABELS: Record<RuleField, TextKey> = {
   payee: 'rules.fieldPayee',
   purpose: 'rules.fieldPurpose',
@@ -30,6 +40,8 @@ const FIELD_LABELS: Record<RuleField, TextKey> = {
 })
 export class RulesView {
   private readonly store = inject(Store);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   protected readonly categories = this.store.categories;
   protected readonly fields = Object.entries(FIELD_LABELS) as [RuleField, TextKey][];
@@ -53,6 +65,13 @@ export class RulesView {
   /** Id of the rule whose delete awaits confirmation. */
   protected readonly confirmingId = signal<string | null>(null);
 
+  /** Moves focus to the first element matching `selector` once the view has rendered. */
+  private focus(selector: string): void {
+    afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus(), {
+      injector: this.injector,
+    });
+  }
+
   protected startNew(): void {
     this.saved.set(null);
     this.error.set(false);
@@ -62,6 +81,7 @@ export class RulesView {
       text: '',
       categoryId: this.store.categories()[0]?.id ?? '',
     });
+    this.focus(EDITOR_TEXT);
   }
 
   protected edit(rule: CategoryRule): void {
@@ -69,15 +89,19 @@ export class RulesView {
     this.error.set(false);
     this.confirmingId.set(null);
     this.draft.set({ ...rule });
+    this.focus(EDITOR_TEXT);
   }
 
   protected patch(change: Partial<Draft>): void {
     this.draft.update((d) => (d ? { ...d, ...change } : d));
   }
 
+  /** Closes the editor and returns focus to the button that opened it. */
   protected cancel(): void {
+    const id = this.draft()?.id;
     this.draft.set(null);
     this.error.set(false);
+    this.focus(id ? `[data-rule-id="${id}"] [data-testid=edit-rule]` : '[data-testid=new-rule]');
   }
 
   protected save(): void {

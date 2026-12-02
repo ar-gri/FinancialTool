@@ -42,7 +42,7 @@ async function render() {
     for (const text of texts) store.addRule({ field: 'payee', text, categoryId: 'food' });
     await fixture.whenStable();
   }
-  return { store, q, rows, texts, click, type, seed, fixture };
+  return { store, q, rows, texts, click, type, seed, fixture, root };
 }
 
 describe('RulesView', () => {
@@ -74,6 +74,32 @@ describe('RulesView', () => {
     await click(q('cancel-rule'));
     expect(q('editor')).toBeNull();
     expect(q('rule-text', rows()[1])).not.toBeNull();
+  });
+
+  it('keeps exactly one editor when switching between edit and new', async () => {
+    const { q, click, rows, seed, root } = await render();
+    await seed('rewe', 'aldi');
+    const editors = () => root.querySelectorAll('[data-testid=editor]').length;
+    const text = () => q<HTMLInputElement>('field-text')!.value;
+    await click(q('edit-rule', rows()[0]));
+    expect([editors(), q('editor', rows()[0]) !== null, text()]).toEqual([1, true, 'rewe']);
+    await click(q('edit-rule', rows()[1]));
+    expect([editors(), q('editor', rows()[1]) !== null, text()]).toEqual([1, true, 'aldi']);
+    await click(q('new-rule'));
+    expect([editors(), q('editor', rows()[1]), text()]).toEqual([1, null, '']);
+    await click(q('edit-rule', rows()[0]));
+    expect([editors(), q('editor', rows()[0]) !== null, text()]).toEqual([1, true, 'rewe']);
+  });
+
+  it('moves focus into the editor and back to the row afterwards', async () => {
+    const { q, click, rows, seed } = await render();
+    await seed('rewe');
+    await click(q('edit-rule', rows()[0]));
+    await new Promise((r) => setTimeout(r));
+    expect(document.activeElement).toBe(q('field-text'));
+    await click(q('cancel-rule'));
+    await new Promise((r) => setTimeout(r));
+    expect(document.activeElement).toBe(q('edit-rule', rows()[0]));
   });
 
   it('opens the editor of a new rule above the list and explains the matching', async () => {
