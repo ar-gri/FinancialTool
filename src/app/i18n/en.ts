@@ -660,6 +660,43 @@ export const en = {
   'transfer.done': 'Import finished.',
   'transfer.lostReceipts': '{count} receipts could not be stored and were left out.',
   'transfer.applyFailed': 'The import failed. Try again.',
+  'nav.sync': 'Sync',
+  'sync.title': 'Sync between devices',
+  'sync.intro':
+    'Keeps the data of your devices equal through one encrypted file in your own Google Drive. No server of ours is involved.',
+  'sync.unavailable': 'Sync works in the phone and desktop app, not in a browser.',
+  'sync.enable': 'Sync this device',
+  'sync.needsLogin': 'Connect Google Drive below first.',
+  'sync.setupTitle': 'Connection',
+  'sync.setupHint':
+    'Create an OAuth client of the type "TVs and limited-input devices" in your own Google Cloud project, enable the Drive API and set the project to "In production". The steps are in docs/mobile-sync.md.',
+  'sync.clientId': 'Client ID',
+  'sync.clientSecret': 'Client secret',
+  'sync.passphrase': 'Passphrase',
+  'sync.passphraseHint':
+    'Encrypts the file in Drive. Use the same passphrase on every device. If you lose it, the file cannot be read again.',
+  'sync.connect': 'Connect Google Drive',
+  'sync.reconnect': 'Connect again',
+  'sync.loginStep': 'Open this address on any device and enter the code:',
+  'sync.connecting': 'Waiting for your approval …',
+  'sync.cancel': 'Cancel',
+  'sync.statusTitle': 'Status',
+  'sync.connected': 'Connected to Google Drive',
+  'sync.notConnected': 'Not connected',
+  'sync.lastSync': 'Last sync: {time}',
+  'sync.syncNow': 'Sync now',
+  'sync.syncing': 'Syncing …',
+  'sync.disconnect': 'Disconnect',
+  'sync.disconnectHint':
+    'Removes the login, client data and passphrase from this device. The file in Drive and your data stay.',
+  'sync.problemPassphrase': 'The passphrase does not fit the file in Drive. Nothing was changed.',
+  'sync.problemReconnect':
+    'Google no longer accepts the login. Connect again. A project that is still in "Testing" loses it after 7 days.',
+  'sync.problemConflict': 'Another device kept changing the file. Try again in a moment.',
+  'sync.problemDenied': 'The approval was denied or cancelled.',
+  'sync.problemExpired': 'The code expired. Start the connection again.',
+  'sync.problemIncomplete': 'Enter client ID, client secret and passphrase first.',
+  'sync.problemFailed': 'The sync failed. Check the network and the client data, then try again.',
 } satisfies Record<string, string>;
 
 export type TextKey = keyof typeof en;

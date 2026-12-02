@@ -4,6 +4,7 @@ import { App } from './app';
 import { appConfig } from './app.config';
 import { Transaction } from './data/model';
 import { parseMonthKey } from './data/month';
+import { STORAGE } from './data/storage';
 import { emptyData, Store } from './data/store';
 import { HeaderEvents } from './header-events';
 import { Onboarding } from './onboarding/onboarding';
@@ -481,5 +482,38 @@ describe('App', () => {
       q(fixture, 'add-expense').click();
       expect(events.addExpenseRequested()).toBe(2);
     });
+  });
+});
+
+describe('App navigation with sync', () => {
+  it('shows the sync link where the shell can sync, as the fifteenth entry', async () => {
+    const secrets = {
+      get: async () => null,
+      set: async () => {},
+      remove: async () => {},
+      clear: async () => {},
+    };
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [
+        ...appConfig.providers,
+        {
+          provide: STORAGE,
+          useValue: {
+            load: async () => null,
+            save: async () => {},
+            sync: {
+              secrets,
+              fetch: async () => ({ ok: false, status: 500, text: async () => '' }),
+            },
+          },
+        },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const links = (fixture.nativeElement as HTMLElement).querySelectorAll('.nav-link');
+    expect(links.length).toBe(15);
+    expect(links[14].getAttribute('href')).toContain('sync');
   });
 });

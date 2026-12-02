@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { NAV_ENTRIES } from './nav';
+import { SyncService } from './sync/sync-service';
 import { Language } from './data/model';
 import { monthKeyOf } from './data/month';
 import { Store } from './data/store';
@@ -42,7 +43,9 @@ const TAB_PATHS = ['overview', 'transactions', 'budgets'];
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly navEntries = NAV_ENTRIES;
+  protected readonly navEntries = NAV_ENTRIES.filter(
+    (entry) => !entry.needsSync || inject(SyncService).available,
+  );
   protected readonly theme = inject(ThemeService);
   protected readonly i18n = inject(I18n);
   protected readonly languages: readonly Language[] = ['en', 'de'];
