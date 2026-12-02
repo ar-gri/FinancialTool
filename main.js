@@ -7,6 +7,8 @@ const { createComdirectSession, CREDENTIALS_KEY } = require('./electron/comdirec
 const { createComdirectClient } = require('./electron/comdirect-client');
 const { createComdirectSync } = require('./electron/comdirect-sync');
 const { registerComdirectIpc } = require('./electron/comdirect-ipc');
+const { createSyncSecrets } = require('./electron/sync-secrets');
+const { registerSyncIpc } = require('./electron/sync-ipc');
 const {
   webPreferences,
   hardenWindow,
@@ -58,7 +60,14 @@ app.whenReady().then(() => {
     createComdirectSync({ session: comdirect, client }),
     isTrustedSender,
   );
-  const resetApp = createAppReset({ session: comdirect, storage, receipts });
+  const syncSecrets = createSyncSecrets(path.join(dataDir, 'sync-secrets.json'), safeStorage);
+  registerSyncIpc(ipcMain, syncSecrets, fetch, (handler) => guardIpc(isTrustedSender, handler));
+  const resetApp = createAppReset({
+    session: comdirect,
+    storage,
+    receipts,
+    sync: syncSecrets,
+  });
   ipcMain.handle(
     'app:reset',
     guardIpc(isTrustedSender, () => resetApp()),

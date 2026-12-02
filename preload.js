@@ -6,6 +6,13 @@ contextBridge.exposeInMainWorld('kakeibo', {
   saveReceipt: (bytes, mimeType) => ipcRenderer.invoke('receipt:save', bytes, mimeType),
   readReceipt: (path) => ipcRenderer.invoke('receipt:read', path),
   reset: () => ipcRenderer.invoke('app:reset'),
+  sync: {
+    secretGet: (name) => ipcRenderer.invoke('sync:secret-get', name),
+    secretSet: (name, value) => ipcRenderer.invoke('sync:secret-set', name, value),
+    secretRemove: (name) => ipcRenderer.invoke('sync:secret-remove', name),
+    secretClear: () => ipcRenderer.invoke('sync:secret-clear'),
+    fetch: (url, init) => ipcRenderer.invoke('sync:fetch', url, init),
+  },
   comdirect: {
     status: () => ipcRenderer.invoke('comdirect:status'),
     saveCredentials: (credentials, masterPassword) =>
