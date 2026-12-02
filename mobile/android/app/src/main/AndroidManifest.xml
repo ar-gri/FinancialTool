@@ -44,4 +44,6 @@
          plugin skips the request. The photo picker for the gallery needs no permission. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- The app lock offers fingerprint or face unlock; the plugin cannot prompt without it. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 </manifest>
