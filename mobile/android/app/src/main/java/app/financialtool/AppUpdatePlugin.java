@@ -27,7 +27,7 @@ import java.net.URL;
 public class AppUpdatePlugin extends Plugin {
 
     /** Only release assets of this repository are downloaded, whatever the web layer passes. */
-    static final String ALLOWED_PREFIX = "https://github.com/ar-gri/FinancialTool/releases/download/";
+    private static final String[] ALLOWED_PATH = {"ar-gri", "FinancialTool", "releases", "download"};
     private static final int TIMEOUT_MS = 30_000;
     private static final long MAX_BYTES = 200L * 1024 * 1024;
 
@@ -46,7 +46,7 @@ public class AppUpdatePlugin extends Plugin {
     @PluginMethod
     public void install(PluginCall call) {
         String url = call.getString("url");
-        if (url == null || !url.startsWith(ALLOWED_PREFIX)) {
+        if (!isReleaseAsset(url)) {
             call.reject("The update address is not a release of this app.", "BAD_URL");
             return;
         }
@@ -80,10 +80,28 @@ public class AppUpdatePlugin extends Plugin {
         }).start();
     }
 
+    /** https, host github.com, path /ar-gri/FinancialTool/releases/download/<tag>/<file> with no dot or empty segments. */
+    static boolean isReleaseAsset(String url) {
+        if (url == null) return false;
+        Uri uri = Uri.parse(url);
+        if (!"https".equals(uri.getScheme()) || !"github.com".equals(uri.getHost())) return false;
+        if (uri.getPort() != -1 || uri.getUserInfo() != null) return false;
+        java.util.List<String> segments = uri.getPathSegments();
+        if (segments.size() != ALLOWED_PATH.length + 2) return false;
+        for (int i = 0; i < segments.size(); i++) {
+            String segment = segments.get(i);
+            if (segment.isEmpty() || segment.startsWith(".") || segment.contains("%") || segment.contains("\\")) return false;
+            if (i < ALLOWED_PATH.length && !ALLOWED_PATH[i].equals(segment)) return false;
+        }
+        return true;
+    }
+
     private File download(String url) throws IOException {
         File dir = new File(getContext().getCacheDir(), "updates");
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("No cache folder");
         File target = new File(dir, "update.apk");
+        // A previous update that was cancelled or finished is not needed any more.
+        if (target.exists() && !target.delete()) throw new IOException("Old update not removable");
         File partial = new File(dir, "update.apk.part");
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
         connection.setConnectTimeout(TIMEOUT_MS);
@@ -109,7 +127,6 @@ public class AppUpdatePlugin extends Plugin {
         } finally {
             connection.disconnect();
         }
-        if (target.exists() && !target.delete()) throw new IOException("Old update not removable");
         if (!partial.renameTo(target)) throw new IOException("Update not saved");
         return target;
     }
