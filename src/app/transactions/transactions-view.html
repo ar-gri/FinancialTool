@@ -174,8 +174,16 @@
         (change)="toggle(t.id)"
       />
       <span class="muted" role="cell">{{ t.date }}</span>
-      <span class="note" role="cell">
-        <span data-testid="tx-note">{{ t.note || ('transactions.noNote' | t) }}</span>
+      <span class="note" role="cell" [class.expanded]="expanded().has(t.id)">
+        <button
+          type="button"
+          class="note-text"
+          data-testid="tx-note-toggle"
+          [attr.aria-expanded]="expanded().has(t.id)"
+          (click)="toggleExpanded(t.id)"
+        >
+          <span data-testid="tx-note">{{ t.note || ('transactions.noNote' | t) }}</span>
+        </button>
         @if (t.receipt && canShowReceipts) {
           <button
             type="button"
