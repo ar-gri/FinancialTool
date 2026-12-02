@@ -1,4 +1,5 @@
 import { ComdirectCredentials, ComdirectResult, SecretsApi } from '../comdirect/comdirect-bridge';
+import { SyncSecrets } from '../sync/sync-platform';
 
 /** The parts of `capacitor-secure-storage-plugin` used here. It keeps values in the Android Keystore or the iOS Keychain. */
 export interface SecureStoragePlugin {
@@ -13,6 +14,33 @@ export interface SecureStoragePlugin {
 export const COMDIRECT_PREFIX = 'comdirect.';
 const CREDENTIALS_KEY = `${COMDIRECT_PREFIX}credentials`;
 const TOKEN_PREFIX = `${COMDIRECT_PREFIX}token.`;
+
+/** Every sync secret lives under this prefix, so `clear` removes them all and nothing else. */
+export const SYNC_PREFIX = 'sync.';
+
+/** The sync secrets (Google client, passphrase, refresh token) in the platform keystore. */
+export function createSyncSecrets(plugin: SecureStoragePlugin): SyncSecrets {
+  return {
+    async get(name) {
+      const { value: keys } = await plugin.keys();
+      if (!keys.includes(SYNC_PREFIX + name)) return null;
+      return (await plugin.get({ key: SYNC_PREFIX + name })).value;
+    },
+    async set(name, value) {
+      await plugin.set({ key: SYNC_PREFIX + name, value });
+    },
+    async remove(name) {
+      const { value: keys } = await plugin.keys();
+      if (keys.includes(SYNC_PREFIX + name)) await plugin.remove({ key: SYNC_PREFIX + name });
+    },
+    async clear() {
+      const { value: keys } = await plugin.keys();
+      await Promise.all(
+        keys.filter((key) => key.startsWith(SYNC_PREFIX)).map((key) => plugin.remove({ key })),
+      );
+    },
+  };
+}
 
 /** The comdirect secrets on a phone; `SecretsApi` plus what the sync will need later. */
 export interface KeystoreSecrets extends SecretsApi {

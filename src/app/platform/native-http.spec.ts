@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { nativeHttpFetch } from './native-http';
+import { nativeHttpFetch, nativeSyncFetch } from './native-http';
 
 function shell(result: unknown | Error) {
   const nativePromise = vi.fn(async () => {
@@ -59,5 +59,23 @@ describe('nativeHttpFetch', () => {
     await expect(nativeHttpFetch(never)!('u', { signal: AbortSignal.abort() })).rejects.toThrow(
       'aborted',
     );
+  });
+});
+
+describe('nativeSyncFetch', () => {
+  it('is null outside the Capacitor shell', () => {
+    expect(nativeSyncFetch({})).toBeNull();
+  });
+
+  it('returns the body as text, also when it is not JSON', async () => {
+    const { win } = shell({ status: 200, data: 'AAAA/base64+text==' });
+    const res = await nativeSyncFetch(win)!('https://www.googleapis.com/x');
+    expect(res.ok).toBe(true);
+    expect(await res.text()).toBe('AAAA/base64+text==');
+  });
+
+  it('turns an already parsed JSON body back into text', async () => {
+    const { win } = shell({ status: 200, data: { a: 1 } });
+    expect(await (await nativeSyncFetch(win)!('u')).text()).toBe('{"a":1}');
   });
 });

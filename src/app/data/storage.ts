@@ -4,9 +4,14 @@ import { capacitorBridge } from '../platform/capacitor-bridge';
 import { nativeCamera, ReceiptCamera } from '../platform/capacitor-camera';
 import { createComdirectClient } from '../comdirect/comdirect-client';
 import { createPhoneComdirect } from '../comdirect/phone-comdirect';
-import { nativeHttpFetch } from '../platform/native-http';
-import { createKeystoreSecrets, nativeSecureStorage } from '../platform/keystore-secrets';
+import { nativeHttpFetch, nativeSyncFetch } from '../platform/native-http';
+import {
+  createKeystoreSecrets,
+  createSyncSecrets,
+  nativeSecureStorage,
+} from '../platform/keystore-secrets';
 import { electronBridge } from '../platform/preload-bridge';
+import { SyncPlatform } from '../sync/sync-platform';
 import { STORE_VERSION, StoreData } from './model';
 import { detectPlatform } from './platform';
 
@@ -57,6 +62,8 @@ export interface StorageBridge extends StorageApi, Partial<ReceiptApi>, Partial<
   secrets?: SecretsApi;
   /** Takes or picks a receipt photo; set on Capacitor only. */
   camera?: ReceiptCamera;
+  /** Secret storage and HTTP for the device sync; absent in a plain browser. */
+  sync?: SyncPlatform;
 }
 
 const LOCAL_STORAGE_KEY = 'kakeibo';
@@ -117,6 +124,9 @@ export function createStorageBridge(win: Window): StorageBridge {
   if (!plugin) return { ...bridge, camera };
   const secrets = createKeystoreSecrets(plugin);
   const fetch = nativeHttpFetch(win);
+  const syncSecrets = createSyncSecrets(plugin);
+  const syncFetch = nativeSyncFetch(win);
+  const sync = syncFetch ? { secrets: syncSecrets, fetch: syncFetch } : undefined;
   const comdirect = fetch
     ? createPhoneComdirect({
         secrets,
@@ -135,8 +145,10 @@ export function createStorageBridge(win: Window): StorageBridge {
     camera,
     secrets,
     comdirect,
+    sync,
     async reset() {
       await bridge.reset?.();
+      await syncSecrets.clear();
       const result = await secrets.clear();
       if (!result.ok) throw new Error(result.message);
     },
