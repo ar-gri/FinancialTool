@@ -109,13 +109,20 @@ describe('app data drive', () => {
   const folder = { body: { files: [{ id: 'dir' }] } };
 
   it('refreshes the token once and sends it as bearer', async () => {
-    const { fetch, calls } = script(token, folder, { body: { files: [] } }, { body: { files: [] } });
+    const { fetch, calls } = script(
+      token,
+      folder,
+      { body: { files: [] } },
+      { body: { files: [] } },
+    );
     const drive = createAppDataDrive({ fetch, client, refreshToken: 'r' });
     await drive.list();
     await drive.list();
     expect(calls.filter((c) => c.url.includes('oauth2'))).toHaveLength(1);
     expect(calls[1].init?.headers?.['Authorization']).toBe('Bearer tok');
-    expect(decodeURIComponent(calls[2].url.replaceAll('+', ' '))).toContain("q='dir' in parents and trashed=false");
+    expect(decodeURIComponent(calls[2].url.replaceAll('+', ' '))).toContain(
+      "q='dir' in parents and trashed=false",
+    );
     expect(calls).toHaveLength(4);
   });
 
@@ -131,16 +138,39 @@ describe('app data drive', () => {
   });
 
   it('creates the sync folder when none exists', async () => {
-    const { fetch, calls } = script(token, { body: { files: [] } }, { body: { id: 'made' } }, {
-      body: { files: [] },
-    });
+    const { fetch, calls } = script(
+      token,
+      { body: { files: [] } },
+      { body: { id: 'made' } },
+      { body: { files: [{ id: 'made' }] } },
+      { body: { files: [] } },
+    );
     const drive = createAppDataDrive({ fetch, client, refreshToken: 'r' });
     await drive.list();
+    const lookup = decodeURIComponent(calls[1].url.replaceAll('+', ' '));
+    expect(lookup).toContain("'root' in parents and trashed=false");
+    expect(lookup).toContain('orderBy=createdTime');
     expect(JSON.parse(calls[2].init!.body!)).toEqual({
       name: 'FinancialTool Sync',
       mimeType: 'application/vnd.google-apps.folder',
     });
-    expect(decodeURIComponent(calls[3].url.replaceAll('+', ' '))).toContain("q='made' in parents");
+    expect(decodeURIComponent(calls[4].url.replaceAll('+', ' '))).toContain("q='made' in parents");
+  });
+
+  it('keeps the older folder and removes its own when two devices race', async () => {
+    const { fetch, calls } = script(
+      token,
+      { body: { files: [] } },
+      { body: { id: 'mine' } },
+      { body: { files: [{ id: 'older' }] } },
+      { body: {} },
+      { body: { files: [] } },
+    );
+    const drive = createAppDataDrive({ fetch, client, refreshToken: 'r' });
+    await drive.list();
+    expect(calls[4].init?.method).toBe('DELETE');
+    expect(calls[4].url).toContain('/files/mine');
+    expect(decodeURIComponent(calls[5].url.replaceAll('+', ' '))).toContain("q='older' in parents");
   });
 
   it('creates a file in the sync folder, then uploads the content', async () => {
@@ -172,7 +202,9 @@ describe('app data drive', () => {
 
   it('refreshes again after the token expired', async () => {
     let time = 0;
-    const { fetch, calls } = script(token, folder, { body: { files: [] } }, token, { body: { files: [] } });
+    const { fetch, calls } = script(token, folder, { body: { files: [] } }, token, {
+      body: { files: [] },
+    });
     const drive = createAppDataDrive({ fetch, client, refreshToken: 'r', now: () => time });
     await drive.list();
     time = 3600_000;
