@@ -42,7 +42,7 @@ async function render() {
     for (const text of texts) store.addRule({ field: 'payee', text, categoryId: 'food' });
     await fixture.whenStable();
   }
-  return { store, q, rows, texts, click, type, seed, fixture };
+  return { store, q, rows, texts, click, type, seed, fixture, root };
 }
 
 describe('RulesView', () => {
@@ -59,6 +59,56 @@ describe('RulesView', () => {
     expect(texts()).toEqual(['payee contains “REWE”']);
     expect(q('rule-category', rows()[0])!.textContent).toContain('Food');
     expect(q('editor')).toBeNull();
+  });
+
+  it('opens the editor of an edited rule inside its own row', async () => {
+    const { q, click, rows, seed } = await render();
+    await seed('rewe', 'aldi');
+    await click(q('edit-rule', rows()[1]));
+    expect(rows()).toHaveLength(2);
+    expect(q('editor', rows()[1])).not.toBeNull();
+    expect(q('editor', rows()[0])).toBeNull();
+    expect(q('rule-text', rows()[1])).toBeNull();
+    expect(q<HTMLInputElement>('field-text', rows()[1])!.value).toBe('aldi');
+    expect(q('rule-text', rows()[0])).not.toBeNull();
+    await click(q('cancel-rule'));
+    expect(q('editor')).toBeNull();
+    expect(q('rule-text', rows()[1])).not.toBeNull();
+  });
+
+  it('keeps exactly one editor when switching between edit and new', async () => {
+    const { q, click, rows, seed, root } = await render();
+    await seed('rewe', 'aldi');
+    const editors = () => root.querySelectorAll('[data-testid=editor]').length;
+    const text = () => q<HTMLInputElement>('field-text')!.value;
+    await click(q('edit-rule', rows()[0]));
+    expect([editors(), q('editor', rows()[0]) !== null, text()]).toEqual([1, true, 'rewe']);
+    await click(q('edit-rule', rows()[1]));
+    expect([editors(), q('editor', rows()[1]) !== null, text()]).toEqual([1, true, 'aldi']);
+    await click(q('new-rule'));
+    expect([editors(), q('editor', rows()[1]), text()]).toEqual([1, null, '']);
+    await click(q('edit-rule', rows()[0]));
+    expect([editors(), q('editor', rows()[0]) !== null, text()]).toEqual([1, true, 'rewe']);
+  });
+
+  it('moves focus into the editor and back to the row afterwards', async () => {
+    const { q, click, rows, seed } = await render();
+    await seed('rewe');
+    await click(q('edit-rule', rows()[0]));
+    await new Promise((r) => setTimeout(r));
+    expect(document.activeElement).toBe(q('field-text'));
+    await click(q('cancel-rule'));
+    await new Promise((r) => setTimeout(r));
+    expect(document.activeElement).toBe(q('edit-rule', rows()[0]));
+  });
+
+  it('opens the editor of a new rule above the list and explains the matching', async () => {
+    const { q, click, rows, seed } = await render();
+    await seed('rewe');
+    await click(q('new-rule'));
+    expect(q('editor')).not.toBeNull();
+    expect(q('editor', rows()[0])).toBeNull();
+    expect(q('match-hint')!.textContent).toContain('REWE Markt Berlin');
   });
 
   it('refuses a blank rule and keeps the editor open', async () => {
@@ -105,6 +155,98 @@ describe('RulesView', () => {
     TestBed.inject(I18n).setLanguage('de');
     await fixture.whenStable();
     expect(texts()).toEqual(['Empfänger enthält „rewe“']);
+  });
+
+  describe('filter by category', () => {
+    async function withRules() {
+      const ctx = await render();
+      ctx.store.addRule({ field: 'payee', text: 'rewe', categoryId: 'food' });
+      ctx.store.addRule({ field: 'payee', text: 'miete', categoryId: 'home' });
+      ctx.store.addRule({ field: 'payee', text: 'edeka', categoryId: 'food' });
+      await ctx.fixture.whenStable();
+      return ctx;
+    }
+
+    it('shows no filter with rules for only one category', async () => {
+      const { q, seed } = await render();
+      await seed('rewe', 'edeka');
+      expect(q('rule-filter')).toBeNull();
+    });
+
+    it('lists only categories with rules, with counts, and filters the rows', async () => {
+      const { q, type, texts } = await withRules();
+      const options = [...q('rule-filter')!.querySelectorAll('option')].map((o) =>
+        o.textContent!.replace(/\s+/g, ' ').trim(),
+      );
+      expect(options).toEqual(['All categories', 'Food (2)', 'Home (1)']);
+      await type('rule-filter', 'food');
+      expect(texts()).toEqual(['payee contains “rewe”', 'payee contains “edeka”']);
+      await type('rule-filter', '');
+      expect(texts()).toHaveLength(3);
+    });
+
+    it('disables reordering while filtered, because the neighbours are hidden', async () => {
+      const { q, type, rows } = await withRules();
+      await type('rule-filter', 'food');
+      expect(q<HTMLButtonElement>('rule-down', rows()[0])!.disabled).toBe(true);
+      expect(q<HTMLButtonElement>('rule-up', rows()[1])!.disabled).toBe(true);
+    });
+
+    it('starts a new rule in the filtered category and keeps a saved rule visible', async () => {
+      const { q, click, type, texts } = await withRules();
+      await type('rule-filter', 'home');
+      await click(q('new-rule'));
+      expect(q<HTMLSelectElement>('field-category')!.value).toBe('home');
+      await type('field-text', 'strom');
+      await type('field-category', 'food');
+      await click(q('save-rule'));
+      expect(q<HTMLSelectElement>('rule-filter')!.value).toBe('');
+      expect(texts()).toHaveLength(4);
+    });
+
+    it('hides the filter and its effect when only one category has rules left', async () => {
+      const { q, type, rows, texts, store, fixture } = await withRules();
+      await type('rule-filter', 'food');
+      store.removeRule(store.categoryRules().find((r) => r.text === 'miete')!.id);
+      await fixture.whenStable();
+      expect(q('rule-filter')).toBeNull();
+      expect(texts()).toHaveLength(2);
+      expect(q<HTMLButtonElement>('rule-down', rows()[0])!.disabled).toBe(false);
+    });
+
+    it('does not bring a dropped filter back when a rule for that category is added', async () => {
+      const { type, fixture, store, texts } = await withRules();
+      await type('rule-filter', 'home');
+      store.removeRule(store.categoryRules().find((r) => r.text === 'miete')!.id);
+      await fixture.whenStable();
+      store.addRule({ field: 'payee', text: 'strom', categoryId: 'home' });
+      await fixture.whenStable();
+      expect(texts()).toHaveLength(3);
+    });
+
+    it('closes the editor of a rule the new filter hides', async () => {
+      const { q, click, type, rows } = await withRules();
+      await click(q('edit-rule', rows()[1]));
+      expect(q('editor')).not.toBeNull();
+      await type('rule-filter', 'food');
+      expect(q('editor')).toBeNull();
+    });
+
+    it('keeps the editor of a rule the new filter still shows', async () => {
+      const { q, click, type, rows } = await withRules();
+      await click(q('edit-rule', rows()[0]));
+      await type('rule-filter', 'food');
+      expect(q('editor')).not.toBeNull();
+    });
+
+    it('drops the filter when its category has no rules left', async () => {
+      const { q, click, type, texts, rows, store } = await withRules();
+      await type('rule-filter', 'home');
+      await click(q('delete-rule', rows()[0]));
+      await click(q('confirm-delete'));
+      expect(store.categoryRules()).toHaveLength(2);
+      expect(texts()).toHaveLength(2);
+    });
   });
 
   describe('applying to stored transactions', () => {
