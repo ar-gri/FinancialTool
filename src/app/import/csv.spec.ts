@@ -7,7 +7,7 @@ describe('parseCsvTable and guessMapping', () => {
     const table = parseCsvTable(CSV_SAMPLE_DE);
     expect(table.header).toEqual(['Buchungstag', 'Empfänger', 'Verwendungszweck', 'Betrag']);
     expect(table.records.length).toBe(3);
-    expect(guessMapping(table.header)).toEqual({ date: 0, payee: 1, amount: 3 });
+    expect(guessMapping(table.header)).toEqual({ date: 0, payee: 1, amount: 3, purpose: 2 });
   });
 
   it('keeps quoted delimiters, quotes and line breaks inside a field', () => {
@@ -18,7 +18,7 @@ describe('parseCsvTable and guessMapping', () => {
   it('strips a byte order mark and leaves unknown columns at -1', () => {
     const table = parseCsvTable('﻿foo;bar\n1;2');
     expect(table.header).toEqual(['foo', 'bar']);
-    expect(guessMapping(table.header)).toEqual({ date: -1, payee: -1, amount: -1 });
+    expect(guessMapping(table.header)).toEqual({ date: -1, payee: -1, amount: -1, purpose: -1 });
   });
 
   it('rejects a file without data rows', () => {
@@ -71,17 +71,30 @@ describe('rowsFromCsv', () => {
     ]);
   });
 
+  it('reads the purpose column only when one is chosen', () => {
+    const table = parseCsvTable(CSV_SAMPLE_DE);
+    const mapping = guessMapping(table.header);
+    expect(rowsFromCsv(table, mapping).rows[0].purpose).toBeTypeOf('string');
+    expect(rowsFromCsv(table, { ...mapping, purpose: -1 }).rows[0].purpose).toBeUndefined();
+  });
+
+  it('does not use the payee column as the purpose', () => {
+    expect(guessMapping(['Datum', 'Verwendungszweck', 'Betrag']).purpose).toBe(-1);
+  });
+
   it('counts unreadable records instead of failing', () => {
     const table = parseCsvTable(
       'Date;Payee;Amount\nnope;A;-1,00\n2026-11-02;B;x\n2026-11-02;C;-1,00',
     );
-    const { rows, skipped } = rowsFromCsv(table, { date: 0, payee: 1, amount: 2 });
+    const { rows, skipped } = rowsFromCsv(table, { date: 0, payee: 1, amount: 2, purpose: -1 });
     expect(rows.map((r) => r.payee)).toEqual(['C']);
     expect(skipped).toBe(2);
   });
 
   it('requires all three columns', () => {
     const table = parseCsvTable(CSV_SAMPLE_EN);
-    expect(() => rowsFromCsv(table, { date: 0, payee: -1, amount: 2 })).toThrow(StatementError);
+    expect(() => rowsFromCsv(table, { date: 0, payee: -1, amount: 2, purpose: -1 })).toThrow(
+      StatementError,
+    );
   });
 });

@@ -1,12 +1,16 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { MoneyPipe } from '../data/money.pipe';
 import { Store } from '../data/store';
 import { TextKey } from '../i18n/en';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
+import { RuleApplyBanner } from '../rules/rule-apply';
+import { RuleOfferBanner } from '../rules/rule-offer';
 import { ColumnMapping, CsvTable, guessMapping, parseCsvTable, rowsFromCsv } from './csv';
 import { PreviewRow, prepareImport, summaryLine } from './import-prep';
 import { parseMt940 } from './mt940';
+import { applyRules, offerFor, RuleOffer } from './rules';
 import { ParsedRow, StatementError } from './statement';
 
 interface ErrorText {
@@ -21,7 +25,7 @@ function errorText(err: unknown): ErrorText | null {
 
 @Component({
   selector: 'app-import-view',
-  imports: [MoneyPipe, TPipe],
+  imports: [MoneyPipe, TPipe, RouterLink, RuleOfferBanner, RuleApplyBanner],
   styleUrl: './import-view.css',
   templateUrl: './import-view.html',
 })
@@ -38,11 +42,17 @@ export class ImportView {
 
   /** Set for CSV files; the user can change the guessed columns. */
   protected readonly table = signal<CsvTable | null>(null);
-  protected readonly mapping = signal<ColumnMapping>({ date: -1, payee: -1, amount: -1 });
+  protected readonly mapping = signal<ColumnMapping>({
+    date: -1,
+    payee: -1,
+    amount: -1,
+    purpose: -1,
+  });
   protected readonly columns: readonly { key: keyof ColumnMapping; label: TextKey }[] = [
     { key: 'date', label: 'import.columnDate' },
     { key: 'payee', label: 'import.columnPayee' },
     { key: 'amount', label: 'import.columnAmount' },
+    { key: 'purpose', label: 'import.columnPurpose' },
   ];
   protected readonly unreadable = signal(0);
 
@@ -60,7 +70,7 @@ export class ImportView {
   protected readonly acceptedCount = computed(
     () => this.rows().filter((r) => r.categoryId !== null).length,
   );
-  protected readonly ruleCount = computed(() => Object.keys(this.store.importRules()).length);
+  protected readonly ruleCount = computed(() => this.store.categoryRules().length);
 
   protected onDragOver(event: DragEvent): void {
     event.preventDefault();
@@ -111,14 +121,53 @@ export class ImportView {
     this.applyMapping();
   }
 
+  protected readonly offer = signal<RuleOffer | null>(null);
+  /** After an accepted offer: the saved rule and how many stored transactions it would change. */
+  protected readonly saved = signal<{ ruleId: string; count: number; done: number | null } | null>(
+    null,
+  );
+  protected readonly offerCategory = computed(() => {
+    const id = this.offer()?.categoryId;
+    return this.categories().find((c) => c.id === id)?.name ?? '';
+  });
+
   protected setCategory(index: number, categoryId: string): void {
+    this.saved.set(null);
+    const row = this.rows()[index];
     this.rows.update((rows) =>
-      rows.map((row, i) =>
-        i === index
-          ? { ...row, categoryId: categoryId || null, chosenByHand: categoryId !== '' }
-          : row,
+      rows.map((r, i) => (i === index ? { ...r, categoryId: categoryId || null } : r)),
+    );
+    const known = new Set(this.categories().map((c) => c.id));
+    this.offer.set(
+      categoryId && row ? offerFor(this.store.categoryRules(), row, categoryId, known) : null,
+    );
+  }
+
+  private followUp(ruleId: string | null): void {
+    const count = ruleId ? this.store.ruleMatches(ruleId).length : 0;
+    this.saved.set(ruleId && count > 0 ? { ruleId, count, done: null } : null);
+  }
+
+  protected applyToStored(): void {
+    const s = this.saved();
+    if (s) this.saved.set({ ...s, done: this.store.applyRuleToExisting(s.ruleId) });
+  }
+
+  /** Creates the offered rule, or changes the one that matched; rows still open may match it now. */
+  protected acceptOffer(): void {
+    const offer = this.offer();
+    if (!offer) return;
+    const ruleId = this.store.applyRuleOffer(offer);
+    this.followUp(ruleId);
+    const known = new Set(this.categories().map((c) => c.id));
+    this.rows.update((rows) =>
+      rows.map((r) =>
+        r.categoryId === null
+          ? { ...r, categoryId: applyRules(this.store.categoryRules(), r, known) }
+          : r,
       ),
     );
+    this.offer.set(null);
   }
 
   protected importAll(): void {
@@ -129,7 +178,6 @@ export class ImportView {
         categoryId: r.categoryId!,
         date: r.date,
         payee: r.payee,
-        chosenByHand: r.chosenByHand,
       })),
     );
     this.reset();
@@ -156,10 +204,12 @@ export class ImportView {
     const prepared = prepareImport(
       parsed,
       this.store.transactions(),
-      this.store.importRules(),
+      this.store.categoryRules(),
       this.store.categories(),
       this.store.categoryKeywords(),
     );
+    this.offer.set(null);
+    this.saved.set(null);
     this.rows.set(prepared.rows);
     this.duplicates.set(prepared.duplicates);
     this.credits.set(prepared.credits);
@@ -167,6 +217,8 @@ export class ImportView {
   }
 
   private reset(): void {
+    this.offer.set(null);
+    this.saved.set(null);
     this.fileName.set(null);
     this.error.set(null);
     this.done.set(null);

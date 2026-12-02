@@ -1,0 +1,156 @@
+<div class="top">
+  <p class="hint">{{ 'rules.hint' | t }}</p>
+  <button type="button" class="button" data-testid="new-rule" (click)="startNew()">
+    {{ 'rules.new' | t }}
+  </button>
+</div>
+
+@if (saved(); as s) {
+  <app-rule-apply
+    [count]="s.count"
+    [done]="s.done"
+    (apply)="applyToStored(s.ruleId)"
+    (dismissed)="saved.set(null)"
+  />
+}
+
+@if (draft(); as d) {
+  <form class="editor" data-testid="editor" (submit)="$event.preventDefault(); save()">
+    <label class="field">
+      <span class="label">{{ 'rules.lookIn' | t }}</span>
+      <select
+        data-testid="field-field"
+        [value]="d.field"
+        (change)="patch({ field: $any($event.target).value })"
+      >
+        @for (f of fields; track f[0]) {
+          <option [value]="f[0]" [selected]="f[0] === d.field">{{ f[1] | t }}</option>
+        }
+      </select>
+    </label>
+    <label class="field">
+      <span class="label">{{ 'rules.contains' | t }}</span>
+      <input
+        data-testid="field-text"
+        type="text"
+        maxlength="60"
+        [value]="d.text"
+        (input)="patch({ text: $any($event.target).value })"
+      />
+    </label>
+    <label class="field">
+      <span class="label">{{ 'rules.category' | t }}</span>
+      <select
+        data-testid="field-category"
+        [value]="d.categoryId"
+        (change)="patch({ categoryId: $any($event.target).value })"
+      >
+        @for (c of categories(); track c.id) {
+          <option [value]="c.id" [selected]="c.id === d.categoryId">{{ c.name }}</option>
+        }
+      </select>
+    </label>
+    @if (error()) {
+      <p class="error" data-testid="editor-error" role="alert">{{ 'rules.errorInvalid' | t }}</p>
+    }
+    <div class="actions">
+      <button type="submit" class="button" data-testid="save-rule">{{ 'rules.save' | t }}</button>
+      <button type="button" class="button ghost" data-testid="cancel-rule" (click)="cancel()">
+        {{ 'rules.cancel' | t }}
+      </button>
+    </div>
+  </form>
+}
+
+<ol class="list">
+  @for (row of rows(); track row.rule.id; let first = $first; let last = $last) {
+    <li class="row" data-testid="rule-row">
+      <span class="tile" [style.background]="row.category?.color"
+        ><app-icon [name]="row.category?.icon ?? 'tag'"
+      /></span>
+      <span class="text">
+        <b class="name" data-testid="rule-text">{{
+          'rules.rowText' | t: { field: (row.fieldKey | t), text: row.rule.text }
+        }}</b>
+        <span class="target" data-testid="rule-category"
+          >→ {{ row.category?.name ?? ('rules.missingCategory' | t) }}</span
+        >
+      </span>
+      <span class="row-actions">
+        @if (confirmingId() === row.rule.id) {
+          <button
+            type="button"
+            class="button danger"
+            data-testid="confirm-delete"
+            (click)="confirmDelete(row.rule.id)"
+          >
+            {{ 'rules.deleteConfirm' | t }}
+          </button>
+          <button type="button" class="button ghost" (click)="confirmingId.set(null)">
+            {{ 'rules.keep' | t }}
+          </button>
+        } @else {
+          @if (row.pending > 0) {
+            <button
+              type="button"
+              class="button ghost"
+              data-testid="rule-apply-row"
+              [attr.aria-label]="
+                'rules.applyRowAria' | t: { text: row.rule.text, count: row.pending }
+              "
+              (click)="applyToStored(row.rule.id)"
+            >
+              {{ 'rules.applyRow' | t: { count: row.pending } }}
+            </button>
+          }
+          <button
+            type="button"
+            class="button ghost"
+            data-testid="rule-up"
+            [disabled]="first"
+            [attr.aria-label]="'rules.upAria' | t: { text: row.rule.text }"
+            (click)="move(row.rule.id, -1)"
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            class="button ghost"
+            data-testid="rule-down"
+            [disabled]="last"
+            [attr.aria-label]="'rules.downAria' | t: { text: row.rule.text }"
+            (click)="move(row.rule.id, 1)"
+          >
+            ↓
+          </button>
+          <button
+            type="button"
+            class="button ghost"
+            data-testid="edit-rule"
+            [attr.aria-label]="'rules.editAria' | t: { text: row.rule.text }"
+            (click)="edit(row.rule)"
+          >
+            {{ 'rules.edit' | t }}
+          </button>
+          <button
+            type="button"
+            class="button ghost"
+            data-testid="delete-rule"
+            [attr.aria-label]="'rules.deleteAria' | t: { text: row.rule.text }"
+            (click)="askDelete(row.rule.id)"
+          >
+            {{ 'rules.delete' | t }}
+          </button>
+        }
+      </span>
+    </li>
+  } @empty {
+    <li class="empty" data-testid="rules-empty">
+      <app-empty-state
+        [message]="'rules.empty' | t"
+        [actionLabel]="'rules.emptyAction' | t"
+        (action)="startNew()"
+      />
+    </li>
+  }
+</ol>

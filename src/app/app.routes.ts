@@ -11,6 +11,7 @@ import { OverviewView } from './overview/overview-view';
 import { QuestsView } from './quests/quests-view';
 import { PlaceholderView } from './placeholder-view';
 import { RecurringView } from './recurring/recurring-view';
+import { RulesView } from './rules/rules-view';
 import { TransactionsView } from './transactions/transactions-view';
 import { TransferView } from './transfer/transfer-view';
 import { WardrobeView } from './wardrobe/wardrobe-view';
@@ -22,6 +23,7 @@ const IMPLEMENTED = new Set([
   'quests',
   'recurring',
   'import',
+  'rules',
   'annual',
   'comdirect',
   'wardrobe',
@@ -38,6 +40,7 @@ export const routes: Routes = [
   { path: 'budgets', component: BudgetsView },
   { path: 'quests', component: QuestsView },
   { path: 'import', component: ImportView },
+  { path: 'rules', component: RulesView },
   { path: 'recurring', component: RecurringView },
   { path: 'comdirect', component: ComdirectView },
   { path: 'annual', component: AnnualView },

@@ -119,14 +119,57 @@ describe('TransactionsView', () => {
     expect(notes()).toContain(first.note);
   });
 
-  it('changes the category of a single stored row and learns the payee', async () => {
+  it('changes the category of a single stored row', async () => {
     const { store, all, fixture, b } = await render();
     const select = all('tx-category-select')[2] as HTMLSelectElement;
     select.value = b;
     select.dispatchEvent(new Event('change'));
     await fixture.whenStable();
     expect(store.transactions().find((t) => t.id === 't1')!.categoryId).toBe(b);
-    expect(store.importRules()['rewe markt']).toBe(b);
+  });
+
+  it('offers to apply an accepted rule to the other stored transactions', async () => {
+    const { store, all, q, click, fixture, b, c } = await render();
+    store.update((d) => ({
+      ...d,
+      transactions: [
+        ...d.transactions,
+        {
+          id: 't9',
+          note: 'REWE Markt Berlin',
+          amountCents: 100,
+          categoryId: c,
+          date: '2026-10-01',
+          source: 'manual',
+        },
+      ],
+    }));
+    await fixture.whenStable();
+    const select = all('tx-category-select')[2] as HTMLSelectElement;
+    select.value = b;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    await click(q('offer-accept'));
+    expect(q('rule-apply')!.textContent).toContain('Apply it to 1 stored transaction?');
+    await click(q('apply-existing'));
+    expect(q('apply-done')!.textContent).toContain('1 transaction updated.');
+    expect(store.transactions().find((t) => t.id === 't9')!.categoryId).toBe(b);
+    await click(q('apply-dismiss'));
+    expect(q('rule-apply')).toBeNull();
+  });
+
+  it('offers a payee rule after a single row changes, and creates it on accept', async () => {
+    const { store, all, q, click, fixture, b } = await render();
+    const select = all('tx-category-select')[2] as HTMLSelectElement;
+    select.value = b;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(q('rule-offer')!.textContent).toContain('payee “REWE Markt”');
+    await click(q('offer-accept'));
+    expect(store.categoryRules().map((r) => [r.field, r.text, r.categoryId])).toEqual([
+      ['payee', 'REWE Markt', b],
+    ]);
+    expect(q('rule-offer')).toBeNull();
   });
 
   it('bulk-deletes income together with expenses', async () => {

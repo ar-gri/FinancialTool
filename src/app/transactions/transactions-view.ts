@@ -11,6 +11,9 @@ import {
   toRows,
 } from '../data/transaction-filter';
 import { I18n } from '../i18n/i18n';
+import { offerFor, RuleOffer } from '../import/rules';
+import { RuleApplyBanner } from '../rules/rule-apply';
+import { RuleOfferBanner } from '../rules/rule-offer';
 import { TPipe } from '../i18n/t.pipe';
 
 /** Rows per table page. */
@@ -20,7 +23,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 @Component({
   selector: 'app-transactions-view',
-  imports: [MoneyPipe, TPipe],
+  imports: [MoneyPipe, TPipe, RuleOfferBanner, RuleApplyBanner],
   styleUrl: './transactions-view.css',
   templateUrl: './transactions-view.html',
   host: {
@@ -174,6 +177,8 @@ export class TransactionsView {
   }
 
   protected recategorize(categoryId: string, select: HTMLSelectElement): void {
+    this.offer.set(null);
+    this.saved.set(null);
     if (categoryId) this.store.setTransactionsCategory(this.selectedIds(), categoryId);
     select.value = '';
   }
@@ -190,8 +195,46 @@ export class TransactionsView {
     this.receiptUrl.set(null);
   }
 
+  /** The rule offered after the category of one row changed; `null` when none applies. */
+  protected readonly offer = signal<RuleOffer | null>(null);
+  protected readonly offerCategory = computed(() => {
+    const id = this.offer()?.categoryId;
+    return this.categories().find((c) => c.id === id)?.name ?? '';
+  });
+
   protected setRowCategory(id: string, categoryId: string): void {
-    if (categoryId) this.store.setTransactionsCategory([id], categoryId);
+    this.offer.set(null);
+    this.saved.set(null);
+    if (!categoryId) return;
+    const row = this.rows().find((t) => t.id === id);
+    if (this.store.setTransactionsCategory([id], categoryId) === 0 || !row) return;
+    const known = new Set(this.categories().map((c) => c.id));
+    this.offer.set(
+      offerFor(
+        this.store.categoryRules(),
+        { payee: row.note, purpose: row.purpose },
+        categoryId,
+        known,
+      ),
+    );
+  }
+
+  /** After an accepted offer: the saved rule and how many other stored transactions it would change. */
+  protected readonly saved = signal<{ ruleId: string; count: number; done: number | null } | null>(
+    null,
+  );
+
+  protected acceptOffer(): void {
+    const offer = this.offer();
+    const ruleId = offer ? this.store.applyRuleOffer(offer) : null;
+    const count = ruleId ? this.store.ruleMatches(ruleId).length : 0;
+    this.saved.set(ruleId && count > 0 ? { ruleId, count, done: null } : null);
+    this.offer.set(null);
+  }
+
+  protected applyToStored(): void {
+    const s = this.saved();
+    if (s) this.saved.set({ ...s, done: this.store.applyRuleToExisting(s.ruleId) });
   }
 
   protected arm(): void {
@@ -203,6 +246,7 @@ export class TransactionsView {
   }
 
   protected deleteSelected(): void {
+    this.saved.set(null);
     if (!this.confirming()) return;
     this.store.deleteTransactions(this.selectedIds());
     this.armedFor.set(null);

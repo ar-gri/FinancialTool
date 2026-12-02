@@ -11,6 +11,8 @@ export interface ColumnMapping {
   date: number;
   payee: number;
   amount: number;
+  /** Optional: stays `-1` when the file has no booking text or the user does not need it. */
+  purpose: number;
 }
 
 const DELIMITERS = [';', ',', '\t'];
@@ -80,13 +82,17 @@ export function guessMapping(header: readonly string[]): ColumnMapping {
     }
     return -1;
   };
+  const payee = find(
+    /empf(ä|ae)nger|auftraggeber|beg(ü|ue)nstigter|zahlungsempf|payee|merchant|name/i,
+    /verwendungszweck|buchungstext|beschreibung|description|purpose|text/i,
+  );
+  const purpose = find(/verwendungszweck|buchungstext|beschreibung|description|purpose|text/i);
   return {
     date: find(/buchungstag|buchungsdatum/i, /datum|date|valuta/i),
-    payee: find(
-      /empf(ä|ae)nger|auftraggeber|beg(ü|ue)nstigter|zahlungsempf|payee|merchant|name/i,
-      /verwendungszweck|buchungstext|beschreibung|description|purpose|text/i,
-    ),
+    payee,
     amount: find(/betrag|amount|umsatz/i),
+    // A file with only a text column uses it as the payee; it is not also the purpose.
+    purpose: purpose === payee ? -1 : purpose,
   };
 }
 
@@ -155,7 +161,7 @@ export function rowsFromCsv(
   table: CsvTable,
   mapping: ColumnMapping,
 ): { rows: ParsedRow[]; skipped: number } {
-  const { date, payee, amount } = mapping;
+  const { date, payee, amount, purpose } = mapping;
   if (date < 0 || payee < 0 || amount < 0) {
     throw new StatementError(
       'Choose a column for date, payee and amount.',
@@ -168,7 +174,15 @@ export function rowsFromCsv(
     const isoDate = parseCsvDate(record[date] ?? '');
     const cents = parseCsvAmount(record[amount] ?? '');
     if (isoDate === null || cents === null) skipped++;
-    else rows.push({ date: isoDate, payee: (record[payee] ?? '').trim(), amountCents: cents });
+    else {
+      const row: ParsedRow = {
+        date: isoDate,
+        payee: (record[payee] ?? '').trim(),
+        amountCents: cents,
+      };
+      if (purpose >= 0) row.purpose = (record[purpose] ?? '').trim();
+      rows.push(row);
+    }
   }
   return { rows, skipped };
 }

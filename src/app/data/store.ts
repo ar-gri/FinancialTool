@@ -1,17 +1,18 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import {
   Category,
+  CategoryRule,
   Cents,
   Deposit,
   GameState,
   Goal,
-  PocketMoneyEntry,
-  PocketMoneySpend,
   IsoDate,
   MonthKey,
+  PocketMoneyEntry,
+  PocketMoneySpend,
   RecurringItem,
-  SavingsTransfer,
   STORE_VERSION,
+  SavingsTransfer,
   StoreData,
   Transaction,
 } from './model';
@@ -26,10 +27,13 @@ import {
   nextOccurrence,
   parseIsoDate,
 } from './recurrence';
+import { applyRules, findRule, RuleOffer, rulesFromLegacy } from '../import/rules';
 import { defaultKeywords, keywordMatcher, normalizeKeyword } from './keywords';
 import { STORAGE } from './storage';
 
 export type CategoryFields = Pick<Category, 'name' | 'icon' | 'color' | 'variable'>;
+
+export type RuleFields = Pick<CategoryRule, 'field' | 'text' | 'categoryId'>;
 
 export type ExpenseFields = Pick<
   Transaction,
@@ -49,8 +53,6 @@ export interface ImportRow {
   date: string;
   /** The payee as shown in the statement; stored as the transaction note. */
   payee: string;
-  /** True when the user picked the category by hand; only those rows teach a rule. */
-  chosenByHand: boolean;
 }
 
 /** A booked bank transaction as the comdirect sync delivers it; outgoing amounts are negative. */
@@ -103,6 +105,19 @@ const FALLBACK_CATEGORY_NAMES = ['other', 'sonstiges'];
 
 export const COMDIRECT_WINDOWS: readonly number[] = [30, 90, 365];
 export const DEFAULT_COMDIRECT_WINDOW = 90;
+
+/**
+ * Turns the legacy `importRules` into payee rules after the existing ones and drops the legacy
+ * field. Data without it is returned unchanged.
+ */
+export function withMigratedRules(data: StoreData): StoreData {
+  if (!data.importRules) return data;
+  const { importRules, ...rest } = data;
+  return {
+    ...rest,
+    categoryRules: [...(data.categoryRules ?? []), ...rulesFromLegacy(importRules)],
+  };
+}
 
 export type RecurringFields = Pick<
   RecurringItem,
@@ -157,7 +172,7 @@ export class Store {
   readonly comdirectWindowDays = computed(
     () => this.state().settings.comdirectWindowDays ?? DEFAULT_COMDIRECT_WINDOW,
   );
-  readonly importRules = computed(() => this.state().importRules ?? {});
+  readonly categoryRules = computed(() => this.state().categoryRules ?? []);
   /** Keywords per category id; the built-in defaults until the user first changes them. */
   readonly categoryKeywords = computed(
     () => this.state().categoryKeywords ?? defaultKeywords(this.state().categories),
@@ -200,7 +215,7 @@ export class Store {
     const loaded = stored ?? emptyData();
     // Files saved before quests and badges existed lack those fields.
     const data: StoreData = stored
-      ? { ...loaded, game: { ...emptyGameState(), ...loaded.game } }
+      ? withMigratedRules({ ...loaded, game: { ...emptyGameState(), ...loaded.game } })
       : loaded;
     // A fresh store stays unpersisted so the effect writes it to disk.
     this.persisted = stored ? data : null;
@@ -238,7 +253,7 @@ export class Store {
    * game state grew lack some of its fields, so they are filled in as `init` does.
    */
   replaceData(data: StoreData): void {
-    this.state.set({ ...data, game: { ...emptyGameState(), ...data.game } });
+    this.state.set(withMigratedRules({ ...data, game: { ...emptyGameState(), ...data.game } }));
   }
 
   /** Moves the selected month by `delta` months; years roll over (2026-12 + 1 = 2027-01). */
@@ -353,9 +368,6 @@ export class Store {
     if (used && (!moveToId || moveToId === id || !d.categories.some((c) => c.id === moveToId))) {
       return false;
     }
-    const rules = Object.fromEntries(
-      Object.entries(d.importRules ?? {}).filter(([, categoryId]) => categoryId !== id),
-    );
     const move = <T extends { categoryId?: string }>(item: T): T =>
       moveToId && item.categoryId === id ? { ...item, categoryId: moveToId } : item;
     this.update((data) => ({
@@ -364,7 +376,7 @@ export class Store {
       transactions: data.transactions.map(move),
       recurring: data.recurring.map(move),
       ...(data.deposits ? { deposits: data.deposits.map(move) } : {}),
-      importRules: rules,
+      categoryRules: (data.categoryRules ?? []).filter((r) => r.categoryId !== id),
       // The keywords stay under the deleted id; `orphanKeywords` lists them for the user.
       categoryKeywords: data.categoryKeywords ?? defaultKeywords(data.categories),
     }));
@@ -523,9 +535,8 @@ export class Store {
 
   /**
    * Moves the transactions and income with these ids to `categoryId` in one update. Returns the
-   * number of entries that changed; 0, changing nothing, when the category is unknown. Each
-   * changed entry teaches a payee rule from its note or payee, also when the user typed it by hand, so later imports and syncs of the same payee
-   * get this category.
+   * number of entries that changed; 0, changing nothing, when the category is unknown. It
+   * teaches no rule; the view offers one (see `addRule`).
    */
   setTransactionsCategory(ids: readonly string[], categoryId: string): number {
     if (!this.state().categories.some((c) => c.id === categoryId)) return 0;
@@ -535,23 +546,12 @@ export class Store {
     const data = this.state();
     const count = data.transactions.filter(hit).length + (data.deposits ?? []).filter(hit).length;
     if (count === 0) return 0;
-    const payees = [
-      ...data.transactions.filter(hit).map((t) => t.note),
-      ...(data.deposits ?? []).filter(hit).map((x) => x.payee),
-    ];
-    const learned = Object.fromEntries(
-      payees
-        .map(normalizePayee)
-        .filter(Boolean)
-        .map((p) => [p, categoryId]),
-    );
     this.update((d) => ({
       ...d,
       transactions: d.transactions.map((t) => (hit(t) ? { ...t, categoryId } : t)),
       ...(d.deposits
         ? { deposits: d.deposits.map((x) => (hit(x) ? { ...x, categoryId } : x)) }
         : {}),
-      importRules: { ...d.importRules, ...learned },
     }));
     return count;
   }
@@ -708,10 +708,101 @@ export class Store {
     return this.goals().some((g) => g.id === id);
   }
 
+  /** Appends a rule at the lowest priority and returns its id; `null` for blank text or an unknown category. */
+  addRule(fields: RuleFields): string | null {
+    const rule = this.validRule(fields);
+    if (!rule) return null;
+    const id = crypto.randomUUID();
+    this.update((d) => ({ ...d, categoryRules: [...(d.categoryRules ?? []), { id, ...rule }] }));
+    return id;
+  }
+
+  /** Replaces the fields of a rule, keeping its position. False, changing nothing, when invalid or unknown. */
+  updateRule(id: string, fields: RuleFields): boolean {
+    const rule = this.validRule(fields);
+    if (!rule || !this.categoryRules().some((r) => r.id === id)) return false;
+    this.update((d) => ({
+      ...d,
+      categoryRules: (d.categoryRules ?? []).map((r) => (r.id === id ? { id, ...rule } : r)),
+    }));
+    return true;
+  }
+
   /**
-   * Adds all rows as imported expenses in one update and learns a payee rule from every row whose
-   * category was chosen by hand. Rows with a non-positive amount or an unknown category are
-   * skipped. Returns the number of transactions added.
+   * Carries out an accepted offer: changes the category of its rule, or appends a payee rule.
+   * Returns the id of that rule, or `null`, changing nothing, when the offer is no longer valid.
+   */
+  applyRuleOffer(offer: RuleOffer): string | null {
+    const existing = this.categoryRules().find((r) => r.id === offer.ruleId);
+    if (existing) {
+      return this.updateRule(existing.id, { ...existing, categoryId: offer.categoryId })
+        ? existing.id
+        : null;
+    }
+    return this.addRule({ field: 'payee', text: offer.text, categoryId: offer.categoryId });
+  }
+
+  /**
+   * For each entry that a rule decides (the first rule matching it) and whose category is not that
+   * rule's yet: the entry's id, grouped by rule id. Computed in one pass and cached.
+   */
+  private readonly pendingByRule = computed(() => {
+    const data = this.state();
+    const rules = data.categoryRules ?? [];
+    const byId = new Map(rules.map((r) => [r.id, r]));
+    const known = new Set(data.categories.map((c) => c.id));
+    const pending = new Map<string, string[]>();
+    if (rules.length === 0) return pending;
+    const visit = (id: string, categoryId: string | undefined, payee: string, purpose?: string) => {
+      const rule = findRule(rules, { payee, purpose }, known);
+      if (!rule || byId.get(rule.id)!.categoryId === categoryId) return;
+      pending.set(rule.id, [...(pending.get(rule.id) ?? []), id]);
+    };
+    for (const t of data.transactions) visit(t.id, t.categoryId, t.note, t.purpose);
+    for (const x of data.deposits ?? []) visit(x.id, x.categoryId, x.payee, x.purpose);
+    return pending;
+  });
+
+  /**
+   * Ids of the stored expenses and income that this rule decides, because it is the first rule
+   * that matches them, and whose category is not the rule's yet.
+   */
+  ruleMatches(ruleId: string): string[] {
+    return this.pendingByRule().get(ruleId) ?? [];
+  }
+
+  /** Moves everything `ruleMatches` lists to the rule's category. Returns how many changed. */
+  applyRuleToExisting(ruleId: string): number {
+    const rule = this.categoryRules().find((r) => r.id === ruleId);
+    return rule ? this.setTransactionsCategory(this.ruleMatches(ruleId), rule.categoryId) : 0;
+  }
+
+  removeRule(id: string): void {
+    this.update((d) => ({
+      ...d,
+      categoryRules: (d.categoryRules ?? []).filter((r) => r.id !== id),
+    }));
+  }
+
+  /** Moves a rule up (`-1`) or down (`1`) in the priority order; stops at the ends. */
+  moveRule(id: string, delta: -1 | 1): void {
+    const rules = [...this.categoryRules()];
+    const from = rules.findIndex((r) => r.id === id);
+    const to = from + delta;
+    if (from < 0 || to < 0 || to >= rules.length) return;
+    [rules[from], rules[to]] = [rules[to], rules[from]];
+    this.update((d) => ({ ...d, categoryRules: rules }));
+  }
+
+  private validRule(fields: RuleFields): RuleFields | null {
+    const text = fields.text.trim();
+    if (!text || !this.state().categories.some((c) => c.id === fields.categoryId)) return null;
+    return { field: fields.field, text, categoryId: fields.categoryId };
+  }
+
+  /**
+   * Adds all rows as imported expenses in one update. Rows with a non-positive amount or an
+   * unknown category are skipped. Returns the number of transactions added.
    */
   importTransactions(rows: readonly ImportRow[]): number {
     const known = new Set(this.state().categories.map((c) => c.id));
@@ -727,16 +818,7 @@ export class Store {
       note: r.payee.trim(),
       source: 'import',
     }));
-    const learned = Object.fromEntries(
-      valid
-        .filter((r) => r.chosenByHand && normalizePayee(r.payee))
-        .map((r) => [normalizePayee(r.payee), r.categoryId]),
-    );
-    this.update((d) => ({
-      ...d,
-      transactions: [...d.transactions, ...added],
-      importRules: { ...d.importRules, ...learned },
-    }));
+    this.update((d) => ({ ...d, transactions: [...d.transactions, ...added] }));
     return added.length;
   }
 
@@ -749,8 +831,8 @@ export class Store {
 
   /**
    * Books synced bank rows in one update: negative amounts become imported expenses, positive
-   * ones deposits (categorised by a payee rule when one exists). Rows whose `reference` is already stored or was deleted by the user are skipped, so overlapping syncs are
-   * safe. A purchase takes its category from the payee rule, else from a matching keyword, else from a category named `Other` (or `Sonstiges`, its German recommended name);
+   * ones deposits (categorised by a rule when one matches). Rows whose `reference` is already stored or was deleted by the user are skipped, so overlapping syncs are
+   * safe. A purchase takes its category from the first matching rule, else from a matching keyword, else from a category named `Other` (or `Sonstiges`, its German recommended name);
    * with neither it is left out and counted in `needCategory`, and the next sync offers it again.
    */
   importBankTransactions(rows: readonly BankRow[]): BankImportResult {
@@ -765,6 +847,7 @@ export class Store {
     )?.id;
     const known = new Set(data.categories.map((c) => c.id));
     const byKeyword = keywordMatcher(this.categoryKeywords(), data.categories);
+    const rules = data.categoryRules ?? [];
     const purchases: Transaction[] = [];
     const deposits: Deposit[] = [];
     const conflicts: BankConflict[] = [];
@@ -788,7 +871,7 @@ export class Store {
           conflicts.push({ row, kind: 'income', entryId: income.id });
           continue;
         }
-        const incomeRule = data.importRules?.[normalizePayee(payee)];
+        const incomeRule = applyRules(rules, { payee, purpose }, known);
         deposits.push({
           id: crypto.randomUUID(),
           amountCents: row.amountCents,
@@ -796,7 +879,7 @@ export class Store {
           payee,
           ...(purpose && { purpose }),
           externalId: row.reference,
-          ...(incomeRule && known.has(incomeRule) ? { categoryId: incomeRule } : {}),
+          ...(incomeRule ? { categoryId: incomeRule } : {}),
         });
         continue;
       }
@@ -806,8 +889,7 @@ export class Store {
         conflicts.push({ row, kind: 'purchase', entryId: entry.id });
         continue;
       }
-      const ruled = data.importRules?.[normalizePayee(payee)];
-      const categoryId = ruled && known.has(ruled) ? ruled : (byKeyword(payee) ?? other);
+      const categoryId = applyRules(rules, { payee, purpose }, known) ?? byKeyword(payee) ?? other;
       if (!categoryId) {
         needCategory++;
         seen.delete(row.reference);

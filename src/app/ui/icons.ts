@@ -87,6 +87,7 @@ export const ICONS = {
     'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8M10 18h4',
   ],
   lock: ['M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3'],
+  rules: ['M4 6h16M7 12h10M10 18h4'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IconName = keyof typeof ICONS;
