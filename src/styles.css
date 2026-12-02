@@ -85,3 +85,63 @@ body {
 button {
   font-family: inherit;
 }
+
+/*
+ * Themed dropdown menus. Browsers that support customisable selects get the
+ * app's own menu; others keep the native one.
+ */
+@supports (appearance: base-select) {
+  select,
+  select::picker(select) {
+    appearance: base-select;
+  }
+
+  select::picker-icon {
+    color: currentcolor;
+  }
+
+  .row-category::picker-icon {
+    color: var(--color-muted);
+  }
+
+  select::picker(select) {
+    min-width: anchor-size(width);
+    max-width: calc(100vw - 24px);
+    margin-top: 6px;
+    padding: 6px;
+    border: var(--border-card);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-family);
+    box-shadow: 0 8px 24px rgb(58 32 48 / 18%);
+  }
+
+  select option {
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--color-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  select option:hover,
+  select option:focus-visible {
+    background: var(--color-surface-deep);
+  }
+
+  select option:checked {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  select option::checkmark {
+    display: none;
+  }
+}
+
+:root[data-theme='dark'] select::picker(select) {
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+}
