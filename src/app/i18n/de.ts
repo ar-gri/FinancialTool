@@ -609,6 +609,8 @@ export const de: Record<keyof typeof en, string> = {
   'transactions.chipMax': 'Bis {amount}',
   'transactions.chipFrom': 'Seit {date}',
   'transactions.chipTo': 'Bis {date}',
+  'transactions.chipExpenses': 'Nur Ausgaben',
+  'transactions.chipIncome': 'Nur Einnahmen',
   'reset.button': 'App zurücksetzen',
   'reset.title': 'Alle Daten löschen?',
   'reset.body':

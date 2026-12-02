@@ -1,12 +1,17 @@
 <section class="summary" data-testid="summary">
-  <div class="stat">
+  <a
+    class="stat stat-link"
+    routerLink="/transactions"
+    [queryParams]="spentQuery()"
+    data-testid="spent-link"
+  >
     <span class="label">{{ 'overview.spent' | t }}</span>
     <b class="value" data-testid="spent">{{ spentCents() | money }}</b>
-  </div>
-  <div class="stat">
+  </a>
+  <a class="stat stat-link" routerLink="/budgets" data-testid="budget-link">
     <span class="label">{{ 'overview.budget' | t }}</span>
     <b class="value" data-testid="budget">{{ budgetCents() | money }}</b>
-  </div>
+  </a>
   <div class="stat">
     <span class="label">{{
       (remainingCents() < 0 ? 'overview.overBudget' : 'overview.remaining') | t

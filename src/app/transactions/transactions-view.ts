@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, ParamMap } from '@angular/router';
 import { parseEuros } from '../budgets/parse-euros';
 import { MoneyPipe } from '../data/money.pipe';
 import { STORAGE } from '../data/storage';
@@ -22,6 +23,21 @@ export const PAGE_SIZE = 20;
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
+/** The filter a link carries as `from`, `to` and `kind` query parameters; anything invalid is ignored. */
+function filterFromQuery(query: ParamMap): TransactionFilter {
+  const day = (key: string) => {
+    const value = query.get(key);
+    return value !== null && DAY.test(value) ? value : null;
+  };
+  const kind = query.get('kind');
+  return {
+    ...EMPTY_FILTER,
+    from: day('from'),
+    to: day('to'),
+    kind: kind === 'expense' || kind === 'income' ? kind : null,
+  };
+}
+
 @Component({
   selector: 'app-transactions-view',
   imports: [DatePicker, MoneyPipe, TPipe, RuleOfferBanner, RuleApplyBanner],
@@ -43,7 +59,10 @@ export class TransactionsView {
   protected readonly receiptUrl = signal<string | null>(null);
 
   protected readonly categories = this.store.categories;
-  protected readonly filter = signal<TransactionFilter>(EMPTY_FILTER);
+  /** Starts with the criteria a link brought along, such as the month from the overview. */
+  protected readonly filter = signal<TransactionFilter>(
+    filterFromQuery(inject(ActivatedRoute).snapshot.queryParamMap),
+  );
   /** The typed amount bounds, kept apart from the parsed filter so an invalid text stays visible. */
   protected readonly minText = signal('');
   protected readonly maxText = signal('');
@@ -94,6 +113,9 @@ export class TransactionsView {
       maxCents: this.i18n.t('transactions.chipMax', { amount: money.transform(f.maxCents ?? 0) }),
       from: this.i18n.t('transactions.chipFrom', { date: f.from ?? '' }),
       to: this.i18n.t('transactions.chipTo', { date: f.to ?? '' }),
+      kind: this.i18n.t(
+        f.kind === 'income' ? 'transactions.chipIncome' : 'transactions.chipExpenses',
+      ),
     };
     return activeCriteria(f).map((key) => ({ key, label: label[key] }));
   });

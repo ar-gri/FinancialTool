@@ -59,6 +59,8 @@ export interface TransactionFilter {
   from: IsoDate | null;
   /** Last day, inclusive. */
   to: IsoDate | null;
+  /** Only expenses or only income. */
+  kind: TransactionRow['kind'] | null;
 }
 
 export const EMPTY_FILTER: TransactionFilter = {
@@ -68,6 +70,7 @@ export const EMPTY_FILTER: TransactionFilter = {
   maxCents: null,
   from: null,
   to: null,
+  kind: null,
 };
 
 /** The criteria of `filter` that restrict the list, in display order. */
@@ -81,7 +84,7 @@ export function isFilterActive(filter: TransactionFilter): boolean {
 }
 
 /** Entries matching every criterion, newest first; equal dates keep their stored order. */
-export function filterTransactions<T extends Filterable>(
+export function filterTransactions<T extends Filterable & { kind?: TransactionRow['kind'] }>(
   transactions: readonly T[],
   filter: TransactionFilter,
 ): T[] {
@@ -96,7 +99,8 @@ export function filterTransactions<T extends Filterable>(
         (filter.minCents === null || size >= filter.minCents) &&
         (filter.maxCents === null || size <= filter.maxCents) &&
         (filter.from === null || t.date >= filter.from) &&
-        (filter.to === null || t.date <= filter.to)
+        (filter.to === null || t.date <= filter.to) &&
+        (filter.kind === null || t.kind === filter.kind)
       );
     })
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));

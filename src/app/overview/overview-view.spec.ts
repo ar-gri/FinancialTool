@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Category, StoreData } from '../data/model';
 import { seedData } from '../data/test-data';
 import { STORAGE, StorageBridge } from '../data/storage';
@@ -12,7 +13,7 @@ async function render(stored: StoreData) {
     save: () => Promise.resolve(),
   };
   TestBed.configureTestingModule({
-    providers: [{ provide: STORAGE, useValue: bridge }],
+    providers: [{ provide: STORAGE, useValue: bridge }, provideRouter([])],
   });
   const store = TestBed.inject(Store);
   await store.init();
@@ -556,5 +557,13 @@ describe('OverviewView derived budget', () => {
     expect(names()).toEqual(['September one']);
     expect(root.querySelector('[data-testid=forecast]')).toBeNull();
     expect(root.querySelector('[data-testid=spent]')?.textContent).toContain('40');
+  });
+
+  it('links spent to the expenses of the month and budget to the budget view', async () => {
+    const { root } = await render(withData((d) => setBudget(d, 200000)));
+    const href = (id: string) =>
+      root.querySelector<HTMLAnchorElement>(`[data-testid=${id}]`)?.getAttribute('href');
+    expect(href('spent-link')).toBe('/transactions?kind=expense&from=2026-11-01&to=2026-11-30');
+    expect(href('budget-link')).toBe('/budgets');
   });
 });

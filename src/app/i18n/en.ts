@@ -601,6 +601,8 @@ export const en = {
   'transactions.chipMax': 'Up to {amount}',
   'transactions.chipFrom': 'Since {date}',
   'transactions.chipTo': 'Until {date}',
+  'transactions.chipExpenses': 'Expenses only',
+  'transactions.chipIncome': 'Income only',
   'reset.button': 'Reset app',
   'reset.title': 'Delete all data?',
   'reset.body':
