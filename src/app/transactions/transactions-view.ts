@@ -153,6 +153,14 @@ export class TransactionsView {
     this.requestedPage.set(1);
   }
 
+  protected readonly expanded = signal<ReadonlySet<string>>(new Set());
+
+  protected toggleExpanded(id: string): void {
+    const next = new Set(this.expanded());
+    if (!next.delete(id)) next.add(id);
+    this.expanded.set(next);
+  }
+
   protected toggle(id: string): void {
     this.selection.update((set) => {
       const next = new Set(set);

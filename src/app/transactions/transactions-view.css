@@ -179,6 +179,23 @@
   white-space: nowrap;
 }
 
+.note.expanded {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.note-text {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .tx .category-cell {
   justify-self: start;
   max-width: 100%;

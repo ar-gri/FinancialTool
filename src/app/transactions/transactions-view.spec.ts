@@ -90,6 +90,18 @@ describe('TransactionsView', () => {
     expect(cats[4]).toBe('No category');
   });
 
+  it('expands and collapses the full note of a row on tap', async () => {
+    const { all, click } = await render();
+    const toggle = () => all('tx-note-toggle')[0];
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    await click(toggle());
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    expect(toggle().closest('.note')!.classList.contains('expanded')).toBe(true);
+    expect(all('tx-note-toggle')[1].getAttribute('aria-expanded')).toBe('false');
+    await click(toggle());
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('changes the category of a single stored row and learns the payee', async () => {
     const { store, all, fixture, b } = await render();
     const select = all('tx-category-select')[2] as HTMLSelectElement;
