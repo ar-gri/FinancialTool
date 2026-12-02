@@ -22,10 +22,15 @@ describe('Content-Security-Policy of the production index.html', () => {
     expect(directives.get('script-src')).toEqual(["'self'"]);
   });
 
-  it('names no remote origin, wildcard or scheme other than data: and blob: in any directive', () => {
+  it('lists only keyword sources, data: and blob: in every directive', () => {
     const sources = [...directives.values()].flat();
-    const remote = sources.filter((s) => /^(https?|wss?):|\*/.test(s));
-    expect(remote).toEqual([]);
+    const other = sources.filter((s) => !/^('[a-z-]+'|data:|blob:)$/.test(s));
+    expect(other).toEqual([]);
+  });
+
+  it('is still the index file the production build uses', () => {
+    const angular = readFileSync(new URL('../angular.json', import.meta.url), 'utf8');
+    expect(angular).toContain('"input": "src/index.prod.html", "output": "index.html"');
   });
 
   it('denies everything not listed', () => {
