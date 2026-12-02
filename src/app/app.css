@@ -315,10 +315,10 @@
     padding-bottom: 28px;
   }
 
-  /* Title and chips always share row 1 so they keep their position on every view; the month switcher and "current month" button go to row 2. */
+  /* Title (row 1) and chips (row 2) keep their position on every view; the month switcher and "current month" button go to row 3. */
   .main-header {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     column-gap: 8px;
     row-gap: 8px;
@@ -342,16 +342,17 @@
 
   .header-chips {
     display: flex;
-    grid-row: 1;
-    grid-column: 2;
+    grid-row: 2;
+    grid-column: 1;
+    flex-wrap: wrap;
     gap: 8px;
   }
 
   .header-month {
     display: flex;
     flex-wrap: wrap;
-    grid-row: 2;
-    grid-column: 1 / -1;
+    grid-row: 3;
+    grid-column: 1;
     gap: 8px;
   }
 
