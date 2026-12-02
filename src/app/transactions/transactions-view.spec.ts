@@ -67,7 +67,8 @@ async function render(
   const fixture = TestBed.createComponent(TransactionsView);
   await fixture.whenStable();
   const root = fixture.nativeElement as HTMLElement;
-  const q = (id: string) => root.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+  const q = <T extends HTMLElement = HTMLElement>(id: string) =>
+    root.querySelector<T>(`[data-testid="${id}"]`);
   const all = (id: string) => [...root.querySelectorAll<HTMLElement>(`[data-testid="${id}"]`)];
   const notes = () => all('tx-note').map((e) => e.textContent!.trim());
   const type = async (id: string, value: string) => {
@@ -184,12 +185,40 @@ describe('TransactionsView', () => {
     select.value = b;
     select.dispatchEvent(new Event('change'));
     await fixture.whenStable();
-    expect(q('rule-offer')!.textContent).toContain('payee “REWE Markt”');
+    expect(q<HTMLInputElement>('offer-text')!.value).toBe('REWE Markt');
     await click(q('offer-accept'));
     expect(store.categoryRules().map((r) => [r.field, r.text, r.categoryId])).toEqual([
       ['payee', 'REWE Markt', b],
     ]);
     expect(q('rule-offer')).toBeNull();
+  });
+
+  it('creates the rule with the text the user edited', async () => {
+    const { store, all, q, click, fixture, b } = await render();
+    const select = all('tx-category-select')[2] as HTMLSelectElement;
+    select.value = b;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    const input = q<HTMLInputElement>('offer-text')!;
+    input.value = '  rewe ';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    await click(q('offer-accept'));
+    expect(store.categoryRules().map((r) => r.text)).toEqual(['rewe']);
+  });
+
+  it('cannot accept the offer while the text is blank', async () => {
+    const { store, all, q, fixture, b } = await render();
+    const select = all('tx-category-select')[2] as HTMLSelectElement;
+    select.value = b;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    const input = q<HTMLInputElement>('offer-text')!;
+    input.value = '   ';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(q<HTMLButtonElement>('offer-accept')!.disabled).toBe(true);
+    expect(store.categoryRules()).toEqual([]);
   });
 
   it('bulk-deletes income together with expenses', async () => {

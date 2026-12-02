@@ -1,3 +1,4 @@
+import { withoutFieldMarkers } from '../data/keywords';
 import { CategoryRule } from '../data/model';
 
 /** The texts of one booking that rules look at. */
@@ -68,6 +69,18 @@ export interface RuleOffer {
 }
 
 /**
+ * A rule text to pre-fill for a payee: field markers removed, cut before the first word that
+ * contains a digit (order and reference numbers). Falls back to the trimmed payee when nothing
+ * is left.
+ */
+export function suggestRuleText(payee: string): string {
+  const full = payee.trim();
+  const words = withoutFieldMarkers(full).split(/\s+/).filter(Boolean);
+  const cut = words.findIndex((w) => /\d/.test(w));
+  return (cut === -1 ? words : words.slice(0, cut)).join(' ') || full;
+}
+
+/**
  * The offer after the user picked `categoryId` for a booking: change the rule that matches it
  * when that sets another category, else create a payee rule. `null` without a payee, or when a
  * rule already gives that category.
@@ -84,6 +97,6 @@ export function offerFor(
       ? null
       : { ruleId: matching.id, text: matching.text, categoryId };
   }
-  const text = target.payee.trim();
+  const text = suggestRuleText(target.payee);
   return text ? { ruleId: null, text, categoryId } : null;
 }

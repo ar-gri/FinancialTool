@@ -256,9 +256,9 @@ export class TransactionsView {
     null,
   );
 
-  protected acceptOffer(): void {
+  protected acceptOffer(text: string): void {
     const offer = this.offer();
-    const ruleId = offer ? this.store.applyRuleOffer(offer) : null;
+    const ruleId = offer ? this.store.applyRuleOffer({ ...offer, text }) : null;
     const count = ruleId ? this.store.ruleMatches(ruleId).length : 0;
     this.saved.set(ruleId && count > 0 ? { ruleId, count, done: null } : null);
     this.offer.set(null);

@@ -154,10 +154,10 @@ export class ImportView {
   }
 
   /** Creates the offered rule, or changes the one that matched; rows still open may match it now. */
-  protected acceptOffer(): void {
+  protected acceptOffer(text: string): void {
     const offer = this.offer();
     if (!offer) return;
-    const ruleId = this.store.applyRuleOffer(offer);
+    const ruleId = this.store.applyRuleOffer({ ...offer, text });
     this.followUp(ruleId);
     const known = new Set(this.categories().map((c) => c.id));
     this.rows.update((rows) =>

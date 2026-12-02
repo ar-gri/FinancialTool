@@ -598,6 +598,7 @@ describe('Store category rules', () => {
         created,
       );
       expect(store.applyRuleOffer({ ruleId: null, text: 'x', categoryId: 'nope' })).toBeNull();
+      expect(store.applyRuleOffer({ ruleId: null, text: '  ', categoryId: 'a' })).toBeNull();
     });
   });
 
