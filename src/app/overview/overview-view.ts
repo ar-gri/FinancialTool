@@ -80,7 +80,7 @@ export class OverviewView {
     };
   });
 
-  /** Link to the expenses of the shown month, the ones that make up the spent amount. */
+  /** Link to the expenses of the shown month. Pocket money counts as spent but is no transaction, so the list totals less than the spent amount when it is set. */
   protected readonly spentQuery = computed(() => {
     const { year, month } = parseMonthKey(this.month());
     return {
