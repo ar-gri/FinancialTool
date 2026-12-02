@@ -660,6 +660,12 @@ export const en = {
   'transfer.done': 'Import finished.',
   'transfer.lostReceipts': '{count} receipts could not be stored and were left out.',
   'transfer.applyFailed': 'The import failed. Try again.',
+  'update.updating': 'Updating to {version} …',
+  'update.installing': 'Updating to {version} … confirm the installation to finish.',
+  'update.permission':
+    'To update to {version}, allow installing from this app, then restart the app.',
+  'update.failed': 'The update to {version} failed. It will try again at the next start.',
+  'update.dismiss': 'Close',
 } satisfies Record<string, string>;
 
 export type TextKey = keyof typeof en;

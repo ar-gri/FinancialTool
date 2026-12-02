@@ -670,4 +670,11 @@ export const de: Record<keyof typeof en, string> = {
   'transfer.done': 'Import abgeschlossen.',
   'transfer.lostReceipts': '{count} Belege konnten nicht gespeichert werden und fehlen.',
   'transfer.applyFailed': 'Der Import ist fehlgeschlagen. Versuche es erneut.',
+  'update.updating': 'Aktualisiere auf {version} …',
+  'update.installing': 'Aktualisiere auf {version} … bestätige die Installation, um abzuschließen.',
+  'update.permission':
+    'Für das Update auf {version} erlaube die Installation aus dieser App und starte sie neu.',
+  'update.failed':
+    'Das Update auf {version} ist fehlgeschlagen. Beim nächsten Start wird es erneut versucht.',
+  'update.dismiss': 'Schließen',
 };

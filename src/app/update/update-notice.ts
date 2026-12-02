@@ -1,0 +1,34 @@
+import { Component, afterNextRender, computed, inject } from '@angular/core';
+import { I18n } from '../i18n/i18n';
+import { TPipe } from '../i18n/t.pipe';
+import { Updater } from './updater';
+
+/**
+ * Tells the user about a newer release. The check starts after the first render, so the normal
+ * screen is already up and the update never delays it.
+ */
+@Component({
+  imports: [TPipe],
+  selector: 'app-update-notice',
+  styleUrl: './update-notice.css',
+  templateUrl: './update-notice.html',
+})
+export class UpdateNotice {
+  private readonly updater = inject(Updater);
+  private readonly i18n = inject(I18n);
+  protected readonly status = this.updater.status;
+  protected readonly text = computed(() => {
+    const status = this.status();
+    return status ? this.i18n.t(`update.${status.phase}`, { version: status.version }) : '';
+  });
+  /** While the APK downloads there is nothing to dismiss; afterwards the user may close the notice. */
+  protected readonly dismissible = computed(() => this.status()?.phase !== 'updating');
+
+  constructor() {
+    afterNextRender(() => void this.updater.run());
+  }
+
+  protected dismiss(): void {
+    this.updater.dismiss();
+  }
+}
