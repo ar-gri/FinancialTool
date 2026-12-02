@@ -61,7 +61,13 @@ export interface DriveFile {
   modifiedTime: string;
 }
 
-const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+/**
+ * Google's device flow rejects `drive.appdata` ("Invalid device flow scope"); `drive.file` is
+ * allowed. It only reaches files this client created, which is enough for the sync folder.
+ */
+const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const FOLDER_NAME = 'FinancialTool Sync';
+const FOLDER_TYPE = 'application/vnd.google-apps.folder';
 const DEVICE_URL = 'https://oauth2.googleapis.com/device/code';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const API = 'https://www.googleapis.com/drive/v3';
@@ -159,7 +165,7 @@ export async function finishDeviceLogin(
   throw new LoginFailedError('expired');
 }
 
-/** Files in the hidden app data folder of the user's Drive; only this app can see it. */
+/** Files in the sync folder of the user's Drive; the app sees only files it created. */
 export interface AppDataDrive {
   list(): Promise<DriveFile[]>;
   find(name: string): Promise<DriveFile | null>;
@@ -224,13 +230,40 @@ export function createAppDataDrive(options: {
 
   const query = (values: Record<string, string>) => new URLSearchParams(values).toString();
 
+  let folderId: string | null = null;
+
+  /** The oldest sync folder; created on first use. Two devices that race may make two; the oldest wins. */
+  async function folder(): Promise<string> {
+    if (folderId) return folderId;
+    const found = await json(
+      await call(
+        `${API}/files?${query({
+          q: `mimeType='${FOLDER_TYPE}' and name='${FOLDER_NAME}' and 'root' in parents and trashed=false`,
+          orderBy: 'createdTime',
+          fields: 'files(id)',
+          pageSize: '1',
+        })}`,
+      ),
+    );
+    const existing = (found['files'] ?? [])[0]?.id;
+    if (existing) return (folderId = String(existing));
+    const created = await json(
+      await call(`${API}/files?${query({ fields: 'id' })}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: FOLDER_NAME, mimeType: FOLDER_TYPE }),
+      }),
+    );
+    return (folderId = String(created['id']));
+  }
+
   return {
     async list() {
       const files: DriveFile[] = [];
       let page = '';
       do {
         const params: Record<string, string> = {
-          spaces: 'appDataFolder',
+          q: `'${await folder()}' in parents and trashed=false`,
           fields: 'nextPageToken,files(id,name,modifiedTime)',
           pageSize: '1000',
         };
@@ -254,7 +287,7 @@ export function createAppDataDrive(options: {
           await call(`${API}/files?${query({ fields: 'id' })}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, parents: ['appDataFolder'] }),
+            body: JSON.stringify({ name, parents: [await folder()] }),
           }),
         );
         target = String(created['id']);
