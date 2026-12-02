@@ -157,7 +157,8 @@
 }
 
 .field input,
-.field select {
+.field select,
+.field app-date-picker {
   padding: 6px 10px;
   border: 2px solid var(--color-ink);
   border-radius: var(--radius-sm);
@@ -195,7 +196,8 @@
   }
 
   .field input,
-  .field select {
+  .field select,
+  .field app-date-picker {
     min-height: 44px;
     box-sizing: border-box;
     font-size: 16px;

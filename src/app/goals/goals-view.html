@@ -18,18 +18,17 @@
       [attr.placeholder]="'goals.targetPlaceholder' | t"
       [attr.aria-label]="'goals.targetLabel' | t"
     />
-    <input
+    <app-date-picker
       #date
       class="field"
       data-testid="goal-date"
-      type="date"
-      [attr.title]="'goals.dateLabel' | t"
-      [attr.aria-label]="'goals.dateLabel' | t"
+      [clearable]="true"
+      [label]="'goals.dateLabel' | t"
     />
     <button
       type="button"
       data-testid="goal-add"
-      (click)="add(name.value, target.value, date.value, form)"
+      (click)="add(name.value, target.value, date.value(), form)"
     >
       {{ 'goals.add' | t }}
     </button>

@@ -15,6 +15,7 @@ import { offerFor, RuleOffer } from '../import/rules';
 import { RuleApplyBanner } from '../rules/rule-apply';
 import { RuleOfferBanner } from '../rules/rule-offer';
 import { TPipe } from '../i18n/t.pipe';
+import { DatePicker } from '../ui/date-picker';
 
 /** Rows per table page. */
 export const PAGE_SIZE = 20;
@@ -23,7 +24,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 @Component({
   selector: 'app-transactions-view',
-  imports: [MoneyPipe, TPipe, RuleOfferBanner, RuleApplyBanner],
+  imports: [DatePicker, MoneyPipe, TPipe, RuleOfferBanner, RuleApplyBanner],
   styleUrl: './transactions-view.css',
   templateUrl: './transactions-view.html',
   host: {

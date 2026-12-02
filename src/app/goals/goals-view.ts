@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { parseEuros } from '../budgets/parse-euros';
 import { Goal } from '../data/model';
 import { MoneyPipe } from '../data/money.pipe';
@@ -15,11 +15,12 @@ import {
 } from '../game/goals';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
+import { DatePicker } from '../ui/date-picker';
 import { EmptyState } from '../ui/empty-state';
 
 @Component({
   selector: 'app-goals-view',
-  imports: [EmptyState, MoneyPipe, TPipe],
+  imports: [DatePicker, EmptyState, MoneyPipe, TPipe],
   styleUrl: './goals-view.css',
   templateUrl: './goals-view.html',
 })
@@ -30,6 +31,7 @@ export class GoalsView {
 
   protected readonly goals = computed(() => this.store.goals());
   protected readonly invalid = signal<string | null>(null);
+  private readonly dateField = viewChild(DatePicker);
 
   protected readonly cards = computed(() => {
     const transfers = this.store.savingsTransfers();
@@ -67,6 +69,7 @@ export class GoalsView {
     }
     this.invalid.set(null);
     form.querySelectorAll('input').forEach((input) => (input.value = ''));
+    this.dateField()?.value.set('');
   }
 
   protected shortDate(isoDate: string): string {

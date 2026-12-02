@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { StoreData } from '../data/model';
 import { defaultCategories } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
@@ -58,6 +59,13 @@ async function render(withIncome = false, extra = 0, receiptUrl?: StorageBridge[
   const all = (id: string) => [...root.querySelectorAll<HTMLElement>(`[data-testid="${id}"]`)];
   const notes = () => all('tx-note').map((e) => e.textContent!.trim());
   const type = async (id: string, value: string) => {
+    if (q(id)!.tagName === 'APP-DATE-PICKER') {
+      fixture.debugElement
+        .query(By.css(`[data-testid="${id}"]`))
+        .componentInstance.value.set(value);
+      await fixture.whenStable();
+      return;
+    }
     const input = q(id) as HTMLInputElement | HTMLSelectElement;
     input.value = value;
     input.dispatchEvent(new Event(input instanceof HTMLSelectElement ? 'change' : 'input'));
@@ -239,7 +247,9 @@ describe('TransactionsView', () => {
     await click(q('clear-all'));
     expect(notes()).toHaveLength(3);
     expect((q('filter-min') as HTMLInputElement).value).toBe('');
-    expect((q('filter-to') as HTMLInputElement).value).toBe('');
+    expect(q('filter-to')!.querySelector('[data-testid="date-text"]')!.textContent).toBe(
+      'Pick a date',
+    );
   });
 
   it('shows an empty state when nothing matches', async () => {

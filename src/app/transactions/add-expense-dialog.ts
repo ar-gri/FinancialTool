@@ -4,6 +4,7 @@ import { Store } from '../data/store';
 import { HeaderEvents } from '../header-events';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
+import { DatePicker } from '../ui/date-picker';
 import { GameEvents } from '../mascot/game-events';
 import { ReceiptSource } from '../platform/capacitor-camera';
 import { parseAmount } from './amount';
@@ -22,7 +23,7 @@ const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
 
 @Component({
   selector: 'app-add-expense-dialog',
-  imports: [TPipe],
+  imports: [DatePicker, TPipe],
   host: { '(document:keydown.escape)': 'close()' },
   styleUrl: './add-expense-dialog.css',
   templateUrl: './add-expense-dialog.html',
