@@ -30,6 +30,7 @@ Record device model, Android version, date and tester at the bottom.
 - [ ] Data persists after force-stop and relaunch (`kakeibo.json`).
 - [ ] Reset removes data and Comdirect secrets.
 - [ ] Share sheet opens for the export file.
+- [ ] Update: with an older build installed and a newer release published, the next launch shows "Updating to …" after the first screen, asks to allow installs once, then the installer; the data is still there after the update.
 
 ## App lock (#70)
 - [ ] Fresh install: the first screen asks for a password (twice, at least 6 characters), then the biometric question (only if the phone has fingerprint or face set up), then the lock interval.

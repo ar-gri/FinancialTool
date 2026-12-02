@@ -40,6 +40,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Lets the app hand a downloaded release APK to the system installer. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Declared so the camera plugin asks at first use and reports a denial; without it the
          plugin skips the request. The photo picker for the gallery needs no permission. -->
     <uses-permission android:name="android.permission.CAMERA" />

@@ -88,4 +88,8 @@ Pushing a tag builds the signed APK on GitHub Actions and attaches it to a GitHu
 3. Wait for the "Release Android" run to finish, then open the release page on the phone.
 4. Download `FinancialTool-<version>.apk` and open it. Android asks once to allow installs from the browser; allow it, then install.
 
+### Updates on the phone
+
+On each launch, after the first screen is shown, the app asks GitHub for the latest release. If its tag is a higher version than the installed `versionName`, the app shows "Updating to <version> …", downloads the APK and opens the system installer. Android never installs silently, so the user confirms once in the installer. The first time, Android sends the user to the setting "Install unknown apps" for FinancialTool; after allowing it, restart the app. The APK must be signed with the same key as the installed app. A local build has `versionName` 1.0 and therefore offers every published release.
+
 The release build enables R8 minification, so test the release APK, not just debug. The manual test list is in `docs/mobile-test-checklist.md`, the iOS decision in `docs/mobile-release.md`.

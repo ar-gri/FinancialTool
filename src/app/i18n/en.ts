@@ -700,6 +700,12 @@ export const en = {
   'lock.passwordChanged': 'Password changed.',
   'lock.wrongCurrent': 'The current password is wrong.',
   'lock.close': 'Close',
+  'update.updating': 'Updating to {version} …',
+  'update.installing': 'Updating to {version} … confirm the installation to finish.',
+  'update.permission':
+    'To update to {version}, allow installing from this app, then restart the app.',
+  'update.failed': 'The update to {version} failed. It will try again at the next start.',
+  'update.dismiss': 'Close',
 } satisfies Record<string, string>;
 
 export type TextKey = keyof typeof en;
