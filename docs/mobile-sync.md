@@ -35,8 +35,9 @@ The app has no shared Google client. You create your own, so no Google review of
 - Not synced: theme and language, the comdirect login and the comdirect session.
 - If two devices edit the same record, the later edit wins as a whole; fields are not merged.
 - The order of rules and categories is kept per device. Records from another device are appended at the end.
-- A device that was offline for more than 60 days and has not changed a deleted record brings it back only if it changed the record meanwhile.
+- After 60 days the deletion marker is dropped. A device that was offline for longer removes its unchanged copy of such a record; if it changed the record meanwhile, the record stays and is sent again.
+- If the sync file is deleted from Drive, the next sync uploads everything on each device again; nothing is removed locally.
 - A lost passphrase makes the file unreadable. Delete the file from Drive (app data of the project) and connect again; the data on each device stays.
 - Receipt files that no transaction refers to any more stay in Drive.
-- If a receipt file is missing in Drive, the sync stops with an error instead of dropping the receipt.
+- If a receipt file is missing or unreadable in Drive, the transaction arrives without it, and the next sync on that device removes the receipt reference on the other devices too.
 - "Disconnect" removes the settings from this device only. "Reset all data" also removes the sync settings and the ledger.

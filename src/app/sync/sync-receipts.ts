@@ -133,11 +133,18 @@ export function createReceiptSync(
         if (!path) {
           names ??= new Map((await drive.list()).map((f) => [f.name, f.id]));
           const id = names.get(PREFIX + hash);
-          if (!id) throw new Error('A receipt is missing in Drive');
-          const { bytes, mime } = unpack(await open(key, await drive.read(id)));
-          path = await files.save(bytes, mime);
-          pathOf.set(hash, path);
-          cache[path] = { hash, mime };
+          try {
+            if (!id) throw new Error('missing');
+            const { bytes, mime } = unpack(await open(key, await drive.read(id)));
+            path = await files.save(bytes, mime);
+            pathOf.set(hash, path);
+            cache[path] = { hash, mime };
+          } catch {
+            // A receipt that is gone or unreadable in Drive must not block the sync: the
+            // transaction arrives without it.
+            transactions.push(rest as Transaction);
+            continue;
+          }
         }
         transactions.push({ ...rest, receipt: path } as Transaction);
       }

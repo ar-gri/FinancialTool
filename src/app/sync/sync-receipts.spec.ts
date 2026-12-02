@@ -142,14 +142,14 @@ describe('receipt sync', () => {
     expect(a.data.transactions[0].receipt).toBe('receipts/gone.png');
   });
 
-  it('fails the round, without changing data, when a receipt file is missing in Drive', async () => {
+  it('still brings the transaction when its receipt file is missing in Drive', async () => {
     const { drive, files } = fakeDrive();
     const a = phone(drive, [tx('t1', 'receipts/a.png')], { 'receipts/a.png': PNG });
     await a.run();
     for (const [id, f] of files) if (f.file.name.startsWith('r-')) files.delete(id);
     const b = phone(drive, []);
-    await expect(b.run()).rejects.toThrow('receipt');
-    expect(b.data.transactions).toEqual([]);
-    expect(b.ledger).toEqual({});
+    await b.run();
+    expect(b.data.transactions.map((t) => t.id)).toEqual(['t1']);
+    expect(b.data.transactions[0].receipt).toBeUndefined();
   });
 });
