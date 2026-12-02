@@ -37,7 +37,7 @@ function script(...answers: { status?: number; body?: unknown }[]) {
 const instantly = { sleep: async () => {} };
 
 describe('device login', () => {
-  it('asks for a code with the drive.appdata scope', async () => {
+  it('asks for a code with the drive.file scope', async () => {
     const { fetch, calls } = script({
       body: {
         device_code: 'd',
@@ -50,7 +50,7 @@ describe('device login', () => {
     const code = await startDeviceLogin(fetch, client);
     expect(code).toMatchObject({ deviceCode: 'd', userCode: 'ABCD-EFGH', intervalSeconds: 2 });
     expect(calls[0].init?.body).toContain(
-      'scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fdrive.appdata',
+      'scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fdrive.file',
     );
     expect(calls[0].init?.body).toContain('client_id=id');
   });
@@ -106,20 +106,23 @@ describe('device login', () => {
 
 describe('app data drive', () => {
   const token = { body: { access_token: 'tok', expires_in: 3600 } };
+  const folder = { body: { files: [{ id: 'dir' }] } };
 
   it('refreshes the token once and sends it as bearer', async () => {
-    const { fetch, calls } = script(token, { body: { files: [] } }, { body: { files: [] } });
+    const { fetch, calls } = script(token, folder, { body: { files: [] } }, { body: { files: [] } });
     const drive = createAppDataDrive({ fetch, client, refreshToken: 'r' });
     await drive.list();
     await drive.list();
     expect(calls.filter((c) => c.url.includes('oauth2'))).toHaveLength(1);
     expect(calls[1].init?.headers?.['Authorization']).toBe('Bearer tok');
-    expect(calls[1].url).toContain('spaces=appDataFolder');
+    expect(decodeURIComponent(calls[2].url.replaceAll('+', ' '))).toContain("q='dir' in parents and trashed=false");
+    expect(calls).toHaveLength(4);
   });
 
   it('follows pages when listing', async () => {
     const { fetch } = script(
       token,
+      folder,
       { body: { files: [{ id: '1', name: 'a', modifiedTime: 't' }], nextPageToken: 'n' } },
       { body: { files: [{ id: '2', name: 'b', modifiedTime: 't' }] } },
     );
@@ -127,17 +130,31 @@ describe('app data drive', () => {
     expect((await drive.list()).map((f) => f.id)).toEqual(['1', '2']);
   });
 
-  it('creates a file in the app data folder, then uploads the content', async () => {
+  it('creates the sync folder when none exists', async () => {
+    const { fetch, calls } = script(token, { body: { files: [] } }, { body: { id: 'made' } }, {
+      body: { files: [] },
+    });
+    const drive = createAppDataDrive({ fetch, client, refreshToken: 'r' });
+    await drive.list();
+    expect(JSON.parse(calls[2].init!.body!)).toEqual({
+      name: 'FinancialTool Sync',
+      mimeType: 'application/vnd.google-apps.folder',
+    });
+    expect(decodeURIComponent(calls[3].url.replaceAll('+', ' '))).toContain("q='made' in parents");
+  });
+
+  it('creates a file in the sync folder, then uploads the content', async () => {
     const { fetch, calls } = script(
       token,
+      folder,
       { body: { id: 'new' } },
       { body: { id: 'new', name: 'f', modifiedTime: 'm' } },
     );
     const drive = createAppDataDrive({ fetch, client, refreshToken: 'r' });
     expect(await drive.write('f', 'hello')).toEqual({ id: 'new', name: 'f', modifiedTime: 'm' });
-    expect(JSON.parse(calls[1].init!.body!)).toEqual({ name: 'f', parents: ['appDataFolder'] });
-    expect(calls[2].url).toContain('/upload/drive/v3/files/new');
-    expect(calls[2].init).toMatchObject({ method: 'PATCH', body: 'hello' });
+    expect(JSON.parse(calls[2].init!.body!)).toEqual({ name: 'f', parents: ['dir'] });
+    expect(calls[3].url).toContain('/upload/drive/v3/files/new');
+    expect(calls[3].init).toMatchObject({ method: 'PATCH', body: 'hello' });
   });
 
   it('replaces the content of an existing file without creating one', async () => {
@@ -155,7 +172,7 @@ describe('app data drive', () => {
 
   it('refreshes again after the token expired', async () => {
     let time = 0;
-    const { fetch, calls } = script(token, { body: { files: [] } }, token, { body: { files: [] } });
+    const { fetch, calls } = script(token, folder, { body: { files: [] } }, token, { body: { files: [] } });
     const drive = createAppDataDrive({ fetch, client, refreshToken: 'r', now: () => time });
     await drive.list();
     time = 3600_000;
