@@ -752,11 +752,13 @@ export const de: Record<keyof typeof en, string> = {
   'lock.passwordChanged': 'Passwort geändert.',
   'lock.wrongCurrent': 'Das aktuelle Passwort ist falsch.',
   'lock.close': 'Schließen',
+  'update.checking': 'Suche nach Updates …',
   'update.updating': 'Aktualisiere auf {version} …',
   'update.installing': 'Aktualisiere auf {version} … bestätige die Installation, um abzuschließen.',
   'update.permission':
     'Für das Update auf {version} erlaube die Installation aus dieser App und starte sie neu.',
   'update.failed':
     'Das Update auf {version} ist fehlgeschlagen. Beim nächsten Start wird es erneut versucht.',
+  'update.checkFailed': 'Die Update-Prüfung ist fehlgeschlagen (HTTP {status}).',
   'update.dismiss': 'Schließen',
 };

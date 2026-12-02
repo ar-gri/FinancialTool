@@ -24,6 +24,16 @@ describe('Updater', () => {
     expect(updater.status()).toBeNull();
   });
 
+  it('shows checking while the release is fetched, then clears it when current', async () => {
+    let finish!: (value: null) => void;
+    const updater = setup(fake({ check: () => new Promise((resolve) => (finish = resolve)) }));
+    const running = updater.run();
+    expect(updater.status()).toEqual({ phase: 'checking', version: '' });
+    finish(null);
+    await running;
+    expect(updater.status()).toBeNull();
+  });
+
   it('stays silent when the app is current', async () => {
     const appUpdate = fake({ check: vi.fn().mockResolvedValue(null) });
     const updater = setup(appUpdate);
@@ -55,6 +65,13 @@ describe('Updater', () => {
     const updater = setup(fake({ install: vi.fn().mockRejectedValue({ code: 'DOWNLOAD' }) }));
     await updater.run();
     expect(updater.status()?.phase).toBe('failed');
+  });
+
+  it('reports a rejected check with the HTTP status', async () => {
+    const check = vi.fn().mockRejectedValue({ code: 'HTTP', status: 404 });
+    const updater = setup(fake({ check }));
+    await updater.run();
+    expect(updater.status()).toEqual({ phase: 'checkFailed', version: '', status: 404 });
   });
 
   it('checks only once per launch', async () => {
