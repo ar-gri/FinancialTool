@@ -79,4 +79,13 @@ Needs a JDK 21 and the Android SDK (`ANDROID_HOME` set, or `sdk.dir` in `mobile/
 
 Keep the `.jks` file and its passwords backed up: a new key cannot update an installed app. Without `keystore.properties` the build still runs but produces `app-release-unsigned.apk`, which Android refuses to install. The keystore patterns are in `.gitignore`.
 
+### Publish a release for the phone
+
+Pushing a tag builds the signed APK on GitHub Actions and attaches it to a GitHub Release (`.github/workflows/release-android.yml`).
+
+1. Once, add four repository secrets under Settings > Secrets and variables > Actions: `ANDROID_KEYSTORE_BASE64` (output of `base64 -w0 ~/.config/financialtool/release.jks`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. These are the values from the keystore steps above. The job fails if one is missing.
+2. Tag and push: `git tag v1.0.0 && git push origin v1.0.0`. The tag without the `v` becomes the app's `versionName`; the workflow run number becomes `versionCode`, so later releases update the installed app.
+3. Wait for the "Release Android" run to finish, then open the release page on the phone.
+4. Download `FinancialTool-<version>.apk` and open it. Android asks once to allow installs from the browser; allow it, then install.
+
 The release build enables R8 minification, so test the release APK, not just debug. The manual test list is in `docs/mobile-test-checklist.md`, the iOS decision in `docs/mobile-release.md`.
