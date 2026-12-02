@@ -132,6 +132,7 @@ export class ImportView {
   });
 
   protected setCategory(index: number, categoryId: string): void {
+    this.saved.set(null);
     const row = this.rows()[index];
     this.rows.update((rows) =>
       rows.map((r, i) => (i === index ? { ...r, categoryId: categoryId || null } : r)),

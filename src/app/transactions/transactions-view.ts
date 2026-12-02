@@ -246,6 +246,7 @@ export class TransactionsView {
   }
 
   protected deleteSelected(): void {
+    this.saved.set(null);
     if (!this.confirming()) return;
     this.store.deleteTransactions(this.selectedIds());
     this.armedFor.set(null);
