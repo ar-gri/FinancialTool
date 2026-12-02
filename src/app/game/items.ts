@@ -1,6 +1,7 @@
-import { EquipSlot, GameState } from '../data/model';
+import { EquipSlot, GameState, IsoDate, StoreData } from '../data/model';
 import { TextKey } from '../i18n/en';
 import { englishTranslate, Translate } from '../i18n/translate';
+import { loggedDays, longestStreak } from './streak';
 
 export interface WardrobeItem {
   /** Matches the id the `Mochi` component draws. */
@@ -9,6 +10,11 @@ export interface WardrobeItem {
   slot: EquipSlot;
   /** How the item is unlocked, shown while it is locked. */
   hint: string;
+  /**
+   * Unlock rule checked on every reconcile. Items without one are handed out elsewhere, such as
+   * the boss reward.
+   */
+  unlocked?(data: StoreData, today: IsoDate): boolean;
 }
 
 export const WARDROBE_ITEMS: readonly WardrobeItem[] = [
@@ -18,6 +24,34 @@ export const WARDROBE_ITEMS: readonly WardrobeItem[] = [
   { id: 'glasses', name: 'Round glasses', slot: 'face', hint: 'Complete 3 quests' },
   { id: 'scarf', name: 'Matcha scarf', slot: 'neck', hint: 'Unlock 3 badges' },
   { id: 'bowtie', name: 'Red bow tie', slot: 'neck', hint: 'Reach level 10' },
+  {
+    id: 'xmas-hoodie',
+    name: 'Christmas dachshund hoodie',
+    slot: 'body',
+    hint: 'Log an expense in December',
+    unlocked: (data) => data.transactions.some((t) => t.date.slice(5, 7) === '12'),
+  },
+  {
+    id: 'partyhat',
+    name: 'Party hat',
+    slot: 'head',
+    hint: 'Log 50 expenses',
+    unlocked: (data) => data.transactions.length >= 50,
+  },
+  {
+    id: 'sunglasses',
+    name: 'Sunglasses',
+    slot: 'face',
+    hint: 'Log a 14-day streak',
+    unlocked: (data) => longestStreak(loggedDays(data.transactions)) >= 14,
+  },
+  {
+    id: 'medal',
+    name: 'Gold medal',
+    slot: 'neck',
+    hint: 'Finish a month within budget',
+    unlocked: (data) => data.game.badges.includes('budget-keeper'),
+  },
 ];
 
 /**
@@ -36,7 +70,7 @@ export function wearingSummary(
   equipped: GameState['equipped'],
   t: Translate = englishTranslate,
 ): string {
-  const names = (['head', 'face', 'neck'] as const)
+  const names = (['head', 'face', 'neck', 'body'] as const)
     .map((slot) => WARDROBE_ITEMS.find((i) => i.id === equipped[slot])?.id)
     .filter((id): id is string => !!id)
     .map((id) => t(`item.${id}.name` as TextKey));

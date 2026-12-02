@@ -211,6 +211,19 @@ describe('Game', () => {
   });
 });
 
+describe('reconcileGame items', () => {
+  it('owns the Christmas hoodie once an expense falls in December and announces it once', () => {
+    const data = { ...emptyData(), transactions: [tx('2026-12-01')] };
+    const first = reconcileGame(data, '2026-12-02');
+    expect(first.game.ownedItems).toContain('xmas-hoodie');
+    expect(first.events).toContainEqual({ kind: 'item-unlocked', id: 'xmas-hoodie' });
+
+    const second = reconcileGame({ ...data, game: first.game }, '2027-01-05');
+    expect(second.game.ownedItems).toContain('xmas-hoodie');
+    expect(second.events.filter((e) => e.kind === 'item-unlocked')).toEqual([]);
+  });
+});
+
 describe('describeEvent', () => {
   const t = (key: TextKey, params?: Record<string, string | number>) =>
     interpolate(de[key], params);
@@ -235,5 +248,8 @@ describe('describeEvent', () => {
     expect(
       describeEvent({ kind: 'boss-defeated', name: 'Waste Oni', rewardItem: 'crown' }, t),
     ).toBe('Waste Oni besiegt! Freigeschaltet: Goldkrone');
+    expect(describeEvent({ kind: 'item-unlocked', id: 'xmas-hoodie' }, t)).toBe(
+      'Neues Kleidungsstück freigeschaltet: Weihnachts-Dackel-Hoodie',
+    );
   });
 });

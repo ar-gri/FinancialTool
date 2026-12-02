@@ -1,5 +1,5 @@
-import { GameState } from '../data/model';
-import { emptyGameState } from '../data/store';
+import { GameState, StoreData } from '../data/model';
+import { emptyData, emptyGameState } from '../data/store';
 import { toggleEquipped, WARDROBE_ITEMS, wearingSummary } from './items';
 
 function game(owned: string[], equipped: Partial<GameState['equipped']> = {}): GameState {
@@ -45,6 +45,12 @@ describe('wearingSummary', () => {
     expect(wearingSummary({ head: null, face: null, neck: null })).toBe('Wearing nothing');
   });
 
+  it('lists a worn body item last', () => {
+    expect(wearingSummary({ head: 'hachimaki', face: null, neck: null, body: 'xmas-hoodie' })).toBe(
+      'Wearing Hachimaki, Christmas dachshund hoodie',
+    );
+  });
+
   it('skips ids that are not in the catalog', () => {
     expect(wearingSummary({ head: 'unknown', face: null, neck: 'bowtie' })).toBe(
       'Wearing Red bow tie',
@@ -53,7 +59,48 @@ describe('wearingSummary', () => {
 });
 
 describe('WARDROBE_ITEMS', () => {
-  it('has six items with unique ids', () => {
-    expect(new Set(WARDROBE_ITEMS.map((i) => i.id)).size).toBe(6);
+  it('has ten items with unique ids', () => {
+    expect(new Set(WARDROBE_ITEMS.map((i) => i.id)).size).toBe(10);
+  });
+
+  const rule = (id: string) => WARDROBE_ITEMS.find((i) => i.id === id)!.unlocked!;
+  const tx = (date: string) => ({
+    id: date,
+    amountCents: 100,
+    categoryId: 'rent',
+    date,
+    note: '',
+    source: 'manual' as const,
+  });
+  const withTx = (dates: string[], badges: string[] = []): StoreData => {
+    const data = emptyData();
+    return {
+      ...data,
+      transactions: dates.map(tx),
+      game: { ...data.game, badges },
+    };
+  };
+
+  it('unlocks the Christmas hoodie with an expense dated in December, in any year', () => {
+    expect(rule('xmas-hoodie')(withTx(['2026-11-30']), '2026-12-02')).toBe(false);
+    expect(rule('xmas-hoodie')(withTx(['2025-12-24']), '2026-12-02')).toBe(true);
+  });
+
+  it('unlocks the party hat at 50 expenses', () => {
+    const dates = (n: number) => Array.from({ length: n }, (_, i) => `2026-01-${i}`);
+    expect(rule('partyhat')(withTx(dates(49)), '2026-12-02')).toBe(false);
+    expect(rule('partyhat')(withTx(dates(50)), '2026-12-02')).toBe(true);
+  });
+
+  it('unlocks the sunglasses with a 14-day streak', () => {
+    const days = (n: number) =>
+      Array.from({ length: n }, (_, i) => `2026-03-${String(i + 1).padStart(2, '0')}`);
+    expect(rule('sunglasses')(withTx(days(13)), '2026-12-02')).toBe(false);
+    expect(rule('sunglasses')(withTx(days(14)), '2026-12-02')).toBe(true);
+  });
+
+  it('unlocks the medal with the budget keeper badge', () => {
+    expect(rule('medal')(withTx([]), '2026-12-02')).toBe(false);
+    expect(rule('medal')(withTx([], ['budget-keeper']), '2026-12-02')).toBe(true);
   });
 });

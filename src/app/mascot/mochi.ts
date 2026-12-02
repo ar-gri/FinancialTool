@@ -29,6 +29,7 @@ export class Mochi {
   readonly head = input<string | null>(null);
   readonly face = input<string | null>(null);
   readonly neck = input<string | null>(null);
+  readonly body = input<string | null>(null);
 
   protected readonly armsUp = computed(() => this.arms() === 'up');
 }

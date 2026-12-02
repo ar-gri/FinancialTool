@@ -4,6 +4,7 @@
     [head]="equipped().head"
     [face]="equipped().face"
     [neck]="equipped().neck"
+    [body]="equipped().body ?? null"
   />
   <p class="summary" data-testid="wearing-summary" aria-live="polite">{{ summary() }}</p>
 </section>

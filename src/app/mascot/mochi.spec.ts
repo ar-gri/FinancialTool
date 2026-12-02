@@ -11,6 +11,7 @@ import { Mochi, MochiArms, MochiMood } from './mochi';
     [head]="head()"
     [face]="face()"
     [neck]="neck()"
+    [body]="body()"
   />`,
 })
 class Host {
@@ -20,6 +21,7 @@ class Host {
   head = signal<string | null>(null);
   face = signal<string | null>(null);
   neck = signal<string | null>(null);
+  body = signal<string | null>(null);
 }
 
 async function render() {
@@ -54,13 +56,17 @@ describe('Mochi', () => {
     expect(el.querySelectorAll('.arm.up').length).toBe(2);
   });
 
-  const overlays: [slot: 'head' | 'face' | 'neck', item: string, selector: string][] = [
+  const overlays: [slot: 'head' | 'face' | 'neck' | 'body', item: string, selector: string][] = [
     ['head', 'hachimaki', '.hachi-band'],
     ['head', 'kasa', '.kasa-fill'],
     ['head', 'crown', '.crown-fill'],
     ['face', 'glasses', '.lens'],
     ['neck', 'scarf', '.scarf-band'],
     ['neck', 'bowtie', '.bow-knot'],
+    ['head', 'partyhat', '.party-fill'],
+    ['face', 'sunglasses', '.shade'],
+    ['neck', 'medal', '.medal-disc'],
+    ['body', 'xmas-hoodie', '.dog-body'],
   ];
 
   it.each(overlays)('draws %s item %s', async (slot, item, selector) => {
