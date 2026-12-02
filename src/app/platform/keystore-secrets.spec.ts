@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createStorageBridge } from '../data/storage';
 import {
   createKeystoreSecrets,
+  createSyncSecrets,
   nativeSecureStorage,
   SecureStoragePlugin,
 } from './keystore-secrets';
@@ -148,6 +149,14 @@ describe('createStorageBridge on Capacitor', () => {
     expect([...entries.keys()]).toEqual(['comdirect.credentials']);
   });
 
+  it('offers the sync platform and clears its secrets on reset, leaving other keys', async () => {
+    const { bridge, entries } = setup();
+    await bridge.sync!.secrets.set('passphrase', 'pw');
+    expect([...entries.keys()]).toEqual(['sync.passphrase']);
+    await bridge.reset!();
+    expect(entries.size).toBe(0);
+  });
+
   it('offers the receipt camera', () => {
     expect(setup().bridge.camera).toBeDefined();
   });
@@ -168,5 +177,18 @@ describe('createStorageBridge on Capacitor', () => {
     const { nativePromise } = fakeNative(plugin);
     const win = { Capacitor: { isNativePlatform: () => true, nativePromise }, localStorage: {} };
     await expect(createStorageBridge(win as never).reset!()).rejects.toThrow('Keystore locked');
+  });
+});
+
+describe('sync secrets', () => {
+  it('keeps values under the sync prefix and clears only those', async () => {
+    const entries = new Map<string, string>([['comdirect.credentials', 'x']]);
+    const secrets = createSyncSecrets(fakePlugin(entries).plugin);
+    await secrets.set('passphrase', 'pw');
+    expect(entries.get('sync.passphrase')).toBe('pw');
+    expect(await secrets.get('passphrase')).toBe('pw');
+    expect(await secrets.get('missing')).toBeNull();
+    await secrets.clear();
+    expect([...entries.keys()]).toEqual(['comdirect.credentials']);
   });
 });

@@ -88,4 +88,28 @@ describe('electronBridge', () => {
     for (const fn of [comdirect.status, comdirect.clear, comdirect.cancelLogin])
       expect(fn).toHaveBeenCalledOnce();
   });
+
+  it('wraps the sync calls and turns the fetched text into a response', async () => {
+    const sync = {
+      secretGet: vi.fn().mockResolvedValue('v'),
+      secretSet: vi.fn().mockResolvedValue(undefined),
+      secretRemove: vi.fn().mockResolvedValue(undefined),
+      secretClear: vi.fn().mockResolvedValue(undefined),
+      fetch: vi.fn().mockResolvedValue({ ok: true, status: 200, text: 'body' }),
+    };
+    const platform = electronBridge({ kakeibo: { load: vi.fn(), save: vi.fn(), sync } })!.sync!;
+    expect(await platform.secrets.get('clientId')).toBe('v');
+    await platform.secrets.set('clientId', 'x');
+    expect(sync.secretSet).toHaveBeenCalledWith('clientId', 'x');
+    await platform.secrets.clear();
+    expect(sync.secretClear).toHaveBeenCalledOnce();
+    const response = await platform.fetch('https://www.googleapis.com/x', { method: 'GET' });
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe('body');
+  });
+
+  it('leaves sync out when the preload has none', () => {
+    const bridge = electronBridge({ kakeibo: { load: vi.fn(), save: vi.fn() } })!;
+    expect(bridge.sync).toBeUndefined();
+  });
 });

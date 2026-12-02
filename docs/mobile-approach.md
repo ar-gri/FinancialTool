@@ -24,7 +24,7 @@ The storage bridge already has a `localStorage` fallback (`createLocalStorageBri
 ## Risks
 
 - iOS store review and a developer account are needed before anyone but the author can install the app.
-- Data lives only on the phone. Sync between desktop and phone is not part of #27 to #37 and needs its own decision.
+- Data lives on each device. Sync between devices through Google Drive is described in [mobile-sync.md](mobile-sync.md) (#64).
 - comdirect TAN approval on the same device that runs the app has not been tried on a device. #35 implements it (see below); a manual check on Android is still open.
 
 ## Desktop views on the phone

@@ -1,9 +1,13 @@
+import { SyncFetch } from '../sync/google-drive';
+
 /** The part of `Response` the comdirect client reads. */
 export interface HttpResponse {
   ok: boolean;
   status: number;
   headers: { get(name: string): string | null };
   json(): Promise<any>;
+  /** The body as text; absent on test doubles that only offer `json`. */
+  text?(): Promise<string>;
 }
 
 export interface HttpRequest {
@@ -83,6 +87,22 @@ export function nativeHttpFetch(win: object): HttpFetch | null {
       headers: { get: (name) => received.get(name.toLowerCase()) ?? null },
       json: async () =>
         typeof result.data === 'string' ? JSON.parse(result.data) : (result.data ?? null),
+      text: async () =>
+        typeof result.data === 'string' ? result.data : JSON.stringify(result.data ?? ''),
+    };
+  };
+}
+
+/** `nativeHttpFetch` in the shape the sync uses; `null` outside the Capacitor shell. */
+export function nativeSyncFetch(win: object): SyncFetch | null {
+  const http = nativeHttpFetch(win);
+  if (!http) return null;
+  return async (url, init) => {
+    const response = await http(url, init);
+    return {
+      ok: response.ok,
+      status: response.status,
+      text: async () => (await response.text?.()) ?? '',
     };
   };
 }

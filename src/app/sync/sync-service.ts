@@ -1,0 +1,203 @@
+import { DOCUMENT } from '@angular/common';
+import { inject, Injectable, signal } from '@angular/core';
+import { STORAGE } from '../data/storage';
+import { Store } from '../data/store';
+import {
+  createAppDataDrive,
+  DeviceCode,
+  DriveError,
+  finishDeviceLogin,
+  LoginFailedError,
+  ReconnectNeededError,
+  startDeviceLogin,
+} from './google-drive';
+import { WrongPassphraseError } from './sync-crypto';
+import { createSyncConfig, EMPTY_SYNC_SETTINGS, SyncConfig, SyncSettings } from './sync-config';
+import { clearLedger, loadLedger, saveLedger } from './sync-ledger';
+import { createReceiptSync } from './sync-receipts';
+import { runSyncRound, SyncConflictError } from './sync-round';
+
+/** Automatic syncs (start, return to the app) are at least this far apart. */
+export const AUTO_SYNC_GAP_MS = 60_000;
+
+/** What went wrong, as the view shows it. */
+export type SyncProblem =
+  | 'wrong-passphrase'
+  | 'reconnect'
+  | 'conflict'
+  | 'login-denied'
+  | 'login-expired'
+  | 'incomplete'
+  | 'failed';
+
+/**
+ * The device sync: settings, the Google login and the rounds that merge the data through the
+ * encrypted file in Drive. Off by default; every step is the user's, nothing runs while it is off.
+ */
+@Injectable({ providedIn: 'root' })
+export class SyncService {
+  private readonly storage = inject(STORAGE);
+  private readonly platform = this.storage.sync;
+  private readonly store = inject(Store);
+  private readonly doc = inject(DOCUMENT);
+  private readonly config: SyncConfig | null = this.platform
+    ? createSyncConfig(this.platform.secrets)
+    : null;
+
+  /** Whether this shell can sync at all; false in a plain browser. */
+  readonly available = this.platform !== undefined;
+  readonly settings = signal<SyncSettings>(EMPTY_SYNC_SETTINGS);
+  readonly syncing = signal(false);
+  readonly lastSyncAt = signal<number | null>(null);
+  readonly problem = signal<SyncProblem | null>(null);
+  /** The code the user enters at google.com/device while a login waits for approval. */
+  readonly login = signal<DeviceCode | null>(null);
+
+  private loginToken = 0;
+  private lastAttempt = 0;
+
+  /** Whether sync is switched on and logged in. */
+  get active(): boolean {
+    const s = this.settings();
+    return s.enabled && s.refreshToken !== null;
+  }
+
+  /** Reads the settings and, when sync is on, syncs once and again whenever the app returns. */
+  async start(): Promise<void> {
+    if (!this.config) return;
+    this.settings.set(await this.config.load());
+    this.doc.addEventListener('visibilitychange', () => {
+      if (this.doc.visibilityState === 'visible') void this.autoSync();
+    });
+    await this.autoSync();
+  }
+
+  async save(changes: Partial<SyncSettings>): Promise<void> {
+    if (!this.config) return;
+    await this.config.save(changes);
+    this.settings.set(await this.config.load());
+  }
+
+  /** Switches sync on or off. Off keeps the login, so switching on again needs no new approval. */
+  async setEnabled(enabled: boolean): Promise<void> {
+    await this.save({ enabled });
+    if (enabled && this.active) await this.syncNow();
+  }
+
+  /**
+   * Starts the Google login. `login` shows the code; this resolves when the user approved, the
+   * first sync has run, or the login failed (see `problem`). Needs client ID, secret and passphrase.
+   */
+  async connect(): Promise<void> {
+    const { platform } = this;
+    const s = this.settings();
+    if (!platform || !s.clientId || !s.clientSecret || !s.passphrase) {
+      this.problem.set('incomplete');
+      return;
+    }
+    const token = ++this.loginToken;
+    this.problem.set(null);
+    try {
+      const client = { clientId: s.clientId, clientSecret: s.clientSecret };
+      const code = await startDeviceLogin(platform.fetch, client);
+      this.login.set(code);
+      const refreshToken = await finishDeviceLogin(platform.fetch, client, code, {
+        cancelled: () => token !== this.loginToken,
+      });
+      this.login.set(null);
+      await this.save({ refreshToken, enabled: true });
+      await this.syncNow();
+    } catch (err) {
+      this.login.set(null);
+      if (token !== this.loginToken) return;
+      this.problem.set(
+        err instanceof LoginFailedError
+          ? err.reason === 'expired'
+            ? 'login-expired'
+            : 'login-denied'
+          : 'failed',
+      );
+    }
+  }
+
+  cancelLogin(): void {
+    this.loginToken++;
+    this.login.set(null);
+  }
+
+  /** Removes the login and the saved settings on this device. The file in Drive stays. */
+  async disconnect(): Promise<void> {
+    this.cancelLogin();
+    await this.config?.clear();
+    this.clearLocalState();
+  }
+
+  /** For the app reset: forgets the ledger and the last sync time. Secrets are cleared by the storage. */
+  clearLocalState(): void {
+    this.cancelLogin();
+    const storage = this.doc.defaultView?.localStorage;
+    if (storage) clearLedger(storage);
+    this.lastSyncAt.set(null);
+    this.problem.set(null);
+    this.settings.set(EMPTY_SYNC_SETTINGS);
+  }
+
+  /** Runs one sync now; does nothing while another runs or when sync is not set up. */
+  async syncNow(): Promise<void> {
+    const { platform } = this;
+    const s = this.settings();
+    const storage = this.doc.defaultView?.localStorage;
+    if (!platform || !storage || this.syncing() || !s.refreshToken) return;
+    this.syncing.set(true);
+    this.problem.set(null);
+    this.lastAttempt = Date.now();
+    try {
+      const drive = createAppDataDrive({
+        fetch: platform.fetch,
+        client: { clientId: s.clientId, clientSecret: s.clientSecret },
+        refreshToken: s.refreshToken,
+      });
+      await runSyncRound({
+        drive,
+        passphrase: s.passphrase,
+        getData: () => this.store.data(),
+        setData: (data) => this.store.update(() => data),
+        loadLedger: () => loadLedger(storage),
+        saveLedger: (ledger) => saveLedger(storage, ledger),
+        now: () => Date.now(),
+        receipts: this.receiptSync(storage),
+      });
+      this.lastSyncAt.set(Date.now());
+    } catch (err) {
+      this.problem.set(problemOf(err));
+    } finally {
+      this.syncing.set(false);
+    }
+  }
+
+  /** Receipt sync needs a platform that reads and stores receipt files; the browser has none. */
+  private receiptSync(local: Storage) {
+    const { readReceipt, saveReceipt } = this.storage;
+    if (!readReceipt || !saveReceipt) return undefined;
+    return createReceiptSync(
+      {
+        read: (path) => readReceipt.call(this.storage, path),
+        save: (bytes, mime) => saveReceipt.call(this.storage, bytes, mime),
+      },
+      local,
+    );
+  }
+
+  private async autoSync(): Promise<void> {
+    if (!this.active || Date.now() - this.lastAttempt < AUTO_SYNC_GAP_MS) return;
+    await this.syncNow();
+  }
+}
+
+function problemOf(err: unknown): SyncProblem {
+  if (err instanceof WrongPassphraseError) return 'wrong-passphrase';
+  if (err instanceof ReconnectNeededError) return 'reconnect';
+  if (err instanceof SyncConflictError) return 'conflict';
+  if (err instanceof DriveError && err.status === 401) return 'reconnect';
+  return 'failed';
+}

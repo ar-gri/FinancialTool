@@ -1,0 +1,108 @@
+<section class="card">
+  <h2>{{ 'sync.title' | t }}</h2>
+  <p class="hint">{{ 'sync.intro' | t }}</p>
+  @if (!sync.available) {
+    <p role="status" data-testid="sync-unavailable">{{ 'sync.unavailable' | t }}</p>
+  } @else {
+    <label class="toggle">
+      <input
+        type="checkbox"
+        data-testid="sync-enabled"
+        [checked]="sync.settings().enabled"
+        [disabled]="!connected()"
+        (change)="onToggle($event)"
+      />
+      {{ 'sync.enable' | t }}
+    </label>
+    @if (!connected()) {
+      <p class="hint" data-testid="sync-needs-login">{{ 'sync.needsLogin' | t }}</p>
+    }
+  }
+</section>
+
+@if (sync.available) {
+  <section class="card">
+    <h2>{{ 'sync.setupTitle' | t }}</h2>
+    <p class="hint">{{ 'sync.setupHint' | t }}</p>
+    <label class="field">
+      {{ 'sync.clientId' | t }}
+      <input
+        type="text"
+        data-testid="sync-client-id"
+        autocomplete="off"
+        [value]="sync.settings().clientId"
+        (change)="onField('clientId', $event)"
+      />
+    </label>
+    <label class="field">
+      {{ 'sync.clientSecret' | t }}
+      <input
+        type="password"
+        data-testid="sync-client-secret"
+        autocomplete="off"
+        [value]="sync.settings().clientSecret"
+        (change)="onField('clientSecret', $event)"
+      />
+    </label>
+    <label class="field">
+      {{ 'sync.passphrase' | t }}
+      <input
+        type="password"
+        data-testid="sync-passphrase"
+        autocomplete="off"
+        [value]="sync.settings().passphrase"
+        (change)="onField('passphrase', $event)"
+      />
+    </label>
+    <p class="hint">{{ 'sync.passphraseHint' | t }}</p>
+
+    @if (sync.login(); as login) {
+      <div class="login" data-testid="sync-login">
+        <p>{{ 'sync.loginStep' | t }}</p>
+        <p class="code" data-testid="sync-code">{{ login.userCode }}</p>
+        <p class="hint" data-testid="sync-url">{{ login.verificationUrl }}</p>
+        <p class="hint">{{ 'sync.connecting' | t }}</p>
+        <button type="button" class="action" data-testid="sync-cancel" (click)="sync.cancelLogin()">
+          {{ 'sync.cancel' | t }}
+        </button>
+      </div>
+    } @else {
+      <button type="button" class="action" data-testid="sync-connect" (click)="sync.connect()">
+        {{ (connected() ? 'sync.reconnect' : 'sync.connect') | t }}
+      </button>
+    }
+  </section>
+
+  <section class="card">
+    <h2>{{ 'sync.statusTitle' | t }}</h2>
+    <p data-testid="sync-status">
+      {{ (connected() ? 'sync.connected' : 'sync.notConnected') | t }}
+    </p>
+    @if (sync.lastSyncAt(); as at) {
+      <p class="hint" data-testid="sync-last">
+        {{ 'sync.lastSync' | t: { time: (at | date: 'short') ?? '' } }}
+      </p>
+    }
+    @if (problemKey(); as key) {
+      <p role="alert" class="error" data-testid="sync-problem">{{ key | t }}</p>
+    }
+    <button
+      type="button"
+      class="action"
+      data-testid="sync-now"
+      [disabled]="!connected() || sync.syncing()"
+      (click)="sync.syncNow()"
+    >
+      {{ (sync.syncing() ? 'sync.syncing' : 'sync.syncNow') | t }}
+    </button>
+    <button
+      type="button"
+      class="action danger"
+      data-testid="sync-disconnect"
+      (click)="sync.disconnect()"
+    >
+      {{ 'sync.disconnect' | t }}
+    </button>
+    <p class="hint">{{ 'sync.disconnectHint' | t }}</p>
+  </section>
+}

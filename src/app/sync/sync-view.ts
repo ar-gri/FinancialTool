@@ -1,0 +1,40 @@
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
+import { TextKey } from '../i18n/en';
+import { TPipe } from '../i18n/t.pipe';
+import { SyncProblem, SyncService } from './sync-service';
+
+const PROBLEM_KEYS: Record<SyncProblem, TextKey> = {
+  'wrong-passphrase': 'sync.problemPassphrase',
+  reconnect: 'sync.problemReconnect',
+  conflict: 'sync.problemConflict',
+  'login-denied': 'sync.problemDenied',
+  'login-expired': 'sync.problemExpired',
+  incomplete: 'sync.problemIncomplete',
+  failed: 'sync.problemFailed',
+};
+
+/** Switches the device sync on and holds the data it needs: Google client, passphrase, login. */
+@Component({
+  selector: 'app-sync-view',
+  imports: [TPipe, DatePipe],
+  styleUrl: './sync-view.css',
+  templateUrl: './sync-view.html',
+})
+export class SyncView {
+  protected readonly sync = inject(SyncService);
+
+  protected readonly connected = computed(() => this.sync.settings().refreshToken !== null);
+  protected readonly problemKey = computed(() => {
+    const problem = this.sync.problem();
+    return problem ? PROBLEM_KEYS[problem] : null;
+  });
+
+  protected onToggle(event: Event): void {
+    void this.sync.setEnabled((event.target as HTMLInputElement).checked);
+  }
+
+  protected onField(name: 'clientId' | 'clientSecret' | 'passphrase', event: Event): void {
+    void this.sync.save({ [name]: (event.target as HTMLInputElement).value });
+  }
+}

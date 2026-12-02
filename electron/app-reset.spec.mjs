@@ -33,4 +33,15 @@ describe('app reset', () => {
     await expect(reset()).rejects.toThrow('session failed');
     expect(calls).toEqual(['session', 'storage', 'receipts']);
   });
+
+  it('also clears the sync settings when given', async () => {
+    const calls = [];
+    await createAppReset({
+      session: part('session', calls),
+      storage: part('storage', calls),
+      receipts: part('receipts', calls),
+      sync: part('sync', calls),
+    })();
+    expect(calls).toEqual(['session', 'storage', 'receipts', 'sync']);
+  });
 });

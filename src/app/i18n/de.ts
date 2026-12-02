@@ -670,6 +670,46 @@ export const de: Record<keyof typeof en, string> = {
   'transfer.done': 'Import abgeschlossen.',
   'transfer.lostReceipts': '{count} Belege konnten nicht gespeichert werden und fehlen.',
   'transfer.applyFailed': 'Der Import ist fehlgeschlagen. Versuche es erneut.',
+  'nav.sync': 'Abgleich',
+  'sync.title': 'Abgleich zwischen Geräten',
+  'sync.intro':
+    'Hält die Daten deiner Geräte gleich, über eine verschlüsselte Datei in deinem eigenen Google Drive. Ein Server von uns ist nicht beteiligt.',
+  'sync.unavailable': 'Der Abgleich funktioniert in der Handy- und Desktop-App, nicht im Browser.',
+  'sync.enable': 'Dieses Gerät abgleichen',
+  'sync.needsLogin': 'Verbinde unten zuerst Google Drive.',
+  'sync.setupTitle': 'Verbindung',
+  'sync.setupHint':
+    'Lege in deinem eigenen Google-Cloud-Projekt einen OAuth-Client vom Typ „Fernseher und Geräte mit eingeschränkten Eingabemöglichkeiten“ an, aktiviere die Drive API und setze das Projekt auf „In Produktion“. Die Schritte stehen in docs/mobile-sync.md.',
+  'sync.clientId': 'Client-ID',
+  'sync.clientSecret': 'Client-Secret',
+  'sync.passphrase': 'Passphrase',
+  'sync.passphraseHint':
+    'Verschlüsselt die Datei in Drive. Nimm auf jedem Gerät dieselbe Passphrase. Wenn du sie verlierst, ist die Datei nicht mehr lesbar.',
+  'sync.connect': 'Google Drive verbinden',
+  'sync.reconnect': 'Erneut verbinden',
+  'sync.loginStep': 'Öffne diese Adresse auf einem beliebigen Gerät und gib den Code ein:',
+  'sync.connecting': 'Warte auf deine Freigabe …',
+  'sync.cancel': 'Abbrechen',
+  'sync.statusTitle': 'Status',
+  'sync.connected': 'Mit Google Drive verbunden',
+  'sync.notConnected': 'Nicht verbunden',
+  'sync.lastSync': 'Letzter Abgleich: {time}',
+  'sync.syncNow': 'Jetzt abgleichen',
+  'sync.syncing': 'Gleiche ab …',
+  'sync.disconnect': 'Trennen',
+  'sync.disconnectHint':
+    'Entfernt Login, Client-Daten und Passphrase von diesem Gerät. Die Datei in Drive und deine Daten bleiben.',
+  'sync.problemPassphrase':
+    'Die Passphrase passt nicht zur Datei in Drive. Es wurde nichts geändert.',
+  'sync.problemReconnect':
+    'Google akzeptiert den Login nicht mehr. Verbinde erneut. Ein Projekt im Status „Test“ verliert ihn nach 7 Tagen.',
+  'sync.problemConflict':
+    'Ein anderes Gerät hat die Datei laufend geändert. Versuche es gleich noch einmal.',
+  'sync.problemDenied': 'Die Freigabe wurde abgelehnt oder abgebrochen.',
+  'sync.problemExpired': 'Der Code ist abgelaufen. Starte die Verbindung neu.',
+  'sync.problemIncomplete': 'Trage zuerst Client-ID, Client-Secret und Passphrase ein.',
+  'sync.problemFailed':
+    'Der Abgleich ist fehlgeschlagen. Prüfe das Netz und die Client-Daten und versuche es erneut.',
   'lock.setupTitle': 'App schützen',
   'lock.setupIntro': 'Wähle ein Passwort. Die App fragt danach, sobald sie gesperrt ist.',
   'lock.password': 'Passwort',

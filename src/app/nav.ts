@@ -7,6 +7,8 @@ export interface NavEntry {
   title: string;
   /** Whether the view shows data of the selected month, and so the header month switcher. */
   usesMonth: boolean;
+  /** Shown only where the shell can sync devices (phone and desktop app). */
+  needsSync?: boolean;
 }
 
 export const NAV_ENTRIES: readonly NavEntry[] = [
@@ -71,5 +73,13 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     icon: 'transfer',
     title: 'nav.transfer',
     usesMonth: false,
+  },
+  {
+    path: 'sync',
+    label: 'nav.sync',
+    icon: 'cloud',
+    title: 'nav.sync',
+    usesMonth: false,
+    needsSync: true,
   },
 ];
