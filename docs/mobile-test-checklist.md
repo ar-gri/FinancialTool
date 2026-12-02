@@ -24,12 +24,22 @@ Record device model, Android version, date and tester at the bottom.
 - [ ] Goals
 - [ ] Transactions: add, edit, delete, filter.
 - [ ] Transfer: export/share to desktop and import back.
+- [ ] Sync: see the section below.
 
 ## Platform features
 - [ ] Receipt capture: camera permission prompt, photo saved, shown again after restart.
 - [ ] Data persists after force-stop and relaunch (`kakeibo.json`).
 - [ ] Reset removes data and Comdirect secrets.
 - [ ] Share sheet opens for the export file.
+
+## Sync (two devices, see docs/mobile-sync.md)
+- [ ] The Sync view is in the More sheet. Sync is off after a fresh install.
+- [ ] Wrong client ID shows an error; with the right data the code and google.com/device address appear.
+- [ ] After approving, the first sync finishes and "Last sync" shows a time.
+- [ ] A transaction with a receipt added on phone A shows up with its receipt on device B after "Sync now" on both.
+- [ ] An edit on B and a deletion on A arrive on the other device.
+- [ ] A wrong passphrase on a third device shows the passphrase error and changes nothing.
+- [ ] Reset removes the sync settings; the Sync view is empty afterwards.
 
 ## Result
 Device: 

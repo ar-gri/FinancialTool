@@ -1,0 +1,42 @@
+# Sync between devices
+
+Backlog #64. The phone and the desktop app keep their data equal through one encrypted file in the hidden app data folder of your own Google Drive. No server of ours is involved. Options that were considered and why Drive was chosen: [mobile-sync-options.md](mobile-sync-options.md).
+
+Sync is off by default. The view "Sync" in the sidebar (phone and desktop app, not the browser build) switches it on.
+
+## Set up Google (once)
+
+The app has no shared Google client. You create your own, so no Google review of the app is needed.
+
+1. Open the Google Cloud console and create a project.
+2. Enable the Google Drive API for it.
+3. Configure the OAuth consent screen. User type "External" is fine.
+4. Set the publishing status to **In production**. In "Testing" Google expires the login after 7 days and sync stops until you connect again. The app only asks for the `drive.appdata` scope; I expect Google not to require verification for it, but that was not checked.
+5. Create an OAuth client ID of the type **TVs and limited-input devices**. Copy the client ID and the client secret.
+
+## Connect a device
+
+1. Open "Sync" in the app.
+2. Enter client ID, client secret and a passphrase. Use the same three values on every device.
+3. Press "Connect Google Drive".
+4. Open the address shown (google.com/device) on any device, enter the code and approve.
+5. The first sync runs by itself. From then on it runs at app start, when you return to the app (at most once a minute) and on "Sync now".
+
+## How it works
+
+- The data is compared record by record with a local ledger (`kakeibo.sync.ledger` in `localStorage`). Each changed record gets a time stamp; a deleted record leaves a marker that is kept for 60 days. The newer change wins. `kakeibo.json` and the export format do not change.
+- The file in Drive is encrypted with AES-256-GCM. The key comes from the passphrase (PBKDF2-SHA256, 250,000 rounds). Google only sees ciphertext.
+- Receipt photos are separate encrypted files named by their SHA-256 hash and are fetched when a transaction with a receipt arrives.
+- Client ID, client secret, passphrase and the login token are stored in the Android Keystore (phone) or with Electron `safeStorage` (desktop). The desktop sync calls Google through the main process, which only talks to `oauth2.googleapis.com` and `www.googleapis.com`.
+- A new device that meets an existing file for the first time lets the file win on conflicts, so the defaults of a fresh install do not overwrite synced data.
+
+## Limits
+
+- Not synced: theme and language, the comdirect login and the comdirect session.
+- If two devices edit the same record, the later edit wins as a whole; fields are not merged.
+- The order of rules and categories is kept per device. Records from another device are appended at the end.
+- A device that was offline for more than 60 days and has not changed a deleted record brings it back only if it changed the record meanwhile.
+- A lost passphrase makes the file unreadable. Delete the file from Drive (app data of the project) and connect again; the data on each device stays.
+- Receipt files that no transaction refers to any more stay in Drive.
+- If a receipt file is missing in Drive, the sync stops with an error instead of dropping the receipt.
+- "Disconnect" removes the settings from this device only. "Reset all data" also removes the sync settings and the ledger.
