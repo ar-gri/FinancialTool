@@ -128,7 +128,7 @@ export class App {
       event.touches.length === 1 &&
       !this.moreOpen() &&
       !this.lock.blocked() &&
-      window.matchMedia('(max-width: 1023.98px)').matches &&
+      window.matchMedia?.('(max-width: 1023.98px)')?.matches &&
       canStartSwipe(event.target, main);
     this.swipeStart = eligible && touch ? { x: touch.clientX, y: touch.clientY } : null;
   }

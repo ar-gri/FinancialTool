@@ -510,6 +510,20 @@ describe('App', () => {
 
     afterEach(() => vi.unstubAllGlobals());
 
+    it('ignores swipes while the More sheet is open', async () => {
+      const fixture = TestBed.createComponent(App);
+      const router = TestBed.inject(Router);
+      await router.navigateByUrl('/overview');
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      (el.querySelector('[data-testid="tab-more"]') as HTMLButtonElement).click();
+      vi.stubGlobal('matchMedia', () => ({ matches: true }));
+      touch(el.querySelector('main')!, 'touchstart', 300);
+      touch(el.querySelector('main')!, 'touchend', 100);
+      await fixture.whenStable();
+      expect(router.url).toBe('/overview');
+    });
+
     it('shows the next tab when swiping left and the previous when swiping right', async () => {
       expect(await swipe('/overview', 300, 100)).toBe('/transactions');
       expect(await swipe('/budgets', 100, 300)).toBe('/transactions');
