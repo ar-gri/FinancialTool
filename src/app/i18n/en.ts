@@ -460,6 +460,7 @@ export const en = {
   'overview.pocketSpendNoteAria': 'What it was spent on',
   'overview.pocketSpendNotePlaceholder': 'What for, for example Game X',
   'overview.pocketSpendAdd': 'Spent',
+  'overview.pocketSpendPersonAria': 'Whose pocket money it was spent from',
   'pocket.category': 'Pocket money',
   'overview.pocketMonthly': 'monthly',
   'pocket.title': 'POCKET MONEY',

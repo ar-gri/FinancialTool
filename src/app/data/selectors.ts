@@ -87,6 +87,18 @@ export function isVariableCategory(category: Category): boolean {
   return category.variable ?? !FIXED_DEFAULT_NAMES.has(category.name.trim().toLowerCase());
 }
 
+/** Spent in `month` from the pocket money entry `pocketId`. */
+export function pocketSpentBy(
+  spends: readonly PocketMoneySpend[],
+  pocketId: string,
+  month: MonthKey,
+): Cents {
+  return pocketSpentTotal(
+    spends.filter((s) => s.pocketId === pocketId),
+    month,
+  );
+}
+
 /** Total spent from the pocket money in `month`. */
 export function pocketSpentTotal(spends: readonly PocketMoneySpend[], month: MonthKey): Cents {
   return spends.filter((s) => monthOf(s.date) === month).reduce((sum, s) => sum + s.amountCents, 0);

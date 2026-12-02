@@ -9,6 +9,7 @@ import {
   monthTotal,
   monthlyAverage,
   pocketMoneyTotal,
+  pocketSpentBy,
   pocketSpentTotal,
   recentTransactions,
   rolloverCents,
@@ -285,5 +286,18 @@ describe('pocketSpentTotal', () => {
     ];
     expect(pocketSpentTotal(spends, '2026-11')).toBe(3000);
     expect(pocketSpentTotal([], '2026-11')).toBe(0);
+  });
+});
+
+describe('pocketSpentBy', () => {
+  it('sums one person’s spends of one month only', () => {
+    const spends = [
+      { id: 'a', amountCents: 2500, date: '2026-11-03', pocketId: 'p1', note: '' },
+      { id: 'b', amountCents: 500, date: '2026-11-20', pocketId: 'p2', note: '' },
+      { id: 'c', amountCents: 900, date: '2026-10-31', pocketId: 'p1', note: '' },
+      { id: 'd', amountCents: 100, date: '2026-11-21', note: '' },
+    ];
+    expect(pocketSpentBy(spends, 'p1', '2026-11')).toBe(2500);
+    expect(pocketSpentBy(spends, 'p2', '2026-11')).toBe(500);
   });
 });

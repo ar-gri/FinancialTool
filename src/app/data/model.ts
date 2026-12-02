@@ -81,7 +81,7 @@ export interface BudgetLimit {
   limitCents: Cents;
 }
 
-/** A person's fixed monthly pocket money. All entries together count as one spending category. */
+/** A person's fixed monthly pocket money. Each person has their own balance; all entries together count as one spending category. */
 export interface PocketMoneyEntry {
   id: string;
   /** Who gets it, for example `Anna`. */
@@ -95,6 +95,8 @@ export interface PocketMoneySpend {
   id: string;
   amountCents: Cents;
   date: IsoDate;
+  /** Id of the pocket money entry it was taken from; missing in spends saved before pocket money was split per person. */
+  pocketId?: string;
   /** What it was spent on, for example `Game X`. */
   note: string;
 }

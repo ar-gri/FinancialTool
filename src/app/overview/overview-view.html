@@ -139,11 +139,28 @@
       </p>
 
       <ul class="pocket-list">
+        @for (b of pocketBalances(); track b.id) {
+          <li class="pocket-row" data-testid="pocket-person">
+            <b class="pocket-note-text" data-testid="pocket-person-name">{{ b.name }}</b>
+            <span class="label">{{
+              (b.leftCents < 0 ? 'overview.pocketOver' : 'overview.pocketLeft') | t
+            }}</span>
+            <b [class.negative]="b.leftCents < 0" data-testid="pocket-person-left">{{
+              (b.leftCents < 0 ? -b.leftCents : b.leftCents) | money
+            }}</b>
+          </li>
+        }
+      </ul>
+
+      <ul class="pocket-list">
         @for (s of pocketSpends(); track s.id) {
           <li class="pocket-row" data-testid="pocket-spend">
             <span class="pocket-note-text">
               <b data-testid="pocket-spend-note">{{ s.note || ('overview.pocketNoNote' | t) }}</b>
-              <span class="tx-meta">{{ shortDate(s.date) }}</span>
+              <span class="tx-meta" data-testid="pocket-spend-meta"
+                >{{ pocketPerson(s.pocketId) ? pocketPerson(s.pocketId) + ' · ' : ''
+                }}{{ shortDate(s.date) }}</span
+              >
             </span>
             <b data-testid="pocket-spend-amount">{{ s.amountCents | money }}</b>
             <button
@@ -161,8 +178,18 @@
 
       <form
         class="pocket-form"
-        (submit)="$event.preventDefault(); addPocketSpend(spendAmount, spendNote)"
+        (submit)="$event.preventDefault(); addPocketSpend(spendPerson, spendAmount, spendNote)"
       >
+        <select
+          class="pocket-input"
+          data-testid="pocket-spend-person-input"
+          [attr.aria-label]="'overview.pocketSpendPersonAria' | t"
+          #spendPerson
+        >
+          @for (b of pocketBalances(); track b.id) {
+            <option [value]="b.id">{{ b.name }}</option>
+          }
+        </select>
         <input
           class="pocket-input"
           data-testid="pocket-spend-amount-input"

@@ -12,6 +12,7 @@ import {
   monthOf,
   monthTotal,
   pocketMoneyTotal,
+  pocketSpentBy,
   pocketSpentTotal,
   recentTransactions,
 } from '../data/selectors';
@@ -118,6 +119,17 @@ export class OverviewView {
   /** Negative when more was spent than the pocket money of the month. */
   protected readonly pocketLeftCents = computed(() => this.pocketCents() - this.pocketSpentCents());
   protected readonly pocketSpendInvalid = signal(false);
+  /** What each person has left this month; negative when they spent more than their pocket money. */
+  protected readonly pocketBalances = computed(() =>
+    this.store.pocketMoney().map((e) => ({
+      id: e.id,
+      name: e.name,
+      leftCents: e.amountCents - pocketSpentBy(this.store.pocketSpends(), e.id, this.month()),
+    })),
+  );
+  private readonly pocketNames = computed(
+    () => new Map(this.store.pocketMoney().map((e) => [e.id, e.name])),
+  );
 
   protected readonly pocketRow = computed(() =>
     this.pocketCents() > 0 ? { ...POCKET_MONEY, spentCents: this.pocketCents() } : null,
@@ -170,21 +182,32 @@ export class OverviewView {
     };
   });
 
-  /** Records a pocket money spend dated today, or the 1st when a past month is shown. */
-  protected addPocketSpend(amount: HTMLInputElement, note: HTMLInputElement): void {
+  /** Records a pocket money spend of the chosen person dated today, or the 1st when a past month is shown. */
+  protected addPocketSpend(
+    person: HTMLSelectElement,
+    amount: HTMLInputElement,
+    note: HTMLInputElement,
+  ): void {
     const cents = parseEuros(amount.value);
     const now = new Date();
     const date =
       this.month() === monthKeyOf(now)
         ? `${this.month()}-${String(now.getDate()).padStart(2, '0')}`
         : `${this.month()}-01`;
-    if (cents === null || this.store.addPocketSpend(cents, note.value, date) === null) {
+    if (
+      cents === null ||
+      this.store.addPocketSpend(cents, note.value, date, person.value) === null
+    ) {
       this.pocketSpendInvalid.set(true);
       return;
     }
     this.pocketSpendInvalid.set(false);
     amount.value = '';
     note.value = '';
+  }
+
+  protected pocketPerson(pocketId: string | undefined): string {
+    return (pocketId && this.pocketNames().get(pocketId)) || '';
   }
 
   protected removePocketSpend(id: string): void {

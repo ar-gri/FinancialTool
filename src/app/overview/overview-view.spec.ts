@@ -105,6 +105,33 @@ describe('OverviewView', () => {
       expect(root.querySelector('[data-testid=pocket-card]')).toBeNull();
     });
 
+    it('takes a spend from the chosen person only', async () => {
+      const { store, fixture, root, text } = await render(
+        withData((d) => {
+          d.pocketMoney = [
+            { id: 'a', name: 'Anna', amountCents: 2000 },
+            { id: 'b', name: 'Ben', amountCents: 3000 },
+          ];
+          d.pocketSpends = [];
+        }),
+      );
+      const lefts = () =>
+        Array.from(root.querySelectorAll('[data-testid=pocket-person]')).map((r) =>
+          `${r.querySelector('[data-testid=pocket-person-name]')!.textContent} ${r.querySelector('[data-testid=pocket-person-left]')!.textContent}`.replace(
+            /\s/g,
+            ' ',
+          ),
+        );
+      expect(lefts()).toEqual(['Anna 20 €', 'Ben 30 €']);
+      root.querySelector<HTMLSelectElement>('[data-testid=pocket-spend-person-input]')!.value = 'b';
+      type(root, 'pocket-spend-amount-input', '7,50');
+      root.querySelector<HTMLElement>('[data-testid=pocket-spend-add]')!.click();
+      fixture.detectChanges();
+      expect(lefts()).toEqual(['Anna 20 €', 'Ben 22,50 €']);
+      expect(store.pocketSpends()[0].pocketId).toBe('b');
+      expect(text('pocket-spend-meta')).toContain('Ben');
+    });
+
     it('lowers the pocket money left when a spend is added, without touching transactions', async () => {
       const { store, fixture, root, text } = await render(
         withData((d) => {
