@@ -89,13 +89,22 @@ describe('SyncService', () => {
     expect(service.login()).toBeNull();
   });
 
+  it('refuses to connect with a passphrase under 12 characters', async () => {
+    const { service } = setup();
+    await service.start();
+    await service.save({ clientId: 'id', clientSecret: 's', passphrase: 'elevenchars' });
+    await service.connect();
+    expect(service.problem()).toBe('passphrase-short');
+    expect(service.login()).toBeNull();
+  });
+
   it('logs in, stores the refresh token and turns sync on', async () => {
     const { fetch } = googleFetch({
       'drive/v3/files?': () => ({ ok: true, status: 200, text: async () => '{"files":[]}' }),
     });
     const { service, secrets } = setup(fetch);
     await service.start();
-    await service.save({ clientId: 'id', clientSecret: 's', passphrase: 'pw' });
+    await service.save({ clientId: 'id', clientSecret: 's', passphrase: 'twelve chars!' });
     await service.connect();
     expect(secrets.entries.get('refreshToken')).toBe('refresh-1');
     expect(service.settings().enabled).toBe(true);
@@ -109,7 +118,7 @@ describe('SyncService', () => {
       text: async () => '{"error":"invalid_client"}',
     }));
     await service.start();
-    await service.save({ clientId: 'id', clientSecret: 's', passphrase: 'pw' });
+    await service.save({ clientId: 'id', clientSecret: 's', passphrase: 'twelve chars!' });
     await service.connect();
     expect(service.problem()).toBe('failed');
     expect(service.problemDetail()).toBe('invalid_client');

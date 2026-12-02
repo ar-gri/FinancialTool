@@ -87,7 +87,7 @@ describe('SyncView', () => {
           : '{"device_code":"d","user_code":"WXYZ-1234","verification_url":"https://www.google.com/device","expires_in":600,"interval":1}',
     });
     const { q, service, fixture } = await render({
-      secrets: memorySecrets({ clientId: 'i', clientSecret: 's', passphrase: 'p' }),
+      secrets: memorySecrets({ clientId: 'i', clientSecret: 's', passphrase: 'a long passphrase' }),
       fetch: pending,
     });
     void service.connect();

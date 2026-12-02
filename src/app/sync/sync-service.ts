@@ -18,6 +18,9 @@ import { clearLedger, loadLedger, saveLedger } from './sync-ledger';
 import { createReceiptSync } from './sync-receipts';
 import { runSyncRound, SyncConflictError } from './sync-round';
 
+/** Shortest passphrase accepted when connecting; the file in Drive can be attacked offline. */
+export const MIN_PASSPHRASE_LENGTH = 12;
+
 /** Automatic syncs (start, return to the app) are at least this far apart. */
 export const AUTO_SYNC_GAP_MS = 60_000;
 
@@ -32,6 +35,7 @@ export type SyncProblem =
   | 'login-denied'
   | 'login-expired'
   | 'incomplete'
+  | 'passphrase-short'
   | 'failed';
 
 /**
@@ -113,6 +117,10 @@ export class SyncService {
     const s = this.settings();
     if (!platform || !s.clientId || !s.clientSecret || !s.passphrase) {
       this.problem.set('incomplete');
+      return;
+    }
+    if (s.passphrase.length < MIN_PASSPHRASE_LENGTH) {
+      this.problem.set('passphrase-short');
       return;
     }
     const token = ++this.loginToken;

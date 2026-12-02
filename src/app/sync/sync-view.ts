@@ -11,6 +11,7 @@ const PROBLEM_KEYS: Record<SyncProblem, TextKey> = {
   'login-denied': 'sync.problemDenied',
   'login-expired': 'sync.problemExpired',
   incomplete: 'sync.problemIncomplete',
+  'passphrase-short': 'sync.problemPassphraseShort',
   failed: 'sync.problemFailed',
 };
 
