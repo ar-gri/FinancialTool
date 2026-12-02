@@ -24,6 +24,24 @@
   .trigger {
     height: 44px;
   }
+
+  /*
+   * The wrapped header can put the trigger anywhere, so centring on it can push the popover off
+   * screen. Fixed with `top: auto` keeps the spot below the trigger and centres on the viewport.
+   */
+  .popover {
+    position: fixed;
+    top: auto;
+    left: 50%;
+    max-width: calc(100vw - 32px);
+    box-sizing: border-box;
+    margin-top: 8px;
+  }
+
+  .year-step {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 .month-label {
