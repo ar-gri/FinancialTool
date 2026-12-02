@@ -338,19 +338,26 @@
     display: none;
   }
 
-  .backdrop.open {
+  .backdrop {
     display: block;
     position: fixed;
     inset: 0;
     z-index: 4;
     background: rgb(35 24 32 / 45%);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.25s ease,
+      visibility 0s 0.25s;
   }
 
-  .sidebar:not(.open) {
-    display: none;
+  .backdrop.open {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
   }
 
-  .sidebar.open {
+  .sidebar {
     position: fixed;
     right: 0;
     bottom: calc(58px + env(safe-area-inset-bottom));
@@ -359,9 +366,35 @@
     width: auto;
     max-height: 70dvh;
     overflow-y: auto;
-    padding: 16px calc(env(safe-area-inset-right) + 14px) 16px
+    overscroll-behavior: contain;
+    padding: 24px calc(env(safe-area-inset-right) + 14px) 16px
       calc(env(safe-area-inset-left) + 14px);
     border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+    transform: translateY(calc(100% + 58px + env(safe-area-inset-bottom)));
+    visibility: hidden;
+    transition:
+      transform 0.32s cubic-bezier(0.2, 0.9, 0.25, 1),
+      visibility 0s 0.32s;
+  }
+
+  .sidebar.open {
+    transform: none;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  /* Grab handle that marks the panel as a sheet. */
+  .sidebar::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: currentcolor;
+    opacity: 0.3;
+    transform: translateX(-50%);
   }
 
   .logo,
@@ -423,9 +456,26 @@
     font-size: 20px;
   }
 
+  .tab {
+    transition:
+      transform 0.12s ease-out,
+      background-color 0.25s ease,
+      color 0.25s ease;
+  }
+
   .tab.active {
     background: var(--color-active-bg);
     color: var(--color-on-active);
+  }
+
+  .tab.active app-icon {
+    animation: tab-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes tab-pop {
+    from {
+      transform: translateY(4px) scale(0.7);
+    }
   }
 
   .tab-gap {
@@ -447,6 +497,16 @@
     font-size: 32px;
     font-weight: 900;
     line-height: 1;
+    box-shadow: 0 4px 0 var(--color-accent-dark);
     cursor: pointer;
+    transition:
+      transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 0.1s ease-out;
+  }
+
+  /* Pressed like a physical button: it sinks onto its shadow. */
+  .tab-add:active {
+    transform: translateY(4px) scale(0.96);
+    box-shadow: 0 0 0 var(--color-accent-dark);
   }
 }

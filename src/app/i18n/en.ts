@@ -202,6 +202,7 @@ export const en = {
   'expense.save': 'Save expense',
   'expense.errorType': 'Use a PNG, JPEG, WebP, GIF or HEIC image.',
   'expense.errorSize': 'The image is larger than 10 MB.',
+  'expense.savedIncome': 'Income added!',
   'expense.errorSave': 'The receipt could not be saved. Remove it or try again.',
   'expense.takePhoto': 'Take photo',
   'expense.chooseGallery': 'Choose from gallery',
