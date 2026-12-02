@@ -116,6 +116,7 @@ export const de: Record<keyof typeof en, string> = {
   'recurring.delete': 'Löschen',
   'recurring.deleteAria': '{name} löschen',
   'recurring.empty': 'Noch keine Fixkosten.',
+  'recurring.bookedTitle': 'GEBUCHT IN FIXKOSTEN-KATEGORIEN',
   'recurring.errorAmount': 'Gib einen Betrag über 0 ein, z. B. 49 oder 49,90.',
   'recurring.errorFields': 'Prüfe Name, Datum und die Anzahl der Monate (2 bis {max}).',
   'recurring.scheduleMonthly': 'am {day}. jedes Monats',
