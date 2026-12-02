@@ -25,7 +25,7 @@ The app has no shared Google client. You create your own, so no Google review of
 ## How it works
 
 - The data is compared record by record with a local ledger (`kakeibo.sync.ledger` in `localStorage`). Each changed record gets a time stamp; a deleted record leaves a marker that is kept for 60 days. The newer change wins. `kakeibo.json` and the export format do not change.
-- The file in Drive is encrypted with AES-256-GCM. The key comes from the passphrase (PBKDF2-SHA256, 250,000 rounds). Google only sees ciphertext.
+- The file in Drive is encrypted with AES-256-GCM. The key comes from the passphrase (PBKDF2-SHA256, 600,000 rounds, stored in the file; files from older versions use 250,000 and still open). The passphrase needs at least 12 characters. Google only sees ciphertext.
 - Receipt photos are separate encrypted files named by their SHA-256 hash and are fetched when a transaction with a receipt arrives.
 - Client ID, client secret, passphrase and the login token are stored in the Android Keystore (phone) or with Electron `safeStorage` (desktop). The desktop sync calls Google through the main process, which only talks to `oauth2.googleapis.com` and `www.googleapis.com`.
 - A new device that meets an existing file for the first time lets the file win on conflicts, so the defaults of a fresh install do not overwrite synced data.
