@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
-import { inject, Injectable, signal } from '@angular/core';
+import { effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { StoreData } from '../data/model';
 import { STORAGE } from '../data/storage';
 import { Store } from '../data/store';
 import {
@@ -19,6 +20,9 @@ import { runSyncRound, SyncConflictError } from './sync-round';
 
 /** Automatic syncs (start, return to the app) are at least this far apart. */
 export const AUTO_SYNC_GAP_MS = 60_000;
+
+/** A change of the data starts a sync after this quiet time, so quick edits make one upload. */
+export const CHANGE_SYNC_DELAY_MS = 2_000;
 
 /** What went wrong, as the view shows it. */
 export type SyncProblem =
@@ -57,6 +61,20 @@ export class SyncService {
 
   private loginToken = 0;
   private lastAttempt = 0;
+  private uploadTimer: ReturnType<typeof setTimeout> | null = null;
+  /** A change came in while a sync ran; another sync follows. */
+  private changedWhileSyncing = false;
+  /** The data this service wrote into the store itself; it must not start another sync. */
+  private adopted: StoreData | null = null;
+
+  constructor() {
+    effect(() => {
+      const data = this.store.data();
+      untracked(() => {
+        if (data !== this.adopted && this.active) this.scheduleUpload();
+      });
+    });
+  }
 
   /** Whether sync is switched on and logged in. */
   get active(): boolean {
@@ -139,6 +157,9 @@ export class SyncService {
   /** For the app reset: forgets the ledger and the last sync time. Secrets are cleared by the storage. */
   clearLocalState(): void {
     this.cancelLogin();
+    if (this.uploadTimer) clearTimeout(this.uploadTimer);
+    this.uploadTimer = null;
+    this.changedWhileSyncing = false;
     const storage = this.doc.defaultView?.localStorage;
     if (storage) clearLedger(storage);
     this.lastSyncAt.set(null);
@@ -166,7 +187,10 @@ export class SyncService {
         drive,
         passphrase: s.passphrase,
         getData: () => this.store.data(),
-        setData: (data) => this.store.update(() => data),
+        setData: (data) => {
+          this.adopted = data;
+          this.store.update(() => data);
+        },
         loadLedger: () => loadLedger(storage),
         saveLedger: (ledger) => saveLedger(storage, ledger),
         now: () => Date.now(),
@@ -179,7 +203,21 @@ export class SyncService {
       this.problem.set(problem);
     } finally {
       this.syncing.set(false);
+      if (this.changedWhileSyncing) {
+        this.changedWhileSyncing = false;
+        this.scheduleUpload();
+      }
     }
+  }
+
+  private scheduleUpload(): void {
+    if (this.uploadTimer) clearTimeout(this.uploadTimer);
+    this.uploadTimer = setTimeout(() => {
+      this.uploadTimer = null;
+      if (!this.active) return;
+      if (this.syncing()) this.changedWhileSyncing = true;
+      else void this.syncNow();
+    }, CHANGE_SYNC_DELAY_MS);
   }
 
   /** Receipt sync needs a platform that reads and stores receipt files; the browser has none. */

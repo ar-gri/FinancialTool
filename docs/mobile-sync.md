@@ -20,7 +20,7 @@ The app has no shared Google client. You create your own, so no Google review of
 2. Enter client ID, client secret and a passphrase. Use the same three values on every device.
 3. Press "Connect Google Drive".
 4. Open the address shown (google.com/device) on any device, enter the code and approve.
-5. The first sync runs by itself. From then on it runs at app start, when you return to the app (at most once a minute) and on "Sync now".
+5. The first sync runs by itself. From then on it runs at app start, when you return to the app (at most once a minute), on "Sync now" and 2 seconds after the last change you make on this device. Other devices fetch the change at their next start, return or "Sync now"; Drive does not push.
 
 ## How it works
 
