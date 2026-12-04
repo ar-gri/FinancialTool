@@ -18,6 +18,7 @@ import { RuleApplyBanner } from '../rules/rule-apply';
 import { RuleOfferBanner } from '../rules/rule-offer';
 import { TPipe } from '../i18n/t.pipe';
 import { DatePicker } from '../ui/date-picker';
+import { Icon } from '../ui/icon';
 
 /** Rows per table page. */
 export const PAGE_SIZE = 20;
@@ -42,12 +43,12 @@ function filterFromQuery(query: ParamMap, fixedIds: readonly string[]): Transact
 
 @Component({
   selector: 'app-transactions-view',
-  imports: [DatePicker, MoneyPipe, TPipe, RuleOfferBanner, RuleApplyBanner],
+  imports: [DatePicker, Icon, MoneyPipe, TPipe, RuleOfferBanner, RuleApplyBanner],
   styleUrl: './transactions-view.css',
   templateUrl: './transactions-view.html',
   host: {
     '(document:click)': 'closePicker($event)',
-    '(document:keydown.escape)': 'closePickerOnEscape(); closeReceipt()',
+    '(document:keydown.escape)': 'closePickerOnEscape(); closeReceipt(); cancelDelete()',
   },
 })
 export class TransactionsView {
@@ -61,6 +62,8 @@ export class TransactionsView {
   protected readonly receiptUrl = signal<string | null>(null);
 
   protected readonly categories = this.store.categories;
+  /** The filter fields stay folded away until the user opens them; active criteria show as chips. */
+  protected readonly filterOpen = signal(false);
   /** Starts with the criteria a link brought along, such as the month from the overview. */
   protected readonly filter = signal<TransactionFilter>(
     filterFromQuery(
@@ -273,6 +276,32 @@ export class TransactionsView {
   protected applyToStored(): void {
     const s = this.saved();
     if (s) this.saved.set({ ...s, done: this.store.applyRuleToExisting(s.ruleId) });
+  }
+
+  /** The row whose bin was tapped; the dialog asks before it is deleted. */
+  protected readonly pendingDelete = signal<{ id: string; note: string } | null>(null);
+
+  protected askDelete(id: string): void {
+    const row = this.rows().find((t) => t.id === id);
+    if (row?.deletable) this.pendingDelete.set({ id, note: row.note });
+  }
+
+  protected cancelDelete(): void {
+    this.pendingDelete.set(null);
+  }
+
+  protected confirmDelete(): void {
+    const pending = this.pendingDelete();
+    if (!pending) return;
+    this.pendingDelete.set(null);
+    this.saved.set(null);
+    this.store.deleteTransactions([pending.id]);
+    this.selection.update((set) => new Set([...set].filter((id) => id !== pending.id)));
+  }
+
+  /** A tap beside the dialog cancels; taps inside it do not. */
+  protected onDeleteBackdrop(event: Event): void {
+    if (event.target === event.currentTarget) this.cancelDelete();
   }
 
   protected arm(): void {
