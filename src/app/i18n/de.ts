@@ -770,7 +770,7 @@ export const de: Record<keyof typeof en, string> = {
   'lock.biometricNo': 'Jetzt nicht',
   'lock.biometricFailed':
     'Die biometrische Prüfung ist fehlgeschlagen. Versuche es noch einmal oder überspringe sie.',
-  'lock.biometricReason': 'FinancialTool entsperren',
+  'lock.biometricReason': 'Kakeibo entsperren',
   'lock.timeoutTitle': 'Wann soll die App wieder sperren?',
   'lock.timeoutBody':
     'Wähle, wie lange die App im Hintergrund bleiben darf, bevor sie erneut fragt.',

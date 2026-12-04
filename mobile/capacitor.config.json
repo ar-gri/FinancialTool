@@ -1,5 +1,5 @@
 {
   "appId": "app.financialtool",
-  "appName": "FinancialTool",
+  "appName": "Kakeibo",
   "webDir": "../dist/financial-tool/browser"
 }
