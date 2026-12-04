@@ -114,4 +114,21 @@ describe('BudgetOptionsDialog', () => {
     await fixture.whenStable();
     expect(closed).toHaveBeenCalled();
   });
+
+  it('deletes the budget after choosing a target, default Other', async () => {
+    const { el, store, fixture, closed } = await open('health');
+    const words = store.categoryKeywords()['health'];
+    store.addCategory({ name: 'Sonstiges', icon: 'more', color: '#fff', variable: true });
+    await fixture.whenStable();
+    el('delete-budget').click();
+    await fixture.whenStable();
+    const target = el<HTMLSelectElement>('delete-target');
+    const chosen = store.categories().find((c) => c.id === target.value)!;
+    expect(['other', 'sonstiges']).toContain(chosen.name.toLowerCase());
+    el('delete-confirm').click();
+    expect(store.categories().some((c) => c.id === 'health')).toBe(false);
+    expect(store.categoryKeywords()[chosen.id]).toEqual(expect.arrayContaining(words));
+    expect(store.orphanKeywords()).toEqual([]);
+    expect(closed).toHaveBeenCalled();
+  });
 });

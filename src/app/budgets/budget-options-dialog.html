@@ -70,12 +70,7 @@
         {{ 'budgets.rolloverToggle' | t }}
       </label>
       @if (c.rollover) {
-        <button
-          type="button"
-          class="link"
-          data-testid="rollover-reset"
-          (click)="resetRollover()"
-        >
+        <button type="button" class="link" data-testid="rollover-reset" (click)="resetRollover()">
           {{ 'budgetOptions.resetRollover' | t }}
         </button>
       }
@@ -112,8 +107,58 @@
         {{ 'budgetOptions.pause' | t }}
       </label>
 
+      @if (moveTarget(); as target) {
+        <div
+          class="move"
+          data-testid="delete-prompt"
+          role="alertdialog"
+          aria-labelledby="delete-title"
+        >
+          <b id="delete-title">{{ 'budgetOptions.deleteTitle' | t: { name: c.name } }}</b>
+          <label class="label" for="delete-target">{{ 'budgetOptions.moveTo' | t }}</label>
+          <select
+            id="delete-target"
+            class="input"
+            data-testid="delete-target"
+            (change)="moveTarget.set($any($event.target).value)"
+          >
+            @for (o of moveOptions(); track o.id) {
+              <option [value]="o.id" [selected]="o.id === target">{{ o.name }}</option>
+            }
+          </select>
+          <div class="choice">
+            <button
+              type="button"
+              class="danger"
+              data-testid="delete-confirm"
+              (click)="confirmDelete()"
+            >
+              {{ 'budgetOptions.deleteConfirm' | t }}
+            </button>
+            <button type="button" class="option" (click)="moveTarget.set(null)">
+              {{ 'budgetOptions.deleteBack' | t }}
+            </button>
+          </div>
+        </div>
+      } @else {
+        <button
+          type="button"
+          class="link"
+          data-testid="delete-budget"
+          [disabled]="!canDelete()"
+          (click)="requestDelete()"
+        >
+          {{ 'budgetOptions.delete' | t }}
+        </button>
+      }
+
       <div class="actions">
-        <button type="button" class="done" data-testid="budget-options-close" (click)="closed.emit()">
+        <button
+          type="button"
+          class="done"
+          data-testid="budget-options-close"
+          (click)="closed.emit()"
+        >
           {{ 'budgetOptions.done' | t }}
         </button>
       </div>
