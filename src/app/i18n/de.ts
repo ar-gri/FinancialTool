@@ -797,6 +797,7 @@ export const de: Record<keyof typeof en, string> = {
   'saveError.text':
     'Deine Änderungen konnten nicht gespeichert werden. Die nächste Änderung versucht es erneut.',
   'saveError.dismiss': 'Schließen',
+  'update.title': 'App-Update',
   'update.checking': 'Suche nach Updates …',
   'update.updating': 'Aktualisiere auf {version} …',
   'update.installing': 'Aktualisiere auf {version} … bestätige die Installation, um abzuschließen.',

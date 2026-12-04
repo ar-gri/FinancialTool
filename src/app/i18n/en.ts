@@ -780,6 +780,7 @@ export const en = {
   'lock.close': 'Close',
   'saveError.text': 'Your changes could not be saved. The next change retries the save.',
   'saveError.dismiss': 'Close',
+  'update.title': 'App update',
   'update.checking': 'Checking for updates …',
   'update.updating': 'Updating to {version} …',
   'update.installing': 'Updating to {version} … confirm the installation to finish.',

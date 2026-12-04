@@ -36,21 +36,22 @@ describe('UpdateNotice', () => {
       install: () => new Promise(() => {}),
     });
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('[data-testid="update-notice"]')?.textContent).toContain(
+    expect(el.querySelector('[data-testid="update-dialog"]')?.textContent).toContain(
       'Updating to 1.2.0 …',
     );
+    expect(el.querySelector('[data-testid="update-notice"]')).toBeNull();
     expect(el.querySelector('[data-testid="update-dismiss"]')).toBeNull();
   });
 
   it('asks to confirm once the installer is open, and the user can close the notice', async () => {
     const fixture = await render({ check: async () => update, install: async () => {} });
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('[data-testid="update-notice"]')?.textContent).toContain(
+    expect(el.querySelector('[data-testid="update-dialog"]')?.textContent).toContain(
       'confirm the installation',
     );
     (el.querySelector('[data-testid="update-dismiss"]') as HTMLButtonElement).click();
     fixture.detectChanges();
-    expect(el.querySelector('[data-testid="update-notice"]')).toBeNull();
+    expect(el.querySelector('[data-testid="update-dialog"]')).toBeNull();
   });
 
   it('explains a failed update', async () => {
@@ -59,6 +60,15 @@ describe('UpdateNotice', () => {
       install: () => Promise.reject({ code: 'DOWNLOAD' }),
     });
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('[data-testid="update-notice"]')?.textContent).toContain('failed');
+    expect(el.querySelector('[data-testid="update-dialog"]')?.textContent).toContain('failed');
+  });
+
+  it('keeps the check as a small notice, not a dialog', async () => {
+    const fixture = await render({ check: () => new Promise(() => {}), install: vi.fn() });
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="update-notice"]')?.textContent).toContain(
+      'Checking for updates',
+    );
+    expect(el.querySelector('[data-testid="update-dialog"]')).toBeNull();
   });
 });
