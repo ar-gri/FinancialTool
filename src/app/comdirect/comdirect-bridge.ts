@@ -66,6 +66,8 @@ export interface ComdirectBridge extends SecretsApi {
   cancelLogin(): Promise<ComdirectResult>;
   /** Booked transactions of the last `windowDays` days. Fails with `SIGNED_OUT` or `SESSION_EXPIRED` without a session. */
   fetchTransactions(windowDays: number): Promise<ComdirectFetchResult>;
+  /** Desktop only: lets the app keep running in the tray while a session is active. Off until set. */
+  setBackground?(enabled: boolean): Promise<void>;
 }
 
 /** `null` in a plain browser, where there is no keychain to hold the login. */

@@ -426,6 +426,11 @@ export const en = {
   'comdirect.notice': 'comdirect updates are paused. Sign in again with a TAN to continue.',
   'comdirect.keepAliveTitle': 'comdirect sync is running',
   'comdirect.keepAliveText': 'The app keeps your comdirect session alive for up to 30 days.',
+  'comdirect.backgroundNote':
+    'Keep the app running in the background so the comdirect session stays signed in for up to 30 days without a new TAN. The app then runs constantly in the background: on Android with a permanent notification, on the desktop in the system tray. You can switch this off here at any time.',
+  'comdirect.backgroundOn': 'Keep running',
+  'comdirect.backgroundNotNow': 'Not now',
+  'comdirect.backgroundToggle': 'Keep running in the background',
   'comdirect.noticeAction': 'Sign in',
   'comdirect.expiredNote':
     'The comdirect session expired. Automatic fetching is paused until you approve a new session with a TAN.',

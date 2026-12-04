@@ -13,6 +13,7 @@ function comdirectMock() {
     confirmTan: vi.fn().mockResolvedValue(ok),
     cancelLogin: vi.fn().mockResolvedValue(ok),
     fetchTransactions: vi.fn().mockResolvedValue({ ok: true, rows: [] }),
+    setBackground: vi.fn().mockResolvedValue(undefined),
   } satisfies Record<Exclude<keyof ComdirectBridge, 'usesMasterPassword'>, unknown>;
 }
 
@@ -79,6 +80,8 @@ describe('electronBridge', () => {
     await c.startLogin(login);
     await c.confirmTan('123456');
     await c.cancelLogin();
+    await c.setBackground!(true);
+    expect(comdirect.setBackground).toHaveBeenCalledWith(true);
     expect(await c.fetchTransactions(30)).toEqual({ ok: true, rows: [] });
     expect(comdirect.saveCredentials).toHaveBeenCalledWith(credentials, 'master');
     expect(comdirect.unlock).toHaveBeenCalledWith('master');

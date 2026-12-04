@@ -11,7 +11,7 @@ const SIGN_IN_CODES = ['SIGNED_OUT', 'SESSION_EXPIRED', 'LOCKED'];
  * every other sender gets `FORBIDDEN` and nothing runs.
  *
  * `hooks` lets the main process follow the session without reading the renderer: `onStatus`
- * gets every status a handler returns, `onSignInNeeded` runs when a fetch fails because only a
+ * gets every status a handler returns, `onBackground` gets the user's choice to keep running in the tray, `onSignInNeeded` runs when a fetch fails because only a
  * new TAN login or the master password helps. Neither receives secrets.
  */
 function registerComdirectIpc(ipcMain, session, sync, isTrustedSender, hooks = {}) {
@@ -37,6 +37,10 @@ function registerComdirectIpc(ipcMain, session, sync, isTrustedSender, hooks = {
       return { status };
     });
 
+  // Only a boolean crosses; anything else counts as off.
+  ipcMain.handle('comdirect:set-background', (event, enabled) => {
+    if (isTrustedSender(event)) hooks.onBackground?.(enabled === true);
+  });
   handle('comdirect:status', () => session.status());
   handle('comdirect:save-credentials', (credentials, masterPassword) =>
     session.saveCredentials(credentials, masterPassword),

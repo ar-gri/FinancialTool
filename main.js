@@ -97,7 +97,11 @@ app.whenReady().then(() => {
     comdirect,
     createComdirectSync({ session: comdirect, client }),
     isTrustedSender,
-    { onStatus: background.follow, onSignInNeeded: background.signInNeeded },
+    {
+      onStatus: background.follow,
+      onSignInNeeded: background.signInNeeded,
+      onBackground: background.setEnabled,
+    },
   );
   const syncSecrets = createSyncSecrets(path.join(dataDir, 'sync-secrets.json'), safeStorage);
   registerSyncIpc(ipcMain, syncSecrets, fetch, (handler) => guardIpc(isTrustedSender, handler));

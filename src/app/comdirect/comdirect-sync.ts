@@ -73,14 +73,41 @@ export class ComdirectSync {
     this.signInNeeded.set(false);
     clearInterval(this.timer);
     this.timer = setInterval(() => void this.sync(), SYNC_INTERVAL_MS);
-    // Android only: the foreground service keeps the process, and so this timer, running in the background.
+    this.applyBackground();
+    await this.sync();
+  }
+
+  /** Whether this platform can keep the app running in the background at all. */
+  readonly backgroundAvailable = computed(
+    () => !!this.bridge?.setBackground || this.keepAlive !== null,
+  );
+
+  /** The user's choice from the comdirect view; applies at once while a session is active. */
+  setBackground(enabled: boolean): void {
+    this.store.setComdirectBackground(enabled);
+    if (this.timer !== undefined) this.applyBackground();
+    else void this.bridge?.setBackground?.(enabled).catch(() => {});
+  }
+
+  /**
+   * Desktop: tells the main process whether it may hide to the tray. Android: starts or stops the
+   * foreground service, which keeps the process, and so the sync timer, running in the background.
+   * Nothing runs in the background until the user said yes.
+   */
+  private applyBackground(): void {
+    const enabled = this.store.comdirectBackground() === true;
+    void this.bridge?.setBackground?.(enabled).catch(() => {});
+    if (!this.keepAlive) return;
+    if (!enabled) {
+      void this.keepAlive.stop().catch(() => {});
+      return;
+    }
     void this.keepAlive
-      ?.start({
+      .start({
         title: this.i18n.t('comdirect.keepAliveTitle'),
         text: this.i18n.t('comdirect.keepAliveText'),
       })
       .catch(() => {});
-    await this.sync();
   }
 
   /** One sync; a call during a running sync queues one follow-up. Also the "Sync now" button. */
@@ -104,7 +131,7 @@ export class ComdirectSync {
       } else if (SIGN_IN_CODES.includes(result.code)) {
         this.stop();
         this.signInNeeded.set(true);
-        if (document.hidden) this.notifyInBackground();
+        if (document.hidden && this.store.comdirectBackground() === true) this.notifyInBackground();
       } else {
         this.failure.set({ code: result.code, message: result.message });
       }

@@ -23,5 +23,6 @@ contextBridge.exposeInMainWorld('kakeibo', {
     confirmTan: (tan) => ipcRenderer.invoke('comdirect:confirm-tan', tan),
     cancelLogin: () => ipcRenderer.invoke('comdirect:cancel-login'),
     fetchTransactions: (windowDays) => ipcRenderer.invoke('comdirect:fetch', windowDays),
+    setBackground: (enabled) => ipcRenderer.invoke('comdirect:set-background', enabled),
   },
 });

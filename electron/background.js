@@ -9,6 +9,8 @@
  */
 function createBackground({ app, Tray, Menu, Notification, icon, showWindow, isWindowVisible }) {
   let active = false;
+  /** The user's choice; off until the renderer reports it, so a fresh start never hides the window. */
+  let enabled = false;
   let quitting = false;
   let tray = null;
 
@@ -47,9 +49,13 @@ function createBackground({ app, Tray, Menu, Notification, icon, showWindow, isW
     },
     /** For the window's `close` event: true when the window should hide instead of close. */
     shouldHide() {
-      if (quitting || !active) return false;
+      if (quitting || !active || !enabled) return false;
       ensureTray();
       return true;
+    },
+    setEnabled(value) {
+      enabled = value === true;
+      if (!enabled) removeTray();
     },
     follow(status) {
       active = status?.state === 'active';

@@ -57,8 +57,20 @@ describe('background mode', () => {
     expect(trays).toHaveLength(0);
   });
 
+  it('does not hide before the user allowed it, or after they switched it off', () => {
+    const { background, trays } = setup();
+    background.follow({ state: 'active' });
+    expect(background.shouldHide()).toBe(false);
+    background.setEnabled(true);
+    expect(background.shouldHide()).toBe(true);
+    background.setEnabled(false);
+    expect(trays[0].destroyed).toBe(true);
+    expect(background.shouldHide()).toBe(false);
+  });
+
   it('hides to the tray while a session is active, with one tray entry', () => {
     const { background, trays } = setup();
+    background.setEnabled(true);
     background.follow({ state: 'active' });
     expect(background.shouldHide()).toBe(true);
     expect(background.shouldHide()).toBe(true);
@@ -67,6 +79,7 @@ describe('background mode', () => {
 
   it('lets the window close while quitting', () => {
     const { background, listeners } = setup();
+    background.setEnabled(true);
     background.follow({ state: 'active' });
     listeners['before-quit']();
     expect(background.shouldHide()).toBe(false);
@@ -74,6 +87,7 @@ describe('background mode', () => {
 
   it('lets the window close once the system is shutting down', () => {
     const { background } = setup();
+    background.setEnabled(true);
     background.follow({ state: 'active' });
     background.markQuitting();
     expect(background.shouldHide()).toBe(false);
@@ -81,6 +95,7 @@ describe('background mode', () => {
 
   it('removes the tray when the session ends', () => {
     const { background, trays } = setup();
+    background.setEnabled(true);
     background.follow({ state: 'active' });
     background.shouldHide();
     background.follow({ state: 'expired' });
@@ -90,6 +105,7 @@ describe('background mode', () => {
 
   it('notifies when the session ends behind a hidden window and keeps the tray', () => {
     const { background, trays, notices, showWindow } = setup({ visible: false });
+    background.setEnabled(true);
     background.follow({ state: 'active' });
     background.shouldHide();
     background.signInNeeded();
@@ -103,6 +119,7 @@ describe('background mode', () => {
 
   it('shows no notification when the window is visible', () => {
     const { background, notices } = setup({ visible: true });
+    background.setEnabled(true);
     background.follow({ state: 'active' });
     background.signInNeeded();
     expect(notices).toHaveLength(0);

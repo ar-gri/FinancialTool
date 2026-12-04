@@ -57,6 +57,21 @@ describe('comdirect ipc', () => {
     expect(hooks.onSignInNeeded).not.toHaveBeenCalled();
   });
 
+  it('passes only a true boolean on as the background choice', async () => {
+    const hooks = { onBackground: vi.fn() };
+    const call = setup({}, {}, () => true, hooks);
+    await call('comdirect:set-background', true);
+    await call('comdirect:set-background', 'yes');
+    expect(hooks.onBackground.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it('ignores the background choice from an untrusted sender', async () => {
+    const hooks = { onBackground: vi.fn() };
+    const call = setup({}, {}, () => false, hooks);
+    await call('comdirect:set-background', true);
+    expect(hooks.onBackground).not.toHaveBeenCalled();
+  });
+
   it('passes the arguments on', async () => {
     const call = setup({ confirmTan: async (tan) => ({ state: 'active', tan }) });
     expect((await call('comdirect:confirm-tan', '42')).status.tan).toBe('42');

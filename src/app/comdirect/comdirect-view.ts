@@ -37,6 +37,7 @@ export class ComdirectView implements OnInit {
   private readonly store = inject(Store);
   protected readonly windows = COMDIRECT_WINDOWS;
   protected readonly windowDays = this.store.comdirectWindowDays;
+  protected readonly background = this.store.comdirectBackground;
   protected readonly lastSyncTime = computed(() => {
     const at = this.sync.lastSyncAt();
     return at === null
@@ -153,6 +154,10 @@ export class ComdirectView implements OnInit {
 
   protected syncNow(): Promise<void> {
     return this.sync.sync();
+  }
+
+  protected setBackground(enabled: boolean): void {
+    this.sync.setBackground(enabled);
   }
 
   protected resolve(conflict: BankConflict, choice: BankConflictChoice): void {

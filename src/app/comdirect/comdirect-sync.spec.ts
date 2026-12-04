@@ -149,8 +149,24 @@ describe('ComdirectSync', () => {
     expect(sync.needsSignIn()).toBe(false);
   });
 
+  it('does not start the Android keep-alive before the user said yes', async () => {
+    const { sync, keepAlive } = await setup();
+    await sync.start();
+    expect(keepAlive.start).not.toHaveBeenCalled();
+  });
+
+  it('starts and stops the keep-alive when the user switches it', async () => {
+    const { sync, keepAlive } = await setup();
+    await sync.start();
+    sync.setBackground(true);
+    expect(keepAlive.start).toHaveBeenCalledTimes(1);
+    sync.setBackground(false);
+    expect(keepAlive.stop).toHaveBeenCalled();
+  });
+
   it('starts the Android keep-alive with a session and stops it when the session is gone', async () => {
-    const { sync, fetchTransactions, keepAlive } = await setup();
+    const { sync, store, fetchTransactions, keepAlive } = await setup();
+    store.setComdirectBackground(true);
     await sync.start();
     expect(keepAlive.start).toHaveBeenCalledTimes(1);
     fetchTransactions.mockResolvedValueOnce({ ok: false, code: 'SESSION_EXPIRED', message: '' });
@@ -160,7 +176,8 @@ describe('ComdirectSync', () => {
   });
 
   it('notifies through the system when the session ends while the app is in the background', async () => {
-    const { sync, fetchTransactions, keepAlive } = await setup();
+    const { sync, store, fetchTransactions, keepAlive } = await setup();
+    store.setComdirectBackground(true);
     await sync.start();
     vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
     fetchTransactions.mockResolvedValueOnce({ ok: false, code: 'SESSION_EXPIRED', message: '' });
