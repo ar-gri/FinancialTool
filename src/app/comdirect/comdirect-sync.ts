@@ -1,6 +1,8 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { BankConflict, BankConflictChoice, BankImportResult, Store } from '../data/store';
 import { COMDIRECT } from './comdirect-bridge';
+import { I18n } from '../i18n/i18n';
+import { KEEP_ALIVE } from '../platform/keep-alive';
 
 /**
  * Every fetch refreshes the comdirect session. The access token lives about ten minutes, so an
@@ -23,6 +25,8 @@ const SIGN_IN_CODES = ['SIGNED_OUT', 'SESSION_EXPIRED', 'LOCKED'];
 export class ComdirectSync {
   private readonly bridge = inject(COMDIRECT);
   private readonly store = inject(Store);
+  private readonly keepAlive = inject(KEEP_ALIVE);
+  private readonly i18n = inject(I18n);
 
   /** Raised by `reset`, so a sync that was already running does not book its rows afterwards. */
   private generation = 0;
@@ -69,6 +73,13 @@ export class ComdirectSync {
     this.signInNeeded.set(false);
     clearInterval(this.timer);
     this.timer = setInterval(() => void this.sync(), SYNC_INTERVAL_MS);
+    // Android only: the foreground service keeps the process, and so this timer, running in the background.
+    void this.keepAlive
+      ?.start({
+        title: this.i18n.t('comdirect.keepAliveTitle'),
+        text: this.i18n.t('comdirect.keepAliveText'),
+      })
+      .catch(() => {});
     await this.sync();
   }
 
@@ -93,6 +104,7 @@ export class ComdirectSync {
       } else if (SIGN_IN_CODES.includes(result.code)) {
         this.stop();
         this.signInNeeded.set(true);
+        if (document.hidden) this.notifyInBackground();
       } else {
         this.failure.set({ code: result.code, message: result.message });
       }
@@ -132,5 +144,13 @@ export class ComdirectSync {
   private stop(): void {
     clearInterval(this.timer);
     this.timer = undefined;
+    void this.keepAlive?.stop().catch(() => {});
+  }
+
+  /** The banner is not visible while the app is in the background, so the system shows a notification. */
+  private notifyInBackground(): void {
+    void this.keepAlive
+      ?.notify({ title: 'Kakeibo', text: this.i18n.t('comdirect.notice') })
+      .catch(() => {});
   }
 }

@@ -430,6 +430,8 @@ export const de: Record<keyof typeof en, string> = {
   'comdirect.remove': 'Zugang entfernen',
   'comdirect.notice':
     'Die comdirect-Updates sind pausiert. Melde dich erneut mit einer TAN an, um fortzufahren.',
+  'comdirect.keepAliveTitle': 'comdirect-Abgleich läuft',
+  'comdirect.keepAliveText': 'Die App hält deine comdirect-Sitzung bis zu 30 Tage offen.',
   'comdirect.noticeAction': 'Anmelden',
   'comdirect.expiredNote':
     'Die comdirect-Sitzung ist abgelaufen. Das automatische Abrufen pausiert, bis du eine neue Sitzung mit einer TAN bestätigst.',

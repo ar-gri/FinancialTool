@@ -18,6 +18,8 @@ Record device model, Android version, date and tester at the bottom.
 - [ ] Import: file picker opens, import runs.
 - [ ] Recurring: add and edit.
 - [ ] Comdirect: login form opens; secrets survive an app restart (Keystore).
+- [ ] Comdirect keep-alive: after sign-in a persistent "comdirect sync is running" notification appears (allow notifications when asked). Leave the app in the background for an hour with the screen off, then open it: the session is still active and "Last sync" is recent.
+- [ ] Comdirect keep-alive: after "Remove login" or when the session ends, the persistent notification disappears. A session that ends in the background shows a sign-in notification that opens the app.
 - [ ] Annual
 - [ ] Wardrobe
 - [ ] Boss battle

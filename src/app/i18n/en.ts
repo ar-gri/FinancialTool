@@ -424,6 +424,8 @@ export const en = {
   'comdirect.signInAgain': 'Sign in again',
   'comdirect.remove': 'Remove login',
   'comdirect.notice': 'comdirect updates are paused. Sign in again with a TAN to continue.',
+  'comdirect.keepAliveTitle': 'comdirect sync is running',
+  'comdirect.keepAliveText': 'The app keeps your comdirect session alive for up to 30 days.',
   'comdirect.noticeAction': 'Sign in',
   'comdirect.expiredNote':
     'The comdirect session expired. Automatic fetching is paused until you approve a new session with a TAN.',
@@ -753,8 +755,7 @@ export const en = {
   'lock.passwordChanged': 'Password changed.',
   'lock.wrongCurrent': 'The current password is wrong.',
   'lock.close': 'Close',
-  'saveError.text':
-    'Your changes could not be saved. The next change retries the save.',
+  'saveError.text': 'Your changes could not be saved. The next change retries the save.',
   'saveError.dismiss': 'Close',
   'update.checking': 'Checking for updates …',
   'update.updating': 'Updating to {version} …',

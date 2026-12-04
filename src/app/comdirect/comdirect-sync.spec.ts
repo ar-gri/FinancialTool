@@ -8,6 +8,7 @@ import {
   ComdirectStatus,
 } from './comdirect-bridge';
 import { ComdirectSync, SYNC_INTERVAL_MS } from './comdirect-sync';
+import { KEEP_ALIVE } from '../platform/keep-alive';
 
 const row = (reference: string, amountCents: number): BankTransaction => ({
   reference,
@@ -32,17 +33,23 @@ async function setup(
     })),
     fetchTransactions,
   };
+  const keepAlive = {
+    start: vi.fn(async () => undefined),
+    stop: vi.fn(async () => undefined),
+    notify: vi.fn(async () => undefined),
+  };
   const storage: StorageBridge = { load: async () => null, save: async () => undefined };
   TestBed.configureTestingModule({
     providers: [
       { provide: STORAGE, useValue: storage },
       { provide: COMDIRECT, useValue: bridgeless ? null : bridge },
+      { provide: KEEP_ALIVE, useValue: keepAlive },
     ],
   });
   const store = TestBed.inject(Store);
   await store.init();
   store.addCategory({ name: 'Other', icon: '他', color: '#888888' });
-  return { sync: TestBed.inject(ComdirectSync), store, fetchTransactions };
+  return { sync: TestBed.inject(ComdirectSync), store, fetchTransactions, keepAlive };
 }
 
 describe('ComdirectSync', () => {
@@ -140,6 +147,25 @@ describe('ComdirectSync', () => {
     const { sync } = await setup('signed-out');
     await sync.start();
     expect(sync.needsSignIn()).toBe(false);
+  });
+
+  it('starts the Android keep-alive with a session and stops it when the session is gone', async () => {
+    const { sync, fetchTransactions, keepAlive } = await setup();
+    await sync.start();
+    expect(keepAlive.start).toHaveBeenCalledTimes(1);
+    fetchTransactions.mockResolvedValueOnce({ ok: false, code: 'SESSION_EXPIRED', message: '' });
+    await vi.advanceTimersByTimeAsync(SYNC_INTERVAL_MS);
+    expect(keepAlive.stop).toHaveBeenCalled();
+    expect(keepAlive.notify).not.toHaveBeenCalled();
+  });
+
+  it('notifies through the system when the session ends while the app is in the background', async () => {
+    const { sync, fetchTransactions, keepAlive } = await setup();
+    await sync.start();
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    fetchTransactions.mockResolvedValueOnce({ ok: false, code: 'SESSION_EXPIRED', message: '' });
+    await vi.advanceTimersByTimeAsync(SYNC_INTERVAL_MS);
+    expect(keepAlive.notify).toHaveBeenCalledTimes(1);
   });
 
   it('does not sync at start while the vault is locked', async () => {
