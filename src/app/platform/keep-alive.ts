@@ -6,10 +6,20 @@ export interface KeepAliveTexts {
   text: string;
 }
 
+/** The texts of the persistent notification, and of the one shown when the native refresh ends the session. */
+export interface KeepAliveStart extends KeepAliveTexts {
+  signInTitle: string;
+  signInText: string;
+}
+
 /** The native `KeepAlive` plugin (`KeepAlivePlugin.java`). */
 export interface KeepAlive {
-  /** Keeps the app process running, with a persistent notification, while a comdirect session is active. */
-  start(texts: KeepAliveTexts): Promise<void>;
+  /**
+   * Keeps the app process running, with a persistent notification, while a comdirect session is
+   * active. After the user swipes the app away the service refreshes the session natively; the
+   * next `start`, when the app opens again, hands that work back to the web layer.
+   */
+  start(texts: KeepAliveStart): Promise<void>;
   stop(): Promise<void>;
   /** A one-off notification that opens the app, for a session that ended while the app is in the background. */
   notify(texts: KeepAliveTexts): Promise<void>;

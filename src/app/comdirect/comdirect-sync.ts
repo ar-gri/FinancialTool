@@ -73,7 +73,7 @@ export class ComdirectSync {
     this.signInNeeded.set(false);
     clearInterval(this.timer);
     this.timer = setInterval(() => void this.sync(), SYNC_INTERVAL_MS);
-    this.applyBackground();
+    await this.applyBackground();
     await this.sync();
   }
 
@@ -85,29 +85,34 @@ export class ComdirectSync {
   /** The user's choice from the comdirect view; applies at once while a session is active. */
   setBackground(enabled: boolean): void {
     this.store.setComdirectBackground(enabled);
-    if (this.timer !== undefined) this.applyBackground();
+    if (this.timer !== undefined) void this.applyBackground();
     else void this.bridge?.setBackground?.(enabled).catch(() => {});
   }
 
   /**
    * Desktop: tells the main process whether it may hide to the tray. Android: starts or stops the
-   * foreground service, which keeps the process, and so the sync timer, running in the background.
-   * Nothing runs in the background until the user said yes.
+   * foreground service, which keeps the process running in the background and, after a swipe-away,
+   * refreshes the session natively. Starting it also hands any native refresh back to this layer,
+   * so callers wait for it before syncing. Nothing runs in the background until the user said yes.
    */
-  private applyBackground(): void {
+  private async applyBackground(): Promise<void> {
     const enabled = this.store.comdirectBackground() === true;
     void this.bridge?.setBackground?.(enabled).catch(() => {});
     if (!this.keepAlive) return;
-    if (!enabled) {
-      void this.keepAlive.stop().catch(() => {});
-      return;
-    }
-    void this.keepAlive
-      .start({
+    try {
+      if (!enabled) {
+        await this.keepAlive.stop();
+        return;
+      }
+      await this.keepAlive.start({
         title: this.i18n.t('comdirect.keepAliveTitle'),
         text: this.i18n.t('comdirect.keepAliveText'),
-      })
-      .catch(() => {});
+        signInTitle: 'Kakeibo',
+        signInText: this.i18n.t('comdirect.notice'),
+      });
+    } catch {
+      // The sync still works while the app is open.
+    }
   }
 
   /** One sync; a call during a running sync queues one follow-up. Also the "Sync now" button. */
