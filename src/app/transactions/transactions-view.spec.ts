@@ -264,9 +264,7 @@ describe('TransactionsView', () => {
     select.value = b;
     select.dispatchEvent(new Event('change'));
     await fixture.whenStable();
-    fixture.nativeElement
-      .querySelector('app-rule-offer')
-      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await fixture.whenStable();
     expect(q('rule-offer')).toBeNull();
   });

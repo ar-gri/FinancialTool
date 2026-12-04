@@ -1,4 +1,5 @@
 import { Component, input, output } from '@angular/core';
+import { focusSheetOnPhone } from './sheet-focus';
 import { TPipe } from '../i18n/t.pipe';
 
 /**
@@ -11,10 +12,10 @@ import { TPipe } from '../i18n/t.pipe';
   styleUrl: './rule-offer.css',
   host: {
     '(click)': 'onBackdrop($event)',
-    '(keydown.escape)': 'dismissed.emit()',
+    '(document:keydown.escape)': 'dismissed.emit()',
   },
   template: `
-    <div class="offer" data-testid="rule-apply" role="status">
+    <div class="offer" data-testid="rule-apply" role="dialog" aria-modal="false">
       @if (done() === null) {
         <span>{{
           (count() === 1 ? 'rules.applyAskOne' : 'rules.applyAskMany') | t: { count: count() }
@@ -37,6 +38,10 @@ import { TPipe } from '../i18n/t.pipe';
   `,
 })
 export class RuleApplyBanner {
+  constructor() {
+    focusSheetOnPhone();
+  }
+
   /** Stored transactions the rule would change. */
   readonly count = input.required<number>();
   /** How many changed; `null` before the button was used. */

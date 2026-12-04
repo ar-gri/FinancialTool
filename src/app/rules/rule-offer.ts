@@ -1,4 +1,5 @@
 import { Component, input, linkedSignal, output } from '@angular/core';
+import { focusSheetOnPhone } from './sheet-focus';
 import { TPipe } from '../i18n/t.pipe';
 import { RuleOffer } from '../import/rules';
 
@@ -12,10 +13,10 @@ import { RuleOffer } from '../import/rules';
   styleUrl: './rule-offer.css',
   host: {
     '(click)': 'onBackdrop($event)',
-    '(keydown.escape)': 'dismissed.emit()',
+    '(document:keydown.escape)': 'dismissed.emit()',
   },
   template: `
-    <div class="offer" data-testid="rule-offer" role="status">
+    <div class="offer" data-testid="rule-offer" role="dialog" aria-modal="false">
       @if (offer().ruleId) {
         <span>{{ 'rules.offerChange' | t: { text: offer().text, category: categoryName() } }}</span>
       } @else {
@@ -48,6 +49,10 @@ import { RuleOffer } from '../import/rules';
   `,
 })
 export class RuleOfferBanner {
+  constructor() {
+    focusSheetOnPhone();
+  }
+
   readonly offer = input.required<RuleOffer>();
   readonly categoryName = input.required<string>();
   /** The text the rule looks for: the user's edit of a new rule's text, else the rule's own. */
