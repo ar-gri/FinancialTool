@@ -283,6 +283,17 @@
       <strong class="num" role="cell" data-testid="tx-amount" [class.income]="t.kind === 'income'"
         >{{ t.kind === 'income' ? '+' : '' }}{{ t.amountCents | money }}</strong
       >
+      @if (t.deletable) {
+        <button
+          type="button"
+          class="tx-delete"
+          data-testid="tx-delete"
+          [attr.aria-label]="'transactions.deleteRowAria' | t: { note: t.note }"
+          (click)="askDelete(t.id)"
+        >
+          <app-icon name="trash" />
+        </button>
+      }
     </div>
   } @empty {
     <div data-testid="no-transactions">
@@ -363,6 +374,33 @@
     </svg>
   </button>
 </nav>
+
+@if (pendingDelete(); as p) {
+  <div class="confirm-backdrop" data-testid="delete-backdrop" (click)="onDeleteBackdrop($event)">
+    <div
+      class="confirm"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="delete-title"
+      data-testid="delete-dialog"
+    >
+      <p id="delete-title" class="confirm-text">
+        {{ 'transactions.deleteRowTitle' | t: { note: p.note || ('transactions.noNote' | t) } }}
+      </p>
+      <button
+        type="button"
+        class="confirm-yes"
+        data-testid="delete-confirm"
+        (click)="confirmDelete()"
+      >
+        {{ 'transactions.deleteRowConfirm' | t }}
+      </button>
+      <button type="button" class="confirm-no" data-testid="delete-cancel" (click)="cancelDelete()">
+        {{ 'transactions.cancel' | t }}
+      </button>
+    </div>
+  </div>
+}
 
 @if (receiptUrl(); as url) {
   <div

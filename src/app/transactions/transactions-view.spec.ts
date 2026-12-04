@@ -112,6 +112,11 @@ describe('TransactionsView with bank entries', () => {
   });
   afterEach(() => (tweak = undefined));
 
+  it('offers no bin on bank entries', async () => {
+    const { all, notes } = await render(true);
+    expect(all('tx-delete')).toHaveLength(notes().length - 2);
+  });
+
   it('keeps bank entries when deleting a mixed selection', async () => {
     const { store, q, all, click } = await render();
     await click(q('select-all'));
@@ -558,6 +563,35 @@ describe('TransactionsView in German', () => {
       await fixture.whenStable();
       expect(q('receipt-viewer')).toBeNull();
     });
+  });
+
+  it('asks before a row is deleted with its bin and keeps it on cancel', async () => {
+    const { q, all, click, notes, store, fixture } = await render();
+    expect(all('tx-delete')).toHaveLength(3);
+    await click(all('tx-delete')[0]);
+    expect(q('delete-dialog')!.textContent).toContain('Delete "Deutsche Bahn" for good?');
+    await click(q('delete-cancel'));
+    expect(q('delete-dialog')).toBeNull();
+    expect(notes()).toHaveLength(3);
+    await click(all('tx-delete')[0]);
+    q('delete-backdrop')!.click();
+    await fixture.whenStable();
+    expect(q('delete-dialog')).toBeNull();
+    expect(store.transactions()).toHaveLength(3);
+    await click(all('tx-delete')[0]);
+    await click(q('delete-confirm'));
+    expect(q('delete-dialog')).toBeNull();
+    expect(notes()).not.toContain('Deutsche Bahn');
+    expect(store.transactions()).toHaveLength(2);
+  });
+
+  it('closes the delete dialog on Escape without deleting', async () => {
+    const { q, all, click, store, fixture } = await render();
+    await click(all('tx-delete')[0]);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(q('delete-dialog')).toBeNull();
+    expect(store.transactions()).toHaveLength(3);
   });
 
   it('keeps the filter fields folded away until the toggle is clicked', async () => {
