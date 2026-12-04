@@ -23,6 +23,46 @@
   gap: 12px;
 }
 
+.filter-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.filter-toggle .label {
+  font-size: 1.17em;
+  font-weight: 700;
+}
+
+.filter-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.filter-caret {
+  margin-left: auto;
+}
+
+.filter-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .spacer {
   flex: 1;
 }

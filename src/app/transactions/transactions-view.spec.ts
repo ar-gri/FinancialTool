@@ -50,6 +50,7 @@ async function render(
   extra = 0,
   receiptUrl?: StorageBridge['receiptUrl'],
   query: Record<string, string> = {},
+  openFilter = true,
 ) {
   const bridge: StorageBridge = {
     load: () => {
@@ -95,6 +96,7 @@ async function render(
     el!.click();
     await fixture.whenStable();
   };
+  if (openFilter) await click(q('filter-toggle'));
   const [a, b, c] = store.categories().map((x) => x.id);
   return { store, q, all, notes, type, click, a, b, c, fixture };
 }
@@ -502,7 +504,7 @@ describe('TransactionsView in German', () => {
     await type('filter-min', '1');
     await type('filter-from', '2026-11-04');
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.querySelector('h2.label')?.textContent).toBe('FILTER');
+    expect(q('filter-toggle')!.textContent).toContain('FILTER');
     expect(q('filter-text')!.getAttribute('placeholder')).toBe(
       'Empfänger oder Verwendungszweck suchen',
     );
@@ -558,12 +560,40 @@ describe('TransactionsView in German', () => {
     });
   });
 
+  it('keeps the filter fields folded away until the toggle is clicked', async () => {
+    const { q, click, notes } = await render(false, 0, undefined, {}, false);
+    expect(q('filter-toggle')!.getAttribute('aria-expanded')).toBe('false');
+    expect(q('filter-text')).toBeNull();
+    await click(q('filter-toggle'));
+    expect(q('filter-toggle')!.getAttribute('aria-expanded')).toBe('true');
+    expect(q('filter-text')).not.toBeNull();
+    await click(q('filter-toggle'));
+    expect(q('filter-text')).toBeNull();
+    expect(notes()).toHaveLength(3);
+  });
+
+  it('keeps a filter active and its chip visible while the fields are folded', async () => {
+    const { q, all, type, click, notes } = await render();
+    await type('filter-text', 'rewe');
+    await click(q('filter-toggle'));
+    expect(q('filter-text')).toBeNull();
+    expect(notes()).toHaveLength(2);
+    expect(all('filter-chip')).toHaveLength(1);
+    expect(q('filter-count')!.textContent).toBe('1');
+  });
+
   it('starts with the month and expenses a link asks for', async () => {
-    const { notes, all } = await render(true, 0, undefined, {
-      kind: 'expense',
-      from: '2026-11-01',
-      to: '2026-11-05',
-    });
+    const { notes, all } = await render(
+      true,
+      0,
+      undefined,
+      {
+        kind: 'expense',
+        from: '2026-11-01',
+        to: '2026-11-05',
+      },
+      false,
+    );
     expect(notes()).toEqual(['REWE Markt']);
     expect(all('filter-chip').map((c) => c.textContent!.trim())).toEqual(
       expect.arrayContaining(['Since 2026-11-01', 'Until 2026-11-05', 'Expenses only']),
@@ -571,7 +601,7 @@ describe('TransactionsView in German', () => {
   });
 
   it('leaves out fixed-cost categories when a link asks for it', async () => {
-    const { notes, all, store, a } = await render(false, 0, undefined, { fixed: 'exclude' });
+    const { notes, all, store, a } = await render(false, 0, undefined, { fixed: 'exclude' }, false);
     expect(store.categories().find((c) => c.id === a)!.name).toBe('Rent');
     expect(notes()).toEqual(['Deutsche Bahn']);
     expect(all('filter-chip').map((c) => c.textContent!.trim())).toEqual(['Without fixed costs']);

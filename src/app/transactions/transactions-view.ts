@@ -61,6 +61,8 @@ export class TransactionsView {
   protected readonly receiptUrl = signal<string | null>(null);
 
   protected readonly categories = this.store.categories;
+  /** The filter fields stay folded away until the user opens them; active criteria show as chips. */
+  protected readonly filterOpen = signal(false);
   /** Starts with the criteria a link brought along, such as the month from the overview. */
   protected readonly filter = signal<TransactionFilter>(
     filterFromQuery(

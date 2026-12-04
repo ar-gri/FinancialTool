@@ -1,78 +1,95 @@
-<h2 class="label">{{ 'transactions.filter' | t }}</h2>
 <section class="card" data-testid="filter-form">
-  <div class="row">
-    <input
-      class="field wide"
-      data-testid="filter-text"
-      type="search"
-      [placeholder]="'transactions.search' | t"
-      [attr.aria-label]="'transactions.search' | t"
-      [value]="filter().text"
-      (input)="setText($any($event.target).value)"
-    />
-    <select
-      class="field"
-      data-testid="filter-category"
-      [attr.aria-label]="'transactions.category' | t"
-      [value]="filter().categoryId ?? ''"
-      (change)="setCategory($any($event.target).value)"
-    >
-      <option value="">{{ 'transactions.allCategories' | t }}</option>
-      @for (c of categories(); track c.id) {
-        <option [value]="c.id" [selected]="filter().categoryId === c.id">{{ c.name }}</option>
+  <button
+    type="button"
+    class="filter-toggle"
+    data-testid="filter-toggle"
+    aria-controls="filter-body"
+    [attr.aria-expanded]="filterOpen()"
+    (click)="filterOpen.set(!filterOpen())"
+  >
+    <span class="label">{{ 'transactions.filter' | t }}</span>
+    @if (chips().length > 0) {
+      <span class="filter-count" data-testid="filter-count">{{ chips().length }}</span>
+    }
+    <span class="filter-caret" aria-hidden="true">{{ filterOpen() ? '▴' : '▾' }}</span>
+  </button>
+  @if (filterOpen()) {
+    <div id="filter-body" class="filter-body">
+      <div class="row">
+        <input
+          class="field wide"
+          data-testid="filter-text"
+          type="search"
+          [placeholder]="'transactions.search' | t"
+          [attr.aria-label]="'transactions.search' | t"
+          [value]="filter().text"
+          (input)="setText($any($event.target).value)"
+        />
+        <select
+          class="field"
+          data-testid="filter-category"
+          [attr.aria-label]="'transactions.category' | t"
+          [value]="filter().categoryId ?? ''"
+          (change)="setCategory($any($event.target).value)"
+        >
+          <option value="">{{ 'transactions.allCategories' | t }}</option>
+          @for (c of categories(); track c.id) {
+            <option [value]="c.id" [selected]="filter().categoryId === c.id">{{ c.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="row">
+        <input
+          class="field"
+          data-testid="filter-min"
+          type="text"
+          inputmode="decimal"
+          [placeholder]="'transactions.minPlaceholder' | t"
+          [attr.aria-label]="'transactions.minAria' | t"
+          [value]="minText()"
+          [attr.aria-invalid]="invalidAmount() === 'min'"
+          (input)="setAmount('min', $any($event.target).value)"
+        />
+        <input
+          class="field"
+          data-testid="filter-max"
+          type="text"
+          inputmode="decimal"
+          [placeholder]="'transactions.maxPlaceholder' | t"
+          [attr.aria-label]="'transactions.maxAria' | t"
+          [value]="maxText()"
+          [attr.aria-invalid]="invalidAmount() === 'max'"
+          (input)="setAmount('max', $any($event.target).value)"
+        />
+        <div class="date-field">
+          <span class="date-label">{{ 'transactions.fromLabel' | t }}</span>
+          <app-date-picker
+            class="field date"
+            data-testid="filter-from"
+            [clearable]="true"
+            [label]="'transactions.fromAria' | t"
+            [value]="filter().from ?? ''"
+            (valueChange)="setDay('from', $event)"
+          />
+        </div>
+        <div class="date-field">
+          <span class="date-label">{{ 'transactions.toLabel' | t }}</span>
+          <app-date-picker
+            class="field date"
+            data-testid="filter-to"
+            [clearable]="true"
+            [label]="'transactions.toAria' | t"
+            [value]="filter().to ?? ''"
+            (valueChange)="setDay('to', $event)"
+          />
+        </div>
+      </div>
+      @if (invalidAmount()) {
+        <p class="error" data-testid="filter-error">
+          {{ 'transactions.invalidAmount' | t }}
+        </p>
       }
-    </select>
-  </div>
-  <div class="row">
-    <input
-      class="field"
-      data-testid="filter-min"
-      type="text"
-      inputmode="decimal"
-      [placeholder]="'transactions.minPlaceholder' | t"
-      [attr.aria-label]="'transactions.minAria' | t"
-      [value]="minText()"
-      [attr.aria-invalid]="invalidAmount() === 'min'"
-      (input)="setAmount('min', $any($event.target).value)"
-    />
-    <input
-      class="field"
-      data-testid="filter-max"
-      type="text"
-      inputmode="decimal"
-      [placeholder]="'transactions.maxPlaceholder' | t"
-      [attr.aria-label]="'transactions.maxAria' | t"
-      [value]="maxText()"
-      [attr.aria-invalid]="invalidAmount() === 'max'"
-      (input)="setAmount('max', $any($event.target).value)"
-    />
-    <div class="date-field">
-      <span class="date-label">{{ 'transactions.fromLabel' | t }}</span>
-      <app-date-picker
-        class="field date"
-        data-testid="filter-from"
-        [clearable]="true"
-        [label]="'transactions.fromAria' | t"
-        [value]="filter().from ?? ''"
-        (valueChange)="setDay('from', $event)"
-      />
     </div>
-    <div class="date-field">
-      <span class="date-label">{{ 'transactions.toLabel' | t }}</span>
-      <app-date-picker
-        class="field date"
-        data-testid="filter-to"
-        [clearable]="true"
-        [label]="'transactions.toAria' | t"
-        [value]="filter().to ?? ''"
-        (valueChange)="setDay('to', $event)"
-      />
-    </div>
-  </div>
-  @if (invalidAmount()) {
-    <p class="error" data-testid="filter-error">
-      {{ 'transactions.invalidAmount' | t }}
-    </p>
   }
   @if (chips().length > 0) {
     <div class="row chips" data-testid="filter-chips">
