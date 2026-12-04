@@ -3,7 +3,12 @@ import { Router } from '@angular/router';
 import { ComdirectSync } from '../comdirect/comdirect-sync';
 import { SyncService } from '../sync/sync-service';
 import { STORAGE } from './storage';
-import { Store } from './store';
+import { resetData, Store } from './store';
+
+export interface ResetOptions {
+  /** Keep the monthly budget and the categories with their limits; everything else goes. */
+  keepBudgets: boolean;
+}
 
 /**
  * Deletes all stored data and returns the running app to its first-start state, without
@@ -19,7 +24,8 @@ export class AppReset {
   private readonly syncService = inject(SyncService);
   private readonly router = inject(Router);
 
-  async run(): Promise<void> {
+  async run(options: ResetOptions = { keepBudgets: false }): Promise<void> {
+    const next = resetData(this.store.data(), options.keepBudgets);
     this.store.pauseSaving();
     try {
       await this.storage.reset?.();
@@ -29,7 +35,7 @@ export class AppReset {
     }
     this.sync.reset();
     this.syncService.clearLocalState();
-    this.store.reset();
+    this.store.reset(next);
     await this.router.navigateByUrl('/');
   }
 }

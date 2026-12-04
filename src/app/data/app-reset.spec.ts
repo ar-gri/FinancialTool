@@ -78,6 +78,40 @@ describe('AppReset', () => {
     expect(saved.at(-1)?.settings.monthlyBudgetCents).toBe(5);
   });
 
+  it('keeps the monthly budget and the category limits when asked to', async () => {
+    const { appReset, store } = setup(async () => {});
+    await store.init();
+    const category = { id: 'c', name: 'Food', icon: 'x', color: '#fff', monthlyLimitCents: 5000 };
+    store.update((d) => ({
+      ...d,
+      categories: [category],
+      transactions: [
+        {
+          id: 't',
+          amountCents: 1,
+          categoryId: 'c',
+          date: '2026-12-01',
+          note: '',
+          source: 'manual',
+        },
+      ],
+      settings: { ...d.settings, monthlyBudgetCents: 9000, theme: 'dark' },
+    }));
+    await appReset.run({ keepBudgets: true });
+    expect(store.data().categories).toEqual([category]);
+    expect(store.settings().monthlyBudgetCents).toBe(9000);
+    expect(store.settings().theme).toBeUndefined();
+    expect(store.data().transactions).toEqual([]);
+  });
+
+  it('deletes the budgets too when not asked to keep them', async () => {
+    const { appReset, store } = setup(async () => {});
+    await store.init();
+    store.update((d) => ({ ...d, settings: { ...d.settings, monthlyBudgetCents: 9000 } }));
+    await appReset.run({ keepBudgets: false });
+    expect(store.data()).toEqual(emptyData());
+  });
+
   it('forgets the sync ledger', async () => {
     localStorage.setItem('kakeibo.sync.ledger', '{"a:1":{}}');
     const { appReset } = setup(async () => {});

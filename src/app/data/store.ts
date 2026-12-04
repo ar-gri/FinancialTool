@@ -149,6 +149,20 @@ export function emptyData(): StoreData {
   };
 }
 
+/**
+ * The data a reset starts from: empty, or with the budgets of `data` kept. Budgets are the monthly
+ * total and the category limits; limits live on categories, so the categories stay with them.
+ */
+export function resetData(data: StoreData, keepBudgets: boolean): StoreData {
+  const empty = emptyData();
+  if (!keepBudgets) return empty;
+  return {
+    ...empty,
+    categories: data.categories,
+    settings: { monthlyBudgetCents: data.settings.monthlyBudgetCents },
+  };
+}
+
 @Injectable({ providedIn: 'root' })
 export class Store {
   private readonly storage = inject(STORAGE);
@@ -256,16 +270,16 @@ export class Store {
   }
 
   /**
-   * Replaces everything in memory with a fresh empty store after the stored data was deleted,
-   * and resumes saving. The empty data is written again, like on a first start.
+   * Replaces everything in memory with `data` (empty by default) after the stored data was deleted,
+   * and resumes saving. The data is written again, like on a first start.
    */
-  reset(): void {
+  reset(data: StoreData = emptyData()): void {
     this.paused = false;
     // The unreadable file of a failed load is gone too, so saving is safe again.
     this.loaded = true;
     this.persisted = null;
     this.month.set(monthKeyOf(new Date()));
-    this.state.set(emptyData());
+    this.state.set(data);
   }
 
   /**
