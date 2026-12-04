@@ -72,6 +72,13 @@ describe('background mode', () => {
     expect(background.shouldHide()).toBe(false);
   });
 
+  it('lets the window close once the system is shutting down', () => {
+    const { background } = setup();
+    background.follow({ state: 'active' });
+    background.markQuitting();
+    expect(background.shouldHide()).toBe(false);
+  });
+
   it('removes the tray when the session ends', () => {
     const { background, trays } = setup();
     background.follow({ state: 'active' });

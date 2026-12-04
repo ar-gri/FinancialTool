@@ -40,7 +40,7 @@ public class KeepAlivePlugin extends Plugin {
     @PluginMethod
     public void start(PluginCall call) {
         if (!canNotify() && getActivity() != null) {
-            // Asked once, here: without it the service still runs, only its notification stays hidden.
+            // Android stops showing the dialog after repeated denials. Without the permission the service still runs; only its notification stays hidden.
             getActivity().requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, 0);
         }
         Intent intent = new Intent(getContext(), KeepAliveService.class);

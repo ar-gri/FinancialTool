@@ -41,6 +41,10 @@ function createBackground({ app, Tray, Menu, Notification, icon, showWindow, isW
   }
 
   return {
+    /** Windows does not emit `before-quit` on logout or shutdown; a hidden window must not block it. */
+    markQuitting() {
+      quitting = true;
+    },
     /** For the window's `close` event: true when the window should hide instead of close. */
     shouldHide() {
       if (quitting || !active) return false;

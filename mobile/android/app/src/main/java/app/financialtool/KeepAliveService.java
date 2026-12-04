@@ -50,6 +50,12 @@ public class KeepAliveService extends Service {
         return START_NOT_STICKY;
     }
 
+    /** Swiping the app away destroys the WebView and its timer, so the service has nothing left to keep alive. */
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        stopSelf();
+    }
+
     @Override
     public IBinder onBind(Intent intent) {
         return null;

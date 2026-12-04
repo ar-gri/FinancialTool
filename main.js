@@ -49,6 +49,7 @@ function createWindow(background) {
       win.hide();
     }
   });
+  win.on('session-end', () => background.markQuitting());
   win.on('closed', () => {
     mainWindow = null;
   });
