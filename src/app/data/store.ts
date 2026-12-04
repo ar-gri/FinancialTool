@@ -106,7 +106,7 @@ function withKeywordsMoved(
   to: string,
 ): Record<string, string[]> {
   const { [from]: moved = [], ...rest } = keywords;
-  return moved.length > 0 ? { ...rest, [to]: [...(rest[to] ?? []), ...moved] } : rest;
+  return moved.length > 0 ? { ...rest, [to]: [...new Set([...(rest[to] ?? []), ...moved])] } : rest;
 }
 
 /** Day windows the user can choose for the comdirect sync. */

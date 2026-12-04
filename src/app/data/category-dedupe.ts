@@ -23,8 +23,10 @@ export function seedIdOf(category: Pick<Category, 'name'>): string | null {
  * Collapses recommended categories that exist twice because two devices ran the welcome guide in
  * different languages (`Other` and `Sonstiges`, each with its own id). The category with the
  * lowest id survives, so every device picks the same one; it takes the German name, the first
- * limit found, and everything the others held (bookings, rules, keywords). Returns the same
- * object when there is nothing to collapse.
+ * limit found, and everything the others held (bookings, rules, keywords). Matching is by name
+ * only, so a custom category named like a recommended one in the other language collapses too,
+ * and an English-only user sees the survivor renamed to German (the app prefers German). Returns
+ * the same object when there is nothing to collapse.
  */
 export function mergeDuplicateCategories(data: StoreData): StoreData {
   const groups = new Map<string, Category[]>();

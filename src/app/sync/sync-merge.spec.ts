@@ -185,5 +185,15 @@ describe('mergeSync', () => {
     const file = sync(a, null, 1000);
     sync(b, file, 2000);
     expect(b.data.categories.map((c) => [c.id, c.name])).toEqual([['a1', 'Sonstiges']]);
+
+    // Later rounds carry the collapse through the file without bringing the twin back.
+    const file2 = sync(b, file, 3000);
+    sync(a, file2, 4000);
+    const file3 = sync(b, file2, 5000);
+    const last = mergeSync({ data: a.data, ledger: a.ledger, remote: file3, now: 6000 });
+    expect(a.data.categories).toEqual(b.data.categories);
+    expect(a.data.categories.map((c) => c.id)).toEqual(['a1']);
+    expect(last.data.categories.map((c) => c.id)).toEqual(['a1']);
+    expect(last.changedLocal).toBe(false);
   });
 });
