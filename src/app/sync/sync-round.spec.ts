@@ -156,6 +156,19 @@ describe('runSyncRound', () => {
     ).resolves.toBeDefined();
   });
 
+  it('carries a reset to the other device as deletions, keeping what was kept', async () => {
+    const { drive } = fakeDrive();
+    const a = device(drive, data([tx('t1'), tx('t2')]));
+    const b = device(drive, data());
+    await a.run();
+    await b.run();
+    a.data = { ...a.data, transactions: [] };
+    await a.run();
+    await b.run();
+    expect(b.data.transactions).toEqual([]);
+    expect(b.data.settings.monthlyBudgetCents).toBe(1);
+  });
+
   it('starts over when another device wrote during the round', async () => {
     const { drive } = fakeDrive();
     const plain = { ...drive };
