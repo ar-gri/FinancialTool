@@ -21,6 +21,9 @@ async function render(stored: StoreData) {
   return { store, fixture, root: fixture.nativeElement as HTMLElement };
 }
 
+const dialog = (root: HTMLElement) =>
+  root.querySelector<HTMLElement>('[data-testid=budget-options-dialog]');
+
 function card(root: HTMLElement, name: string): HTMLElement {
   const found = [...root.querySelectorAll<HTMLElement>('[data-testid=budget-card]')].find((c) =>
     c.querySelector('.card-name')!.textContent!.includes(name),
@@ -41,7 +44,7 @@ describe('BudgetsView', () => {
     expect(root.querySelectorAll('[data-testid=budget-card]').length).toBe(7);
     const groceries = card(root, 'Groceries');
     expect(groceries.querySelector('[data-testid=budget-spent]')!.textContent).toContain('412');
-    expect(groceries.querySelector('[data-testid=limit-button]')!.textContent).toContain('500');
+    expect(groceries.querySelector('[data-testid=limit-value]')!.textContent).toContain('500');
     expect(groceries.querySelector('[role=progressbar]')).not.toBeNull();
     expect(groceries.querySelector<HTMLElement>('[data-testid=bar-fill]')!.style.width).toBe('82%');
   });
@@ -74,67 +77,60 @@ describe('BudgetsView', () => {
     expect(card(root, 'Groceries').dataset['status']).toBe('ok');
   });
 
-  it('toggles rollover and shows the rolled-over amount apart from the base limit', async () => {
+  it('shows the rolled-over amount apart from the base limit', async () => {
     const { store, root, fixture } = await render(seedData());
     store.setCategoryLimit('groceries', 100000);
     fixture.detectChanges();
     const groceries = () => card(root, 'Groceries');
     expect(groceries().querySelector('[data-testid=rollover-amount]')).toBeNull();
 
-    groceries().querySelector<HTMLInputElement>('[data-testid=rollover-toggle]')!.click();
+    store.setCategoryRollover('groceries', true);
     fixture.detectChanges();
-    expect(store.categories().find((c) => c.id === 'groceries')!.rollover).toBe(true);
-    const amount = groceries().querySelector('[data-testid=rollover-amount]');
-    expect(amount).not.toBeNull();
-    expect(groceries().querySelector('[data-testid=limit-button]')!.textContent).toContain('1.000');
-
-    groceries().querySelector<HTMLInputElement>('[data-testid=rollover-toggle]')!.click();
-    fixture.detectChanges();
-    expect(groceries().querySelector('[data-testid=rollover-amount]')).toBeNull();
+    expect(groceries().querySelector('[data-testid=rollover-amount]')).not.toBeNull();
+    expect(groceries().querySelector('[data-testid=limit-value]')!.textContent).toContain('1.000');
   });
 
-  it('edits a limit inline and saves it on Enter', async () => {
-    const { store, root, fixture } = await render(seedData());
-    card(root, 'Groceries').querySelector<HTMLElement>('[data-testid=limit-button]')!.click();
+  it('has no inline editors on a card', async () => {
+    const { root } = await render(seedData());
+    const groceries = card(root, 'Groceries');
+    expect(groceries.querySelector('input, [data-testid=rollover-toggle]')).toBeNull();
+    expect(dialog(root)).toBeNull();
+  });
+
+  it('opens the options dialog on a click on the card or its button', async () => {
+    const { root, fixture } = await render(seedData());
+    card(root, 'Groceries').click();
     fixture.detectChanges();
-    const input = card(root, 'Groceries').querySelector<HTMLInputElement>(
-      '[data-testid=limit-input]',
-    )!;
+    expect(dialog(root)).not.toBeNull();
+    expect(dialog(root)!.textContent).toContain('Groceries');
+
+    root.querySelector<HTMLElement>('[data-testid=budget-options-close]')!.click();
+    fixture.detectChanges();
+    expect(dialog(root)).toBeNull();
+
+    card(root, 'Groceries').querySelector<HTMLElement>('[data-testid=card-open]')!.click();
+    fixture.detectChanges();
+    expect(dialog(root)).not.toBeNull();
+  });
+
+  it('changes the limit through the dialog and the card follows', async () => {
+    const { store, root, fixture } = await render(seedData());
+    card(root, 'Groceries').click();
+    fixture.detectChanges();
+    const input = root.querySelector<HTMLInputElement>('[data-testid=limit-input]')!;
     expect(input.value).toBe('500');
     input.value = '620,50';
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     fixture.detectChanges();
     expect(store.categories().find((c) => c.id === 'groceries')!.monthlyLimitCents).toBe(62050);
-    expect(root.querySelector('[data-testid=limit-input]')).toBeNull();
+    expect(
+      card(root, 'Groceries').querySelector('[data-testid=limit-value]')!.textContent,
+    ).toContain('620,50');
   });
 
-  it('keeps the editor open and the limit unchanged on invalid input', async () => {
+  it('removes the limit through the dialog', async () => {
     const { store, root, fixture } = await render(seedData());
-    card(root, 'Groceries').querySelector<HTMLElement>('[data-testid=limit-button]')!.click();
-    fixture.detectChanges();
-    const input = root.querySelector<HTMLInputElement>('[data-testid=limit-input]')!;
-    input.value = 'abc';
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
-    fixture.detectChanges();
-    expect(root.querySelector('[data-testid=limit-error]')).not.toBeNull();
-    expect(store.categories().find((c) => c.id === 'groceries')!.monthlyLimitCents).toBe(50000);
-  });
-
-  it('discards the edit on Escape', async () => {
-    const { store, root, fixture } = await render(seedData());
-    card(root, 'Groceries').querySelector<HTMLElement>('[data-testid=limit-button]')!.click();
-    fixture.detectChanges();
-    const input = root.querySelector<HTMLInputElement>('[data-testid=limit-input]')!;
-    input.value = '1';
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    fixture.detectChanges();
-    expect(root.querySelector('[data-testid=limit-input]')).toBeNull();
-    expect(store.categories().find((c) => c.id === 'groceries')!.monthlyLimitCents).toBe(50000);
-  });
-
-  it('removes the limit when the field is emptied', async () => {
-    const { store, root, fixture } = await render(seedData());
-    card(root, 'Groceries').querySelector<HTMLElement>('[data-testid=limit-button]')!.click();
+    card(root, 'Groceries').click();
     fixture.detectChanges();
     const input = root.querySelector<HTMLInputElement>('[data-testid=limit-input]')!;
     input.value = '';
@@ -144,9 +140,34 @@ describe('BudgetsView', () => {
     expect(
       card(root, 'Groceries').querySelector('[data-testid=status-tag]')!.textContent,
     ).toContain('No limit');
+  });
+
+  it('shows a paused budget as paused and returns focus to the card on close', async () => {
+    const { store, root, fixture } = await render(seedData());
+    document.body.appendChild(root);
+    card(root, 'Groceries').querySelector<HTMLElement>('[data-testid=card-open]')!.click();
+    fixture.detectChanges();
+    root.querySelector<HTMLElement>('[data-testid=pause-toggle]')!.click();
+    fixture.detectChanges();
+    expect(store.categories().find((c) => c.id === 'groceries')!.paused).toBe(true);
     expect(
-      card(root, 'Groceries').querySelector('[data-testid=limit-button]')!.textContent,
-    ).toContain('Set limit');
+      card(root, 'Groceries').querySelector('[data-testid=status-tag]')!.textContent,
+    ).toContain('Paused');
+    root.querySelector<HTMLElement>('[data-testid=budget-options-close]')!.click();
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(
+      card(root, 'Groceries').querySelector('[data-testid=card-open]'),
+    );
+    root.remove();
+  });
+
+  it('opens the dialog from the empty-state action', async () => {
+    const data = structuredClone(seedData());
+    data.categories.forEach((c) => (c.monthlyLimitCents = null));
+    const { root, fixture } = await render(data);
+    root.querySelector<HTMLElement>('[data-testid=budgets-empty] button')!.click();
+    fixture.detectChanges();
+    expect(dialog(root)).not.toBeNull();
   });
 
   it('shows the total budget and updates it when a limit changes', async () => {
@@ -250,7 +271,7 @@ describe('BudgetsView in German', () => {
     TestBed.inject(I18n).setLanguage('de');
     fixture.detectChanges();
     expect(root.querySelector('.summary .label')?.textContent).toBe('GESAMTBUDGET PRO MONAT');
-    card(root, 'Groceries').querySelector<HTMLElement>('[data-testid=limit-button]')!.click();
+    card(root, 'Groceries').click();
     fixture.detectChanges();
     const input = root.querySelector<HTMLInputElement>('[data-testid=limit-input]')!;
     input.value = 'abc';
@@ -278,9 +299,6 @@ describe('BudgetsView in German', () => {
     store.setCategoryLimit('groceries', 100000);
     store.setCategoryRollover('groceries', true);
     fixture.detectChanges();
-    expect(card(root, 'Groceries').textContent).toContain(
-      'Nicht ausgegebenes Budget in den nächsten Monat übertragen',
-    );
     expect(
       card(root, 'Groceries').querySelector('[data-testid=rollover-amount]')!.textContent,
     ).toContain('ÜBERTRAGEN');

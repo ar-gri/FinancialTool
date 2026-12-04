@@ -1,7 +1,7 @@
 import { MoneyPipe } from '../data/money.pipe';
 import { StoreData } from '../data/model';
 import { monthKeyOf } from '../data/month';
-import { budgetStatus, categorySpend, monthTotal, totalBudget } from '../data/selectors';
+import { categorySpend, monthTotal, spendStatus, totalBudget } from '../data/selectors';
 import { TextKey } from '../i18n/en';
 import { englishTranslate, Translate } from '../i18n/translate';
 import { GameEvent } from './game-events';
@@ -71,7 +71,7 @@ export function mochiMessage(
     }
     case 'budgets': {
       const spends = categorySpend(data.categories, data.transactions, selectedMonth);
-      const statuses = spends.map((s) => budgetStatus(s.spentCents, s.limitCents));
+      const statuses = spends.map(spendStatus);
       const over = statuses.filter((s) => s.kind === 'over').length;
       const warning = statuses.filter((s) => s.kind === 'warning').length;
       if (over > 0) {

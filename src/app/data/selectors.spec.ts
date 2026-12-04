@@ -14,7 +14,9 @@ import {
   pocketSpentTotal,
   recentTransactions,
   rolloverCents,
+  spendStatus,
   totalBudget,
+  warningRatioOf,
   yearCategoryShares,
   yearMonthTotals,
 } from './selectors';
@@ -105,6 +107,19 @@ describe('selectors', () => {
       expect(budgetWarning([spend(food, 20000)])?.category.id).toBe('food');
     });
 
+    it('uses the category warning share and skips paused categories', () => {
+      expect(budgetWarning([spend({ ...food, warningPercent: 50 }, 12500)])?.category.id).toBe(
+        'food',
+      );
+      expect(budgetWarning([spend({ ...food, warningPercent: 95 }, 20000)])).toBeNull();
+      expect(budgetWarning([spend({ ...food, paused: true }, 30000)])).toBeNull();
+    });
+
+    it('does not let a category below its own threshold hide one that is in warning', () => {
+      const calm = { ...food, id: 'calm', warningPercent: 90 };
+      expect(budgetWarning([spend(calm, 21250), spend(food, 20500)])?.category.id).toBe('food');
+    });
+
     it('returns the category over its limit, with the highest ratio winning', () => {
       const travel = { ...food, id: 'travel', monthlyLimitCents: 10000 };
       const result = budgetWarning([spend(food, 23750), spend(travel, 11200), spend(rent, 1)]);
@@ -132,6 +147,38 @@ describe('budgetStatus', () => {
     expect(budgetStatus(10000, 10000)).toEqual({ kind: 'over', overCents: 0 });
     expect(budgetStatus(10001, 10000)).toEqual({ kind: 'over', overCents: 1 });
     expect(budgetStatus(12550, 10000)).toEqual({ kind: 'over', overCents: 2550 });
+  });
+});
+
+describe('per-category budget settings', () => {
+  const spend = (category: Category, spentCents: number) => ({
+    category,
+    spentCents,
+    limitCents: category.monthlyLimitCents,
+    rolloverCents: 0,
+    usedRatio: spentCents / (category.monthlyLimitCents ?? 1),
+  });
+
+  it('defaults the warning share to 80 percent', () => {
+    expect(warningRatioOf(food)).toBe(0.8);
+    expect(warningRatioOf({ ...food, warningPercent: 60 })).toBe(0.6);
+  });
+
+  it('moves the warning state with the category threshold', () => {
+    expect(budgetStatus(6000, 10000, 0.6)).toEqual({ kind: 'warning' });
+    expect(spendStatus(spend({ ...food, warningPercent: 90 }, 20000))).toEqual({ kind: 'ok' });
+  });
+
+  it('has no status while paused, even when over the limit', () => {
+    expect(spendStatus(spend({ ...food, paused: true }, 99999))).toEqual({ kind: 'none' });
+    expect(spendStatus(spend(food, 25000))).toEqual({ kind: 'over', overCents: 0 });
+  });
+
+  it('drops the carry for the reset month and earlier but not for later months', () => {
+    const rolling: Category = { ...food, rollover: true, rolloverResetMonth: '2026-11' };
+    expect(rolloverCents(rolling, [], '2026-11')).toBe(0);
+    expect(rolloverCents(rolling, [], '2026-10')).toBe(0);
+    expect(rolloverCents(rolling, [], '2026-12')).toBe(25000);
   });
 });
 

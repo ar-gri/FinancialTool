@@ -389,6 +389,41 @@ export class Store {
     return true;
   }
 
+  /** Marks a category as variable (counts toward the forecast) or fixed. Returns false when the id is unknown. */
+  setCategoryVariable(id: string, variable: boolean): boolean {
+    return this.patchCategory(id, { variable });
+  }
+
+  /** Pauses or resumes a budget: paused shows no status and raises no warning. Returns false when the id is unknown. */
+  setCategoryPaused(id: string, paused: boolean): boolean {
+    return this.patchCategory(id, { paused });
+  }
+
+  /**
+   * Sets the warning share in whole percent, 50 to 99; `null` restores the default.
+   * Returns false, changing nothing, for an unknown id or a value outside the range.
+   */
+  setCategoryWarningPercent(id: string, percent: number | null): boolean {
+    if (percent !== null && !(Number.isInteger(percent) && percent >= 50 && percent <= 99)) {
+      return false;
+    }
+    return this.patchCategory(id, { warningPercent: percent ?? undefined });
+  }
+
+  /** Drops the carried-over amount for `month` and earlier. Returns false when the id is unknown. */
+  resetCategoryRollover(id: string, month: MonthKey): boolean {
+    return this.patchCategory(id, { rolloverResetMonth: month });
+  }
+
+  private patchCategory(id: string, fields: Partial<Category>): boolean {
+    if (!this.state().categories.some((c) => c.id === id)) return false;
+    this.update((d) => ({
+      ...d,
+      categories: d.categories.map((c) => (c.id === id ? { ...c, ...fields } : c)),
+    }));
+    return true;
+  }
+
   /**
    * Deletes a category. Its transactions and recurring items move to `moveToId`, which is
    * required when any exist. Returns false, changing nothing, when the id is unknown, it is the

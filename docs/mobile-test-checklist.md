@@ -13,7 +13,7 @@ Record device model, Android version, date and tester at the bottom.
 ## Views (open each from the tab bar or More sheet)
 - [ ] Overview: month switch works, numbers render.
 - [ ] Categories: add, edit, delete.
-- [ ] Budgets
+- [ ] Budgets: cards are read-only; tapping a card opens a centered dialog (limit, fixed or variable, carry-over, warning share, pause). Escape or Done closes it and focus returns to the card.
 - [ ] Quests
 - [ ] Import: file picker opens, import runs.
 - [ ] Recurring: add and edit.

@@ -8,7 +8,7 @@ import { MoneyPipe } from '../data/money.pipe';
 import {
   budgetWarning,
   OVER_RATIO,
-  WARNING_RATIO,
+  warningRatioOf,
   totalBudget,
   categorySpend,
   monthOf,
@@ -152,8 +152,11 @@ export class OverviewView {
     this.spends().map((s) => ({
       ...s,
       percent: s.usedRatio === null ? null : Math.round(s.usedRatio * 100),
-      over: (s.usedRatio ?? 0) >= OVER_RATIO,
-      warn: (s.usedRatio ?? 0) >= WARNING_RATIO && (s.usedRatio ?? 0) < OVER_RATIO,
+      over: !s.category.paused && (s.usedRatio ?? 0) >= OVER_RATIO,
+      warn:
+        !s.category.paused &&
+        (s.usedRatio ?? 0) >= warningRatioOf(s.category) &&
+        (s.usedRatio ?? 0) < OVER_RATIO,
     })),
   );
 

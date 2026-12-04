@@ -1,0 +1,122 @@
+@if (category(); as c) {
+  <div class="backdrop" data-testid="budget-options-backdrop" (click)="closed.emit()">
+    <div
+      class="panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="budget-options-title"
+      data-testid="budget-options-dialog"
+      (click)="$event.stopPropagation()"
+      (keydown.escape)="closed.emit()"
+    >
+      <b id="budget-options-title" class="title">{{
+        'budgetOptions.title' | t: { name: c.name }
+      }}</b>
+
+      <label class="field">
+        <span class="label">{{ 'budgets.limit' | t }}</span>
+        <input
+          class="input"
+          data-testid="limit-input"
+          type="text"
+          inputmode="decimal"
+          [placeholder]="'budgets.statusNone' | t"
+          [attr.aria-invalid]="limitInvalid()"
+          [value]="euros(c.monthlyLimitCents)"
+          (keydown.enter)="saveLimit(limitField.value)"
+          (blur)="saveLimit(limitField.value)"
+          #limitField
+        />
+      </label>
+      @if (limitInvalid()) {
+        <p class="error" data-testid="limit-error" role="alert">{{ 'budgets.errorLimit' | t }}</p>
+      }
+
+      <div class="field">
+        <span class="label">{{ 'categories.costType' | t }}</span>
+        <div class="choice">
+          <button
+            type="button"
+            class="option"
+            data-testid="cost-variable"
+            [class.chosen]="variable()"
+            [attr.aria-pressed]="variable()"
+            (click)="setVariable(true)"
+          >
+            {{ 'categories.variable' | t }}
+          </button>
+          <button
+            type="button"
+            class="option"
+            data-testid="cost-fixed"
+            [class.chosen]="!variable()"
+            [attr.aria-pressed]="!variable()"
+            (click)="setVariable(false)"
+          >
+            {{ 'categories.fixed' | t }}
+          </button>
+        </div>
+        <p class="hint">{{ 'categories.costTypeHint' | t }}</p>
+      </div>
+
+      <label class="toggle">
+        <input
+          type="checkbox"
+          data-testid="rollover-toggle"
+          [checked]="!!c.rollover"
+          (change)="setRollover(rolloverBox.checked)"
+          #rolloverBox
+        />
+        {{ 'budgets.rolloverToggle' | t }}
+      </label>
+      @if (c.rollover) {
+        <button
+          type="button"
+          class="link"
+          data-testid="rollover-reset"
+          (click)="resetRollover()"
+        >
+          {{ 'budgetOptions.resetRollover' | t }}
+        </button>
+      }
+
+      <label class="field">
+        <span class="label">{{ 'budgetOptions.warningLabel' | t }}</span>
+        <input
+          class="input"
+          data-testid="warning-input"
+          type="text"
+          inputmode="numeric"
+          [placeholder]="'budgetOptions.warningDefault' | t"
+          [attr.aria-invalid]="warningInvalid()"
+          [value]="c.warningPercent ?? ''"
+          (keydown.enter)="saveWarning(warningField.value)"
+          (blur)="saveWarning(warningField.value)"
+          #warningField
+        />
+      </label>
+      @if (warningInvalid()) {
+        <p class="error" data-testid="warning-error" role="alert">
+          {{ 'budgetOptions.errorWarning' | t: { min: warningMin, max: warningMax } }}
+        </p>
+      }
+
+      <label class="toggle">
+        <input
+          type="checkbox"
+          data-testid="pause-toggle"
+          [checked]="!!c.paused"
+          (change)="setPaused(pauseBox.checked)"
+          #pauseBox
+        />
+        {{ 'budgetOptions.pause' | t }}
+      </label>
+
+      <div class="actions">
+        <button type="button" class="done" data-testid="budget-options-close" (click)="closed.emit()">
+          {{ 'budgetOptions.done' | t }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
