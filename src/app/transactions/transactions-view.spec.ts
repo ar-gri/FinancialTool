@@ -253,6 +253,25 @@ describe('TransactionsView', () => {
     expect(store.categoryRules().map((r) => r.text)).toEqual(['rewe']);
   });
 
+  it('changes the matching rule to the text the user edited', async () => {
+    const { store, all, q, click, fixture, b, c } = await render();
+    const ruleId = store.addRule({ field: 'payee', text: 'REWE Markt', categoryId: c })!;
+    await fixture.whenStable();
+    const select = all('tx-category-select')[2] as HTMLSelectElement;
+    select.value = b;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    const input = q<HTMLInputElement>('offer-text')!;
+    expect(input.value).toBe('REWE Markt');
+    input.value = 'REWE';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    await click(q('offer-accept'));
+    expect(store.categoryRules().map((r) => [r.id, r.text, r.categoryId])).toEqual([
+      [ruleId, 'REWE', b],
+    ]);
+  });
+
   it('dismisses the offer on a backdrop tap, but not on a tap inside it', async () => {
     const { all, q, click, fixture, b } = await render();
     const select = all('tx-category-select')[2] as HTMLSelectElement;
