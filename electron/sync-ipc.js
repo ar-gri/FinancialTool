@@ -56,7 +56,7 @@ function registerSyncIpc(ipcMain, secrets, fetchImpl, guard, host = {}) {
     'sync:open-login',
     guard(async (url) => {
       if (!isLoginUrl(url)) throw new Error('This address is not allowed to open');
-      await host.openExternal(url);
+      await host.openExternal(new URL(url).href);
     }),
   );
   ipcMain.handle(

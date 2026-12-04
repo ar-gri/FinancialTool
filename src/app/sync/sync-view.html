@@ -82,6 +82,9 @@
           (click)="onOpenLogin($event, login.verificationUrl)"
           >{{ login.verificationUrl }}</a
         >
+        @if (openFailed()) {
+          <p class="hint error" data-testid="sync-open-failed">{{ 'sync.openFailed' | t }}</p>
+        }
         <p class="hint">{{ 'sync.connecting' | t }}</p>
         <button type="button" class="action" data-testid="sync-cancel" (click)="sync.cancelLogin()">
           {{ 'sync.cancel' | t }}

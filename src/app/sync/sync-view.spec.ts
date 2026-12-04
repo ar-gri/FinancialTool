@@ -165,6 +165,18 @@ describe('SyncView', () => {
       service.cancelLogin();
     });
 
+    it('says so when the shell cannot open the browser', async () => {
+      const openLogin = vi.fn(async () => {
+        throw new Error('no browser');
+      });
+      const { q, service, fixture } = await renderLogin({ openLogin });
+      q('sync-url')!.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(q('sync-open-failed')).toBeTruthy();
+      service.cancelLogin();
+    });
+
     it('copies the code and says so', async () => {
       const copyText = vi.fn(async () => {});
       const { q, service, fixture } = await renderLogin({ copyText });

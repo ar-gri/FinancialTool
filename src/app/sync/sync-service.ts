@@ -146,14 +146,13 @@ export class SyncService {
     }
   }
 
-  /**
-   * Opens Google's login page in the default browser. Returns false when the shell has no way to
-   * do that and the caller should let the link open itself.
-   */
+  /** Whether the shell opens the login page itself; otherwise the link's own `target` does. */
+  readonly opensLoginPage = this.platform?.openLogin !== undefined;
+
+  /** Opens Google's login page in the default browser; false when the shell could not. */
   async openLoginPage(url: string): Promise<boolean> {
-    if (!this.platform?.openLogin) return false;
     try {
-      await this.platform.openLogin(url);
+      await this.platform?.openLogin?.(url);
     } catch {
       return false;
     }

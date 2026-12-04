@@ -720,6 +720,7 @@ export const en = {
   'sync.connecting': 'Waiting for your approval …',
   'sync.cancel': 'Cancel',
   'sync.copyCode': 'Copy code',
+  'sync.openFailed': 'Could not open the browser. Type the address by hand.',
   'sync.copied': 'Code copied.',
   'sync.copyFailed': 'Could not copy the code. Select and copy it by hand.',
   'sync.statusTitle': 'Status',

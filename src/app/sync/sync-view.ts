@@ -33,9 +33,12 @@ export class SyncView {
 
   protected readonly copied = signal<boolean | null>(null);
 
+  protected readonly openFailed = signal(false);
+
   protected async onOpenLogin(event: Event, url: string): Promise<void> {
+    if (!this.sync.opensLoginPage) return;
     event.preventDefault();
-    if (!(await this.sync.openLoginPage(url))) window.open(url, '_blank', 'noopener');
+    this.openFailed.set(!(await this.sync.openLoginPage(url)));
   }
 
   protected async onCopyCode(code: string): Promise<void> {

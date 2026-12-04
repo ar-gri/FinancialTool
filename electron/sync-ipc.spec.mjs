@@ -75,6 +75,8 @@ describe('sync ipc', () => {
     const { call } = setup({ host });
     await call('sync:open-login', 'https://www.google.com/device');
     expect(host.openExternal).toHaveBeenCalledWith('https://www.google.com/device');
+    await call('sync:open-login', 'https://www.google.com/device\t');
+    expect(host.openExternal).toHaveBeenLastCalledWith('https://www.google.com/device');
     for (const url of [
       'https://evil.example/device',
       'http://www.google.com/device',
@@ -86,7 +88,7 @@ describe('sync ipc', () => {
     ]) {
       await expect(call('sync:open-login', url)).rejects.toThrow('not allowed');
     }
-    expect(host.openExternal).toHaveBeenCalledOnce();
+    expect(host.openExternal).toHaveBeenCalledTimes(2);
     expect(isLoginUrl('https://accounts.google.com/device')).toBe(true);
   });
 

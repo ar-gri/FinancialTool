@@ -527,8 +527,7 @@ export const de: Record<keyof typeof en, string> = {
   'budgetOptions.resetRollover': 'Übertragenen Betrag zurücksetzen',
   'budgetOptions.warningLabel': 'WARNEN AB (% DES LIMITS)',
   'budgetOptions.warningDefault': '80 (Standard)',
-  'budgetOptions.errorWarning':
-    'Gib eine ganze Zahl von {min} bis {max} ein oder lass das Feld leer.',
+  'budgetOptions.errorWarning': 'Gib eine ganze Zahl von {min} bis {max} ein oder lass das Feld leer.',
   'budgetOptions.pause': 'Budget pausieren (kein Status, keine Warnungen)',
   'budgetOptions.cardAria': 'Optionen für {name} öffnen',
   'budgets.statusPaused': 'Pausiert',
@@ -732,6 +731,7 @@ export const de: Record<keyof typeof en, string> = {
   'sync.connecting': 'Warte auf deine Freigabe …',
   'sync.cancel': 'Abbrechen',
   'sync.copyCode': 'Code kopieren',
+  'sync.openFailed': 'Der Browser konnte nicht geöffnet werden. Gib die Adresse von Hand ein.',
   'sync.copied': 'Code kopiert.',
   'sync.copyFailed': 'Der Code konnte nicht kopiert werden. Markiere und kopiere ihn von Hand.',
   'sync.statusTitle': 'Status',
