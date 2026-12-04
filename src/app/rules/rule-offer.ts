@@ -1,4 +1,5 @@
 import { Component, input, linkedSignal, output } from '@angular/core';
+import { focusSheetOnPhone } from './sheet-focus';
 import { TPipe } from '../i18n/t.pipe';
 import { RuleOffer } from '../import/rules';
 
@@ -10,8 +11,12 @@ import { RuleOffer } from '../import/rules';
   selector: 'app-rule-offer',
   imports: [TPipe],
   styleUrl: './rule-offer.css',
+  host: {
+    '(click)': 'onBackdrop($event)',
+    '(document:keydown.escape)': 'dismissed.emit()',
+  },
   template: `
-    <div class="offer" data-testid="rule-offer" role="status">
+    <div class="offer" data-testid="rule-offer" role="dialog" aria-modal="false">
       @if (offer().ruleId) {
         <span>{{ 'rules.offerChange' | t: { text: offer().text, category: categoryName() } }}</span>
       } @else {
@@ -44,6 +49,10 @@ import { RuleOffer } from '../import/rules';
   `,
 })
 export class RuleOfferBanner {
+  constructor() {
+    focusSheetOnPhone();
+  }
+
   readonly offer = input.required<RuleOffer>();
   readonly categoryName = input.required<string>();
   /** The text the rule looks for: the user's edit of a new rule's text, else the rule's own. */
@@ -54,5 +63,10 @@ export class RuleOfferBanner {
   protected accept(): void {
     const text = this.text().trim();
     if (text) this.accepted.emit(text);
+  }
+
+  /** On the phone the host is the backdrop; a tap on it dismisses. Inline on desktop it has no box. */
+  protected onBackdrop(event: Event): void {
+    if (event.target === event.currentTarget) this.dismissed.emit();
   }
 }
