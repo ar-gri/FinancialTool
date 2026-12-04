@@ -628,9 +628,14 @@ export const de: Record<keyof typeof en, string> = {
   'reset.button': 'App zurücksetzen',
   'reset.title': 'Alle Daten löschen?',
   'reset.body':
-    'Das löscht alle Buchungen, Budgets, Kategorien, Ziele und den gesamten Spielfortschritt, die gespeicherten Belege und deine comdirect-Anmeldung. Die comdirect-Verbindung musst du danach neu einrichten. Das lässt sich nicht rückgängig machen.',
+    'Das löscht alle Buchungen, Kategorien, Ziele und den gesamten Spielfortschritt, die gespeicherten Belege und deine comdirect-Anmeldung. Die comdirect-Verbindung musst du danach neu einrichten. Das lässt sich nicht rückgängig machen.',
   'reset.cancel': 'Abbrechen',
-  'reset.confirm': 'Alles löschen',
+  'reset.confirm': 'Ja, zurücksetzen',
+  'reset.budgetsTitle': 'Budgets auch löschen?',
+  'reset.budgetsBody':
+    'Das Monatsbudget und die Kategorien mit ihren Limits können erhalten bleiben. Ist der Google-Drive-Sync an, wird die Datei in Drive genauso zurückgesetzt, und deine anderen Geräte folgen beim nächsten Sync.',
+  'reset.keepBudgets': 'Budgets behalten',
+  'reset.deleteBudgets': 'Budgets auch löschen',
   'reset.working': 'Daten werden zurückgesetzt …',
   'reset.doneTitle': 'Zurücksetzen erfolgreich',
   'reset.done': 'Die App wurde zurückgesetzt und ist wieder einsatzbereit.',
@@ -697,7 +702,7 @@ export const de: Record<keyof typeof en, string> = {
   'sync.clientSecret': 'Client-Secret',
   'sync.passphrase': 'Passphrase',
   'sync.passphraseHint':
-    'Verschlüsselt die Datei in Drive. Mindestens 12 Zeichen; nimm auf jedem Gerät dieselbe Passphrase. Wenn du sie verlierst, ist die Datei nicht mehr lesbar.',
+    'Verschlüsselt die Datei in Drive. Eine neue Datei braucht mindestens 12 Zeichen; nimm auf jedem Gerät dieselbe Passphrase. Wenn du sie verlierst, ist die Datei nicht mehr lesbar.',
   'sync.connect': 'Google Drive verbinden',
   'sync.reconnect': 'Erneut verbinden',
   'sync.loginStep': 'Öffne diese Adresse auf einem beliebigen Gerät und gib den Code ein:',
@@ -720,7 +725,8 @@ export const de: Record<keyof typeof en, string> = {
     'Ein anderes Gerät hat die Datei laufend geändert. Versuche es gleich noch einmal.',
   'sync.problemDenied': 'Die Freigabe wurde abgelehnt oder abgebrochen.',
   'sync.problemExpired': 'Der Code ist abgelaufen. Starte die Verbindung neu.',
-  'sync.problemPassphraseShort': 'Die Passphrase braucht mindestens 12 Zeichen.',
+  'sync.problemPassphraseShort':
+    'In Drive gibt es noch keine Sync-Datei, und eine neue braucht eine Passphrase mit mindestens 12 Zeichen.',
   'sync.problemIncomplete': 'Trage zuerst Client-ID, Client-Secret und Passphrase ein.',
   'sync.problemFailed':
     'Der Abgleich ist fehlgeschlagen. Prüfe das Netz und die Client-Daten und versuche es erneut.',

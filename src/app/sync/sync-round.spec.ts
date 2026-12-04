@@ -4,7 +4,12 @@ import { emptyGameState } from '../data/store';
 import { AppDataDrive, DriveFile } from './google-drive';
 import { WrongPassphraseError } from './sync-crypto';
 import { Ledger } from './sync-ledger';
-import { runSyncRound, SYNC_FILE_NAME, SyncConflictError } from './sync-round';
+import {
+  PassphraseTooShortError,
+  runSyncRound,
+  SYNC_FILE_NAME,
+  SyncConflictError,
+} from './sync-round';
 
 function tx(id: string, amountCents = 100): Transaction {
   return { id, amountCents, categoryId: 'c', date: '2026-12-01', note: '', source: 'manual' };
@@ -114,6 +119,54 @@ describe('runSyncRound', () => {
     expect([...files.values()][0].text).toBe(before);
     expect(state.writes).toBe(writes);
     expect(intruder.data.transactions).toEqual([tx('x')]);
+  });
+
+  it('refuses to create a file with a passphrase under the minimum', async () => {
+    const { drive, files } = fakeDrive();
+    await expect(
+      runSyncRound({
+        drive,
+        passphrase: ' short ',
+        minPassphraseLength: 12,
+        getData: () => data(),
+        setData: () => {},
+        loadLedger: () => ({}),
+        saveLedger: () => {},
+        now: () => 1,
+      }),
+    ).rejects.toBeInstanceOf(PassphraseTooShortError);
+    expect(files.size).toBe(0);
+  });
+
+  it('opens an existing file with a short passphrase', async () => {
+    const { drive } = fakeDrive();
+    await device(drive, data([tx('t1')]), 'old').run();
+    const local = data();
+    await expect(
+      runSyncRound({
+        drive,
+        passphrase: 'old',
+        minPassphraseLength: 12,
+        getData: () => local,
+        setData: () => {},
+        loadLedger: () => ({}),
+        saveLedger: () => {},
+        now: () => 1,
+      }),
+    ).resolves.toBeDefined();
+  });
+
+  it('carries a reset to the other device as deletions, keeping what was kept', async () => {
+    const { drive } = fakeDrive();
+    const a = device(drive, data([tx('t1'), tx('t2')]));
+    const b = device(drive, data());
+    await a.run();
+    await b.run();
+    a.data = { ...a.data, transactions: [] };
+    await a.run();
+    await b.run();
+    expect(b.data.transactions).toEqual([]);
+    expect(b.data.settings.monthlyBudgetCents).toBe(1);
   });
 
   it('starts over when another device wrote during the round', async () => {

@@ -24,7 +24,31 @@ describe('ResetControl', () => {
     expect(q('reset-dialog')).not.toBeNull();
     expect(run).not.toHaveBeenCalled();
     await click('reset-confirm');
+    expect(run).not.toHaveBeenCalled();
+    await click('reset-delete-budgets');
     expect(run).toHaveBeenCalledOnce();
+    expect(run).toHaveBeenCalledWith({ keepBudgets: false });
+  });
+
+  it('keeps the budgets when the user says so', async () => {
+    const run = vi.fn().mockResolvedValue(undefined);
+    const { fixture, click } = setup(run);
+    await fixture.whenStable();
+    await click('reset-open');
+    await click('reset-confirm');
+    await click('reset-keep-budgets');
+    expect(run).toHaveBeenCalledWith({ keepBudgets: true });
+  });
+
+  it('cancels from the budget question without resetting', async () => {
+    const run = vi.fn();
+    const { fixture, q, click } = setup(run);
+    await fixture.whenStable();
+    await click('reset-open');
+    await click('reset-confirm');
+    await click('reset-cancel');
+    expect(q('reset-dialog')).toBeNull();
+    expect(run).not.toHaveBeenCalled();
   });
 
   it('closes on cancel without resetting', async () => {
@@ -49,8 +73,9 @@ describe('ResetControl', () => {
 
     await click('reset-open');
     await click('reset-confirm');
+    await click('reset-delete-budgets');
     expect(q('reset-working')).not.toBeNull();
-    expect(q('reset-confirm')).toBeNull();
+    expect(q('reset-delete-budgets')).toBeNull();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await fixture.whenStable();
     expect(q('reset-dialog')).not.toBeNull();
@@ -69,9 +94,10 @@ describe('ResetControl', () => {
     await fixture.whenStable();
     await click('reset-open');
     await click('reset-confirm');
+    await click('reset-keep-budgets');
     expect(q('reset-error')).not.toBeNull();
-    expect(q('reset-confirm')).not.toBeNull();
-    await click('reset-confirm');
+    expect(q('reset-keep-budgets')).not.toBeNull();
+    await click('reset-keep-budgets');
     expect(run).toHaveBeenCalledTimes(2);
     expect(q('reset-error')).toBeNull();
   });

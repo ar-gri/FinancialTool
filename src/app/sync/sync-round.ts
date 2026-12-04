@@ -16,9 +16,22 @@ export class SyncConflictError extends Error {
   }
 }
 
+/** A new sync file would be encrypted with a passphrase under the minimum length. */
+export class PassphraseTooShortError extends Error {
+  constructor() {
+    super('The passphrase is too short to protect a new sync file');
+    this.name = 'PassphraseTooShortError';
+  }
+}
+
 export interface RoundDeps {
   drive: AppDataDrive;
   passphrase: string;
+  /**
+   * Shortest passphrase allowed when this round has to create the file. An existing file opens
+   * with whatever passphrase it was written with, so older, shorter passphrases keep working.
+   */
+  minPassphraseLength?: number;
   /** The current data of the app. */
   getData(): StoreData;
   /** Replaces the data of the app; only called when the data is still the one the merge started from. */
@@ -60,6 +73,9 @@ export async function runSyncRound(deps: RoundDeps): Promise<RoundResult> {
       remote = parseFile(opened.json);
       key = opened.sync;
     } else {
+      if ([...deps.passphrase.trim()].length < (deps.minPassphraseLength ?? 0)) {
+        throw new PassphraseTooShortError();
+      }
       key = await deriveKey(deps.passphrase, newSalt());
     }
 

@@ -25,7 +25,7 @@ The app has no shared Google client. You create your own, so no Google review of
 ## How it works
 
 - The data is compared record by record with a local ledger (`kakeibo.sync.ledger` in `localStorage`). Each changed record gets a time stamp; a deleted record leaves a marker that is kept for 60 days. The newer change wins. `kakeibo.json` and the export format do not change.
-- The file in Drive is encrypted with AES-256-GCM. The key comes from the passphrase (PBKDF2-SHA256, 600,000 rounds, stored in the file; files from older versions use 250,000 and still open). The passphrase needs at least 12 characters. Google only sees ciphertext.
+- The file in Drive is encrypted with AES-256-GCM. The key comes from the passphrase (PBKDF2-SHA256, 600,000 rounds, stored in the file; files from older versions use 250,000 and still open). A new file needs a passphrase of at least 12 characters; an existing file keeps opening with the passphrase it was written with. Google only sees ciphertext.
 - Receipt photos are separate encrypted files named by their SHA-256 hash and are fetched when a transaction with a receipt arrives.
 - Client ID, client secret, passphrase and the login token are stored in the Android Keystore (phone) or with Electron `safeStorage` (desktop). The desktop sync calls Google through the main process, which only talks to `oauth2.googleapis.com` and `www.googleapis.com`.
 - A new device that meets an existing file for the first time lets the file win on conflicts, so the defaults of a fresh install do not overwrite synced data.
@@ -40,4 +40,4 @@ The app has no shared Google client. You create your own, so no Google review of
 - A lost passphrase makes the file unreadable. Delete the folder "FinancialTool Sync" from Drive and connect again; the data on each device stays.
 - Receipt files that no transaction refers to any more stay in Drive.
 - If a receipt file is missing or unreadable in Drive, the transaction arrives without it, and the next sync on that device removes the receipt reference on the other devices too.
-- "Disconnect" removes the settings from this device only. "Reset all data" also removes the sync settings and the ledger.
+- "Disconnect" removes the settings from this device only. "Reset all data" also removes the sync settings and the ledger. Before that it uploads the reset state, so the file in Drive is reset too and other devices follow on their next sync; the reset asks whether the budgets stay.

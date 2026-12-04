@@ -89,20 +89,15 @@ describe('SyncService', () => {
     expect(service.login()).toBeNull();
   });
 
-  it('refuses to connect with a passphrase under 12 characters', async () => {
-    const { service } = setup();
+  it('connects with a short passphrase and reports it only when a new file is needed', async () => {
+    const { fetch } = googleFetch({
+      'drive/v3/files?': () => ({ ok: true, status: 200, text: async () => '{"files":[]}' }),
+    });
+    const { service } = setup(fetch);
     await service.start();
-    await service.save({ clientId: 'id', clientSecret: 's', passphrase: 'elevenchars' });
+    await service.save({ clientId: 'id', clientSecret: 's', passphrase: 'short' });
     await service.connect();
-    expect(service.problem()).toBe('passphrase-short');
-    expect(service.login()).toBeNull();
-  });
-
-  it('does not count surrounding spaces toward the minimum passphrase length', async () => {
-    const { service } = setup();
-    await service.start();
-    await service.save({ clientId: 'id', clientSecret: 's', passphrase: '   short       ' });
-    await service.connect();
+    expect(service.settings().refreshToken).toBe('refresh-1');
     expect(service.problem()).toBe('passphrase-short');
   });
 

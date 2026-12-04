@@ -18,10 +18,13 @@ export class ResetControl {
   protected readonly working = signal(false);
   protected readonly failed = signal(false);
   protected readonly done = signal(false);
+  /** After the first yes, the dialog asks whether the budgets go too. */
+  protected readonly askingBudgets = signal(false);
 
   protected show(): void {
     this.failed.set(false);
     this.done.set(false);
+    this.askingBudgets.set(false);
     this.open.set(true);
   }
 
@@ -30,11 +33,16 @@ export class ResetControl {
     if (!this.working()) this.open.set(false);
   }
 
-  protected async confirm(): Promise<void> {
+  protected askBudgets(): void {
+    this.failed.set(false);
+    this.askingBudgets.set(true);
+  }
+
+  protected async confirm(keepBudgets: boolean): Promise<void> {
     this.working.set(true);
     this.failed.set(false);
     try {
-      await this.appReset.run();
+      await this.appReset.run({ keepBudgets });
       this.done.set(true);
     } catch {
       this.failed.set(true);

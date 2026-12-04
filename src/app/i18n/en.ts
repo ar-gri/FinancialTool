@@ -620,9 +620,14 @@ export const en = {
   'reset.button': 'Reset app',
   'reset.title': 'Delete all data?',
   'reset.body':
-    'This deletes every transaction, budget, category, goal and all game progress, the saved receipts and your comdirect login. You will have to set up the comdirect connection again. This cannot be undone.',
+    'This deletes every transaction, category, goal and all game progress, the saved receipts and your comdirect login. You will have to set up the comdirect connection again. This cannot be undone.',
   'reset.cancel': 'Cancel',
-  'reset.confirm': 'Delete everything',
+  'reset.confirm': 'Yes, reset',
+  'reset.budgetsTitle': 'Delete the budgets too?',
+  'reset.budgetsBody':
+    'The monthly budget and the categories with their limits can stay. If Google Drive sync is on, the file in Drive is reset the same way and your other devices follow when they sync.',
+  'reset.keepBudgets': 'Keep budgets',
+  'reset.deleteBudgets': 'Delete budgets too',
   'reset.working': 'Resetting data …',
   'reset.doneTitle': 'Reset successful',
   'reset.done': 'The app was reset and is ready to use.',
@@ -687,7 +692,7 @@ export const en = {
   'sync.clientSecret': 'Client secret',
   'sync.passphrase': 'Passphrase',
   'sync.passphraseHint':
-    'Encrypts the file in Drive. At least 12 characters; use the same passphrase on every device. If you lose it, the file cannot be read again.',
+    'Encrypts the file in Drive. A new file needs at least 12 characters; use the same passphrase on every device. If you lose it, the file cannot be read again.',
   'sync.connect': 'Connect Google Drive',
   'sync.reconnect': 'Connect again',
   'sync.loginStep': 'Open this address on any device and enter the code:',
@@ -708,7 +713,8 @@ export const en = {
   'sync.problemConflict': 'Another device kept changing the file. Try again in a moment.',
   'sync.problemDenied': 'The approval was denied or cancelled.',
   'sync.problemExpired': 'The code expired. Start the connection again.',
-  'sync.problemPassphraseShort': 'The passphrase needs at least 12 characters.',
+  'sync.problemPassphraseShort':
+    'No sync file exists in Drive yet, and a new one needs a passphrase of at least 12 characters.',
   'sync.problemIncomplete': 'Enter client ID, client secret and passphrase first.',
   'sync.problemFailed': 'The sync failed. Check the network and the client data, then try again.',
   'lock.setupTitle': 'Protect the app',

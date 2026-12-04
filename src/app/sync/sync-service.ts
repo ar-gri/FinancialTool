@@ -16,9 +16,9 @@ import { WrongPassphraseError } from './sync-crypto';
 import { createSyncConfig, EMPTY_SYNC_SETTINGS, SyncConfig, SyncSettings } from './sync-config';
 import { clearLedger, loadLedger, saveLedger } from './sync-ledger';
 import { createReceiptSync } from './sync-receipts';
-import { runSyncRound, SyncConflictError } from './sync-round';
+import { PassphraseTooShortError, runSyncRound, SyncConflictError } from './sync-round';
 
-/** Shortest passphrase accepted when connecting; the file in Drive can be attacked offline. */
+/** Shortest passphrase for a new sync file; the file in Drive can be attacked offline. */
 export const MIN_PASSPHRASE_LENGTH = 12;
 
 /** Automatic syncs (start, return to the app) are at least this far apart. */
@@ -119,10 +119,6 @@ export class SyncService {
       this.problem.set('incomplete');
       return;
     }
-    if ([...s.passphrase.trim()].length < MIN_PASSPHRASE_LENGTH) {
-      this.problem.set('passphrase-short');
-      return;
-    }
     const token = ++this.loginToken;
     this.problem.set(null);
     this.problemDetail.set(null);
@@ -194,6 +190,7 @@ export class SyncService {
       await runSyncRound({
         drive,
         passphrase: s.passphrase,
+        minPassphraseLength: MIN_PASSPHRASE_LENGTH,
         getData: () => this.store.data(),
         setData: (data) => {
           this.adopted = data;
@@ -253,6 +250,7 @@ function detailOf(err: unknown): string | null {
 
 function problemOf(err: unknown): SyncProblem {
   if (err instanceof WrongPassphraseError) return 'wrong-passphrase';
+  if (err instanceof PassphraseTooShortError) return 'passphrase-short';
   if (err instanceof ReconnectNeededError) return 'reconnect';
   if (err instanceof SyncConflictError) return 'conflict';
   if (err instanceof DriveError && err.status === 401) return 'reconnect';
