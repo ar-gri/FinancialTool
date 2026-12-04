@@ -755,7 +755,7 @@ export const en = {
   'lock.biometricYes': 'Use biometrics',
   'lock.biometricNo': 'Not now',
   'lock.biometricFailed': 'The biometric check did not pass. Try again or skip it.',
-  'lock.biometricReason': 'Unlock FinancialTool',
+  'lock.biometricReason': 'Unlock Kakeibo',
   'lock.timeoutTitle': 'When should the app lock again?',
   'lock.timeoutBody': 'Choose how long the app may stay in the background before it asks again.',
   'lock.timeout.0': 'Every time I leave the app',

@@ -1,4 +1,4 @@
-# FinancialTool
+# Kakeibo
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
 
@@ -90,6 +90,6 @@ Pushing a tag builds the signed APK on GitHub Actions and attaches it to a GitHu
 
 ### Updates on the phone
 
-On each launch, after the first screen is shown, the app asks GitHub for the latest release. If its tag is a higher version than the installed `versionName`, the app shows a centered dialog "Updating to <version> …" and blocks the rest of the app while it downloads the APK and opens the system installer. Android never installs silently, so the user confirms once in the installer. Android then closes and replaces the app and does not start it again: the new version posts the notification "FinancialTool updated", and a tap on it opens the app (without the notification permission, open it from the launcher or the installer's "Open" button). The first time, Android sends the user to the setting "Install unknown apps" for FinancialTool; after allowing it, restart the app. The APK must be signed with the same key as the installed app. A local build has `versionName` 1.0 and therefore offers every published release.
+On each launch, after the first screen is shown, the app asks GitHub for the latest release. If its tag is a higher version than the installed `versionName`, the app shows a centered dialog "Updating to <version> …" and blocks the rest of the app while it downloads the APK and opens the system installer. Android never installs silently, so the user confirms once in the installer. Android then closes and replaces the app and does not start it again: the new version posts the notification "Kakeibo updated", and a tap on it opens the app (without the notification permission, open it from the launcher or the installer's "Open" button). The first time, Android sends the user to the setting "Install unknown apps" for Kakeibo; after allowing it, restart the app. The APK must be signed with the same key as the installed app. A local build has `versionName` 1.0 and therefore offers every published release.
 
 The release build enables R8 minification, so test the release APK, not just debug. The manual test list is in `docs/mobile-test-checklist.md`, the iOS decision in `docs/mobile-release.md`.
