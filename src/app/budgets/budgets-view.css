@@ -39,6 +39,12 @@
   border: var(--border-card);
   border-radius: var(--radius-xl);
   background: var(--color-surface);
+  cursor: pointer;
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
 }
 
 .card[data-status='warning'] {
@@ -159,14 +165,6 @@
 .rollover-total {
   color: var(--color-muted);
   font-size: 13px;
-}
-
-.rollover-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  cursor: pointer;
 }
 
 .pocket {

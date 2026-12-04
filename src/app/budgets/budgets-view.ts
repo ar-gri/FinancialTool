@@ -1,7 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { BudgetOptionsDialog } from './budget-options-dialog';
 import { MoneyPipe } from '../data/money.pipe';
 import { TPipe } from '../i18n/t.pipe';
-import { budgetStatus, categorySpend, pocketMoneyTotal, totalBudget } from '../data/selectors';
+import { categorySpend, pocketMoneyTotal, spendStatus, totalBudget } from '../data/selectors';
 import { Store } from '../data/store';
 import { parseEuros } from './parse-euros';
 import { EmptyState } from '../ui/empty-state';
@@ -9,7 +10,7 @@ import { Icon } from '../ui/icon';
 
 @Component({
   selector: 'app-budgets-view',
-  imports: [Icon, EmptyState, MoneyPipe, TPipe],
+  imports: [BudgetOptionsDialog, Icon, EmptyState, MoneyPipe, TPipe],
   styleUrl: './budgets-view.css',
   templateUrl: './budgets-view.html',
 })
@@ -20,44 +21,34 @@ export class BudgetsView {
   protected readonly cards = computed(() =>
     categorySpend(this.store.categories(), this.store.transactions(), this.month()).map((c) => ({
       ...c,
-      /** The base limit the user edits; the rolled-over amount is shown on top of it. */
+      /** The base limit; the rolled-over amount is shown on top of it. */
       limitCents: c.category.monthlyLimitCents,
-      status: budgetStatus(c.spentCents, c.limitCents),
+      status: spendStatus(c),
       /** Bar fill in percent, capped at 100. */
       fill: c.usedRatio === null ? 0 : Math.min(100, Math.floor(c.usedRatio * 100)),
     })),
   );
   protected readonly total = computed(() => totalBudget(this.store.categories()));
 
-  /** Id of the category whose limit is being edited. */
-  protected readonly editingId = signal<string | null>(null);
-  protected readonly invalid = signal(false);
+  /** Id of the category whose options dialog is open. */
+  protected readonly optionsId = signal<string | null>(null);
+  private opener: HTMLElement | null = null;
 
-  protected startEdit(id: string): void {
-    this.invalid.set(false);
-    this.editingId.set(id);
+  protected openOptions(id: string, opener?: HTMLElement | null): void {
+    this.opener = opener ?? null;
+    this.optionsId.set(id);
+  }
+
+  /** Closes the dialog and returns focus to the card that opened it. */
+  protected closeOptions(): void {
+    this.optionsId.set(null);
+    this.opener?.focus();
+    this.opener = null;
   }
 
   protected editValue(cents: number | null): string {
     if (cents === null) return '';
     return (cents / 100).toFixed(cents % 100 === 0 ? 0 : 2).replace('.', ',');
-  }
-
-  /** Saves the typed limit; an empty field removes the limit. Invalid input keeps the editor open on Enter and discards the edit on blur. */
-  protected commit(id: string, text: string, leaving = false): void {
-    if (this.editingId() !== id) return;
-    const trimmed = text.trim();
-    const cents = trimmed === '' ? null : parseEuros(trimmed);
-    if ((trimmed !== '' && cents === null) || !this.store.setCategoryLimit(id, cents)) {
-      if (leaving) this.cancel();
-      else this.invalid.set(true);
-      return;
-    }
-    this.cancel();
-  }
-
-  protected setRollover(id: string, on: boolean): void {
-    this.store.setCategoryRollover(id, on);
   }
 
   protected readonly pocketEntries = this.store.pocketMoney;
@@ -104,10 +95,5 @@ export class BudgetsView {
 
   protected removePocket(id: string): void {
     this.store.removePocketMoney(id);
-  }
-
-  protected cancel(): void {
-    this.invalid.set(false);
-    this.editingId.set(null);
   }
 }
