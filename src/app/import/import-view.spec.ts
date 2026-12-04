@@ -252,7 +252,7 @@ describe('ImportView in German', () => {
       store.addRule({ field: 'payee', text: 'shell', categoryId: 'food' });
       await upload('october.sta', MT940_SAMPLE);
       await choose(rows()[0].querySelector('select')!, 'home');
-      expect(text('rule-offer')).toContain('Change the rule to Home when the payee contains');
+      expect(text('rule-offer')).toContain('Change the rule to Home when the text contains');
       expect(q<HTMLInputElement>('offer-text')!.value).toBe('rewe');
       q<HTMLButtonElement>('offer-accept')!.click();
       await fixture.whenStable();
