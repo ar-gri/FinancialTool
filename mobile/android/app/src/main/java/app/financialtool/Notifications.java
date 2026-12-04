@@ -10,7 +10,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
-/** The notification that tells the user the comdirect session ended, shared by the plugin and the service. */
+/** The notifications of the app: the comdirect session ended (plugin and service) and the app was updated (receiver). */
 final class Notifications {
 
     private static final String ALERT_CHANNEL_ID = "signin";

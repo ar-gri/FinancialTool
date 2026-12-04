@@ -50,7 +50,7 @@ describe('UpdateNotice', () => {
       'confirm the installation',
     );
     expect(el.querySelector('[data-testid="update-dialog"]')?.textContent).toContain(
-      'tap the notification',
+      'from the notification',
     );
     (el.querySelector('[data-testid="update-dismiss"]') as HTMLButtonElement).click();
     fixture.detectChanges();

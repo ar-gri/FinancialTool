@@ -558,9 +558,7 @@ describe('App', () => {
       touch(el.querySelector('main')!, 'touchstart', 100);
       touch(el.querySelector('main')!, 'touchmove', 180);
       fixture.detectChanges();
-      expect(el.querySelector<HTMLElement>('.view-slide')!.style.transform).toBe(
-        'translateX(20px)',
-      );
+      expect(el.querySelector<HTMLElement>('.view-slide')!.style.transform).toBe('translateX(20px)');
     });
 
     it('stays put at the first and last tab and on views behind More', async () => {

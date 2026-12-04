@@ -784,7 +784,7 @@ export const en = {
   'update.checking': 'Checking for updates …',
   'update.updating': 'Updating to {version} …',
   'update.installing':
-    'Updating to {version} … confirm the installation to finish. The app closes during the update; tap the notification to open it again.',
+    'Updating to {version} … confirm the installation to finish. The app closes during the update; open it again from the notification.',
   'update.permission':
     'To update to {version}, allow installing from this app, then restart the app.',
   'update.failed': 'The update to {version} failed. It will try again at the next start.',
