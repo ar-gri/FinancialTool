@@ -23,6 +23,7 @@ import { OnboardingGuide } from './onboarding/onboarding-guide';
 import { ResetControl } from './reset/reset-control';
 import { AddExpenseDialog } from './transactions/add-expense-dialog';
 import { UpdateNotice } from './update/update-notice';
+import { Updater } from './update/updater';
 import { ComdirectNotice } from './comdirect/comdirect-notice';
 import { canStartSwipe, swipeDirection } from './swipe';
 import { MonthPicker } from './ui/month-picker';
@@ -68,6 +69,9 @@ export class App {
   protected readonly themeLabel = computed(() => this.i18n.t(`theme.${this.theme.preference()}`));
   protected readonly onboarding = inject(Onboarding);
   protected readonly lock = inject(AppLock);
+  private readonly updater = inject(Updater);
+  /** The lock screen or a running update: the app behind must not react to taps or focus. */
+  protected readonly shellInert = computed(() => this.lock.blocked() || this.updater.blocking());
   protected readonly themeIcon = computed(
     () => ({ system: 'monitor', light: 'sun', dark: 'moon' })[this.theme.preference()],
   );

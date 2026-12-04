@@ -1,4 +1,4 @@
-import { Injectable, InjectionToken, inject, signal } from '@angular/core';
+import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 import { AppUpdate, createAppUpdateFor } from '../platform/app-update';
 
 export const APP_UPDATE = new InjectionToken<AppUpdate | null>('APP_UPDATE', {
@@ -28,6 +28,9 @@ export class Updater {
 
   /** `null` while there is nothing to tell the user. */
   readonly status = signal<UpdateStatus | null>(null);
+
+  /** The APK downloads: nothing else in the app may be used until it is done. */
+  readonly blocking = computed(() => this.status()?.phase === 'updating');
 
   async run(): Promise<void> {
     if (!this.appUpdate || this.started) return;
