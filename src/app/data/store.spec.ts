@@ -261,6 +261,30 @@ describe('Store categories', () => {
     expect(store.setCategoryRollover('nope', true)).toBe(false);
   });
 
+  it('sets the cost type, pause, warning share and carry reset, rejecting bad input', async () => {
+    const store = await seeded();
+    const groceries = () => store.categories().find((c) => c.id === 'groceries')!;
+    expect(store.setCategoryVariable('groceries', false)).toBe(true);
+    expect(groceries().variable).toBe(false);
+    expect(store.setCategoryPaused('groceries', true)).toBe(true);
+    expect(groceries().paused).toBe(true);
+    expect(store.setCategoryWarningPercent('groceries', 65)).toBe(true);
+    expect(groceries().warningPercent).toBe(65);
+    expect(store.setCategoryWarningPercent('groceries', null)).toBe(true);
+    expect(groceries().warningPercent).toBeUndefined();
+    expect(store.resetCategoryRollover('groceries', '2026-11')).toBe(true);
+    expect(groceries().rolloverResetMonth).toBe('2026-11');
+
+    const before = store.categories();
+    for (const bad of [49, 100, 70.5, 0]) {
+      expect(store.setCategoryWarningPercent('groceries', bad)).toBe(false);
+    }
+    expect(store.setCategoryVariable('nope', true)).toBe(false);
+    expect(store.setCategoryPaused('nope', true)).toBe(false);
+    expect(store.resetCategoryRollover('nope', '2026-11')).toBe(false);
+    expect(store.categories()).toBe(before);
+  });
+
   it('rejects a blank name when adding or updating', async () => {
     const store = await seeded();
     const before = store.data();

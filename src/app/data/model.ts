@@ -18,6 +18,12 @@ export interface Category {
   monthlyLimitCents: Cents | null;
   /** Carry the unspent part of last month's limit into this month; missing means off. */
   rollover?: boolean;
+  /** Months up to and including this one get no carried-over amount; set by "reset carry-over". */
+  rolloverResetMonth?: MonthKey;
+  /** Share of the limit, in whole percent (50 to 99), from which the category is in the warning state; missing means 80. */
+  warningPercent?: number;
+  /** The budget is kept but shows no status and raises no warning. Missing means active. */
+  paused?: boolean;
   /**
    * Whether the spend varies from day to day (groceries) and so counts toward the month-end forecast.
    * Fixed costs (rent, subscriptions) do not. Missing means variable, except for the default names
