@@ -246,6 +246,31 @@ describe('TransactionsView', () => {
     expect(store.categoryRules().map((r) => r.text)).toEqual(['rewe']);
   });
 
+  it('dismisses the offer on a backdrop tap, but not on a tap inside it', async () => {
+    const { all, q, click, fixture, b } = await render();
+    const select = all('tx-category-select')[2] as HTMLSelectElement;
+    select.value = b;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    await click(q('rule-offer'));
+    expect(q('rule-offer')).not.toBeNull();
+    await click(fixture.nativeElement.querySelector('app-rule-offer'));
+    expect(q('rule-offer')).toBeNull();
+  });
+
+  it('dismisses the offer on Escape', async () => {
+    const { all, q, fixture, b } = await render();
+    const select = all('tx-category-select')[2] as HTMLSelectElement;
+    select.value = b;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    fixture.nativeElement
+      .querySelector('app-rule-offer')
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(q('rule-offer')).toBeNull();
+  });
+
   it('cannot accept the offer while the text is blank', async () => {
     const { store, all, q, fixture, b } = await render();
     const select = all('tx-category-select')[2] as HTMLSelectElement;

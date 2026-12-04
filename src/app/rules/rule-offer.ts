@@ -10,6 +10,10 @@ import { RuleOffer } from '../import/rules';
   selector: 'app-rule-offer',
   imports: [TPipe],
   styleUrl: './rule-offer.css',
+  host: {
+    '(click)': 'onBackdrop($event)',
+    '(keydown.escape)': 'dismissed.emit()',
+  },
   template: `
     <div class="offer" data-testid="rule-offer" role="status">
       @if (offer().ruleId) {
@@ -54,5 +58,10 @@ export class RuleOfferBanner {
   protected accept(): void {
     const text = this.text().trim();
     if (text) this.accepted.emit(text);
+  }
+
+  /** On the phone the host is the backdrop; a tap on it dismisses. Inline on desktop it has no box. */
+  protected onBackdrop(event: Event): void {
+    if (event.target === event.currentTarget) this.dismissed.emit();
   }
 }

@@ -9,6 +9,10 @@ import { TPipe } from '../i18n/t.pipe';
   selector: 'app-rule-apply',
   imports: [TPipe],
   styleUrl: './rule-offer.css',
+  host: {
+    '(click)': 'onBackdrop($event)',
+    '(keydown.escape)': 'dismissed.emit()',
+  },
   template: `
     <div class="offer" data-testid="rule-apply" role="status">
       @if (done() === null) {
@@ -39,4 +43,9 @@ export class RuleApplyBanner {
   readonly done = input<number | null>(null);
   readonly apply = output<void>();
   readonly dismissed = output<void>();
+
+  /** On the phone the host is the backdrop; a tap on it dismisses. Inline on desktop it has no box. */
+  protected onBackdrop(event: Event): void {
+    if (event.target === event.currentTarget) this.dismissed.emit();
+  }
 }
