@@ -17,7 +17,10 @@ const row = (reference: string, amountCents: number): BankTransaction => ({
   purpose: '',
 });
 
-async function setup(state: 'active' | 'signed-out' | 'locked' | 'expired' = 'active', bridgeless = false) {
+async function setup(
+  state: 'active' | 'signed-out' | 'locked' | 'expired' = 'active',
+  bridgeless = false,
+) {
   const fetchTransactions = vi.fn(async (_days: number): Promise<ComdirectFetchResult> => ({
     ok: true,
     rows: [row('r1', -500)],

@@ -23,9 +23,9 @@ describe('ComdirectNotice', () => {
   it('warns and links to the comdirect view when a sign-in is needed', () => {
     const { el } = render(true);
     expect(el.querySelector('[data-testid="comdirect-notice"]')?.textContent).toContain('paused');
-    expect(
-      el.querySelector('[data-testid="comdirect-notice-action"]')?.getAttribute('href'),
-    ).toBe('/comdirect');
+    expect(el.querySelector('[data-testid="comdirect-notice-action"]')?.getAttribute('href')).toBe(
+      '/comdirect',
+    );
   });
 
   it('disappears after the sign-in', () => {

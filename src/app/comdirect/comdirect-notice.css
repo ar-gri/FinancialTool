@@ -1,6 +1,6 @@
 .notice {
   position: fixed;
-  top: calc(env(safe-area-inset-top) + 12px);
+  top: calc(env(safe-area-inset-top) + 72px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 30;

@@ -78,7 +78,7 @@ export class ComdirectView implements OnInit {
   protected readonly tan = signal('');
 
   constructor() {
-    // The hourly sync found the session gone: show the sign-in prompt for the real state.
+    // The periodic sync found the session gone: show the sign-in prompt for the real state.
     effect(() => {
       if (this.sync.needsSignIn() && this.bridge) {
         untracked(() => void this.run(() => this.bridge!.status()));
