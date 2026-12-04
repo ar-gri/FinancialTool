@@ -33,7 +33,8 @@ Record device model, Android version, date and tester at the bottom.
 - [ ] Data persists after force-stop and relaunch (`kakeibo.json`).
 - [ ] Reset removes data and Comdirect secrets.
 - [ ] Share sheet opens for the export file.
-- [ ] Update: with an older build installed and a newer release published, the next launch shows "Updating to …" after the first screen, asks to allow installs once, then the installer; the data is still there after the update.
+- [ ] Update: with an older build installed and a newer release published, the next launch shows a centered dialog "Updating to …" after the first screen, nothing behind it reacts to taps, asks to allow installs once, then the installer; the data is still there after the update.
+- [ ] Update, after the installer: the app closes, a notification "FinancialTool updated" appears, a tap opens the new version. With `adb install -r` of a newer APK, or with notifications denied for the app, no notification appears and nothing crashes. Cancelling the installer returns to the dialog, whose Close button gives the app back.
 
 ## App lock (#70)
 - [ ] Fresh install: the first screen asks for a password (twice, at least 6 characters), then the biometric question (only if the phone has fingerprint or face set up), then the lock interval.

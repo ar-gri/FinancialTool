@@ -1,6 +1,8 @@
 package app.financialtool;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.provider.Settings;
@@ -30,9 +32,18 @@ public class AppUpdatePlugin extends Plugin {
     private static final String[] ALLOWED_PATH = {"ar-gri", "FinancialTool", "releases", "download"};
     private static final int TIMEOUT_MS = 30_000;
     private static final long MAX_BYTES = 200L * 1024 * 1024;
+    private static final String PREFS = "app_update";
+    /** Set when this app opens the installer; {@link UpdateInstalledReceiver} reads and clears it. */
+    static final String KEY_PENDING = "installer_opened";
+
+    static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
 
     @PluginMethod
     public void getVersion(PluginCall call) {
+        // A launch means the last installer run ended without replacing the app (cancelled or failed).
+        prefs(getContext()).edit().remove(KEY_PENDING).apply();
         try {
             PackageInfo info = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
             JSObject result = new JSObject();
@@ -72,6 +83,7 @@ public class AppUpdatePlugin extends Plugin {
                 Intent installer = new Intent(Intent.ACTION_VIEW);
                 installer.setDataAndType(uri, "application/vnd.android.package-archive");
                 installer.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                prefs(getContext()).edit().putBoolean(KEY_PENDING, true).apply();
                 getContext().startActivity(installer);
                 call.resolve();
             } catch (Exception e) {

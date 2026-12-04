@@ -1,28 +1,59 @@
 @if (status(); as current) {
-  <div
-    class="notice"
-    [class.problem]="
-      current.phase === 'failed' ||
-      current.phase === 'checkFailed' ||
-      current.phase === 'permission'
-    "
-    role="status"
-    data-testid="update-notice"
-  >
-    @if (current.phase === 'checking' || current.phase === 'updating') {
-      <span class="spinner" aria-hidden="true"></span>
-    }
-    <span class="text">{{ text() }}</span>
-    @if (dismissible()) {
-      <button
-        type="button"
-        class="close"
-        data-testid="update-dismiss"
-        [attr.aria-label]="'update.dismiss' | t"
-        (click)="dismiss()"
+  @if (isDialog()) {
+    <div class="backdrop" data-testid="update-backdrop">
+      <div
+        class="panel"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="update-title"
+        aria-describedby="update-body"
+        data-testid="update-dialog"
       >
-        ×
-      </button>
-    }
-  </div>
+        <b id="update-title" class="title">{{ 'update.title' | t }}</b>
+        <p
+          id="update-body"
+          class="body"
+          [class.problem-text]="current.phase !== 'updating' && current.phase !== 'installing'"
+        >
+          @if (current.phase === 'updating') {
+            <span class="spinner" aria-hidden="true"></span>
+          }
+          <span>{{ text() }}</span>
+        </p>
+        @if (dismissible()) {
+          <button
+            type="button"
+            class="close-button"
+            data-testid="update-dismiss"
+            (click)="dismiss()"
+          >
+            {{ 'update.dismiss' | t }}
+          </button>
+        }
+      </div>
+    </div>
+  } @else {
+    <div
+      class="notice"
+      [class.problem]="current.phase === 'checkFailed'"
+      role="status"
+      data-testid="update-notice"
+    >
+      @if (current.phase === 'checking') {
+        <span class="spinner" aria-hidden="true"></span>
+      }
+      <span class="text">{{ text() }}</span>
+      @if (dismissible()) {
+        <button
+          type="button"
+          class="close"
+          data-testid="update-dismiss"
+          [attr.aria-label]="'update.dismiss' | t"
+          (click)="dismiss()"
+        >
+          ×
+        </button>
+      }
+    </div>
+  }
 }

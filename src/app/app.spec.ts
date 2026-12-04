@@ -8,6 +8,7 @@ import { STORAGE } from './data/storage';
 import { emptyData, Store } from './data/store';
 import { HeaderEvents } from './header-events';
 import { Onboarding } from './onboarding/onboarding';
+import { APP_UPDATE } from './update/updater';
 import { CHEER_DURATION_MS, GameEvents } from './mascot/game-events';
 
 const tx: Transaction = {
@@ -598,5 +599,41 @@ describe('App navigation with sync', () => {
     const links = (fixture.nativeElement as HTMLElement).querySelectorAll('.nav-link');
     expect(links.length).toBe(15);
     expect(links[14].getAttribute('href')).toContain('sync');
+  });
+});
+
+describe('App while an update downloads', () => {
+  async function render(install: () => Promise<void>) {
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [
+        ...appConfig.providers,
+        {
+          provide: APP_UPDATE,
+          useValue: {
+            check: async () => ({ version: '1.2.0', apkUrl: 'https://x/a.apk' }),
+            install,
+          },
+        },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('makes the app behind the dialog inert but not the dialog', async () => {
+    const el = await render(() => new Promise(() => {}));
+    for (const selector of ['main', 'aside', 'nav.tab-bar']) {
+      expect(el.querySelector(selector)?.hasAttribute('inert')).toBe(true);
+    }
+    expect(el.querySelector('app-update-notice')?.hasAttribute('inert')).toBe(false);
+    expect(el.querySelector('[data-testid="update-dialog"]')).toBeTruthy();
+  });
+
+  it('gives the app back once the installer is open', async () => {
+    const el = await render(async () => {});
+    expect(el.querySelector('main')?.hasAttribute('inert')).toBe(false);
+    expect(el.querySelector('[data-testid="update-dialog"]')).toBeTruthy();
   });
 });

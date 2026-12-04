@@ -55,6 +55,19 @@ describe('Updater', () => {
     expect(updater.status()).toEqual({ phase: 'installing', version: '1.2.0' });
   });
 
+  it('blocks the app only while the APK downloads', async () => {
+    let finish!: () => void;
+    const updater = setup(
+      fake({ install: () => new Promise<void>((resolve) => (finish = resolve)) }),
+    );
+    expect(updater.blocking()).toBe(false);
+    const running = updater.run();
+    await vi.waitFor(() => expect(updater.blocking()).toBe(true));
+    finish();
+    await running;
+    expect(updater.blocking()).toBe(false);
+  });
+
   it('asks for the install permission when Android has not granted it', async () => {
     const updater = setup(fake({ install: vi.fn().mockRejectedValue({ code: 'PERMISSION' }) }));
     await updater.run();

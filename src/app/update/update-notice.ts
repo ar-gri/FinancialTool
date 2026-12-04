@@ -4,7 +4,7 @@ import { TPipe } from '../i18n/t.pipe';
 import { Updater } from './updater';
 
 /**
- * Tells the user about a newer release. The check starts after the first render, so the normal
+ * Tells the user about a newer release: a dialog for the update itself, a small notice while checking. The check starts after the first render, so the normal
  * screen is already up and the update never delays it.
  */
 @Component({
@@ -26,6 +26,10 @@ export class UpdateNotice {
         })
       : '';
   });
+  /** An update is known: it gets a centered dialog. Checking and a failed check stay a small notice. */
+  protected readonly isDialog = computed(
+    () => !['checking', 'checkFailed'].includes(this.status()?.phase ?? 'checking'),
+  );
   /** While the release is checked or the APK downloads there is nothing to dismiss; afterwards the user may close the notice. */
   protected readonly dismissible = computed(
     () => !['checking', 'updating'].includes(this.status()?.phase ?? ''),

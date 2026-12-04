@@ -797,9 +797,11 @@ export const de: Record<keyof typeof en, string> = {
   'saveError.text':
     'Deine Änderungen konnten nicht gespeichert werden. Die nächste Änderung versucht es erneut.',
   'saveError.dismiss': 'Schließen',
+  'update.title': 'App-Update',
   'update.checking': 'Suche nach Updates …',
   'update.updating': 'Aktualisiere auf {version} …',
-  'update.installing': 'Aktualisiere auf {version} … bestätige die Installation, um abzuschließen.',
+  'update.installing':
+    'Aktualisiere auf {version} … bestätige die Installation, um abzuschließen. Die App schließt sich beim Update; öffne sie danach wieder über die Benachrichtigung.',
   'update.permission':
     'Für das Update auf {version} erlaube die Installation aus dieser App und starte sie neu.',
   'update.failed':

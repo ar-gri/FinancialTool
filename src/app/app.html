@@ -8,7 +8,7 @@
 <aside
   class="sidebar"
   [class.open]="moreOpen()"
-  [attr.inert]="lock.blocked() ? '' : null"
+  [attr.inert]="shellInert() ? '' : null"
   data-testid="more-sheet"
 >
   <div class="logo">
@@ -82,7 +82,7 @@
 
 <main
   class="main"
-  [attr.inert]="lock.blocked() ? '' : null"
+  [attr.inert]="shellInert() ? '' : null"
   (touchstart)="onTouchStart($event)"
   (touchmove)="onTouchMove($event)"
   (touchend)="onTouchEnd($event)"
@@ -159,7 +159,7 @@
 <nav
   class="tab-bar"
   data-testid="tab-bar"
-  [attr.inert]="lock.blocked() ? '' : null"
+  [attr.inert]="shellInert() ? '' : null"
   [attr.aria-label]="'shell.tabBar' | t"
 >
   <a
@@ -211,10 +211,10 @@
   </button>
 </nav>
 
-<app-add-expense-dialog [attr.inert]="lock.blocked() ? '' : null" />
-<app-onboarding-guide [attr.inert]="lock.blocked() ? '' : null" />
+<app-add-expense-dialog [attr.inert]="shellInert() ? '' : null" />
+<app-onboarding-guide [attr.inert]="shellInert() ? '' : null" />
 <app-toast />
-<app-save-error-notice [attr.inert]="lock.blocked() ? '' : null" />
+<app-save-error-notice [attr.inert]="shellInert() ? '' : null" />
 <app-update-notice [attr.inert]="lock.blocked() ? '' : null" />
-<app-comdirect-notice [attr.inert]="lock.blocked() ? '' : null" />
+<app-comdirect-notice [attr.inert]="shellInert() ? '' : null" />
 <app-lock-screen />
