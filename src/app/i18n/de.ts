@@ -697,7 +697,7 @@ export const de: Record<keyof typeof en, string> = {
   'sync.clientSecret': 'Client-Secret',
   'sync.passphrase': 'Passphrase',
   'sync.passphraseHint':
-    'Verschlüsselt die Datei in Drive. Mindestens 12 Zeichen; nimm auf jedem Gerät dieselbe Passphrase. Wenn du sie verlierst, ist die Datei nicht mehr lesbar.',
+    'Verschlüsselt die Datei in Drive. Eine neue Datei braucht mindestens 12 Zeichen; nimm auf jedem Gerät dieselbe Passphrase. Wenn du sie verlierst, ist die Datei nicht mehr lesbar.',
   'sync.connect': 'Google Drive verbinden',
   'sync.reconnect': 'Erneut verbinden',
   'sync.loginStep': 'Öffne diese Adresse auf einem beliebigen Gerät und gib den Code ein:',
@@ -720,7 +720,8 @@ export const de: Record<keyof typeof en, string> = {
     'Ein anderes Gerät hat die Datei laufend geändert. Versuche es gleich noch einmal.',
   'sync.problemDenied': 'Die Freigabe wurde abgelehnt oder abgebrochen.',
   'sync.problemExpired': 'Der Code ist abgelaufen. Starte die Verbindung neu.',
-  'sync.problemPassphraseShort': 'Die Passphrase braucht mindestens 12 Zeichen.',
+  'sync.problemPassphraseShort':
+    'In Drive gibt es noch keine Sync-Datei, und eine neue braucht eine Passphrase mit mindestens 12 Zeichen.',
   'sync.problemIncomplete': 'Trage zuerst Client-ID, Client-Secret und Passphrase ein.',
   'sync.problemFailed':
     'Der Abgleich ist fehlgeschlagen. Prüfe das Netz und die Client-Daten und versuche es erneut.',

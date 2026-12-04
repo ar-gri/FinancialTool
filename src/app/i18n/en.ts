@@ -687,7 +687,7 @@ export const en = {
   'sync.clientSecret': 'Client secret',
   'sync.passphrase': 'Passphrase',
   'sync.passphraseHint':
-    'Encrypts the file in Drive. At least 12 characters; use the same passphrase on every device. If you lose it, the file cannot be read again.',
+    'Encrypts the file in Drive. A new file needs at least 12 characters; use the same passphrase on every device. If you lose it, the file cannot be read again.',
   'sync.connect': 'Connect Google Drive',
   'sync.reconnect': 'Connect again',
   'sync.loginStep': 'Open this address on any device and enter the code:',
@@ -708,7 +708,8 @@ export const en = {
   'sync.problemConflict': 'Another device kept changing the file. Try again in a moment.',
   'sync.problemDenied': 'The approval was denied or cancelled.',
   'sync.problemExpired': 'The code expired. Start the connection again.',
-  'sync.problemPassphraseShort': 'The passphrase needs at least 12 characters.',
+  'sync.problemPassphraseShort':
+    'No sync file exists in Drive yet, and a new one needs a passphrase of at least 12 characters.',
   'sync.problemIncomplete': 'Enter client ID, client secret and passphrase first.',
   'sync.problemFailed': 'The sync failed. Check the network and the client data, then try again.',
   'lock.setupTitle': 'Protect the app',
@@ -751,8 +752,7 @@ export const en = {
   'lock.passwordChanged': 'Password changed.',
   'lock.wrongCurrent': 'The current password is wrong.',
   'lock.close': 'Close',
-  'saveError.text':
-    'Your changes could not be saved. The next change retries the save.',
+  'saveError.text': 'Your changes could not be saved. The next change retries the save.',
   'saveError.dismiss': 'Close',
   'update.checking': 'Checking for updates …',
   'update.updating': 'Updating to {version} …',
