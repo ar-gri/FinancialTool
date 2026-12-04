@@ -11,6 +11,11 @@ const MAX_UNRESOLVED_CHALLENGES = 4;
 const MIN_START_GAP_MS = 30_000;
 /** Refresh slightly early so a token does not expire between the check and the request. */
 const EXPIRY_SKEW_MS = 30_000;
+/**
+ * A sign-in keeps the session alive for at most 30 days, counted from the TAN. Refreshes carry
+ * the end time over, so the keep-alive stops by itself and the session ends for safety.
+ */
+const MAX_SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 /** Name of the keystore entry that holds the access and refresh token. */
 export const SESSION_TOKEN = 'session';
 const TOKENS = SESSION_TOKEN;
@@ -203,6 +208,11 @@ export function createPhoneSession(deps: {
     unresolvedStarts = 0;
     lastStartAt = null;
     if (startedIn !== generation) return status();
+    const sessionExpiresAt = now() + MAX_SESSION_MS;
+    tokens = {
+      ...tokens,
+      sessionExpiresAt: Math.min(tokens.sessionExpiresAt ?? Infinity, sessionExpiresAt),
+    };
     await secrets.saveToken(TOKENS, JSON.stringify(tokens));
     expired = false;
     return status();
@@ -234,6 +244,7 @@ export function createPhoneSession(deps: {
       throw SESSION_EXPIRED();
     }
     if (startedIn !== generation) throw SESSION_EXPIRED();
+    next = { ...next, sessionExpiresAt: tokens.sessionExpiresAt };
     await secrets.saveToken(TOKENS, JSON.stringify(next));
     return next;
   }

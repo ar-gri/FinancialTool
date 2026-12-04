@@ -102,6 +102,29 @@ describe('comdirect session', () => {
     expect(client.completeLogin).toHaveBeenCalledWith({ id: 'p1' }, '123456');
   });
 
+  it('ends the session 30 days after the TAN, however often it was refreshed', async () => {
+    const day = 86_400_000;
+    const bare = (extra) => ({
+      accessToken: 'a',
+      refreshToken: 'r',
+      expiresAt: time + 600_000,
+      ...extra,
+    });
+    client.completeLogin.mockImplementation(async () => bare());
+    client.refresh.mockImplementation(async () => bare());
+    await signIn();
+    const end = time + 30 * day;
+    expect(await session.status()).toEqual({ state: 'active', sessionExpiresAt: end });
+    for (let i = 0; i < 29; i++) {
+      time += day;
+      await session.getAccessToken();
+    }
+    expect(await session.status()).toEqual({ state: 'active', sessionExpiresAt: end });
+    time = end;
+    await expect(session.getAccessToken()).rejects.toMatchObject({ code: 'SESSION_EXPIRED' });
+    expect((await session.status()).state).toBe('expired');
+  });
+
   it('never stores Zugangsnummer or PIN, only passes them to the client', async () => {
     await signIn();
     expect(client.startLogin).toHaveBeenCalledWith({
