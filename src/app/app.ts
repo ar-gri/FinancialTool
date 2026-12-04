@@ -23,6 +23,7 @@ import { OnboardingGuide } from './onboarding/onboarding-guide';
 import { ResetControl } from './reset/reset-control';
 import { AddExpenseDialog } from './transactions/add-expense-dialog';
 import { UpdateNotice } from './update/update-notice';
+import { ComdirectNotice } from './comdirect/comdirect-notice';
 import { canStartSwipe, swipeDirection } from './swipe';
 import { MonthPicker } from './ui/month-picker';
 import { Icon } from './ui/icon';
@@ -50,6 +51,7 @@ const TAB_PATHS = ['overview', 'transactions', 'budgets'];
     Toast,
     TPipe,
     UpdateNotice,
+    ComdirectNotice,
   ],
   host: { '(document:click)': 'onDocumentClick($event)' },
   selector: 'app-root',

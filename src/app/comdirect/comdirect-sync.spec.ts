@@ -17,7 +17,7 @@ const row = (reference: string, amountCents: number): BankTransaction => ({
   purpose: '',
 });
 
-async function setup(state: 'active' | 'signed-out' | 'locked' = 'active', bridgeless = false) {
+async function setup(state: 'active' | 'signed-out' | 'locked' | 'expired' = 'active', bridgeless = false) {
   const fetchTransactions = vi.fn(async (_days: number): Promise<ComdirectFetchResult> => ({
     ok: true,
     rows: [row('r1', -500)],
@@ -60,7 +60,7 @@ describe('ComdirectSync', () => {
     expect(sync.lastSyncAt()).not.toBeNull();
   });
 
-  it('stops the hourly sync and drops a running sync result on reset', async () => {
+  it('stops the periodic sync and drops a running sync result on reset', async () => {
     const { sync, store, fetchTransactions } = await setup();
     let finish!: (r: ComdirectFetchResult) => void;
     fetchTransactions.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
@@ -87,7 +87,7 @@ describe('ComdirectSync', () => {
     expect(none.sync.available()).toBe(false);
   });
 
-  it('syncs again every hour and sends the chosen window', async () => {
+  it('syncs again every interval and sends the chosen window', async () => {
     const { sync, store, fetchTransactions } = await setup();
     store.setComdirectWindowDays(30);
     await sync.start();
@@ -124,6 +124,19 @@ describe('ComdirectSync', () => {
     expect(sync.error()).toBeNull();
     await vi.advanceTimersByTimeAsync(3 * SYNC_INTERVAL_MS);
     expect(fetchTransactions).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks for a sign-in at start when the session ended while the app was closed', async () => {
+    const { sync, fetchTransactions } = await setup('expired');
+    await sync.start();
+    expect(sync.needsSignIn()).toBe(true);
+    expect(fetchTransactions).not.toHaveBeenCalled();
+  });
+
+  it('does not raise a sign-in notice at start when no session was ever made', async () => {
+    const { sync } = await setup('signed-out');
+    await sync.start();
+    expect(sync.needsSignIn()).toBe(false);
   });
 
   it('does not sync at start while the vault is locked', async () => {

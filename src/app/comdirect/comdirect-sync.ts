@@ -2,8 +2,11 @@ import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core'
 import { BankConflict, BankConflictChoice, BankImportResult, Store } from '../data/store';
 import { COMDIRECT } from './comdirect-bridge';
 
-/** The comdirect session is refreshed by every fetch, so one call an hour keeps it alive. */
-export const SYNC_INTERVAL_MS = 60 * 60 * 1000;
+/**
+ * Every fetch refreshes the comdirect session. The access token lives about ten minutes, so an
+ * hourly call let the session lapse between syncs; ten minutes keeps it alive while the app is open.
+ */
+export const SYNC_INTERVAL_MS = 10 * 60 * 1000;
 
 /**
  * Errors after which only the comdirect view helps: a new TAN login, or the master password
@@ -13,7 +16,7 @@ const SIGN_IN_CODES = ['SIGNED_OUT', 'SESSION_EXPIRED', 'LOCKED'];
 
 /**
  * Fetches the bank transactions and books them in the store: once after sign-in (or app start
- * with a stored session) and then every hour while the app is open. When the session is gone the
+ * with a stored session) and then every ten minutes while the app is open. When the session is gone the
  * timer stops and `needsSignIn` turns on; the comdirect view asks for the TAN, never this service.
  */
 @Injectable({ providedIn: 'root' })
@@ -47,11 +50,17 @@ export class ComdirectSync {
     inject(DestroyRef).onDestroy(() => this.stop());
   }
 
-  /** Call at app start: syncs now and hourly when a session is stored. */
+  /**
+   * Call at app start: syncs now and periodically when a session is stored. A session that ended
+   * while the app was closed raises `needsSignIn`, so the user hears about it instead of finding
+   * stale data.
+   */
   async start(): Promise<void> {
     if (!this.bridge) return;
     const result = await this.bridge.status().catch(() => null);
-    if (result?.ok && result.status.state === 'active') await this.signedIn();
+    if (!result?.ok) return;
+    if (result.status.state === 'active') await this.signedIn();
+    else if (result.status.state === 'expired') this.signInNeeded.set(true);
   }
 
   /** Call when the comdirect view reports an active session. */
@@ -107,7 +116,7 @@ export class ComdirectSync {
     return done;
   }
 
-  /** Forgets the sync state and stops the hourly sync, after the comdirect login was deleted. */
+  /** Forgets the sync state and stops the periodic sync, after the comdirect login was deleted. */
   reset(): void {
     this.generation++;
     this.stop();

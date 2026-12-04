@@ -423,6 +423,8 @@ export const en = {
   'comdirect.signIn': 'Sign in',
   'comdirect.signInAgain': 'Sign in again',
   'comdirect.remove': 'Remove login',
+  'comdirect.notice': 'comdirect updates are paused. Sign in again with a TAN to continue.',
+  'comdirect.noticeAction': 'Sign in',
   'comdirect.expiredNote':
     'The comdirect session expired. Automatic fetching is paused until you approve a new session with a TAN.',
   'comdirect.pushNote':

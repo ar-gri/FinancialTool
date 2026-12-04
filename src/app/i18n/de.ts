@@ -428,6 +428,9 @@ export const de: Record<keyof typeof en, string> = {
   'comdirect.signIn': 'Anmelden',
   'comdirect.signInAgain': 'Erneut anmelden',
   'comdirect.remove': 'Zugang entfernen',
+  'comdirect.notice':
+    'Die comdirect-Updates sind pausiert. Melde dich erneut mit einer TAN an, um fortzufahren.',
+  'comdirect.noticeAction': 'Anmelden',
   'comdirect.expiredNote':
     'Die comdirect-Sitzung ist abgelaufen. Das automatische Abrufen pausiert, bis du eine neue Sitzung mit einer TAN bestätigst.',
   'comdirect.pushNote':
