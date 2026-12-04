@@ -1,9 +1,11 @@
 import { createRequire } from 'node:module';
 import { describe, expect, it, vi } from 'vitest';
 
-const { registerSyncIpc, isAllowedUrl } = createRequire(import.meta.url)('./sync-ipc.js');
+const { registerSyncIpc, isAllowedUrl, isLoginUrl } = createRequire(import.meta.url)(
+  './sync-ipc.js',
+);
 
-function setup({ trusted = true, fetchImpl } = {}) {
+function setup({ trusted = true, fetchImpl, host } = {}) {
   const handlers = new Map();
   const secrets = {
     get: vi.fn(async () => 'v'),
@@ -17,7 +19,7 @@ function setup({ trusted = true, fetchImpl } = {}) {
       if (!trusted) throw new Error('untrusted');
       return handler(...args);
     };
-  registerSyncIpc({ handle: (c, fn) => handlers.set(c, fn) }, secrets, fetchImpl, guard);
+  registerSyncIpc({ handle: (c, fn) => handlers.set(c, fn) }, secrets, fetchImpl, guard, host);
   return { call: (channel, ...args) => handlers.get(channel)({}, ...args), secrets };
 }
 
@@ -66,5 +68,44 @@ describe('sync ipc', () => {
     }
     expect(fetchImpl).not.toHaveBeenCalled();
     expect(isAllowedUrl('https://oauth2.googleapis.com/token')).toBe(true);
+  });
+
+  it('opens only the Google device login page in the browser', async () => {
+    const host = { openExternal: vi.fn(async () => {}), writeClipboard: vi.fn() };
+    const { call } = setup({ host });
+    await call('sync:open-login', 'https://www.google.com/device');
+    expect(host.openExternal).toHaveBeenCalledWith('https://www.google.com/device');
+    for (const url of [
+      'https://evil.example/device',
+      'http://www.google.com/device',
+      'https://www.google.com.evil.example/device',
+      'https://www.google.com/other',
+      'https://www.google.com/devices',
+      'file:///etc/passwd',
+      'not a url',
+    ]) {
+      await expect(call('sync:open-login', url)).rejects.toThrow('not allowed');
+    }
+    expect(host.openExternal).toHaveBeenCalledOnce();
+    expect(isLoginUrl('https://accounts.google.com/device')).toBe(true);
+  });
+
+  it('copies short text to the clipboard and refuses anything else', async () => {
+    const host = { openExternal: vi.fn(), writeClipboard: vi.fn() };
+    const { call } = setup({ host });
+    await call('sync:copy-text', 'WXYZ-1234');
+    expect(host.writeClipboard).toHaveBeenCalledWith('WXYZ-1234');
+    expect(() => call('sync:copy-text', 'x'.repeat(500))).toThrow('cannot be copied');
+    expect(() => call('sync:copy-text', { a: 1 })).toThrow('cannot be copied');
+    expect(host.writeClipboard).toHaveBeenCalledOnce();
+  });
+
+  it('refuses untrusted senders for the browser and clipboard calls', () => {
+    const host = { openExternal: vi.fn(), writeClipboard: vi.fn() };
+    const { call } = setup({ trusted: false, host });
+    expect(() => call('sync:open-login', 'https://www.google.com/device')).toThrow('untrusted');
+    expect(() => call('sync:copy-text', 'x')).toThrow('untrusted');
+    expect(host.openExternal).not.toHaveBeenCalled();
+    expect(host.writeClipboard).not.toHaveBeenCalled();
   });
 });

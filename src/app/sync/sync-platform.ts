@@ -13,4 +13,8 @@ export interface SyncSecrets {
 export interface SyncPlatform {
   secrets: SyncSecrets;
   fetch: SyncFetch;
+  /** Opens Google's login page in the default browser; absent where a link opens it already. */
+  openLogin?(url: string): Promise<void>;
+  /** Copies text to the clipboard; absent where the web clipboard works. */
+  copyText?(text: string): Promise<void>;
 }

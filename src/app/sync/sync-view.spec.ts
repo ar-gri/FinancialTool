@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { SyncSecrets } from './sync-platform';
 import { SyncService } from './sync-service';
@@ -95,6 +95,7 @@ describe('SyncView', () => {
     fixture.detectChanges();
     expect(q('sync-code')!.textContent).toContain('WXYZ-1234');
     expect(q('sync-url')!.textContent).toContain('google.com/device');
+    expect(q<HTMLAnchorElement>('sync-url')!.href).toBe('https://www.google.com/device');
     q('sync-cancel')!.click();
     fixture.detectChanges();
     expect(q('sync-login')).toBeNull();
@@ -125,5 +126,67 @@ describe('SyncView', () => {
     await fixture.whenStable();
     expect(service.settings().refreshToken).toBeNull();
     expect(service.settings().clientId).toBe('');
+  });
+
+  describe('login with a shell that opens the browser and copies', () => {
+    const pending = async (url: string) => ({
+      ok: !url.endsWith('/token'),
+      status: url.endsWith('/token') ? 428 : 200,
+      text: async () =>
+        url.endsWith('/token')
+          ? '{"error":"authorization_pending"}'
+          : '{"device_code":"d","user_code":"WXYZ-1234","verification_url":"https://www.google.com/device","expires_in":600,"interval":1}',
+    });
+
+    async function renderLogin(extra: Partial<NonNullable<StorageBridge['sync']>>) {
+      const view = await render({
+        secrets: memorySecrets({
+          clientId: 'i',
+          clientSecret: 's',
+          passphrase: 'a long passphrase',
+        }),
+        fetch: pending,
+        ...extra,
+      });
+      void view.service.connect();
+      await new Promise((r) => setTimeout(r, 20));
+      view.fixture.detectChanges();
+      return view;
+    }
+
+    it('opens the link through the shell instead of navigating', async () => {
+      const openLogin = vi.fn(async () => {});
+      const { q, service } = await renderLogin({ openLogin });
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+      q('sync-url')!.dispatchEvent(event);
+      await new Promise((r) => setTimeout(r, 0));
+      expect(event.defaultPrevented).toBe(true);
+      expect(openLogin).toHaveBeenCalledWith('https://www.google.com/device');
+      service.cancelLogin();
+    });
+
+    it('copies the code and says so', async () => {
+      const copyText = vi.fn(async () => {});
+      const { q, service, fixture } = await renderLogin({ copyText });
+      q('sync-copy')!.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(copyText).toHaveBeenCalledWith('WXYZ-1234');
+      expect(q('sync-copied')).toBeTruthy();
+      service.cancelLogin();
+    });
+
+    it('says so when the copy fails', async () => {
+      const copyText = vi.fn(async () => {
+        throw new Error('denied');
+      });
+      const { q, service, fixture } = await renderLogin({ copyText });
+      q('sync-copy')!.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(q('sync-copy-failed')).toBeTruthy();
+      expect(q('sync-copied')).toBeNull();
+      service.cancelLogin();
+    });
   });
 });

@@ -146,6 +146,31 @@ export class SyncService {
     }
   }
 
+  /**
+   * Opens Google's login page in the default browser. Returns false when the shell has no way to
+   * do that and the caller should let the link open itself.
+   */
+  async openLoginPage(url: string): Promise<boolean> {
+    if (!this.platform?.openLogin) return false;
+    try {
+      await this.platform.openLogin(url);
+    } catch {
+      return false;
+    }
+    return true;
+  }
+
+  /** Copies text to the clipboard; false when neither the shell nor the web clipboard allows it. */
+  async copyText(text: string): Promise<boolean> {
+    try {
+      if (this.platform?.copyText) await this.platform.copyText(text);
+      else await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   cancelLogin(): void {
     this.loginToken++;
     this.login.set(null);

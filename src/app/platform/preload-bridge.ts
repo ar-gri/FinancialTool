@@ -11,6 +11,8 @@ export interface PreloadSync {
   secretClear(): Promise<void>;
   /** The main process answers with the body already read as text. */
   fetch(url: string, init?: SyncRequest): Promise<{ ok: boolean; status: number; text: string }>;
+  openLogin?(url: string): Promise<void>;
+  copyText?(text: string): Promise<void>;
 }
 
 declare global {
@@ -51,6 +53,8 @@ function wrapSync(api: PreloadSync): SyncPlatform {
       const response = await api.fetch(url, init);
       return { ok: response.ok, status: response.status, text: async () => response.text };
     },
+    ...(api.openLogin && { openLogin: (url: string) => api.openLogin!(url) }),
+    ...(api.copyText && { copyText: (text: string) => api.copyText!(text) }),
   };
 }
 
