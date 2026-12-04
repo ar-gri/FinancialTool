@@ -4,9 +4,9 @@ import { COMDIRECT } from './comdirect-bridge';
 
 /**
  * Every fetch refreshes the comdirect session. The access token lives about ten minutes, so an
- * hourly call let the session lapse between syncs; ten minutes keeps it alive while the app is open.
+ * hourly call let the session lapse between syncs; nine minutes keeps it inside that window while the app is open.
  */
-export const SYNC_INTERVAL_MS = 10 * 60 * 1000;
+export const SYNC_INTERVAL_MS = 9 * 60 * 1000;
 
 /**
  * Errors after which only the comdirect view helps: a new TAN login, or the master password
@@ -16,7 +16,7 @@ const SIGN_IN_CODES = ['SIGNED_OUT', 'SESSION_EXPIRED', 'LOCKED'];
 
 /**
  * Fetches the bank transactions and books them in the store: once after sign-in (or app start
- * with a stored session) and then every ten minutes while the app is open. When the session is gone the
+ * with a stored session) and then every nine minutes while the app is open. When the session is gone the
  * timer stops and `needsSignIn` turns on; the comdirect view asks for the TAN, never this service.
  */
 @Injectable({ providedIn: 'root' })
