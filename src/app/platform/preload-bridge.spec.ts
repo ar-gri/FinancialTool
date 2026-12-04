@@ -111,6 +111,29 @@ describe('electronBridge', () => {
     expect(await response.text()).toBe('body');
   });
 
+  it('passes openLogin and copyText on, and leaves them out when the preload has none', async () => {
+    const base = {
+      secretGet: vi.fn(),
+      secretSet: vi.fn(),
+      secretRemove: vi.fn(),
+      secretClear: vi.fn(),
+      fetch: vi.fn(),
+    };
+    const sync = {
+      ...base,
+      openLogin: vi.fn().mockResolvedValue(undefined),
+      copyText: vi.fn().mockResolvedValue(undefined),
+    };
+    const platform = electronBridge({ kakeibo: { load: vi.fn(), save: vi.fn(), sync } })!.sync!;
+    await platform.openLogin!('https://www.google.com/device');
+    await platform.copyText!('ABCD-1234');
+    expect(sync.openLogin).toHaveBeenCalledWith('https://www.google.com/device');
+    expect(sync.copyText).toHaveBeenCalledWith('ABCD-1234');
+    const bare = electronBridge({ kakeibo: { load: vi.fn(), save: vi.fn(), sync: base } })!.sync!;
+    expect(bare.openLogin).toBeUndefined();
+    expect(bare.copyText).toBeUndefined();
+  });
+
   it('leaves sync out when the preload has none', () => {
     const bridge = electronBridge({ kakeibo: { load: vi.fn(), save: vi.fn() } })!;
     expect(bridge.sync).toBeUndefined();

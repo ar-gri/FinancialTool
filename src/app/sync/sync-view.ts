@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { TextKey } from '../i18n/en';
 import { TPipe } from '../i18n/t.pipe';
 import { SyncProblem, SyncService } from './sync-service';
@@ -30,6 +30,20 @@ export class SyncView {
     const problem = this.sync.problem();
     return problem ? PROBLEM_KEYS[problem] : null;
   });
+
+  protected readonly copied = signal<boolean | null>(null);
+
+  protected readonly openFailed = signal(false);
+
+  protected async onOpenLogin(event: Event, url: string): Promise<void> {
+    if (!this.sync.opensLoginPage) return;
+    event.preventDefault();
+    this.openFailed.set(!(await this.sync.openLoginPage(url)));
+  }
+
+  protected async onCopyCode(code: string): Promise<void> {
+    this.copied.set(await this.sync.copyText(code));
+  }
 
   protected onToggle(event: Event): void {
     void this.sync.setEnabled((event.target as HTMLInputElement).checked);

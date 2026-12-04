@@ -70,6 +70,17 @@ p {
   letter-spacing: 0.1em;
 }
 
+.link {
+  color: var(--color-accent-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--color-accent);
+}
+
 .action {
   padding: 8px 18px;
   border: 2px solid var(--color-ink);

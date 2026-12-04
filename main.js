@@ -7,6 +7,8 @@ const {
   Menu,
   Notification,
   nativeImage,
+  shell,
+  clipboard,
 } = require('electron');
 const path = require('path');
 const { createStorage, createReceiptStore } = require('./electron/storage');
@@ -104,7 +106,10 @@ app.whenReady().then(() => {
     },
   );
   const syncSecrets = createSyncSecrets(path.join(dataDir, 'sync-secrets.json'), safeStorage);
-  registerSyncIpc(ipcMain, syncSecrets, fetch, (handler) => guardIpc(isTrustedSender, handler));
+  registerSyncIpc(ipcMain, syncSecrets, fetch, (handler) => guardIpc(isTrustedSender, handler), {
+    openExternal: (url) => shell.openExternal(url),
+    writeClipboard: (text) => clipboard.writeText(text),
+  });
   const resetApp = createAppReset({
     session: comdirect,
     storage,

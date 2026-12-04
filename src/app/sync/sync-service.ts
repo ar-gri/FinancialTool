@@ -146,6 +146,30 @@ export class SyncService {
     }
   }
 
+  /** Whether the shell opens the login page itself; otherwise the link's own `target` does. */
+  readonly opensLoginPage = this.platform?.openLogin !== undefined;
+
+  /** Opens Google's login page in the default browser; false when the shell could not. */
+  async openLoginPage(url: string): Promise<boolean> {
+    try {
+      await this.platform?.openLogin?.(url);
+    } catch {
+      return false;
+    }
+    return true;
+  }
+
+  /** Copies text to the clipboard; false when neither the shell nor the web clipboard allows it. */
+  async copyText(text: string): Promise<boolean> {
+    try {
+      if (this.platform?.copyText) await this.platform.copyText(text);
+      else await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   cancelLogin(): void {
     this.loginToken++;
     this.login.set(null);

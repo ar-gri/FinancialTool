@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('kakeibo', {
     secretRemove: (name) => ipcRenderer.invoke('sync:secret-remove', name),
     secretClear: () => ipcRenderer.invoke('sync:secret-clear'),
     fetch: (url, init) => ipcRenderer.invoke('sync:fetch', url, init),
+    openLogin: (url) => ipcRenderer.invoke('sync:open-login', url),
+    copyText: (text) => ipcRenderer.invoke('sync:copy-text', text),
   },
   comdirect: {
     status: () => ipcRenderer.invoke('comdirect:status'),

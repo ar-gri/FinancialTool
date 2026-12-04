@@ -60,7 +60,31 @@
       <div class="login" data-testid="sync-login">
         <p>{{ 'sync.loginStep' | t }}</p>
         <p class="code" data-testid="sync-code">{{ login.userCode }}</p>
-        <p class="hint" data-testid="sync-url">{{ login.verificationUrl }}</p>
+        <button
+          type="button"
+          class="action"
+          data-testid="sync-copy"
+          (click)="onCopyCode(login.userCode)"
+        >
+          {{ 'sync.copyCode' | t }}
+        </button>
+        @if (copied() === true) {
+          <p class="hint" data-testid="sync-copied">{{ 'sync.copied' | t }}</p>
+        } @else if (copied() === false) {
+          <p class="hint error" data-testid="sync-copy-failed">{{ 'sync.copyFailed' | t }}</p>
+        }
+        <a
+          class="link"
+          data-testid="sync-url"
+          [href]="login.verificationUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          (click)="onOpenLogin($event, login.verificationUrl)"
+          >{{ login.verificationUrl }}</a
+        >
+        @if (openFailed()) {
+          <p class="hint error" data-testid="sync-open-failed">{{ 'sync.openFailed' | t }}</p>
+        }
         <p class="hint">{{ 'sync.connecting' | t }}</p>
         <button type="button" class="action" data-testid="sync-cancel" (click)="sync.cancelLogin()">
           {{ 'sync.cancel' | t }}
