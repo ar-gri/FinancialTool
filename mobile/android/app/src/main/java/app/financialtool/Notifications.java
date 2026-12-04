@@ -15,6 +15,8 @@ final class Notifications {
 
     private static final String ALERT_CHANNEL_ID = "signin";
     private static final int ALERT_ID = 2;
+    private static final String UPDATE_CHANNEL_ID = "update";
+    private static final int UPDATE_ID = 3;
 
     private Notifications() {}
 
@@ -43,5 +45,26 @@ final class Notifications {
             .setContentIntent(openAppIntent(context))
             .build();
         manager.notify(ALERT_ID, notification);
+    }
+
+    /** Tells the user the app was updated and opens it on tap. Silently does nothing without the notification permission. */
+    static void updated(Context context, String version) {
+        if (!canNotify(context)) return;
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        manager.createNotificationChannel(
+            new NotificationChannel(
+                UPDATE_CHANNEL_ID,
+                context.getString(R.string.update_channel),
+                NotificationManager.IMPORTANCE_DEFAULT
+            )
+        );
+        Notification notification = new Notification.Builder(context, UPDATE_CHANNEL_ID)
+            .setSmallIcon(context.getApplicationInfo().icon)
+            .setContentTitle(context.getString(R.string.update_done_title))
+            .setContentText(context.getString(R.string.update_done_text, version))
+            .setAutoCancel(true)
+            .setContentIntent(openAppIntent(context))
+            .build();
+        manager.notify(UPDATE_ID, notification);
     }
 }
