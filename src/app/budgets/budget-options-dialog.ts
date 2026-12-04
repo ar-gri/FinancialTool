@@ -1,0 +1,99 @@
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { MonthKey } from '../data/model';
+import { isVariableCategory } from '../data/selectors';
+import { Store } from '../data/store';
+import { TPipe } from '../i18n/t.pipe';
+import { parseEuros } from './parse-euros';
+
+/** Lowest and highest warning share the user can pick, in percent. */
+const WARNING_MIN = 50;
+const WARNING_MAX = 99;
+
+/**
+ * Options of one budget, opened by a click on its card: limit, fixed or variable cost, carry-over
+ * of unspent budget, warning share, pause and reset of the carried amount. Toggles save at once;
+ * the limit and the warning share save on Enter or when the field loses focus.
+ */
+@Component({
+  selector: 'app-budget-options-dialog',
+  imports: [TPipe],
+  styleUrl: './budget-options-dialog.css',
+  templateUrl: './budget-options-dialog.html',
+})
+export class BudgetOptionsDialog {
+  private readonly store = inject(Store);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  readonly categoryId = input.required<string>();
+  /** The month shown on the budgets view; "reset carry-over" applies up to and including it. */
+  readonly month = input.required<MonthKey>();
+  readonly closed = output<void>();
+
+  protected readonly category = computed(
+    () => this.store.categories().find((c) => c.id === this.categoryId()) ?? null,
+  );
+  protected readonly variable = computed(() => {
+    const category = this.category();
+    return category ? isVariableCategory(category) : true;
+  });
+  protected readonly limitInvalid = signal(false);
+  protected readonly warningInvalid = signal(false);
+  protected readonly warningMin = WARNING_MIN;
+  protected readonly warningMax = WARNING_MAX;
+
+  constructor() {
+    // The category can disappear while the dialog is open (deleted, or a sync replaced the data).
+    effect(() => {
+      if (!this.category()) this.closed.emit();
+    });
+    afterNextRender(() => this.host.querySelector<HTMLElement>('input, button')?.focus());
+  }
+
+  protected euros(cents: number | null | undefined): string {
+    if (cents === null || cents === undefined) return '';
+    return (cents / 100).toFixed(cents % 100 === 0 ? 0 : 2).replace('.', ',');
+  }
+
+  /** Saves the typed limit; an empty field removes it. Invalid input keeps the dialog open. */
+  protected saveLimit(text: string): void {
+    const trimmed = text.trim();
+    const cents = trimmed === '' ? null : parseEuros(trimmed);
+    const ok =
+      (trimmed === '' || cents !== null) && this.store.setCategoryLimit(this.categoryId(), cents);
+    this.limitInvalid.set(!ok);
+  }
+
+  /** Saves the warning share in percent; an empty field restores the default. */
+  protected saveWarning(text: string): void {
+    const trimmed = text.trim().replace('%', '');
+    const percent = trimmed === '' ? null : Number(trimmed);
+    const ok = this.store.setCategoryWarningPercent(this.categoryId(), percent);
+    this.warningInvalid.set(!ok);
+  }
+
+  protected setVariable(variable: boolean): void {
+    this.store.setCategoryVariable(this.categoryId(), variable);
+  }
+
+  protected setRollover(on: boolean): void {
+    this.store.setCategoryRollover(this.categoryId(), on);
+  }
+
+  protected setPaused(paused: boolean): void {
+    this.store.setCategoryPaused(this.categoryId(), paused);
+  }
+
+  protected resetRollover(): void {
+    this.store.resetCategoryRollover(this.categoryId(), this.month());
+  }
+}
