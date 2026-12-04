@@ -125,3 +125,24 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+.move {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 2px solid var(--color-accent-dark);
+  border-radius: var(--radius-md);
+}
+
+.danger {
+  flex: 1;
+  min-height: 44px;
+  border: 2px solid var(--color-accent-dark);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-dark);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}

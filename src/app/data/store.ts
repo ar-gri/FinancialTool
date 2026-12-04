@@ -99,6 +99,16 @@ export function normalizePayee(payee: string): string {
   return payee.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
+/** Moves the keywords of `from` to the end of those of `to`. */
+function withKeywordsMoved(
+  keywords: Record<string, string[]>,
+  from: string,
+  to: string,
+): Record<string, string[]> {
+  const { [from]: moved = [], ...rest } = keywords;
+  return moved.length > 0 ? { ...rest, [to]: [...new Set([...(rest[to] ?? []), ...moved])] } : rest;
+}
+
 /** Day windows the user can choose for the comdirect sync. */
 /** Names, lowercase, of the category that takes synced purchases without a payee rule. */
 const FALLBACK_CATEGORY_NAMES = ['other', 'sonstiges'];
@@ -427,9 +437,11 @@ export class Store {
   /**
    * Deletes a category. Its transactions and recurring items move to `moveToId`, which is
    * required when any exist. Returns false, changing nothing, when the id is unknown, it is the
-   * last category, or `moveToId` is missing, unknown or the deleted category itself.
+   * last category, or `moveToId` is missing, unknown or the deleted category itself. With
+   * `moveRules`, the payee rules and keywords of the category move to `moveToId` too; otherwise
+   * the rules are dropped and the keywords stay behind as orphans.
    */
-  deleteCategory(id: string, moveToId?: string): boolean {
+  deleteCategory(id: string, moveToId?: string, moveRules = false): boolean {
     const d = this.state();
     if (d.categories.length < 2 || !d.categories.some((c) => c.id === id)) return false;
     const used =
@@ -447,9 +459,19 @@ export class Store {
       transactions: data.transactions.map(move),
       recurring: data.recurring.map(move),
       ...(data.deposits ? { deposits: data.deposits.map(move) } : {}),
-      categoryRules: (data.categoryRules ?? []).filter((r) => r.categoryId !== id),
-      // The keywords stay under the deleted id; `orphanKeywords` lists them for the user.
-      categoryKeywords: data.categoryKeywords ?? defaultKeywords(data.categories),
+      categoryRules:
+        moveRules && moveToId
+          ? (data.categoryRules ?? []).map(move)
+          : (data.categoryRules ?? []).filter((r) => r.categoryId !== id),
+      // Without `moveRules` the keywords stay under the deleted id; `orphanKeywords` lists them.
+      categoryKeywords:
+        moveRules && moveToId
+          ? withKeywordsMoved(
+              data.categoryKeywords ?? defaultKeywords(data.categories),
+              id,
+              moveToId,
+            )
+          : (data.categoryKeywords ?? defaultKeywords(data.categories)),
     }));
     return true;
   }

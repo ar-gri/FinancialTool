@@ -9,6 +9,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { seedIdOf } from '../data/category-dedupe';
 import { MonthKey } from '../data/model';
 import { isVariableCategory } from '../data/selectors';
 import { Store } from '../data/store';
@@ -21,8 +22,10 @@ const WARNING_MAX = 99;
 
 /**
  * Options of one budget, opened by a click on its card: limit, fixed or variable cost, carry-over
- * of unspent budget, warning share, pause and reset of the carried amount. Toggles save at once;
- * the limit and the warning share save on Enter or when the field loses focus.
+ * of unspent budget, warning share, pause and reset of the carried amount, and deleting the
+ * budget. Toggles save at once; the limit and the warning share save on Enter or when the field
+ * loses focus. Deleting asks where the bookings, rules and keywords of the budget move to; the
+ * default is the Other category.
  */
 @Component({
   selector: 'app-budget-options-dialog',
@@ -48,6 +51,12 @@ export class BudgetOptionsDialog {
   });
   protected readonly limitInvalid = signal(false);
   protected readonly warningInvalid = signal(false);
+  /** Chosen target while the delete prompt is open; `null` while it is closed. */
+  protected readonly moveTarget = signal<string | null>(null);
+  protected readonly moveOptions = computed(() =>
+    this.store.categories().filter((c) => c.id !== this.categoryId()),
+  );
+  protected readonly canDelete = computed(() => this.moveOptions().length > 0);
   protected readonly warningMin = WARNING_MIN;
   protected readonly warningMax = WARNING_MAX;
 
@@ -104,5 +113,18 @@ export class BudgetOptionsDialog {
 
   protected resetRollover(): void {
     this.store.resetCategoryRollover(this.categoryId(), this.month());
+  }
+
+  protected requestDelete(): void {
+    const options = this.moveOptions();
+    if (options.length === 0) return;
+    this.moveTarget.set((options.find((c) => seedIdOf(c) === 'other') ?? options[0]).id);
+  }
+
+  protected confirmDelete(): void {
+    const target = this.moveTarget();
+    if (target && this.store.deleteCategory(this.categoryId(), target, true)) {
+      this.closed.emit();
+    }
   }
 }

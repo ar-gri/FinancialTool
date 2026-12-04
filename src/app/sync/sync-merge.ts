@@ -1,3 +1,4 @@
+import { mergeDuplicateCategories } from '../data/category-dedupe';
 import { StoreData } from '../data/model';
 import {
   DEVICE_SETTINGS,
@@ -149,10 +150,13 @@ export function mergeSync({ data, ledger, remote, now }: MergeInput): MergeResul
     ...new Set([...(data.dismissedBankRefs ?? []), ...(remote?.dismissedBankRefs ?? [])]),
   ];
   const refsChanged = refs.length !== (data.dismissedBankRefs ?? []).length;
-  const changedLocal = adopted.size > 0 || removed.size > 0 || refsChanged;
+  const changedFromFile = adopted.size > 0 || removed.size > 0 || refsChanged;
   const file: SyncFile = { format: 1, entries: outEntries, dismissedBankRefs: refs };
-  if (!changedLocal) return { data, ledger: outLedger, file, changedLocal };
-  return { data: applyToData(data, adopted, removed, refs), ledger: outLedger, file, changedLocal };
+  const applied = changedFromFile ? applyToData(data, adopted, removed, refs) : data;
+  // The collapse is not in the file yet; the next round sees it as a local change and uploads it.
+  const deduped = mergeDuplicateCategories(applied);
+  const changedLocal = changedFromFile || deduped !== applied;
+  return { data: deduped, ledger: outLedger, file, changedLocal };
 }
 
 function entryFromRemote(theirs: SyncEntry): LedgerEntry {
