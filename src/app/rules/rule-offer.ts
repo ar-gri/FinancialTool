@@ -5,7 +5,7 @@ import { RuleOffer } from '../import/rules';
 
 /**
  * Asks whether to create a rule, or change the one that matched, after a category was picked.
- * A new rule's text is editable, so the user can cut the payee down to its recognisable part.
+ * The rule's text is editable in both cases, so the user can cut a payee down to its recognisable part.
  */
 @Component({
   selector: 'app-rule-offer',
@@ -17,22 +17,21 @@ import { RuleOffer } from '../import/rules';
   },
   template: `
     <div class="offer" data-testid="rule-offer" role="dialog" aria-modal="false">
-      @if (offer().ruleId) {
-        <span>{{ 'rules.offerChange' | t: { text: offer().text, category: categoryName() } }}</span>
-      } @else {
-        <label class="lead" for="offer-text">
-          {{ 'rules.offerCreate' | t: { category: categoryName() } }}
-        </label>
-        <input
-          id="offer-text"
-          class="text"
-          type="text"
-          data-testid="offer-text"
-          [value]="text()"
-          (input)="text.set($any($event.target).value)"
-          (keydown.enter)="accept()"
-        />
-      }
+      <label class="lead" for="offer-text">
+        {{
+          (offer().ruleId ? 'rules.offerChange' : 'rules.offerCreate')
+            | t: { category: categoryName() }
+        }}
+      </label>
+      <input
+        id="offer-text"
+        class="text"
+        type="text"
+        data-testid="offer-text"
+        [value]="text()"
+        (input)="text.set($any($event.target).value)"
+        (keydown.enter)="accept()"
+      />
       <button
         type="button"
         class="accept"
@@ -55,7 +54,7 @@ export class RuleOfferBanner {
 
   readonly offer = input.required<RuleOffer>();
   readonly categoryName = input.required<string>();
-  /** The text the rule looks for: the user's edit of a new rule's text, else the rule's own. */
+  /** The text the rule looks for: the user's edit, else the offer's own. */
   protected readonly text = linkedSignal(() => this.offer().text);
   readonly accepted = output<string>();
   readonly dismissed = output<void>();

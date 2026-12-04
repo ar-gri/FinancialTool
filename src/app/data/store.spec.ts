@@ -621,6 +621,12 @@ describe('Store category rules', () => {
       expect(store.applyRuleOffer({ ruleId: created, text: 'Aldi', categoryId: 'b' })).toBe(
         created,
       );
+      expect(store.applyRuleOffer({ ruleId: created, text: 'Aldi Nord', categoryId: 'b' })).toBe(
+        created,
+      );
+      expect(store.categoryRules().map((r) => [r.text, r.categoryId])).toEqual([
+        ['Aldi Nord', 'b'],
+      ]);
       expect(store.applyRuleOffer({ ruleId: null, text: 'x', categoryId: 'nope' })).toBeNull();
       expect(store.applyRuleOffer({ ruleId: null, text: '  ', categoryId: 'a' })).toBeNull();
     });

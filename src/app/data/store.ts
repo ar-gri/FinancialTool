@@ -822,13 +822,17 @@ export class Store {
   }
 
   /**
-   * Carries out an accepted offer: changes the category of its rule, or appends a payee rule.
+   * Carries out an accepted offer: changes the category and text of its rule, or appends a payee rule.
    * Returns the id of that rule, or `null`, changing nothing, when the offer is no longer valid.
    */
   applyRuleOffer(offer: RuleOffer): string | null {
     const existing = this.categoryRules().find((r) => r.id === offer.ruleId);
     if (existing) {
-      return this.updateRule(existing.id, { ...existing, categoryId: offer.categoryId })
+      return this.updateRule(existing.id, {
+        ...existing,
+        text: offer.text,
+        categoryId: offer.categoryId,
+      })
         ? existing.id
         : null;
     }
