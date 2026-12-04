@@ -63,6 +63,21 @@ describe('UpdateNotice', () => {
     expect(el.querySelector('[data-testid="update-dialog"]')?.textContent).toContain('failed');
   });
 
+  it.each([
+    ['permission', { code: 'PERMISSION' }],
+    ['failed', { code: 'DOWNLOAD' }],
+  ])('lets the user close the dialog after the %s phase', async (_phase, error) => {
+    const fixture = await render({
+      check: async () => update,
+      install: () => Promise.reject(error),
+    });
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="update-dialog"]')).toBeTruthy();
+    (el.querySelector('[data-testid="update-dismiss"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="update-dialog"]')).toBeNull();
+  });
+
   it('keeps the check as a small notice, not a dialog', async () => {
     const fixture = await render({ check: () => new Promise(() => {}), install: vi.fn() });
     const el = fixture.nativeElement as HTMLElement;
