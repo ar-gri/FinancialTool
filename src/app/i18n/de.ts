@@ -800,7 +800,8 @@ export const de: Record<keyof typeof en, string> = {
   'update.title': 'App-Update',
   'update.checking': 'Suche nach Updates …',
   'update.updating': 'Aktualisiere auf {version} …',
-  'update.installing': 'Aktualisiere auf {version} … bestätige die Installation, um abzuschließen.',
+  'update.installing':
+    'Aktualisiere auf {version} … bestätige die Installation, um abzuschließen. Die App schließt sich beim Update; tippe auf die Benachrichtigung, um sie wieder zu öffnen.',
   'update.permission':
     'Für das Update auf {version} erlaube die Installation aus dieser App und starte sie neu.',
   'update.failed':
