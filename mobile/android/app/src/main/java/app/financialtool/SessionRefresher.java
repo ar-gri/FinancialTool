@@ -72,6 +72,9 @@ class SessionRefresher {
     private final Clock clock;
     private final String clientSessionId = UUID.randomUUID().toString().replace("-", "");
     private int counter = 0;
+    private int missingCount = 0;
+    /** The keystore also answers null after a read error, so one empty read is not proof that the login is gone. */
+    private static final int MISSING_LIMIT = 3;
 
     SessionRefresher(Store store, Http http, Clock clock) {
         this.store = store;
@@ -85,7 +88,8 @@ class SessionRefresher {
         try {
             String tokenText = store.get(TOKENS_KEY);
             String credentialText = store.get(CREDENTIALS_KEY);
-            if (tokenText == null || credentialText == null) return Result.ENDED;
+            if (tokenText == null || credentialText == null) return missing();
+            missingCount = 0;
             tokens = new JSONObject(tokenText);
             credentials = new JSONObject(credentialText);
         } catch (JSONException e) {
@@ -114,6 +118,11 @@ class SessionRefresher {
         } catch (JSONException e) {
             return end(tokens, now);
         }
+    }
+
+    private Result missing() {
+        missingCount += 1;
+        return missingCount >= MISSING_LIMIT ? Result.ENDED : Result.RETRY;
     }
 
     /** Swaps the refresh token for new tokens and stores them; updates `tokens` in place. */

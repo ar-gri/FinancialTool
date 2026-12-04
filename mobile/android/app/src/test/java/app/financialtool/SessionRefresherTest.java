@@ -132,8 +132,11 @@ public class SessionRefresherTest {
     }
 
     @Test
-    public void endsWhenThereAreNoTokens() {
-        assertEquals(SessionRefresher.Result.ENDED, refresher().tick());
+    public void endsOnlyAfterRepeatedEmptyReads() {
+        SessionRefresher refresher = refresher();
+        assertEquals(SessionRefresher.Result.RETRY, refresher.tick());
+        assertEquals(SessionRefresher.Result.RETRY, refresher.tick());
+        assertEquals(SessionRefresher.Result.ENDED, refresher.tick());
         assertNull(data.get(SessionRefresher.TOKENS_KEY));
     }
 }

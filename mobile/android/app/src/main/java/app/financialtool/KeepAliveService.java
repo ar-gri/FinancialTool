@@ -33,7 +33,7 @@ import java.util.concurrent.Executors;
  *   <li>Web mode (the default): the app's WebView is alive and its timer does the work; the
  *       service only keeps the process running.
  *   <li>Native mode: the user swiped the app away, which destroys the WebView. {@link
- *       SessionRefresher} then refreshes the session from an alarm every nine minutes until the
+ *       SessionRefresher} then refreshes the session from an alarm every eight minutes (Doze lets an app's idle alarms fire about every nine minutes at best, so this leaves no gap) until the
  *       30 days end or the bank refuses the session. The plugin's `start` (the app opened again)
  *       switches back to web mode after any running refresh finished, so only one side refreshes.
  * </ul>
@@ -48,9 +48,11 @@ public class KeepAliveService extends Service {
     static final Object LOCK = new Object();
     /** Set by the plugin before it starts the service, read on the alarm thread. */
     static volatile boolean nativeMode = false;
+    /** False in a fresh process, where a leftover alarm must not leave a service without notification. */
+    private static volatile boolean foreground = false;
 
     private static final int NOTIFICATION_ID = 1;
-    private static final long INTERVAL_MS = 9 * 60 * 1000;
+    private static final long INTERVAL_MS = 8 * 60 * 1000;
     private static final long RETRY_MS = 3 * 60 * 1000;
     private static final long FIRST_TICK_MS = 60 * 1000;
     private static final long WAKE_LOCK_MS = 2 * 60 * 1000;
@@ -62,7 +64,8 @@ public class KeepAliveService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_TICK.equals(intent.getAction())) {
-            if (nativeMode) runTick();
+            if (!foreground) stopSelf();
+            else if (nativeMode) runTick();
             return START_NOT_STICKY;
         }
         nativeMode = false;
@@ -87,6 +90,7 @@ public class KeepAliveService extends Service {
         } else {
             startForeground(NOTIFICATION_ID, notification);
         }
+        foreground = true;
         // Not sticky: a restart after the system killed the process would not know the texts or the mode.
         return START_NOT_STICKY;
     }
@@ -101,6 +105,7 @@ public class KeepAliveService extends Service {
     @Override
     public void onDestroy() {
         nativeMode = false;
+        foreground = false;
         cancelAlarm();
         if (executor != null) executor.shutdownNow();
     }
