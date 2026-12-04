@@ -1,9 +1,14 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { BankConflict, BankConflictChoice, BankImportResult, Store } from '../data/store';
 import { COMDIRECT } from './comdirect-bridge';
+import { I18n } from '../i18n/i18n';
+import { KEEP_ALIVE } from '../platform/keep-alive';
 
-/** The comdirect session is refreshed by every fetch, so one call an hour keeps it alive. */
-export const SYNC_INTERVAL_MS = 60 * 60 * 1000;
+/**
+ * Every fetch refreshes the comdirect session. The access token lives about ten minutes, so an
+ * hourly call let the session lapse between syncs; nine minutes keeps it inside that window while the app is open.
+ */
+export const SYNC_INTERVAL_MS = 9 * 60 * 1000;
 
 /**
  * Errors after which only the comdirect view helps: a new TAN login, or the master password
@@ -13,13 +18,15 @@ const SIGN_IN_CODES = ['SIGNED_OUT', 'SESSION_EXPIRED', 'LOCKED'];
 
 /**
  * Fetches the bank transactions and books them in the store: once after sign-in (or app start
- * with a stored session) and then every hour while the app is open. When the session is gone the
+ * with a stored session) and then every nine minutes while the app is open. When the session is gone the
  * timer stops and `needsSignIn` turns on; the comdirect view asks for the TAN, never this service.
  */
 @Injectable({ providedIn: 'root' })
 export class ComdirectSync {
   private readonly bridge = inject(COMDIRECT);
   private readonly store = inject(Store);
+  private readonly keepAlive = inject(KEEP_ALIVE);
+  private readonly i18n = inject(I18n);
 
   /** Raised by `reset`, so a sync that was already running does not book its rows afterwards. */
   private generation = 0;
@@ -47,11 +54,17 @@ export class ComdirectSync {
     inject(DestroyRef).onDestroy(() => this.stop());
   }
 
-  /** Call at app start: syncs now and hourly when a session is stored. */
+  /**
+   * Call at app start: syncs now and periodically when a session is stored. A session that ended
+   * while the app was closed raises `needsSignIn`, so the user hears about it instead of finding
+   * stale data.
+   */
   async start(): Promise<void> {
     if (!this.bridge) return;
     const result = await this.bridge.status().catch(() => null);
-    if (result?.ok && result.status.state === 'active') await this.signedIn();
+    if (!result?.ok) return;
+    if (result.status.state === 'active') await this.signedIn();
+    else if (result.status.state === 'expired') this.signInNeeded.set(true);
   }
 
   /** Call when the comdirect view reports an active session. */
@@ -60,7 +73,46 @@ export class ComdirectSync {
     this.signInNeeded.set(false);
     clearInterval(this.timer);
     this.timer = setInterval(() => void this.sync(), SYNC_INTERVAL_MS);
+    await this.applyBackground();
     await this.sync();
+  }
+
+  /** Whether this platform can keep the app running in the background at all. */
+  readonly backgroundAvailable = computed(
+    () => !!this.bridge?.setBackground || this.keepAlive !== null,
+  );
+
+  /** The user's choice from the comdirect view; applies at once while a session is active. */
+  setBackground(enabled: boolean): void {
+    this.store.setComdirectBackground(enabled);
+    if (this.timer !== undefined) void this.applyBackground();
+    else void this.bridge?.setBackground?.(enabled).catch(() => {});
+  }
+
+  /**
+   * Desktop: tells the main process whether it may hide to the tray. Android: starts or stops the
+   * foreground service, which keeps the process running in the background and, after a swipe-away,
+   * refreshes the session natively. Starting it also hands any native refresh back to this layer,
+   * so callers wait for it before syncing. Nothing runs in the background until the user said yes.
+   */
+  private async applyBackground(): Promise<void> {
+    const enabled = this.store.comdirectBackground() === true;
+    void this.bridge?.setBackground?.(enabled).catch(() => {});
+    if (!this.keepAlive) return;
+    try {
+      if (!enabled) {
+        await this.keepAlive.stop();
+        return;
+      }
+      await this.keepAlive.start({
+        title: this.i18n.t('comdirect.keepAliveTitle'),
+        text: this.i18n.t('comdirect.keepAliveText'),
+        signInTitle: 'Kakeibo',
+        signInText: this.i18n.t('comdirect.notice'),
+      });
+    } catch {
+      // The sync still works while the app is open.
+    }
   }
 
   /** One sync; a call during a running sync queues one follow-up. Also the "Sync now" button. */
@@ -84,6 +136,7 @@ export class ComdirectSync {
       } else if (SIGN_IN_CODES.includes(result.code)) {
         this.stop();
         this.signInNeeded.set(true);
+        if (document.hidden && this.store.comdirectBackground() === true) this.notifyInBackground();
       } else {
         this.failure.set({ code: result.code, message: result.message });
       }
@@ -107,7 +160,7 @@ export class ComdirectSync {
     return done;
   }
 
-  /** Forgets the sync state and stops the hourly sync, after the comdirect login was deleted. */
+  /** Forgets the sync state and stops the periodic sync, after the comdirect login was deleted. */
   reset(): void {
     this.generation++;
     this.stop();
@@ -123,5 +176,13 @@ export class ComdirectSync {
   private stop(): void {
     clearInterval(this.timer);
     this.timer = undefined;
+    void this.keepAlive?.stop().catch(() => {});
+  }
+
+  /** The banner is not visible while the app is in the background, so the system shows a notification. */
+  private notifyInBackground(): void {
+    void this.keepAlive
+      ?.notify({ title: 'Kakeibo', text: this.i18n.t('comdirect.notice') })
+      .catch(() => {});
   }
 }

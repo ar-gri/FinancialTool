@@ -1200,6 +1200,18 @@ describe('Store.setComdirectWindowDays', () => {
   });
 });
 
+describe('Store.setComdirectBackground', () => {
+  it('is undecided until the user answers, then keeps the answer', async () => {
+    const { store } = setup(withCategories());
+    await store.init();
+    expect(store.comdirectBackground()).toBeUndefined();
+    store.setComdirectBackground(true);
+    expect(store.comdirectBackground()).toBe(true);
+    store.setComdirectBackground(false);
+    expect(store.comdirectBackground()).toBe(false);
+  });
+});
+
 describe('Store bank conflicts', () => {
   const row = (reference: string, amountCents: number, bookingDate = '2026-11-30') => ({
     reference,

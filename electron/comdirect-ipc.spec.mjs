@@ -5,13 +5,14 @@ const require = createRequire(import.meta.url);
 const { registerComdirectIpc } = require('./comdirect-ipc.js');
 const { ComdirectError } = require('./comdirect-session.js');
 
-function setup(session, sync, isTrustedSender = () => true) {
+function setup(session, sync, isTrustedSender = () => true, hooks = {}) {
   const handlers = new Map();
   registerComdirectIpc(
     { handle: (channel, fn) => handlers.set(channel, fn) },
     session,
     sync,
     isTrustedSender,
+    hooks,
   );
   return (channel, ...args) => handlers.get(channel)({}, ...args);
 }
@@ -20,6 +21,55 @@ describe('comdirect ipc', () => {
   it('wraps a status in ok', async () => {
     const call = setup({ status: async () => ({ state: 'signed-out' }) });
     expect(await call('comdirect:status')).toEqual({ ok: true, status: { state: 'signed-out' } });
+  });
+
+  it('reports statuses and sign-in failures to the hooks', async () => {
+    const hooks = { onStatus: vi.fn(), onSignInNeeded: vi.fn() };
+    const call = setup(
+      { status: async () => ({ state: 'active' }) },
+      {
+        fetchTransactions: async () => {
+          throw new ComdirectError('SESSION_EXPIRED', 'expired');
+        },
+      },
+      () => true,
+      hooks,
+    );
+    await call('comdirect:status');
+    expect(hooks.onStatus).toHaveBeenCalledWith({ state: 'active' });
+    await call('comdirect:fetch', 30);
+    expect(hooks.onSignInNeeded).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not call onSignInNeeded for other errors', async () => {
+    const hooks = { onSignInNeeded: vi.fn() };
+    const call = setup(
+      {
+        startLogin: async () => {
+          throw new ComdirectError('LOGIN_FAILED', 'no');
+        },
+      },
+      {},
+      () => true,
+      hooks,
+    );
+    await call('comdirect:start-login');
+    expect(hooks.onSignInNeeded).not.toHaveBeenCalled();
+  });
+
+  it('passes only a true boolean on as the background choice', async () => {
+    const hooks = { onBackground: vi.fn() };
+    const call = setup({}, {}, () => true, hooks);
+    await call('comdirect:set-background', true);
+    await call('comdirect:set-background', 'yes');
+    expect(hooks.onBackground.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it('ignores the background choice from an untrusted sender', async () => {
+    const hooks = { onBackground: vi.fn() };
+    const call = setup({}, {}, () => false, hooks);
+    await call('comdirect:set-background', true);
+    expect(hooks.onBackground).not.toHaveBeenCalled();
   });
 
   it('passes the arguments on', async () => {

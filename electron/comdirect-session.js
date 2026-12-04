@@ -15,6 +15,11 @@ const MAX_UNRESOLVED_CHALLENGES = 4;
 const MIN_START_GAP_MS = 30_000;
 /** Refresh slightly early so a token does not expire between the check and the request. */
 const EXPIRY_SKEW_MS = 30_000;
+/**
+ * A sign-in keeps the session alive for at most 30 days, counted from the TAN. Refreshes carry
+ * the end time over, so the keep-alive stops by itself and the session ends for safety.
+ */
+const MAX_SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** An error whose message is safe to show and log; it never carries client or token text. */
 class ComdirectError extends Error {
@@ -259,6 +264,11 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
     }
     resetAttempts();
     if (startedIn !== generation) return status();
+    const sessionExpiresAt = now() + MAX_SESSION_MS;
+    tokens = {
+      ...tokens,
+      sessionExpiresAt: Math.min(tokens.sessionExpiresAt ?? Infinity, sessionExpiresAt),
+    };
     await secrets.set(TOKENS_KEY, JSON.stringify(tokens));
     expired = false;
     return status();
@@ -291,6 +301,7 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
       throw SESSION_EXPIRED();
     }
     if (startedIn !== generation) throw SESSION_EXPIRED();
+    next = { ...next, sessionExpiresAt: tokens.sessionExpiresAt };
     await secrets.set(TOKENS_KEY, JSON.stringify(next));
     return next;
   }

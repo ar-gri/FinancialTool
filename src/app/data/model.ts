@@ -181,6 +181,11 @@ export interface Settings {
   onboardingDismissed?: boolean;
   /** Days of bank history the comdirect sync asks for; missing means 90. */
   comdirectWindowDays?: number;
+  /**
+   * Whether the app keeps the comdirect session alive while it is closed or in the background.
+   * Missing until the user answers the question after the first sign-in.
+   */
+  comdirectBackground?: boolean;
 }
 
 /** Which text of a booking a rule looks at. */

@@ -8,6 +8,7 @@ import {
   ComdirectStatus,
 } from './comdirect-bridge';
 import { ComdirectSync, SYNC_INTERVAL_MS } from './comdirect-sync';
+import { KEEP_ALIVE } from '../platform/keep-alive';
 
 const row = (reference: string, amountCents: number): BankTransaction => ({
   reference,
@@ -17,7 +18,10 @@ const row = (reference: string, amountCents: number): BankTransaction => ({
   purpose: '',
 });
 
-async function setup(state: 'active' | 'signed-out' | 'locked' = 'active', bridgeless = false) {
+async function setup(
+  state: 'active' | 'signed-out' | 'locked' | 'expired' = 'active',
+  bridgeless = false,
+) {
   const fetchTransactions = vi.fn(async (_days: number): Promise<ComdirectFetchResult> => ({
     ok: true,
     rows: [row('r1', -500)],
@@ -29,17 +33,23 @@ async function setup(state: 'active' | 'signed-out' | 'locked' = 'active', bridg
     })),
     fetchTransactions,
   };
+  const keepAlive = {
+    start: vi.fn(async () => undefined),
+    stop: vi.fn(async () => undefined),
+    notify: vi.fn(async () => undefined),
+  };
   const storage: StorageBridge = { load: async () => null, save: async () => undefined };
   TestBed.configureTestingModule({
     providers: [
       { provide: STORAGE, useValue: storage },
       { provide: COMDIRECT, useValue: bridgeless ? null : bridge },
+      { provide: KEEP_ALIVE, useValue: keepAlive },
     ],
   });
   const store = TestBed.inject(Store);
   await store.init();
   store.addCategory({ name: 'Other', icon: '他', color: '#888888' });
-  return { sync: TestBed.inject(ComdirectSync), store, fetchTransactions };
+  return { sync: TestBed.inject(ComdirectSync), store, fetchTransactions, keepAlive };
 }
 
 describe('ComdirectSync', () => {
@@ -60,7 +70,7 @@ describe('ComdirectSync', () => {
     expect(sync.lastSyncAt()).not.toBeNull();
   });
 
-  it('stops the hourly sync and drops a running sync result on reset', async () => {
+  it('stops the periodic sync and drops a running sync result on reset', async () => {
     const { sync, store, fetchTransactions } = await setup();
     let finish!: (r: ComdirectFetchResult) => void;
     fetchTransactions.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
@@ -87,7 +97,7 @@ describe('ComdirectSync', () => {
     expect(none.sync.available()).toBe(false);
   });
 
-  it('syncs again every hour and sends the chosen window', async () => {
+  it('syncs again every interval and sends the chosen window', async () => {
     const { sync, store, fetchTransactions } = await setup();
     store.setComdirectWindowDays(30);
     await sync.start();
@@ -124,6 +134,55 @@ describe('ComdirectSync', () => {
     expect(sync.error()).toBeNull();
     await vi.advanceTimersByTimeAsync(3 * SYNC_INTERVAL_MS);
     expect(fetchTransactions).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks for a sign-in at start when the session ended while the app was closed', async () => {
+    const { sync, fetchTransactions } = await setup('expired');
+    await sync.start();
+    expect(sync.needsSignIn()).toBe(true);
+    expect(fetchTransactions).not.toHaveBeenCalled();
+  });
+
+  it('does not raise a sign-in notice at start when no session was ever made', async () => {
+    const { sync } = await setup('signed-out');
+    await sync.start();
+    expect(sync.needsSignIn()).toBe(false);
+  });
+
+  it('does not start the Android keep-alive before the user said yes', async () => {
+    const { sync, keepAlive } = await setup();
+    await sync.start();
+    expect(keepAlive.start).not.toHaveBeenCalled();
+  });
+
+  it('starts and stops the keep-alive when the user switches it', async () => {
+    const { sync, keepAlive } = await setup();
+    await sync.start();
+    sync.setBackground(true);
+    expect(keepAlive.start).toHaveBeenCalledTimes(1);
+    sync.setBackground(false);
+    expect(keepAlive.stop).toHaveBeenCalled();
+  });
+
+  it('starts the Android keep-alive with a session and stops it when the session is gone', async () => {
+    const { sync, store, fetchTransactions, keepAlive } = await setup();
+    store.setComdirectBackground(true);
+    await sync.start();
+    expect(keepAlive.start).toHaveBeenCalledTimes(1);
+    fetchTransactions.mockResolvedValueOnce({ ok: false, code: 'SESSION_EXPIRED', message: '' });
+    await vi.advanceTimersByTimeAsync(SYNC_INTERVAL_MS);
+    expect(keepAlive.stop).toHaveBeenCalled();
+    expect(keepAlive.notify).not.toHaveBeenCalled();
+  });
+
+  it('notifies through the system when the session ends while the app is in the background', async () => {
+    const { sync, store, fetchTransactions, keepAlive } = await setup();
+    store.setComdirectBackground(true);
+    await sync.start();
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    fetchTransactions.mockResolvedValueOnce({ ok: false, code: 'SESSION_EXPIRED', message: '' });
+    await vi.advanceTimersByTimeAsync(SYNC_INTERVAL_MS);
+    expect(keepAlive.notify).toHaveBeenCalledTimes(1);
   });
 
   it('does not sync at start while the vault is locked', async () => {

@@ -54,6 +54,43 @@ async function render(bridge: ComdirectBridge | null) {
   return { fixture, root, q, type, click };
 }
 
+describe('ComdirectView background choice', () => {
+  const active: ComdirectStatus = { state: 'active', sessionExpiresAt: null };
+
+  it('hides the choice where the platform cannot run in the background', async () => {
+    const { q } = await render(fakeBridge(active));
+    expect(q('background')).toBeNull();
+  });
+
+  it('asks once, tells the bridge, and then offers a toggle', async () => {
+    const setBackground = vi.fn(async (_enabled: boolean) => undefined);
+    const bridge = { ...fakeBridge(active), setBackground };
+    const { q, click } = await render(bridge);
+    expect(q('background-on')).not.toBeNull();
+    expect(q('background-toggle')).toBeNull();
+    await click('background-on');
+    expect(TestBed.inject(Store).comdirectBackground()).toBe(true);
+    expect(setBackground).toHaveBeenLastCalledWith(true);
+    expect(q('background-on')).toBeNull();
+    expect((q('background-toggle') as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('turns it off again from the toggle', async () => {
+    const setBackground = vi.fn(async (_enabled: boolean) => undefined);
+    const { q, click } = await render({ ...fakeBridge(active), setBackground });
+    await click('background-on');
+    await click('background-toggle');
+    expect(TestBed.inject(Store).comdirectBackground()).toBe(false);
+  });
+
+  it('keeps the answer "not now" without enabling anything', async () => {
+    const setBackground = vi.fn(async (_enabled: boolean) => undefined);
+    const { click } = await render({ ...fakeBridge(active), setBackground });
+    await click('background-off');
+    expect(TestBed.inject(Store).comdirectBackground()).toBe(false);
+  });
+});
+
 describe('ComdirectView', () => {
   it('explains that the desktop app is needed in a browser', async () => {
     const { q } = await render(null);

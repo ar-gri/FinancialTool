@@ -423,6 +423,15 @@ export const en = {
   'comdirect.signIn': 'Sign in',
   'comdirect.signInAgain': 'Sign in again',
   'comdirect.remove': 'Remove login',
+  'comdirect.notice': 'comdirect updates are paused. Sign in again with a TAN to continue.',
+  'comdirect.keepAliveTitle': 'comdirect sync is running',
+  'comdirect.keepAliveText': 'The app keeps your comdirect session alive for up to 30 days.',
+  'comdirect.backgroundNote':
+    'Keep the app running in the background so the comdirect session stays signed in for up to 30 days without a new TAN. The app then runs constantly in the background: on Android with a permanent notification, on the desktop in the system tray. You can switch this off here at any time.',
+  'comdirect.backgroundOn': 'Keep running',
+  'comdirect.backgroundNotNow': 'Not now',
+  'comdirect.backgroundToggle': 'Keep running in the background',
+  'comdirect.noticeAction': 'Sign in',
   'comdirect.expiredNote':
     'The comdirect session expired. Automatic fetching is paused until you approve a new session with a TAN.',
   'comdirect.pushNote':
@@ -757,8 +766,7 @@ export const en = {
   'lock.passwordChanged': 'Password changed.',
   'lock.wrongCurrent': 'The current password is wrong.',
   'lock.close': 'Close',
-  'saveError.text':
-    'Your changes could not be saved. The next change retries the save.',
+  'saveError.text': 'Your changes could not be saved. The next change retries the save.',
   'saveError.dismiss': 'Close',
   'update.checking': 'Checking for updates …',
   'update.updating': 'Updating to {version} …',

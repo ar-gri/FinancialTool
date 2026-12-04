@@ -428,6 +428,16 @@ export const de: Record<keyof typeof en, string> = {
   'comdirect.signIn': 'Anmelden',
   'comdirect.signInAgain': 'Erneut anmelden',
   'comdirect.remove': 'Zugang entfernen',
+  'comdirect.notice':
+    'Die comdirect-Updates sind pausiert. Melde dich erneut mit einer TAN an, um fortzufahren.',
+  'comdirect.keepAliveTitle': 'comdirect-Abgleich läuft',
+  'comdirect.keepAliveText': 'Die App hält deine comdirect-Sitzung bis zu 30 Tage offen.',
+  'comdirect.backgroundNote':
+    'Die App läuft im Hintergrund weiter, damit die comdirect-Sitzung bis zu 30 Tage ohne neue TAN angemeldet bleibt. Die App läuft dann dauerhaft im Hintergrund: unter Android mit einer dauerhaften Benachrichtigung, am Desktop in der Taskleiste. Du kannst das hier jederzeit ausschalten.',
+  'comdirect.backgroundOn': 'Weiterlaufen lassen',
+  'comdirect.backgroundNotNow': 'Jetzt nicht',
+  'comdirect.backgroundToggle': 'Im Hintergrund weiterlaufen',
+  'comdirect.noticeAction': 'Anmelden',
   'comdirect.expiredNote':
     'Die comdirect-Sitzung ist abgelaufen. Das automatische Abrufen pausiert, bis du eine neue Sitzung mit einer TAN bestätigst.',
   'comdirect.pushNote':

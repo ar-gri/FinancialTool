@@ -188,6 +188,8 @@ export class Store {
   readonly pocketMoney = computed(() => this.state().pocketMoney ?? []);
   readonly pocketSpends = computed(() => this.state().pocketSpends ?? []);
   readonly deposits = computed(() => this.state().deposits ?? []);
+  /** `undefined` until the user decided; the comdirect view asks after the first sign-in. */
+  readonly comdirectBackground = computed(() => this.state().settings.comdirectBackground);
   readonly comdirectWindowDays = computed(
     () => this.state().settings.comdirectWindowDays ?? DEFAULT_COMDIRECT_WINDOW,
   );
@@ -854,6 +856,10 @@ export class Store {
     }));
     this.update((d) => ({ ...d, transactions: [...d.transactions, ...added] }));
     return added.length;
+  }
+
+  setComdirectBackground(enabled: boolean): void {
+    this.update((d) => ({ ...d, settings: { ...d.settings, comdirectBackground: enabled } }));
   }
 
   /** Sets how many days of bank history the sync asks for; `false` for an unsupported window. */

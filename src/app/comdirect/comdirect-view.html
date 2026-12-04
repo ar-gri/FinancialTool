@@ -183,6 +183,41 @@
             }
           </select>
         </label>
+        @if (sync.backgroundAvailable()) {
+          <section data-testid="background">
+            <p class="note">{{ 'comdirect.backgroundNote' | t }}</p>
+            @if (background() === undefined) {
+              <div class="actions">
+                <button
+                  type="button"
+                  class="button"
+                  data-testid="background-on"
+                  (click)="setBackground(true)"
+                >
+                  {{ 'comdirect.backgroundOn' | t }}
+                </button>
+                <button
+                  type="button"
+                  class="button ghost"
+                  data-testid="background-off"
+                  (click)="setBackground(false)"
+                >
+                  {{ 'comdirect.backgroundNotNow' | t }}
+                </button>
+              </div>
+            } @else {
+              <label class="field">
+                <input
+                  type="checkbox"
+                  data-testid="background-toggle"
+                  [checked]="background()"
+                  (change)="setBackground($any($event.target).checked)"
+                />
+                <span class="label">{{ 'comdirect.backgroundToggle' | t }}</span>
+              </label>
+            }
+          </section>
+        }
         <p class="note" data-testid="sync-status">
           @if (sync.syncing()) {
             {{ 'comdirect.syncing' | t }}
