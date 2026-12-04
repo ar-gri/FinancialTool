@@ -189,12 +189,11 @@ export function totalBudget(categories: readonly Category[]): Cents {
 export function budgetWarning(spends: readonly CategorySpend[]): CategorySpend | null {
   let worst: CategorySpend | null = null;
   for (const s of spends) {
-    if (s.category.paused) continue;
-    if (s.usedRatio !== null && (worst === null || s.usedRatio > (worst.usedRatio ?? 0))) {
-      worst = s;
-    }
+    if (s.category.paused || s.usedRatio === null) continue;
+    if (s.usedRatio < warningRatioOf(s.category)) continue;
+    if (worst === null || s.usedRatio > (worst.usedRatio ?? 0)) worst = s;
   }
-  return worst && (worst.usedRatio ?? 0) >= warningRatioOf(worst.category) ? worst : null;
+  return worst;
 }
 
 /** Spend per month of `year`, January first; always 12 entries. */

@@ -31,6 +31,7 @@
 }
 
 .card {
+  position: relative;
   --status: var(--color-positive);
   display: flex;
   flex-direction: column;
@@ -42,9 +43,24 @@
   cursor: pointer;
 }
 
-.card:focus-visible {
+.card:has(.card-open:focus-visible) {
   outline: 3px solid var(--color-ink);
   outline-offset: 2px;
+}
+
+.card-open {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.card-open:focus-visible {
+  outline: none;
 }
 
 .card[data-status='warning'] {

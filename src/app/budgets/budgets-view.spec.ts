@@ -97,7 +97,7 @@ describe('BudgetsView', () => {
     expect(dialog(root)).toBeNull();
   });
 
-  it('opens the options dialog on a click, and with Enter and Space', async () => {
+  it('opens the options dialog on a click on the card or its button', async () => {
     const { root, fixture } = await render(seedData());
     card(root, 'Groceries').click();
     fixture.detectChanges();
@@ -108,13 +108,7 @@ describe('BudgetsView', () => {
     fixture.detectChanges();
     expect(dialog(root)).toBeNull();
 
-    card(root, 'Groceries').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
-    fixture.detectChanges();
-    expect(dialog(root)).not.toBeNull();
-    root.querySelector<HTMLElement>('[data-testid=budget-options-close]')!.click();
-    fixture.detectChanges();
-
-    card(root, 'Groceries').dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+    card(root, 'Groceries').querySelector<HTMLElement>('[data-testid=card-open]')!.click();
     fixture.detectChanges();
     expect(dialog(root)).not.toBeNull();
   });
@@ -151,7 +145,7 @@ describe('BudgetsView', () => {
   it('shows a paused budget as paused and returns focus to the card on close', async () => {
     const { store, root, fixture } = await render(seedData());
     document.body.appendChild(root);
-    card(root, 'Groceries').click();
+    card(root, 'Groceries').querySelector<HTMLElement>('[data-testid=card-open]')!.click();
     fixture.detectChanges();
     root.querySelector<HTMLElement>('[data-testid=pause-toggle]')!.click();
     fixture.detectChanges();
@@ -161,7 +155,9 @@ describe('BudgetsView', () => {
     ).toContain('Paused');
     root.querySelector<HTMLElement>('[data-testid=budget-options-close]')!.click();
     fixture.detectChanges();
-    expect(document.activeElement).toBe(card(root, 'Groceries'));
+    expect(document.activeElement).toBe(
+      card(root, 'Groceries').querySelector('[data-testid=card-open]'),
+    );
     root.remove();
   });
 

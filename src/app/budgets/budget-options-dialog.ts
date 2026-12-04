@@ -68,17 +68,26 @@ export class BudgetOptionsDialog {
   protected saveLimit(text: string): void {
     const trimmed = text.trim();
     const cents = trimmed === '' ? null : parseEuros(trimmed);
-    const ok =
-      (trimmed === '' || cents !== null) && this.store.setCategoryLimit(this.categoryId(), cents);
-    this.limitInvalid.set(!ok);
+    if (trimmed !== '' && cents === null) {
+      this.limitInvalid.set(true);
+      return;
+    }
+    if (cents === this.category()?.monthlyLimitCents) {
+      this.limitInvalid.set(false);
+      return;
+    }
+    this.limitInvalid.set(!this.store.setCategoryLimit(this.categoryId(), cents));
   }
 
   /** Saves the warning share in percent; an empty field restores the default. */
   protected saveWarning(text: string): void {
     const trimmed = text.trim().replace('%', '');
     const percent = trimmed === '' ? null : Number(trimmed);
-    const ok = this.store.setCategoryWarningPercent(this.categoryId(), percent);
-    this.warningInvalid.set(!ok);
+    if (percent === (this.category()?.warningPercent ?? null)) {
+      this.warningInvalid.set(false);
+      return;
+    }
+    this.warningInvalid.set(!this.store.setCategoryWarningPercent(this.categoryId(), percent));
   }
 
   protected setVariable(variable: boolean): void {

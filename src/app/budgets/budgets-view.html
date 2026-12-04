@@ -24,22 +24,27 @@
     <section
       class="card"
       data-testid="budget-card"
-      role="button"
-      tabindex="0"
-      aria-haspopup="dialog"
-      [attr.aria-label]="'budgetOptions.cardAria' | t: { name: card.category.name }"
       [attr.data-status]="card.status.kind"
       (click)="openOptions(card.category.id, $any($event.currentTarget))"
-      (keydown.enter)="openOptions(card.category.id, $any($event.currentTarget))"
-      (keydown.space)="
-        $event.preventDefault(); openOptions(card.category.id, $any($event.currentTarget))
-      "
     >
       <header class="card-head">
         <span class="tile" [style.background]="card.category.color"
           ><app-icon [name]="card.category.icon"
         /></span>
-        <b class="card-name">{{ card.category.name }}</b>
+        <b class="card-name"
+          ><button
+            type="button"
+            class="card-open"
+            data-testid="card-open"
+            aria-haspopup="dialog"
+            [attr.aria-label]="'budgetOptions.cardAria' | t: { name: card.category.name }"
+            (click)="
+              openOptions(card.category.id, $any($event.currentTarget)); $event.stopPropagation()
+            "
+          >
+            {{ card.category.name }}
+          </button></b
+        >
         @if (card.category.paused) {
           <span class="tag" data-testid="status-tag">{{ 'budgets.statusPaused' | t }}</span>
         } @else {
