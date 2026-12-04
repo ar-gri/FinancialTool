@@ -1,4 +1,13 @@
-const { app, BrowserWindow, ipcMain, safeStorage } = require('electron');
+const {
+  app,
+  BrowserWindow,
+  ipcMain,
+  safeStorage,
+  Tray,
+  Menu,
+  Notification,
+  nativeImage,
+} = require('electron');
 const path = require('path');
 const { createStorage, createReceiptStore } = require('./electron/storage');
 const { createSecretStore } = require('./electron/secrets');
@@ -7,6 +16,7 @@ const { createComdirectSession, CREDENTIALS_KEY } = require('./electron/comdirec
 const { createComdirectClient } = require('./electron/comdirect-client');
 const { createComdirectSync } = require('./electron/comdirect-sync');
 const { registerComdirectIpc } = require('./electron/comdirect-ipc');
+const { createBackground } = require('./electron/background');
 const { createSyncSecrets } = require('./electron/sync-secrets');
 const { registerSyncIpc } = require('./electron/sync-ipc');
 const {
@@ -18,13 +28,31 @@ const {
 
 const INDEX_PATH = path.join(__dirname, 'dist', 'financial-tool', 'browser', 'index.html');
 
-function createWindow() {
+let mainWindow = null;
+
+function showMainWindow() {
+  if (!mainWindow) return;
+  mainWindow.show();
+  mainWindow.focus();
+}
+
+function createWindow(background) {
   const win = new BrowserWindow({
     width: 1200,
     height: 800,
     webPreferences: webPreferences(path.join(__dirname, 'preload.js')),
   });
   hardenWindow(win, INDEX_PATH);
+  win.on('close', (event) => {
+    if (background.shouldHide()) {
+      event.preventDefault();
+      win.hide();
+    }
+  });
+  win.on('closed', () => {
+    mainWindow = null;
+  });
+  mainWindow = win;
   win.loadFile(INDEX_PATH);
 }
 
@@ -54,11 +82,21 @@ app.whenReady().then(() => {
     readCredentials: async () => JSON.parse(await secrets.get(CREDENTIALS_KEY)),
   });
   const comdirect = createComdirectSession({ secrets, client });
+  const background = createBackground({
+    app,
+    Tray,
+    Menu,
+    Notification,
+    icon: nativeImage.createFromPath(path.join(__dirname, 'electron', 'tray-icon.png')),
+    showWindow: showMainWindow,
+    isWindowVisible: () => mainWindow?.isVisible() ?? false,
+  });
   registerComdirectIpc(
     ipcMain,
     comdirect,
     createComdirectSync({ session: comdirect, client }),
     isTrustedSender,
+    { onStatus: background.follow, onSignInNeeded: background.signInNeeded },
   );
   const syncSecrets = createSyncSecrets(path.join(dataDir, 'sync-secrets.json'), safeStorage);
   registerSyncIpc(ipcMain, syncSecrets, fetch, (handler) => guardIpc(isTrustedSender, handler));
@@ -72,9 +110,10 @@ app.whenReady().then(() => {
     'app:reset',
     guardIpc(isTrustedSender, () => resetApp()),
   );
-  createWindow();
+  createWindow(background);
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    if (BrowserWindow.getAllWindows().length === 0) createWindow(background);
+    else showMainWindow();
   });
 });
 
