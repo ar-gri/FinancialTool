@@ -139,6 +139,8 @@ describe('TransactionsView with bank entries', () => {
 });
 
 describe('TransactionsView', () => {
+  afterEach(() => (tweak = undefined));
+
   it('shows expenses with a minus sign and income with a plus sign', async () => {
     const { all } = await render(true);
     const amounts = all('tx-amount').map((e) => e.textContent!.replace(/\s/g, ' ').trim());
@@ -269,6 +271,26 @@ describe('TransactionsView', () => {
     await click(q('offer-accept'));
     expect(store.categoryRules().map((r) => [r.id, r.text, r.categoryId])).toEqual([
       [ruleId, 'REWE', b],
+    ]);
+  });
+
+  it('keeps the purpose field of a matched purpose rule when the text is edited', async () => {
+    tweak = (d) => (d.transactions[0] = { ...d.transactions[0], purpose: 'Groceries' });
+    const { store, all, q, click, fixture, b, c } = await render();
+    const ruleId = store.addRule({ field: 'purpose', text: 'Groceries', categoryId: c })!;
+    await fixture.whenStable();
+    const select = all('tx-category-select')[2] as HTMLSelectElement;
+    select.value = b;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    const input = q<HTMLInputElement>('offer-text')!;
+    expect(input.value).toBe('Groceries');
+    input.value = 'Weekly groceries';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    await click(q('offer-accept'));
+    expect(store.categoryRules().map((r) => [r.id, r.field, r.text, r.categoryId])).toEqual([
+      [ruleId, 'purpose', 'Weekly groceries', b],
     ]);
   });
 
