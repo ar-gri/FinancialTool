@@ -170,4 +170,20 @@ describe('mergeSync', () => {
     expect(again.data.transactions.map((t) => t.id)).toEqual(['t1', 't2']);
     expect(Object.keys(again.file.entries)).toContain('transactions:t2');
   });
+
+  it('collapses categories that two devices created in different languages', () => {
+    const cat = (id: string, name: string) => ({
+      id,
+      name,
+      icon: 'more',
+      color: '#fff',
+      monthlyLimitCents: null,
+      variable: true,
+    });
+    const a = device({ ...data(), categories: [cat('a1', 'Other')] });
+    const b = device({ ...data(), categories: [cat('b1', 'Sonstiges')] });
+    const file = sync(a, null, 1000);
+    sync(b, file, 2000);
+    expect(b.data.categories.map((c) => [c.id, c.name])).toEqual([['a1', 'Sonstiges']]);
+  });
 });
