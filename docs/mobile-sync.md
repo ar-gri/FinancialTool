@@ -40,4 +40,4 @@ The app has no shared Google client. You create your own, so no Google review of
 - A lost passphrase makes the file unreadable. Delete the folder "FinancialTool Sync" from Drive and connect again; the data on each device stays.
 - Receipt files that no transaction refers to any more stay in Drive.
 - If a receipt file is missing or unreadable in Drive, the transaction arrives without it, and the next sync on that device removes the receipt reference on the other devices too.
-- "Disconnect" removes the settings from this device only. "Reset all data" also removes the sync settings and the ledger.
+- "Disconnect" removes the settings from this device only. "Reset all data" also removes the sync settings and the ledger. Before that it uploads the reset state, so the file in Drive is reset too and other devices follow on their next sync; the reset asks whether the budgets stay.

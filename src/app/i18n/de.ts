@@ -628,9 +628,14 @@ export const de: Record<keyof typeof en, string> = {
   'reset.button': 'App zurücksetzen',
   'reset.title': 'Alle Daten löschen?',
   'reset.body':
-    'Das löscht alle Buchungen, Budgets, Kategorien, Ziele und den gesamten Spielfortschritt, die gespeicherten Belege und deine comdirect-Anmeldung. Die comdirect-Verbindung musst du danach neu einrichten. Das lässt sich nicht rückgängig machen.',
+    'Das löscht alle Buchungen, Kategorien, Ziele und den gesamten Spielfortschritt, die gespeicherten Belege und deine comdirect-Anmeldung. Die comdirect-Verbindung musst du danach neu einrichten. Das lässt sich nicht rückgängig machen.',
   'reset.cancel': 'Abbrechen',
-  'reset.confirm': 'Alles löschen',
+  'reset.confirm': 'Ja, zurücksetzen',
+  'reset.budgetsTitle': 'Budgets auch löschen?',
+  'reset.budgetsBody':
+    'Das Monatsbudget und die Kategorie-Limits können erhalten bleiben. Ist der Google-Drive-Sync an, wird die Datei in Drive genauso zurückgesetzt, und deine anderen Geräte folgen beim nächsten Sync.',
+  'reset.keepBudgets': 'Budgets behalten',
+  'reset.deleteBudgets': 'Budgets auch löschen',
   'reset.working': 'Daten werden zurückgesetzt …',
   'reset.doneTitle': 'Zurücksetzen erfolgreich',
   'reset.done': 'Die App wurde zurückgesetzt und ist wieder einsatzbereit.',

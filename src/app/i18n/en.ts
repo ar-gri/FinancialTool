@@ -620,9 +620,14 @@ export const en = {
   'reset.button': 'Reset app',
   'reset.title': 'Delete all data?',
   'reset.body':
-    'This deletes every transaction, budget, category, goal and all game progress, the saved receipts and your comdirect login. You will have to set up the comdirect connection again. This cannot be undone.',
+    'This deletes every transaction, category, goal and all game progress, the saved receipts and your comdirect login. You will have to set up the comdirect connection again. This cannot be undone.',
   'reset.cancel': 'Cancel',
-  'reset.confirm': 'Delete everything',
+  'reset.confirm': 'Yes, reset',
+  'reset.budgetsTitle': 'Delete the budgets too?',
+  'reset.budgetsBody':
+    'The monthly budget and the category limits can stay. If Google Drive sync is on, the file in Drive is reset the same way and your other devices follow when they sync.',
+  'reset.keepBudgets': 'Keep budgets',
+  'reset.deleteBudgets': 'Delete budgets too',
   'reset.working': 'Resetting data …',
   'reset.doneTitle': 'Reset successful',
   'reset.done': 'The app was reset and is ready to use.',
