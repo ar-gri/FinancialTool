@@ -633,7 +633,7 @@ export const de: Record<keyof typeof en, string> = {
   'reset.confirm': 'Ja, zurücksetzen',
   'reset.budgetsTitle': 'Budgets auch löschen?',
   'reset.budgetsBody':
-    'Das Monatsbudget und die Kategorie-Limits können erhalten bleiben. Ist der Google-Drive-Sync an, wird die Datei in Drive genauso zurückgesetzt, und deine anderen Geräte folgen beim nächsten Sync.',
+    'Das Monatsbudget und die Kategorien mit ihren Limits können erhalten bleiben. Ist der Google-Drive-Sync an, wird die Datei in Drive genauso zurückgesetzt, und deine anderen Geräte folgen beim nächsten Sync.',
   'reset.keepBudgets': 'Budgets behalten',
   'reset.deleteBudgets': 'Budgets auch löschen',
   'reset.working': 'Daten werden zurückgesetzt …',

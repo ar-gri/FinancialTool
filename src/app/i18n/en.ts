@@ -625,7 +625,7 @@ export const en = {
   'reset.confirm': 'Yes, reset',
   'reset.budgetsTitle': 'Delete the budgets too?',
   'reset.budgetsBody':
-    'The monthly budget and the category limits can stay. If Google Drive sync is on, the file in Drive is reset the same way and your other devices follow when they sync.',
+    'The monthly budget and the categories with their limits can stay. If Google Drive sync is on, the file in Drive is reset the same way and your other devices follow when they sync.',
   'reset.keepBudgets': 'Keep budgets',
   'reset.deleteBudgets': 'Delete budgets too',
   'reset.working': 'Resetting data …',

@@ -46,7 +46,8 @@ export class AppReset {
   /**
    * Syncs the reset data while the ledger and the login still exist, so the file in Drive gets
    * tombstones for what was deleted and other devices follow. Throws when that fails, so that
-   * nothing is deleted on this device while Drive still holds the old data.
+   * nothing is deleted on this device while Drive still holds the old data. Not atomic: if the
+   * local deletion fails after a good upload, Drive already holds the reset.
    */
   private async uploadReset(next: StoreData): Promise<void> {
     if (this.syncService.syncing()) throw new Error('A sync is running; try again in a moment');
