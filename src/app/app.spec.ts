@@ -41,12 +41,12 @@ describe('App', () => {
     expect(el.querySelector('[data-testid="mascot-slot"]')).toBeTruthy();
   });
 
-  it('renders the phone tab bar with home, transactions, budgets, more and the add button', async () => {
+  it('renders the phone tab bar with home, budgets, transactions, more and the add button', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     const labels = [...el.querySelectorAll('.tab-bar .tab')].map((tab) => tab.textContent?.trim());
-    expect(labels).toEqual(['Home', 'Transactions', 'Budgets', 'More']);
+    expect(labels).toEqual(['Home', 'Budgets', 'Transactions', 'More']);
     expect(el.querySelector('[data-testid="tab-add-expense"]')).toBeTruthy();
   });
 
@@ -78,7 +78,7 @@ describe('App', () => {
     const flagged = [...el.querySelectorAll('.nav-link.has-tab')].map((link) =>
       link.getAttribute('href'),
     );
-    expect(flagged).toEqual(['#/overview', '#/transactions', '#/budgets']);
+    expect(flagged).toEqual(['#/overview', '#/budgets', '#/transactions']);
   });
 
   it('adds an expense from the centre tab button', async () => {
@@ -582,14 +582,14 @@ describe('App', () => {
     });
 
     it('shows the next tab when swiping left and the previous when swiping right', async () => {
-      expect(await swipe('/overview', 300, 100)).toBe('/transactions');
-      expect(await swipe('/budgets', 100, 300)).toBe('/transactions');
+      expect(await swipe('/overview', 300, 100)).toBe('/budgets');
+      expect(await swipe('/transactions', 100, 300)).toBe('/budgets');
     });
 
     it('moves the view with the finger and releases it when the swipe ends', async () => {
       const fixture = TestBed.createComponent(App);
       const router = TestBed.inject(Router);
-      await router.navigateByUrl('/transactions');
+      await router.navigateByUrl('/budgets');
       await fixture.whenStable();
       const el = fixture.nativeElement as HTMLElement;
       const main = el.querySelector('main')!;
@@ -621,7 +621,7 @@ describe('App', () => {
 
     it('stays put at the first and last tab and on views behind More', async () => {
       expect(await swipe('/overview', 100, 300)).toBe('/overview');
-      expect(await swipe('/budgets', 300, 100)).toBe('/budgets');
+      expect(await swipe('/transactions', 300, 100)).toBe('/transactions');
       expect(await swipe('/rules', 300, 100)).toBe('/rules');
     });
   });
