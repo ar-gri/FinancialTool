@@ -25,6 +25,7 @@ async function setup(
   const fetchTransactions = vi.fn(async (_days: number): Promise<ComdirectFetchResult> => ({
     ok: true,
     rows: [row('r1', -500)],
+    balanceCents: 123456,
   }));
   const bridge = {
     status: vi.fn(async () => ({
@@ -95,7 +96,7 @@ describe('ComdirectSync', () => {
     const running = sync.start();
     await vi.advanceTimersByTimeAsync(0);
     sync.reset();
-    finish({ ok: true, rows: [row('r2', -300)] });
+    finish({ ok: true, rows: [row('r2', -300)], balanceCents: null });
     await running;
     expect(store.transactions()).toHaveLength(0);
     expect(sync.syncing()).toBe(false);
@@ -123,6 +124,31 @@ describe('ComdirectSync', () => {
     await vi.advanceTimersByTimeAsync(SYNC_INTERVAL_MS);
     expect(fetchTransactions.mock.calls.map((c) => c[0])).toEqual([30, 30, 30]);
     expect(store.transactions()).toHaveLength(1);
+  });
+
+  it('keeps the account balance from the last fetch, even before a window was chosen', async () => {
+    const { sync, fetchTransactions } = await setup();
+    expect(sync.balanceCents()).toBeNull();
+    await sync.start();
+    expect(sync.balanceCents()).toBe(123456);
+    fetchTransactions.mockResolvedValueOnce({ ok: true, rows: [], balanceCents: null });
+    await sync.sync();
+    expect(sync.balanceCents()).toBeNull();
+  });
+
+  it('drops the balance when the session ends', async () => {
+    const { sync, fetchTransactions } = await setup();
+    await sync.start();
+    fetchTransactions.mockResolvedValueOnce({ ok: false, code: 'SESSION_EXPIRED', message: '' });
+    await sync.sync();
+    expect(sync.balanceCents()).toBeNull();
+  });
+
+  it('forgets the balance on reset', async () => {
+    const { sync } = await setup();
+    await sync.start();
+    sync.reset();
+    expect(sync.balanceCents()).toBeNull();
   });
 
   it('stops the timer and asks for a sign-in when the session is gone', async () => {

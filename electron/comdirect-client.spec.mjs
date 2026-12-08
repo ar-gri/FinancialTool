@@ -193,13 +193,43 @@ describe('listAccounts', () => {
     doFetch.mockResolvedValueOnce(
       reply({
         values: [
-          { accountId: 'g', account: { accountType: { key: 'CA' } } },
+          {
+            accountId: 'g',
+            account: { accountType: { key: 'CA' } },
+            balance: { value: '1234.56', unit: 'EUR' },
+          },
           { accountId: 's', account: { accountType: { key: 'DAS' } } },
         ],
       }),
     );
-    expect(await client.listAccounts('a1')).toEqual([{ accountId: 'g' }]);
+    expect(await client.listAccounts('a1')).toEqual([{ accountId: 'g', balanceCents: 123456 }]);
     expect(doFetch.mock.calls[0][0]).not.toContain('without-attr');
+  });
+
+  it('reads the balance in EUR, prefers balanceEUR and ignores other currencies', async () => {
+    doFetch.mockResolvedValueOnce(
+      reply({
+        values: [
+          {
+            accountId: 'a',
+            account: { accountType: { key: 'CA' } },
+            balance: { value: '10', unit: 'USD' },
+            balanceEUR: { value: '-9.5', unit: 'EUR' },
+          },
+          {
+            accountId: 'b',
+            account: { accountType: { key: 'CA' } },
+            balance: { value: '10', unit: 'USD' },
+          },
+          { accountId: 'c', account: { accountType: { key: 'CA' } } },
+        ],
+      }),
+    );
+    expect(await client.listAccounts('a1')).toEqual([
+      { accountId: 'a', balanceCents: -950 },
+      { accountId: 'b', balanceCents: null },
+      { accountId: 'c', balanceCents: null },
+    ]);
   });
 });
 

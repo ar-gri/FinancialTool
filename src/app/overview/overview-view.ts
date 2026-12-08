@@ -23,6 +23,7 @@ import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { EmptyState } from '../ui/empty-state';
 import { Icon } from '../ui/icon';
+import { ComdirectSync } from '../comdirect/comdirect-sync';
 
 /** Look of the pocket money row and donut segment; it is not a user category. */
 const POCKET_MONEY = { id: 'pocket-money', icon: 'coin', color: '#c9b8e8' };
@@ -36,7 +37,11 @@ const POCKET_MONEY = { id: 'pocket-money', icon: 'coin', color: '#c9b8e8' };
 export class OverviewView {
   private readonly store = inject(Store);
   private readonly i18n = inject(I18n);
+  private readonly comdirect = inject(ComdirectSync);
   protected readonly headerEvents = inject(HeaderEvents);
+
+  /** Current balance of the comdirect checking accounts; `null` until a sync delivered one. Not tied to the month shown. */
+  protected readonly balanceCents = this.comdirect.balanceCents;
 
   /** The month shown: the one picked in the header. */
   protected readonly month = this.store.selectedMonth;

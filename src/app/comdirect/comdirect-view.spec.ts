@@ -32,6 +32,7 @@ function fakeBridge(initial: ComdirectStatus) {
     fetchTransactions: vi.fn(async (_days: number): Promise<ComdirectFetchResult> => ({
       ok: true,
       rows: [],
+      balanceCents: null,
     })),
   } satisfies ComdirectBridge;
   return bridge;
@@ -353,6 +354,7 @@ describe('ComdirectView in German', () => {
       const bridge = fakeBridge(active);
       bridge.fetchTransactions.mockResolvedValue({
         ok: true,
+        balanceCents: null,
         rows: [
           {
             reference: 'd1',
@@ -380,6 +382,7 @@ describe('ComdirectView in German', () => {
       const bridge = fakeBridge(active);
       bridge.fetchTransactions.mockResolvedValue({
         ok: true,
+        balanceCents: null,
         rows: [
           {
             reference: 'r1',

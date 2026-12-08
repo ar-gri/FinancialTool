@@ -4,7 +4,7 @@ const SIGN_IN_CODES = ['SIGNED_OUT', 'SESSION_EXPIRED', 'LOCKED'];
 
 /**
  * Exposes the session and the transaction fetch to the renderer. Handlers resolve to
- * `{ ok: true, status }` (fetch: `{ ok: true, rows }`) or
+ * `{ ok: true, status }` (fetch: `{ ok: true, rows, balanceCents }`) or
  * `{ ok: false, code, message }`: Electron prefixes thrown errors with internal text, and only
  * the safe message of a ComdirectError may reach the UI. There is deliberately no handler that
  * returns credentials or tokens. `isTrustedSender(event)` must accept only the app's own page;
@@ -56,7 +56,7 @@ function registerComdirectIpc(ipcMain, session, sync, isTrustedSender, hooks = {
   respond(
     'comdirect:fetch',
     (windowDays) => sync.fetchTransactions(windowDays),
-    (rows) => ({ rows }),
+    ({ rows, balanceCents }) => ({ rows, balanceCents }),
   );
 }
 

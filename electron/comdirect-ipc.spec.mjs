@@ -136,8 +136,14 @@ describe('comdirect ipc', () => {
 
   it('returns fetched rows and passes the window on', async () => {
     const rows = [{ reference: 'r1' }];
-    const call = setup({}, { fetchTransactions: async (days) => (days === 30 ? rows : []) });
-    expect(await call('comdirect:fetch', 30)).toEqual({ ok: true, rows });
+    const call = setup(
+      {},
+      {
+        fetchTransactions: async (days) =>
+          days === 30 ? { rows, balanceCents: 4200 } : { rows: [], balanceCents: null },
+      },
+    );
+    expect(await call('comdirect:fetch', 30)).toEqual({ ok: true, rows, balanceCents: 4200 });
   });
 
   it('returns the code of a session error from fetch so the UI can ask for a sign-in', async () => {

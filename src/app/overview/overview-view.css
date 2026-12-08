@@ -15,6 +15,43 @@
   background: var(--color-surface);
 }
 
+.balance {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-deep);
+}
+
+.balance-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.balance-value {
+  font-size: 34px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.balance-value.negative {
+  color: var(--color-accent-dark);
+}
+
+.balance-source {
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+}
+
 .stat {
   display: flex;
   flex-direction: column;

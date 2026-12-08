@@ -57,7 +57,11 @@ export function createPhoneComdirect(deps: {
       for (const { accountId } of accounts) {
         lists.push(await client.listTransactions(accessToken, accountId, cutoff));
       }
-      return { rows: lists.flat().filter((row) => row.bookingDate >= cutoff) };
+      const known = accounts.map((a) => a.balanceCents).filter((c): c is number => c !== null);
+      return {
+        rows: lists.flat().filter((row) => row.bookingDate >= cutoff),
+        balanceCents: known.length === 0 ? null : known.reduce((sum, c) => sum + c, 0),
+      };
     } catch (err) {
       // The bank refused a token that looked valid: the session is over, only a new TAN helps.
       if (err instanceof ComdirectHttpError && err.status === 401) {

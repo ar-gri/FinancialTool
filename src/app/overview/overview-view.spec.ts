@@ -5,6 +5,7 @@ import { seedData } from '../data/test-data';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
+import { ComdirectSync } from '../comdirect/comdirect-sync';
 import { OverviewView } from './overview-view';
 
 async function render(stored: StoreData) {
@@ -37,6 +38,27 @@ function withData(patch: (data: StoreData) => void): StoreData {
 }
 
 describe('OverviewView', () => {
+  describe('account balance', () => {
+    it('is hidden until the bank delivered a balance', async () => {
+      const { root } = await render(withData(() => {}));
+      expect(root.querySelector('[data-testid=balance-card]')).toBeNull();
+    });
+
+    it('shows the comdirect balance with cents, also when negative', async () => {
+      const { fixture, text, root } = await render(withData(() => {}));
+      const sync = TestBed.inject(ComdirectSync) as unknown as {
+        balance: { set(v: number): void };
+      };
+      sync.balance.set(123456);
+      fixture.detectChanges();
+      expect(text('balance')).toBe('1.234,56 €');
+      sync.balance.set(-5000);
+      fixture.detectChanges();
+      expect(text('balance')).toBe('-50,00 €');
+      expect(root.querySelector('[data-testid=balance]')?.classList).toContain('negative');
+    });
+  });
+
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-26T12:00:00'));

@@ -173,12 +173,21 @@ function createComdirectClient({ fetch: doFetch = fetch, readCredentials, now = 
     });
   }
 
-  /** Checking accounts (`CA`); savings and securities accounts are not synced. */
+  /**
+   * Checking accounts (`CA`); savings and securities accounts are not synced. `balanceCents` is
+   * the account balance in EUR, or `null` when the bank sends none or one in another currency.
+   */
   async function listAccounts(accessToken) {
     const json = await (await send(ACCOUNTS_URL, { headers: apiHeaders(accessToken) })).json();
     return (json.values ?? [])
       .filter((v) => v.account?.accountType?.key === 'CA')
-      .map((v) => ({ accountId: v.accountId }));
+      .map((v) => {
+        const balance = v.balanceEUR ?? v.balance;
+        return {
+          accountId: v.accountId,
+          balanceCents: balance?.unit === 'EUR' ? parseCents(balance.value) : null,
+        };
+      });
   }
 
   /**

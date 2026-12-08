@@ -65,7 +65,15 @@ function fakeBank(opts: { tanType?: string; refreshStatus?: number; offline?: bo
     }
     if (url.endsWith('/sessions/sess-1')) return json({});
     if (url.includes('/balances'))
-      return json({ values: [{ accountId: 'acc', account: { accountType: { key: 'CA' } } }] });
+      return json({
+        values: [
+          {
+            accountId: 'acc',
+            account: { accountType: { key: 'CA' } },
+            balance: { value: '250.10', unit: 'EUR' },
+          },
+        ],
+      });
     if (url.includes('/transactions')) {
       return json({
         values: [
@@ -162,7 +170,11 @@ describe('createPhoneComdirect', () => {
     await bridge.confirmTan('');
     advance(580_000); // inside the 30 s skew of the 600 s token
     const r = await bridge.fetchTransactions(30);
-    expect(r).toMatchObject({ ok: true, rows: [{ reference: 'r1', amountCents: -1250 }] });
+    expect(r).toMatchObject({
+      ok: true,
+      rows: [{ reference: 'r1', amountCents: -1250 }],
+      balanceCents: 25010,
+    });
     const grants = bank.calls
       .filter((c) => c.url.endsWith('/oauth/token'))
       .map((c) => new URLSearchParams(c.body).get('grant_type'));
