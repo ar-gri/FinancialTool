@@ -5,7 +5,7 @@ import { Store } from '../data/store';
 import { seedData } from '../data/test-data';
 import { BudgetOptionsDialog } from './budget-options-dialog';
 
-async function open(categoryId = 'groceries') {
+async function open(categoryId: string | null = 'groceries') {
   const bridge: StorageBridge = {
     load: () => Promise.resolve(seedData()),
     save: () => Promise.resolve(),
@@ -22,7 +22,11 @@ async function open(categoryId = 'groceries') {
   const root = fixture.nativeElement as HTMLElement;
   const el = <T extends HTMLElement>(id: string) => root.querySelector<T>(`[data-testid=${id}]`)!;
   const category = (): Category => store.categories().find((c) => c.id === categoryId)!;
-  return { store, fixture, root, el, closed, category };
+  const click = (id: string) => {
+    el(id).click();
+    fixture.detectChanges();
+  };
+  return { store, fixture, root, el, closed, category, click };
 }
 
 function type(input: HTMLInputElement, value: string, key = 'Enter') {
@@ -130,5 +134,70 @@ describe('BudgetOptionsDialog', () => {
     expect(store.categoryKeywords()[chosen.id]).toEqual(expect.arrayContaining(words));
     expect(store.orphanKeywords()).toEqual([]);
     expect(closed).toHaveBeenCalled();
+  });
+
+  describe('tabs', () => {
+    it('shows two tabs and starts on the budget tab', async () => {
+      const { el, root } = await open();
+      const tabs = root.querySelectorAll('[role=tab]');
+      expect(tabs.length).toBe(2);
+      expect(el('tab-budget').getAttribute('aria-selected')).toBe('true');
+      expect(el('tab-category').getAttribute('aria-selected')).toBe('false');
+      expect(el('limit-input')).not.toBeNull();
+      expect(el('category-tab').parentElement!.hidden).toBe(true);
+    });
+
+    it('edits name, color and icon on the category tab and saves them', async () => {
+      const { el, click, category, fixture } = await open();
+      click('tab-category');
+      expect(el('limit-input')).toBeNull();
+      expect(el('category-tab').parentElement!.hidden).toBe(false);
+      const name = el<HTMLInputElement>('category-name');
+      name.value = 'Supermarket';
+      name.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(el('preview-name').textContent).toContain('Supermarket');
+      (fixture.nativeElement as HTMLElement)
+        .querySelectorAll<HTMLElement>('[data-testid=swatch]')[3]
+        .click();
+      fixture.detectChanges();
+      click('category-save');
+      expect(category().name).toBe('Supermarket');
+      expect(category().color).not.toBe('');
+    });
+
+    it('keeps an unsaved draft when switching tabs', async () => {
+      const { el, click, category, fixture } = await open();
+      click('tab-category');
+      const name = el<HTMLInputElement>('category-name');
+      name.value = 'Draft';
+      name.dispatchEvent(new Event('input'));
+      click('tab-budget');
+      click('tab-category');
+      expect(el<HTMLInputElement>('category-name').value).toBe('Draft');
+      expect(category().name).not.toBe('Draft');
+      fixture.detectChanges();
+    });
+
+    it('blocks a name that is already taken', async () => {
+      const { el, click, store, fixture } = await open();
+      click('tab-category');
+      const other = store.categories().find((c) => c.id !== 'groceries')!;
+      const name = el<HTMLInputElement>('category-name');
+      name.value = other.name;
+      name.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(el('name-taken')).not.toBeNull();
+      expect(el<HTMLButtonElement>('category-save').disabled).toBe(true);
+    });
+
+    it('closes cleanly when the category is deleted from the budget tab with a draft open', async () => {
+      const { el, click, closed } = await open();
+      click('tab-category');
+      click('tab-budget');
+      click('delete-budget');
+      click('delete-confirm');
+      expect(closed).toHaveBeenCalled();
+    });
   });
 });

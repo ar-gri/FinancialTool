@@ -14,6 +14,7 @@ import { MonthKey } from '../data/model';
 import { isVariableCategory } from '../data/selectors';
 import { Store } from '../data/store';
 import { TPipe } from '../i18n/t.pipe';
+import { CategoryTab } from './category-tab';
 import { parseEuros } from './parse-euros';
 
 /** Lowest and highest warning share the user can pick, in percent. */
@@ -29,7 +30,7 @@ const WARNING_MAX = 99;
  */
 @Component({
   selector: 'app-budget-options-dialog',
-  imports: [TPipe],
+  imports: [CategoryTab, TPipe],
   styleUrl: './budget-options-dialog.css',
   templateUrl: './budget-options-dialog.html',
 })
@@ -37,14 +38,21 @@ export class BudgetOptionsDialog {
   private readonly store = inject(Store);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
-  readonly categoryId = input.required<string>();
+  /** The category to edit; `null` creates a new one and shows only the category tab. */
+  readonly categoryId = input.required<string | null>();
   /** The month shown on the budgets view; "reset carry-over" applies up to and including it. */
   readonly month = input.required<MonthKey>();
   readonly closed = output<void>();
 
+  protected readonly tab = signal<'budget' | 'category'>('budget');
+  protected readonly creating = computed(() => this.categoryId() === null);
+  protected readonly showCategoryTab = computed(() => this.creating() || this.tab() === 'category');
+
   protected readonly category = computed(
     () => this.store.categories().find((c) => c.id === this.categoryId()) ?? null,
   );
+  /** Id of the category on the budget tab; empty while a new category is being created. */
+  private readonly id = computed(() => this.category()?.id ?? '');
   protected readonly variable = computed(() => {
     const category = this.category();
     return category ? isVariableCategory(category) : true;
@@ -63,7 +71,7 @@ export class BudgetOptionsDialog {
   constructor() {
     // The category can disappear while the dialog is open (deleted, or a sync replaced the data).
     effect(() => {
-      if (!this.category()) this.closed.emit();
+      if (!this.creating() && !this.category()) this.closed.emit();
     });
     afterNextRender(() => this.host.querySelector<HTMLElement>('input, button')?.focus());
   }
@@ -85,7 +93,7 @@ export class BudgetOptionsDialog {
       this.limitInvalid.set(false);
       return;
     }
-    this.limitInvalid.set(!this.store.setCategoryLimit(this.categoryId(), cents));
+    this.limitInvalid.set(!this.store.setCategoryLimit(this.id(), cents));
   }
 
   /** Saves the warning share in percent; an empty field restores the default. */
@@ -96,23 +104,23 @@ export class BudgetOptionsDialog {
       this.warningInvalid.set(false);
       return;
     }
-    this.warningInvalid.set(!this.store.setCategoryWarningPercent(this.categoryId(), percent));
+    this.warningInvalid.set(!this.store.setCategoryWarningPercent(this.id(), percent));
   }
 
   protected setVariable(variable: boolean): void {
-    this.store.setCategoryVariable(this.categoryId(), variable);
+    this.store.setCategoryVariable(this.id(), variable);
   }
 
   protected setRollover(on: boolean): void {
-    this.store.setCategoryRollover(this.categoryId(), on);
+    this.store.setCategoryRollover(this.id(), on);
   }
 
   protected setPaused(paused: boolean): void {
-    this.store.setCategoryPaused(this.categoryId(), paused);
+    this.store.setCategoryPaused(this.id(), paused);
   }
 
   protected resetRollover(): void {
-    this.store.resetCategoryRollover(this.categoryId(), this.month());
+    this.store.resetCategoryRollover(this.id(), this.month());
   }
 
   protected requestDelete(): void {
@@ -123,7 +131,7 @@ export class BudgetOptionsDialog {
 
   protected confirmDelete(): void {
     const target = this.moveTarget();
-    if (target && this.store.deleteCategory(this.categoryId(), target, true)) {
+    if (target && this.store.deleteCategory(this.id(), target, true)) {
       this.closed.emit();
     }
   }
