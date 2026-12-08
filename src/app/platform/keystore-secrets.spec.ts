@@ -121,6 +121,25 @@ describe('removeToken', () => {
   });
 });
 
+describe('remembered login', () => {
+  it('round-trips, ignores damaged data and is removed by clear', async () => {
+    const { plugin, entries } = fakePlugin();
+    const secrets = createKeystoreSecrets(plugin);
+    expect(await secrets.readLogin()).toBeNull();
+    await secrets.saveLogin({ username: 'u', password: 'p' });
+    expect(await secrets.readLogin()).toEqual({ username: 'u', password: 'p' });
+    entries.set('comdirect.login', '{"username":"u"}');
+    expect(await secrets.readLogin()).toBeNull();
+    await secrets.saveLogin({ username: 'u', password: 'p' });
+    await secrets.removeLogin();
+    await secrets.removeLogin();
+    expect(entries.size).toBe(0);
+    await secrets.saveLogin({ username: 'u', password: 'p' });
+    await secrets.clear();
+    expect(entries.size).toBe(0);
+  });
+});
+
 describe('createStorageBridge on Capacitor', () => {
   function setup() {
     const { plugin, entries } = fakePlugin();

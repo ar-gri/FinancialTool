@@ -317,10 +317,12 @@
     <p class="note">{{ note | t }}</p>
     @if (canReconnect() && storedLogin()) {
       <section data-testid="reconnect">
-        <p class="note">{{ 'comdirect.reconnectNote' | t }}</p>
-        @if (askMaster) {
+        <p class="note">
+          {{ (askMaster ? 'comdirect.reconnectNote' : 'comdirect.reconnectNotePhone') | t }}
+        </p>
+        @if (reconnectNeedsPassword()) {
           <label class="field">
-            <span class="label">{{ 'comdirect.masterPasswordShort' | t }}</span>
+            <span class="label">{{ reconnectLabel() | t }}</span>
             <input
               data-testid="field-reconnect-master"
               type="password"

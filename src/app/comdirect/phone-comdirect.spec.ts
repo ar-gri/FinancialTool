@@ -113,7 +113,7 @@ describe('createPhoneComdirect', () => {
     expect(await state(bridge)).toBe('no-credentials');
     expect(await bridge.saveCredentials(credentials, '')).toEqual({
       ok: true,
-      status: { state: 'signed-out' },
+      status: { state: 'signed-out', hasStoredLogin: false },
     });
   });
 
@@ -237,5 +237,47 @@ describe('createPhoneComdirect', () => {
     await bridge.saveCredentials(credentials, '');
     expect(await bridge.fetchTransactions(30)).toMatchObject({ ok: false, code: 'SIGNED_OUT' });
     expect(await bridge.fetchTransactions(0)).toMatchObject({ ok: false, code: 'INVALID_WINDOW' });
+  });
+
+  describe('stored login', () => {
+    it('stores nothing unless asked, and stores the login once the bank accepted it', async () => {
+      const { bridge, entries } = setup();
+      await bridge.saveCredentials(credentials, '');
+      await bridge.startLogin(login);
+      expect(entries.has('comdirect.login')).toBe(false);
+      bridge.cancelLogin();
+      const second = setup();
+      await second.bridge.saveCredentials(credentials, '');
+      const started = await second.bridge.startLogin({ ...login, remember: true });
+      expect(JSON.parse(second.entries.get('comdirect.login')!)).toEqual(login);
+      expect(started).toMatchObject({ ok: true, status: { hasStoredLogin: true } });
+      expect(JSON.stringify(started)).not.toContain(login.password);
+    });
+
+    it('reconnects from the stored login and forgets it on request', async () => {
+      const { bridge, entries, advance } = setup();
+      await bridge.saveCredentials(credentials, '');
+      await bridge.startLogin({ ...login, remember: true });
+      await bridge.cancelLogin();
+      advance(60_000);
+      expect(await bridge.reconnect!()).toMatchObject({
+        ok: true,
+        status: { state: 'awaiting-tan' },
+      });
+      expect(await bridge.forgetLogin!()).toMatchObject({
+        ok: true,
+        status: { hasStoredLogin: false },
+      });
+      expect(entries.has('comdirect.login')).toBe(false);
+      expect(await bridge.reconnect!()).toMatchObject({ ok: false, code: 'NO_STORED_LOGIN' });
+    });
+
+    it('removes the stored login with everything else on clear', async () => {
+      const { bridge, entries } = setup();
+      await bridge.saveCredentials(credentials, '');
+      await bridge.startLogin({ ...login, remember: true });
+      await bridge.clear();
+      expect(entries.size).toBe(0);
+    });
   });
 });

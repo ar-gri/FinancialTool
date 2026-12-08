@@ -45,11 +45,22 @@ export interface SessionSecrets {
   saveToken(name: string, value: string): Promise<void>;
   readToken(name: string): Promise<string | null>;
   removeToken(name: string): Promise<void>;
+  readLogin(): Promise<{ username: string; password: string } | null>;
+  saveLogin(login: { username: string; password: string }): Promise<void>;
+  removeLogin(): Promise<void>;
 }
 
 export interface PhoneSession {
   status(): Promise<ComdirectStatus>;
-  startLogin(login: { username: string; password: string }): Promise<ComdirectStatus>;
+  startLogin(login: {
+    username: string;
+    password: string;
+    remember?: boolean;
+  }): Promise<ComdirectStatus>;
+  /** Starts a TAN login from the remembered Zugangsnummer and PIN. */
+  reconnect(): Promise<ComdirectStatus>;
+  /** Deletes the remembered Zugangsnummer and PIN; the session is not touched. */
+  forgetLogin(): Promise<ComdirectStatus>;
   confirmTan(tan: string): Promise<ComdirectStatus>;
   cancelLogin(): ComdirectStatus | Promise<ComdirectStatus>;
   /** Revokes the session at the bank as far as possible; the caller removes the keystore entries. */
@@ -106,17 +117,19 @@ export function createPhoneSession(deps: {
 
   async function status(): Promise<ComdirectStatus> {
     if (!(await secrets.readCredentials())) return { state: 'no-credentials' };
-    if (pending && challenge) return { state: 'awaiting-tan', challenge };
+    // A boolean only: the PIN stays in this module and the keystore.
+    const hasStoredLogin = (await secrets.readLogin()) !== null;
+    if (pending && challenge) return { state: 'awaiting-tan', challenge, hasStoredLogin };
     const tokens = await readTokens();
     if (tokens && !sessionOver(tokens) && !expired) {
-      return { state: 'active', sessionExpiresAt: tokens.sessionExpiresAt ?? null };
+      return { state: 'active', sessionExpiresAt: tokens.sessionExpiresAt ?? null, hasStoredLogin };
     }
     if (tokens || expired) {
       await secrets.removeToken(TOKENS);
       expired = true;
-      return { state: 'expired' };
+      return { state: 'expired', hasStoredLogin };
     }
-    return { state: 'signed-out' };
+    return { state: 'signed-out', hasStoredLogin };
   }
 
   async function revokeQuietly(): Promise<void> {
@@ -141,7 +154,7 @@ export function createPhoneSession(deps: {
     lastStartAt = null;
   }
 
-  async function startLogin(login: { username: string; password: string }) {
+  async function startLogin(login: { username: string; password: string; remember?: boolean }) {
     const startedIn = generation;
     const username = typeof login?.username === 'string' ? login.username.trim() : '';
     const password = typeof login?.password === 'string' ? login.password.trim() : '';
@@ -180,6 +193,38 @@ export function createPhoneSession(deps: {
     if (startedIn !== generation) return status();
     pending = started.pending;
     challenge = started.challenge;
+    // After the bank accepted the login, so a mistyped PIN is never stored. A failed write only
+    // means nothing is remembered; `status` shows the truth.
+    try {
+      if (login?.remember === true) await secrets.saveLogin({ username, password });
+      else await secrets.removeLogin();
+    } catch {
+      // see above
+    }
+    return status();
+  }
+
+  /**
+   * The caller has checked the user again (biometrics or the app lock password) before this runs.
+   * A rejected stored login stays stored: the PIN may have changed at the bank.
+   */
+  async function reconnect() {
+    const stored = await secrets.readLogin();
+    if (!stored)
+      throw new ComdirectError('NO_STORED_LOGIN', 'No Zugangsnummer and PIN are stored.');
+    try {
+      return await startLogin({ ...stored, remember: true });
+    } catch (err) {
+      if (!(err instanceof ComdirectError) || err.code !== 'LOGIN_FAILED') throw err;
+      throw new ComdirectError(
+        'STORED_LOGIN_REJECTED',
+        'comdirect rejected the stored login. Sign in with your Zugangsnummer and PIN again.',
+      );
+    }
+  }
+
+  async function forgetLogin() {
+    await secrets.removeLogin();
     return status();
   }
 
@@ -271,6 +316,8 @@ export function createPhoneSession(deps: {
     startLogin,
     confirmTan,
     cancelLogin,
+    reconnect,
+    forgetLogin,
     revokeQuietly,
     reset,
     getAccessToken,

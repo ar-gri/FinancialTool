@@ -1,4 +1,6 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AppLock } from '../lock/app-lock';
 import { Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
 import {
@@ -486,5 +488,80 @@ describe('ComdirectView stored login', () => {
     await click('forget-login');
     expect(bridge.forgetLogin).toHaveBeenCalledOnce();
     expect(q('reconnect')).toBeNull();
+  });
+});
+
+describe('ComdirectView reconnect on the phone', () => {
+  const expired: ComdirectStatus = { state: 'expired', hasStoredLogin: true };
+
+  function phoneBridge() {
+    const reconnect = vi.fn(async (_secret?: string) =>
+      ok({
+        state: 'awaiting-tan',
+        challenge: { type: 'push', hint: 'Approve' },
+        hasStoredLogin: true,
+      } as ComdirectStatus),
+    );
+    return {
+      ...fakeBridge(expired),
+      usesMasterPassword: false,
+      reconnect,
+      forgetLogin: vi.fn(async () => ok({ state: 'expired', hasStoredLogin: false })),
+    };
+  }
+
+  function lockWith(biometric: boolean, passwordResult: 'ok' | 'wrong' | 'wait' = 'ok') {
+    return {
+      options: signal({ biometric, timeoutMs: 0 }),
+      lockoutUntil: signal(0),
+      confirmBiometric: vi.fn(async (_reason: string) => true),
+      confirmPassword: vi.fn(async (_password: string) => passwordResult),
+    };
+  }
+
+  const provide = (lock: ReturnType<typeof lockWith>) =>
+    TestBed.overrideProvider(AppLock, { useValue: lock });
+
+  it('asks for the fingerprint when the user chose it for the app lock', async () => {
+    const lock = lockWith(true);
+    provide(lock);
+    const bridge = phoneBridge();
+    const { q, click } = await render(bridge);
+    expect(q('field-reconnect-master')).toBeNull();
+    await click('reconnect-button');
+    expect(lock.confirmBiometric).toHaveBeenCalledOnce();
+    expect(bridge.reconnect).toHaveBeenCalledWith(undefined);
+  });
+
+  it('does not reconnect when the fingerprint check fails', async () => {
+    const lock = lockWith(true);
+    lock.confirmBiometric.mockResolvedValue(false);
+    provide(lock);
+    const bridge = phoneBridge();
+    const { click } = await render(bridge);
+    await click('reconnect-button');
+    expect(bridge.reconnect).not.toHaveBeenCalled();
+  });
+
+  it('falls back to the app lock password without biometrics', async () => {
+    const lock = lockWith(false);
+    provide(lock);
+    const bridge = phoneBridge();
+    const { type, click } = await render(bridge);
+    await type('field-reconnect-master', 'app-password-1');
+    await click('reconnect-button');
+    expect(lock.confirmPassword).toHaveBeenCalledWith('app-password-1');
+    expect(lock.confirmBiometric).not.toHaveBeenCalled();
+    expect(bridge.reconnect).toHaveBeenCalledOnce();
+  });
+
+  it('does not reconnect with a wrong app lock password', async () => {
+    const lock = lockWith(false, 'wrong');
+    provide(lock);
+    const bridge = phoneBridge();
+    const { type, click } = await render(bridge);
+    await type('field-reconnect-master', 'nope-nope-nope');
+    await click('reconnect-button');
+    expect(bridge.reconnect).not.toHaveBeenCalled();
   });
 });

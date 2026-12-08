@@ -465,6 +465,9 @@ export const en = {
   'comdirect.reconnect': 'Reconnect',
   'comdirect.reconnectNote':
     'Zugangsnummer and PIN are stored. Enter your master password to request a new TAN.',
+  'comdirect.reconnectNotePhone':
+    'Zugangsnummer and PIN are stored. Confirm with your fingerprint or the app password to request a new TAN.',
+  'comdirect.reconnectReason': 'Reconnect to comdirect',
   'comdirect.forgetLogin': 'Forget stored login',
   'comdirect.error.NO_STORED_LOGIN': 'No Zugangsnummer and PIN are stored.',
   'comdirect.error.STORED_LOGIN_REJECTED':

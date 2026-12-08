@@ -474,6 +474,9 @@ export const de: Record<keyof typeof en, string> = {
   'comdirect.reconnect': 'Neu verbinden',
   'comdirect.reconnectNote':
     'Zugangsnummer und PIN sind gespeichert. Gib dein Master-Passwort ein, um eine neue TAN anzufordern.',
+  'comdirect.reconnectNotePhone':
+    'Zugangsnummer und PIN sind gespeichert. Bestätige mit deinem Fingerabdruck oder dem App-Passwort, um eine neue TAN anzufordern.',
+  'comdirect.reconnectReason': 'Mit comdirect neu verbinden',
   'comdirect.forgetLogin': 'Gespeicherten Zugang vergessen',
   'comdirect.error.NO_STORED_LOGIN': 'Es sind keine Zugangsnummer und PIN gespeichert.',
   'comdirect.error.STORED_LOGIN_REJECTED':

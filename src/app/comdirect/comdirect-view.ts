@@ -12,6 +12,7 @@ import { MoneyPipe } from '../data/money.pipe';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { ComdirectSync } from './comdirect-sync';
+import { AppLock } from '../lock/app-lock';
 
 const EMPTY_FORM: ComdirectCredentials = { clientId: '', clientSecret: '' };
 const EMPTY_LOGIN: ComdirectLogin = { username: '', password: '' };
@@ -25,6 +26,7 @@ const EMPTY_LOGIN: ComdirectLogin = { username: '', password: '' };
 export class ComdirectView implements OnInit {
   private readonly bridge = inject(COMDIRECT);
   private readonly i18n = inject(I18n);
+  private readonly lock = inject(AppLock);
 
   protected readonly supported = this.bridge !== null;
   /** The phone keystore opens with the device lock, so the form asks for no master password. */
@@ -78,6 +80,13 @@ export class ComdirectView implements OnInit {
   protected readonly login = signal<ComdirectLogin>({ ...EMPTY_LOGIN });
   protected readonly tan = signal('');
   protected readonly reconnectPassword = signal('');
+  /** On the phone the app lock re-checks the user: biometrics when chosen there, else its password. */
+  protected readonly reconnectNeedsPassword = computed(
+    () => this.askMaster || !this.lock.options().biometric,
+  );
+  protected readonly reconnectLabel = computed(() =>
+    this.askMaster ? 'comdirect.masterPasswordShort' : 'lock.password',
+  );
   protected readonly canReconnect = computed(
     () => !!this.bridge?.reconnect && !!this.bridge.forgetLogin,
   );
@@ -151,7 +160,8 @@ export class ComdirectView implements OnInit {
   }
 
   /** The master password goes to the main process once and is not kept here. */
-  protected reconnect(): Promise<void> {
+  protected async reconnect(): Promise<void> {
+    if (!this.askMaster && !(await this.confirmOnPhone())) return;
     const secret = this.askMaster ? this.reconnectPassword() : undefined;
     this.tan.set('');
     return this.run(async () => {
@@ -159,6 +169,27 @@ export class ComdirectView implements OnInit {
       this.reconnectPassword.set('');
       return result;
     });
+  }
+
+  /** Biometrics when the user chose them for the app lock, otherwise the app lock password. */
+  private async confirmOnPhone(): Promise<boolean> {
+    this.failure.set(null);
+    if (this.lock.options().biometric) {
+      if (await this.lock.confirmBiometric(this.i18n.t('comdirect.reconnectReason'))) return true;
+      this.failure.set({ code: 'APP_LOCK', message: this.i18n.t('lock.biometricFailed') });
+      return false;
+    }
+    const password = this.reconnectPassword();
+    this.reconnectPassword.set('');
+    const result = await this.lock.confirmPassword(password);
+    if (result === 'ok') return true;
+    const seconds = Math.max(1, Math.ceil((this.lock.lockoutUntil() - Date.now()) / 1000));
+    this.failure.set({
+      code: 'APP_LOCK',
+      message:
+        result === 'wait' ? this.i18n.t('lock.wait', { seconds }) : this.i18n.t('lock.wrong'),
+    });
+    return false;
   }
 
   protected forgetLogin(): Promise<void> {

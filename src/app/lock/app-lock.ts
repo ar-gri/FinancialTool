@@ -97,11 +97,25 @@ export class AppLock {
 
   async unlockWithPassword(password: string): Promise<UnlockResult> {
     if (this.state() !== 'locked') return 'wrong';
+    const result = await this.checkPassword(password);
+    if (result === 'ok') this.state.set('unlocked');
+    return result;
+  }
+
+  /**
+   * Checks the app lock password again while the app is open, for actions that start a bank
+   * sign-in from stored data. Shares the attempt counter and lockout with `unlockWithPassword`.
+   */
+  async confirmPassword(password: string): Promise<UnlockResult> {
+    if (this.state() !== 'unlocked') return 'wrong';
+    return this.checkPassword(password);
+  }
+
+  private async checkPassword(password: string): Promise<UnlockResult> {
     if (this.deps.now() < this.lockoutUntil()) return 'wait';
     const vault = this.deps.vault!;
     if (await vault.verify(password)) {
       await this.clearAttempts();
-      this.state.set('unlocked');
       return 'ok';
     }
     this.failedAttempts++;
