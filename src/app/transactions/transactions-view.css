@@ -316,6 +316,73 @@
   white-space: nowrap;
 }
 
+.split-link,
+.split-parts {
+  display: block;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted, inherit);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.split-link {
+  text-decoration: underline;
+}
+
+.split-parts {
+  width: 100%;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.split-part {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.split-line {
+  display: grid;
+  grid-template-columns: 1fr 110px auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.split-amount {
+  text-align: right;
+}
+
+.split-left {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.split-left.split-off {
+  color: var(--color-over);
+}
+
+.confirm-save {
+  min-height: 48px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.confirm-save:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .num {
   text-align: right;
   font-variant-numeric: tabular-nums;

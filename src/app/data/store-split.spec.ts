@@ -125,4 +125,19 @@ describe('Store.splitTransaction', () => {
     ]);
     expect(store.deleteCategory(a)).toBe(false);
   });
+
+  it('keeps a split when a CSV import adds rows', async () => {
+    const { store, a, b, id } = await setup();
+    store.splitTransaction(id, [
+      { categoryId: a, amountCents: 3000 },
+      { categoryId: b, amountCents: 7000 },
+    ]);
+    expect(
+      store.importTransactions([
+        { amountCents: 500, categoryId: a, date: '2026-11-13', payee: 'Bakery' },
+      ]),
+    ).toBe(1);
+    expect(store.transactions().find((x) => x.id === id)!.splits).toHaveLength(2);
+    expect(store.transactions()).toHaveLength(2);
+  });
 });

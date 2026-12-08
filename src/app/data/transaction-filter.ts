@@ -1,4 +1,5 @@
-import { Cents, Deposit, IsoDate, Transaction } from './model';
+import { Cents, Deposit, IsoDate, Transaction, TransactionSplit } from './model';
+import { isValidSplit } from './split';
 
 /** What the filter reads from an entry. `amountCents` may be signed; the bounds compare its size. */
 export interface Filterable {
@@ -6,6 +7,8 @@ export interface Filterable {
   /** Purpose text of a synced booking; searched together with the note. */
   purpose?: string;
   categoryId: string | null;
+  /** The parts of a split expense; the filter looks at the category of every part. */
+  splits?: readonly TransactionSplit[];
   amountCents: Cents;
   date: IsoDate;
 }
@@ -34,6 +37,7 @@ export function toRows(
       date: t.date,
       note: t.note,
       deletable: t.source !== 'import' && t.externalId === undefined,
+      ...(t.splits && isValidSplit(t.amountCents, t.splits) && { splits: t.splits }),
       ...(t.purpose && { purpose: t.purpose }),
       ...(t.receipt && { receipt: t.receipt }),
     })),
@@ -100,17 +104,17 @@ export function filterTransactions<T extends Filterable & { kind?: TransactionRo
     .filter((t) => {
       const note = `${t.note} ${t.purpose ?? ''}`.toLowerCase();
       const size = Math.abs(t.amountCents);
+      const categories = t.splits?.length ? t.splits.map((p) => p.categoryId) : [t.categoryId];
       return (
         words.every((w) => note.includes(w)) &&
-        (filter.categoryId === null || t.categoryId === filter.categoryId) &&
+        (filter.categoryId === null || categories.includes(filter.categoryId)) &&
         (filter.minCents === null || size >= filter.minCents) &&
         (filter.maxCents === null || size <= filter.maxCents) &&
         (filter.from === null || t.date >= filter.from) &&
         (filter.to === null || t.date <= filter.to) &&
         (filter.kind === null || t.kind === filter.kind) &&
         (filter.excludeCategoryIds === null ||
-          t.categoryId === null ||
-          !filter.excludeCategoryIds.includes(t.categoryId))
+          categories.some((id) => id === null || !filter.excludeCategoryIds!.includes(id)))
       );
     })
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));

@@ -739,3 +739,88 @@ describe('TransactionsView in German', () => {
     expect(all('filter-chip').map((c) => c.textContent!.trim())).toEqual(['Without fixed costs']);
   });
 });
+
+describe('TransactionsView splitting', () => {
+  /** Opens the editor of "Deutsche Bahn" (89,90 €), the first row. */
+  async function openSplit() {
+    const r = await render();
+    await r.click(r.all('tx-split')[0]);
+    return r;
+  }
+  const lines = (all: (id: string) => HTMLElement[]) =>
+    all('split-line').map((l) => ({
+      category: l.querySelector<HTMLSelectElement>('select')!,
+      amount: l.querySelector<HTMLInputElement>('input')!,
+    }));
+  const set = async (
+    el: HTMLInputElement | HTMLSelectElement,
+    value: string,
+    wait: () => Promise<unknown>,
+  ) => {
+    el.value = value;
+    el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? 'change' : 'input'));
+    await wait();
+  };
+
+  it('starts with the whole amount in the current category and the rest empty', async () => {
+    const { all, q, c } = await openSplit();
+    const [first, second] = lines(all);
+    expect(first.category.value).toBe(c);
+    expect(first.amount.value).toBe('89,90');
+    expect(second.amount.value).toBe('');
+    expect(q<HTMLButtonElement>('split-save')!.disabled).toBe(true);
+  });
+
+  it('saves only when the parts add up to the amount', async () => {
+    const { all, q, click, store, b, c, fixture } = await openSplit();
+    const wait = () => fixture.whenStable();
+    const [first, second] = lines(all);
+    await set(first.amount, '60,00', wait);
+    await set(second.category, b, wait);
+    await set(second.amount, '29,89', wait);
+    expect(q<HTMLButtonElement>('split-save')!.disabled).toBe(true);
+    expect(q('split-left')!.textContent).toContain('still to assign');
+    await set(second.amount, '29,90', wait);
+    expect(q<HTMLButtonElement>('split-save')!.disabled).toBe(false);
+    await click(q('split-save'));
+    expect(q('split-dialog')).toBeNull();
+    expect(store.transactions().find((t) => t.id === 't2')!.splits).toEqual([
+      { categoryId: c, amountCents: 6000 },
+      { categoryId: b, amountCents: 2990 },
+    ]);
+  });
+
+  it('shows the split transaction once, with its parts', async () => {
+    const { all, q, click, notes, store, b, c, fixture } = await openSplit();
+    const wait = () => fixture.whenStable();
+    const [first, second] = lines(all);
+    await set(first.amount, '60,00', wait);
+    await set(second.category, b, wait);
+    await set(second.amount, '29,90', wait);
+    await click(q('split-save'));
+    expect(notes().filter((n) => n === 'Deutsche Bahn')).toHaveLength(1);
+    expect(all('tx-split-part')).toHaveLength(2);
+    expect(store.transactions()).toHaveLength(3);
+    expect(c).not.toBe(b);
+  });
+
+  it('takes a split back', async () => {
+    const { all, q, click, store, fixture } = await render();
+    store.splitTransaction('t2', [
+      { categoryId: store.categories()[0].id, amountCents: 5000 },
+      { categoryId: store.categories()[1].id, amountCents: 3990 },
+    ]);
+    await fixture.whenStable();
+    await click(all('tx-split-edit')[0]);
+    await click(q('split-undo'));
+    expect(store.transactions().find((t) => t.id === 't2')!.splits).toBeUndefined();
+    expect(all('tx-split-edit')).toHaveLength(0);
+  });
+
+  it('keeps at least two parts', async () => {
+    const { all, click } = await openSplit();
+    expect(all('split-remove').every((b) => (b as HTMLButtonElement).disabled)).toBe(true);
+    await click(all('split-remove')[0]);
+    expect(all('split-line')).toHaveLength(2);
+  });
+});
