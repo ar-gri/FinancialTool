@@ -95,3 +95,20 @@ describe('encrypt and decrypt', () => {
     expect(() => decrypt(key, 'AAAA')).toThrow();
   });
 });
+
+describe('additional authenticated data', () => {
+  const key = Buffer.alloc(32, 7);
+
+  it('decrypts only with the same data', () => {
+    const sealed = encrypt(key, 'secret', 'entry:a');
+    expect(decrypt(key, sealed, 'entry:a')).toBe('secret');
+    expect(() => decrypt(key, sealed, 'entry:b')).toThrow();
+    expect(() => decrypt(key, sealed)).toThrow();
+  });
+
+  it('keeps data without additional data readable without it', () => {
+    const sealed = encrypt(key, 'secret');
+    expect(decrypt(key, sealed)).toBe('secret');
+    expect(() => decrypt(key, sealed, 'entry:a')).toThrow();
+  });
+});

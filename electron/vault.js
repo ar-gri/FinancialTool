@@ -47,20 +47,26 @@ function deriveKey(password, salt, kdf = KDF) {
   });
 }
 
-/** AES-256-GCM with a fresh random nonce; the result is base64 of nonce, tag and ciphertext. */
-function encrypt(key, plaintext) {
+/**
+ * AES-256-GCM with a fresh random nonce; the result is base64 of nonce, tag and ciphertext.
+ * `aad` is authenticated but not stored: it ties the ciphertext to its purpose (the entry
+ * name), so two ciphertexts cannot be swapped and still decrypt.
+ */
+function encrypt(key, plaintext, aad) {
   const nonce = crypto.randomBytes(NONCE_BYTES);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, nonce);
+  if (aad !== undefined) cipher.setAAD(Buffer.from(aad, 'utf8'));
   const body = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
   return Buffer.concat([nonce, cipher.getAuthTag(), body]).toString('base64');
 }
 
-/** Throws when the key is wrong or the data was changed: GCM authenticates the ciphertext. */
-function decrypt(key, encoded) {
+/** Throws when the key or `aad` is wrong or the data was changed: GCM authenticates both. */
+function decrypt(key, encoded, aad) {
   const data = Buffer.from(encoded, 'base64');
   if (data.length < NONCE_BYTES + TAG_BYTES) throw new Error('Vault data is too short');
   const decipher = crypto.createDecipheriv('aes-256-gcm', key, data.subarray(0, NONCE_BYTES));
   decipher.setAuthTag(data.subarray(NONCE_BYTES, NONCE_BYTES + TAG_BYTES));
+  if (aad !== undefined) decipher.setAAD(Buffer.from(aad, 'utf8'));
   return Buffer.concat([
     decipher.update(data.subarray(NONCE_BYTES + TAG_BYTES)),
     decipher.final(),
