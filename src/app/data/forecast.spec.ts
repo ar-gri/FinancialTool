@@ -1,4 +1,5 @@
 import { Category, RecurringItem, Transaction } from './model';
+import { detectRecurring } from './recurring-detect';
 import { forecastMonthEnd, upcomingRecurring } from './forecast';
 
 function tx(
@@ -121,5 +122,34 @@ describe('forecastMonthEnd', () => {
   it('treats a transaction of an unknown category as variable', () => {
     const lost = { ...tx('x', '2026-11-05', 1000), categoryId: 'gone' };
     expect(forecastMonthEnd([lost], cats, [], 50000, '2026-11-10').dailyAverageCents).toBe(100);
+  });
+});
+
+describe('forecast with a recurring item accepted from a proposal', () => {
+  it('counts the accepted item in the month it is due', () => {
+    const [proposal] = detectRecurring(
+      ['2026-09-20', '2026-10-20', '2026-11-20'].map((date, i) => ({
+        id: `n${i}`,
+        amountCents: 1399,
+        categoryId: 'rent',
+        date,
+        note: 'NETFLIX INTERNATIONAL B.V.',
+        source: 'import' as const,
+      })),
+      [],
+      [],
+      '2026-12-08',
+    );
+    const accepted: RecurringItem = {
+      id: 'r',
+      name: proposal.name,
+      amountCents: proposal.amountCents,
+      categoryId: proposal.categoryId,
+      interval: proposal.interval,
+      dayOfMonth: proposal.dayOfMonth,
+      nextDue: proposal.nextDue,
+      paused: false,
+    };
+    expect(upcomingRecurring([accepted], '2026-12-08')).toBe(1399);
   });
 });

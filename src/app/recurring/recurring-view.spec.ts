@@ -219,3 +219,61 @@ describe('RecurringView fixed-category transactions', () => {
     expect(root.querySelector('[data-testid=fixed-transactions]')).toBeNull();
   });
 });
+
+describe('RecurringView proposals', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-08T12:00:00'));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  function withNetflix(): StoreData {
+    const base = seedData();
+    const dates = ['2026-09-03', '2026-10-05', '2026-11-03', '2026-12-03'];
+    return {
+      ...base,
+      recurring: [],
+      transactions: dates.map((date, i) => ({
+        id: `nf-${i}`,
+        amountCents: 1399,
+        categoryId: base.categories[0].id,
+        date,
+        note: 'NETFLIX INTERNATIONAL B.V.',
+        source: 'import' as const,
+      })),
+    };
+  }
+
+  const count = (root: HTMLElement, id: string) =>
+    root.querySelectorAll(`[data-testid=${id}]`).length;
+
+  it('lists a detected payee with its schedule', async () => {
+    const { root } = await render(withNetflix());
+    expect(count(root, 'proposal-row')).toBe(1);
+    expect(text(root, 'proposal-name')).toBe('NETFLIX INTERNATIONAL B.V.');
+    expect(text(root, 'proposal-schedule')).toContain('3rd of every month');
+    expect(text(root, 'proposal-amount')).toBe('13,99 €');
+  });
+
+  it('adds an accepted proposal to the list and removes the proposal', async () => {
+    const { root, fixture, store } = await render(withNetflix());
+    click(root, '[data-testid=accept-proposal]');
+    await fixture.whenStable();
+    expect(count(root, 'proposal-row')).toBe(0);
+    expect(row(root, 'NETFLIX')).toBeTruthy();
+    expect(store.recurring()).toHaveLength(1);
+    expect(store.recurring()[0]).toMatchObject({ interval: 'monthly', nextDue: '2027-01-03' });
+  });
+
+  it('keeps a dismissed proposal away, also after the data is loaded again', async () => {
+    const { root, fixture, store } = await render(withNetflix());
+    click(root, '[data-testid=dismiss-proposal]');
+    await fixture.whenStable();
+    expect(count(root, 'proposal-row')).toBe(0);
+    expect(store.recurring()).toHaveLength(0);
+
+    TestBed.resetTestingModule();
+    const again = await render(store.data());
+    expect(count(again.root, 'proposal-row')).toBe(0);
+  });
+});
