@@ -1,5 +1,5 @@
 import { Cents } from '../data/model';
-import { isoDateOf } from './add-expense-dialog';
+import { isoDateOf } from './iso-date';
 
 /** What could be read from a receipt. A field is absent when nothing plausible was found. */
 export interface ReceiptSuggestion {
@@ -11,8 +11,10 @@ export interface ReceiptSuggestion {
 
 const AMOUNT = /(?<![\d.,])(\d{1,3}(?:\.\d{3})+|\d+),(\d{2})(?!\d)/g;
 const TOTAL_WORDS = /summe|gesamt|total|zu zahlen|zahlbetrag|endbetrag|betrag/i;
-// Lines that carry amounts which are not the price paid.
-const NOT_TOTAL = /zwischen|gegeben|rückgeld|rueckgeld|wechselgeld|mwst|ust|steuer|netto|pfand/i;
+// Lines whose amounts are never the price paid.
+const NEVER_TOTAL = /zwischen|gegeben|rückgeld|rueckgeld|wechselgeld/i;
+// Tax lines are skipped unless they are also a total line ("Gesamtbetrag inkl. MwSt 12,34").
+const TAX_OR_NET = /\b(mwst|ust|mehrwertsteuer|steuer|netto|pfand)\b/i;
 const HEADER_LINES = 5;
 const PAYEE_MAX = 60;
 
@@ -27,9 +29,10 @@ function findAmount(lines: string[]): Cents | undefined {
   const all: Cents[] = [];
   lines.forEach((line, i) => {
     const found = amountsIn(line);
-    if (NOT_TOTAL.test(line)) return;
+    const isTotal = TOTAL_WORDS.test(line);
+    if (NEVER_TOTAL.test(line) || (TAX_OR_NET.test(line) && !isTotal)) return;
     all.push(...found);
-    if (!TOTAL_WORDS.test(line)) return;
+    if (!isTotal) return;
     // The amount may stand on the next line when the receipt is laid out in columns.
     keyed.push(...(found.length ? found : amountsIn(lines[i + 1] ?? '')));
   });

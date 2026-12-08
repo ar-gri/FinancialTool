@@ -33,7 +33,13 @@ public class ReceiptOcrPlugin extends Plugin {
         TextRecognizer recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
         recognizer
             .process(InputImage.fromBitmap(bitmap, 0))
-            .addOnSuccessListener(text -> call.resolve(toResult(text)))
+            .addOnSuccessListener(text -> {
+                try {
+                    call.resolve(toResult(text));
+                } catch (RuntimeException e) {
+                    call.reject("Text recognition failed.", e);
+                }
+            })
             .addOnFailureListener(e -> call.reject("Text recognition failed.", e))
             .addOnCompleteListener(task -> {
                 recognizer.close();

@@ -9,15 +9,11 @@ import { successHaptic } from '../ui/haptics';
 import { GameEvents } from '../mascot/game-events';
 import { ReceiptSource } from '../platform/capacitor-camera';
 import { parseAmount } from './amount';
+import { isoDateOf } from './iso-date';
 import { parseReceipt } from './receipt-parse';
 import { ExpenseDialog } from './expense-dialog';
 
-/** `YYYY-MM-DD` of the local calendar day, the format of `<input type="date">`. */
-export function isoDateOf(day: Date): string {
-  const month = String(day.getMonth() + 1).padStart(2, '0');
-  const date = String(day.getDate()).padStart(2, '0');
-  return `${day.getFullYear()}-${month}-${date}`;
-}
+export { isoDateOf };
 
 /** Keep the size limit in sync with `MAX_RECEIPT_BYTES` in `electron/storage.js`. */
 const RECEIPT_ACCEPT = RECEIPT_TYPES.join(',');
@@ -191,7 +187,11 @@ export class AddExpenseDialog {
       next.amount = (found.amountCents / 100).toFixed(2).replace('.', ',');
       this.amount.set(next.amount);
     }
-    if (found.date !== undefined && this.date() === this.openedDate) {
+    if (
+      found.date !== undefined &&
+      found.date !== this.openedDate &&
+      this.date() === this.openedDate
+    ) {
       next.date = found.date;
       this.date.set(found.date);
     }
@@ -199,7 +199,7 @@ export class AddExpenseDialog {
       next.note = found.payee.slice(0, NOTE_MAX_LENGTH);
       this.note.set(next.note);
     }
-    this.suggested.set(next);
+    this.suggested.update((previous) => ({ ...previous, ...next }));
   }
 
   private attach(file: File | undefined): void {

@@ -24,6 +24,17 @@ describe('parseReceipt', () => {
     });
   });
 
+  it('keeps a total line that mentions the tax', () => {
+    expect(
+      parseReceipt(['Shop', 'Gesamtbetrag inkl. MwSt 12,34', 'MwSt 19% 1,97'], TODAY).amountCents,
+    ).toBe(1234);
+    expect(parseReceipt(['Shop', 'Summe (inkl. 19% USt) 8,00'], TODAY).amountCents).toBe(800);
+  });
+
+  it('does not mistake words like August for tax lines', () => {
+    expect(parseReceipt(['Shop', 'Rechnung August 45,00'], TODAY).amountCents).toBe(4500);
+  });
+
   it('takes the amount from the next line when the layout is in columns', () => {
     expect(parseReceipt(['Café Luise', 'Gesamt', '12,50'], TODAY).amountCents).toBe(1250);
   });
