@@ -138,6 +138,12 @@ export class OverviewView {
     return this.segments().find((s) => s.id === id) ?? null;
   });
 
+  /** Zero or one segment; tracking by id re-creates the content on each change so its CSS animation replays. */
+  protected readonly activeSegments = computed(() => {
+    const active = this.activeSegment();
+    return active ? [active] : [];
+  });
+
   protected hoverSegment(id: string | null): void {
     this.hoveredId.set(id);
   }
