@@ -35,6 +35,37 @@ export type CategoryFields = Pick<Category, 'name' | 'icon' | 'color' | 'variabl
 
 export type RuleFields = Pick<CategoryRule, 'field' | 'text' | 'categoryId'>;
 
+/** Id of the rule that `Store.previewRule` appends; no stored rule has it. */
+const PREVIEW_RULE_ID = '__preview__';
+
+/** One stored entry a previewed rule would change. */
+export interface RulePreviewEntry {
+  id: string;
+  payee: string;
+  purpose?: string;
+  amountCents: Cents;
+  date: IsoDate;
+}
+
+/**
+ * For each entry that a rule in `rules` decides (the first rule matching it) and whose category is
+ * not that rule's yet: the entry's id, grouped by rule id.
+ */
+function pendingByRule(data: StoreData, rules: readonly CategoryRule[]): Map<string, string[]> {
+  const byId = new Map(rules.map((r) => [r.id, r]));
+  const known = new Set(data.categories.map((c) => c.id));
+  const pending = new Map<string, string[]>();
+  if (rules.length === 0) return pending;
+  const visit = (id: string, categoryId: string | undefined, payee: string, purpose?: string) => {
+    const rule = findRule(rules, { payee, purpose }, known);
+    if (!rule || byId.get(rule.id)!.categoryId === categoryId) return;
+    pending.set(rule.id, [...(pending.get(rule.id) ?? []), id]);
+  };
+  for (const t of data.transactions) visit(t.id, t.categoryId, t.note, t.purpose);
+  for (const x of data.deposits ?? []) visit(x.id, x.categoryId, x.payee, x.purpose);
+  return pending;
+}
+
 export type ExpenseFields = Pick<
   Transaction,
   'amountCents' | 'categoryId' | 'date' | 'note' | 'receipt'
@@ -857,22 +888,9 @@ export class Store {
    * For each entry that a rule decides (the first rule matching it) and whose category is not that
    * rule's yet: the entry's id, grouped by rule id. Computed in one pass and cached.
    */
-  private readonly pendingByRule = computed(() => {
-    const data = this.state();
-    const rules = data.categoryRules ?? [];
-    const byId = new Map(rules.map((r) => [r.id, r]));
-    const known = new Set(data.categories.map((c) => c.id));
-    const pending = new Map<string, string[]>();
-    if (rules.length === 0) return pending;
-    const visit = (id: string, categoryId: string | undefined, payee: string, purpose?: string) => {
-      const rule = findRule(rules, { payee, purpose }, known);
-      if (!rule || byId.get(rule.id)!.categoryId === categoryId) return;
-      pending.set(rule.id, [...(pending.get(rule.id) ?? []), id]);
-    };
-    for (const t of data.transactions) visit(t.id, t.categoryId, t.note, t.purpose);
-    for (const x of data.deposits ?? []) visit(x.id, x.categoryId, x.payee, x.purpose);
-    return pending;
-  });
+  private readonly pendingByRule = computed(() =>
+    pendingByRule(this.state(), this.state().categoryRules ?? []),
+  );
 
   /**
    * Ids of the stored expenses and income that this rule decides, because it is the first rule
@@ -880,6 +898,56 @@ export class Store {
    */
   ruleMatches(ruleId: string): string[] {
     return this.pendingByRule().get(ruleId) ?? [];
+  }
+
+  /**
+   * The stored expenses and income that a rule with this text and category would change if it were
+   * saved now: `ruleId` replaces the rule of that id in place, `null` appends a new rule. Uses the
+   * same matching and rule order as `ruleMatches`, so the preview equals what applying would do.
+   */
+  previewRule(draft: {
+    ruleId: string | null;
+    text: string;
+    categoryId: string;
+  }): RulePreviewEntry[] {
+    const data = this.state();
+    const rules = data.categoryRules ?? [];
+    const id = draft.ruleId ?? PREVIEW_RULE_ID;
+    const candidate: CategoryRule = {
+      id,
+      field: 'any',
+      text: draft.text,
+      categoryId: draft.categoryId,
+    };
+    const withDraft =
+      draft.ruleId !== null && rules.some((r) => r.id === draft.ruleId)
+        ? rules.map((r) => (r.id === draft.ruleId ? candidate : r))
+        : [...rules, candidate];
+    const ids = new Set(pendingByRule(data, withDraft).get(id) ?? []);
+    const entries: RulePreviewEntry[] = [];
+    for (const t of data.transactions) {
+      if (ids.has(t.id)) {
+        entries.push({
+          id: t.id,
+          payee: t.note,
+          purpose: t.purpose,
+          amountCents: t.amountCents,
+          date: t.date,
+        });
+      }
+    }
+    for (const x of data.deposits ?? []) {
+      if (ids.has(x.id)) {
+        entries.push({
+          id: x.id,
+          payee: x.payee,
+          purpose: x.purpose,
+          amountCents: x.amountCents,
+          date: x.date,
+        });
+      }
+    }
+    return entries;
   }
 
   /** Moves everything `ruleMatches` lists to the rule's category. Returns how many changed. */

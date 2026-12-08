@@ -32,6 +32,11 @@ export const en = {
   'rules.textPlaceholder': 'e.g. REWE',
   'rules.matchHint':
     'The text can be anywhere in the field, and upper or lower case does not matter. “rewe” also matches “REWE Markt Berlin”.',
+  'rules.previewEmpty': 'Type a keyword to see how many stored transactions it would change.',
+  'rules.previewNone': 'No stored transaction would change.',
+  'rules.previewOne': '1 stored transaction would change.',
+  'rules.previewMany': '{count} stored transactions would change.',
+  'rules.previewMore': '…and {count} more.',
   'rules.applyAskOne': 'Rule saved. Apply it to {count} stored transaction?',
   'rules.applyAskMany': 'Rule saved. Apply it to {count} stored transactions?',
   'rules.applyButton': 'Apply',

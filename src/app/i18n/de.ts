@@ -34,6 +34,12 @@ export const de: Record<keyof typeof en, string> = {
   'rules.textPlaceholder': 'z. B. REWE',
   'rules.matchHint':
     'Der Text kann an beliebiger Stelle im Feld stehen, Groß- und Kleinschreibung spielt keine Rolle. „rewe“ passt auch auf „REWE Markt Berlin“.',
+  'rules.previewEmpty':
+    'Gib ein Stichwort ein, um zu sehen, wie viele gespeicherte Transaktionen sich ändern würden.',
+  'rules.previewNone': 'Keine gespeicherte Transaktion würde sich ändern.',
+  'rules.previewOne': '1 gespeicherte Transaktion würde sich ändern.',
+  'rules.previewMany': '{count} gespeicherte Transaktionen würden sich ändern.',
+  'rules.previewMore': '…und {count} weitere.',
   'rules.applyAskOne': 'Regel gespeichert. Auf {count} gespeicherte Transaktion anwenden?',
   'rules.applyAskMany': 'Regel gespeichert. Auf {count} gespeicherte Transaktionen anwenden?',
   'rules.applyButton': 'Anwenden',

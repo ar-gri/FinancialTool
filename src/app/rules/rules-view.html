@@ -42,6 +42,46 @@
       </label>
     </p>
     <p class="match-hint" data-testid="match-hint">{{ 'rules.matchHint' | t }}</p>
+    <p class="preview" data-testid="match-preview" aria-live="polite">
+      @if (d.text.trim() === '') {
+        {{ 'rules.previewEmpty' | t }}
+      } @else if (preview().length === 0) {
+        {{ 'rules.previewNone' | t }}
+      } @else {
+        <button
+          type="button"
+          class="link"
+          data-testid="preview-toggle"
+          [attr.aria-expanded]="sampleOpen()"
+          (click)="sampleOpen.set(!sampleOpen())"
+        >
+          {{
+            (preview().length === 1 ? 'rules.previewOne' : 'rules.previewMany')
+              | t: { count: preview().length }
+          }}
+        </button>
+      }
+    </p>
+    @if (sampleOpen() && sample().length > 0) {
+      <ul class="sample" data-testid="preview-sample">
+        @for (e of sample(); track e.id) {
+          <li data-testid="preview-entry">
+            <span class="sample-text"
+              ><b>{{ e.payee }}</b>
+              @if (e.purpose) {
+                <span class="sample-purpose"> · {{ e.purpose }}</span>
+              }
+            </span>
+            <span class="sample-meta">{{ e.date }} · {{ e.amountCents | money }}</span>
+          </li>
+        }
+        @if (preview().length > sample().length) {
+          <li class="sample-more" data-testid="preview-more">
+            {{ 'rules.previewMore' | t: { count: preview().length - sample().length } }}
+          </li>
+        }
+      </ul>
+    }
     @if (error()) {
       <p class="error" data-testid="editor-error" role="alert">{{ 'rules.errorInvalid' | t }}</p>
     }
