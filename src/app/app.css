@@ -482,6 +482,10 @@
     grid-template-columns: 1fr 1fr;
   }
 
+  .nav-link.has-tab {
+    display: none;
+  }
+
   .nav-link,
   .theme-toggle,
   .language-select {
