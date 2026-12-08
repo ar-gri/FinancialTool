@@ -66,7 +66,10 @@ export function rulesFromLegacy(importRules: Readonly<Record<string, string>>): 
 export interface RuleOffer {
   /** Id of the rule to change; `null` offers a new rule. */
   ruleId: string | null;
-  /** What the rule looks for: the booking's payee, or the text of the rule to change. */
+  /**
+   * What the rule looks for: the booking's payee or, without one, its purpose; or the text of the
+   * rule to change.
+   */
   text: string;
   categoryId: string;
 }
@@ -85,8 +88,8 @@ export function suggestRuleText(payee: string): string {
 
 /**
  * The offer after the user picked `categoryId` for a booking: change the rule that matches it
- * when that sets another category, else create a rule. `null` without a payee, or when a
- * rule already gives that category.
+ * when that sets another category, else create a rule from the payee, or from the purpose when the
+ * booking has no payee. `null` without payee and purpose, or when a rule already gives that category.
  */
 export function offerFor(
   rules: readonly CategoryRule[],
@@ -100,6 +103,8 @@ export function offerFor(
       ? null
       : { ruleId: matching.id, text: matching.text, categoryId };
   }
-  const text = suggestRuleText(target.payee);
-  return text ? { ruleId: null, text, categoryId } : null;
+  const payeeText = suggestRuleText(target.payee);
+  if (payeeText) return { ruleId: null, text: payeeText, categoryId };
+  const purposeText = suggestRuleText(target.purpose ?? '');
+  return purposeText ? { ruleId: null, text: purposeText, categoryId } : null;
 }
