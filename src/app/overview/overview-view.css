@@ -114,6 +114,10 @@
   stroke-width: 7.5;
 }
 
+.donut-segment:focus-visible {
+  filter: drop-shadow(0 0 1px var(--color-ink));
+}
+
 .donut-center {
   position: absolute;
   inset: 0;

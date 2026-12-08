@@ -71,7 +71,7 @@
       <svg
         class="donut"
         viewBox="0 0 42 42"
-        role="img"
+        role="group"
         [attr.aria-label]="'overview.donutLabel' | t"
         data-testid="donut"
       >
@@ -83,6 +83,7 @@
             data-testid="donut-segment"
             role="button"
             tabindex="0"
+            [attr.aria-pressed]="selectedId() === seg.id"
             [attr.aria-label]="seg.name + ': ' + (seg.spentCents | money)"
             (click)="toggleSegment(seg.id)"
             (keydown.enter)="toggleSegment(seg.id)"

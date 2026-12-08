@@ -389,6 +389,18 @@ describe('OverviewView', () => {
     expect(root.querySelector('[data-testid=donut-center]')).toBeNull();
   });
 
+  it('clears the donut center when the hovered, selected segment is clicked again', async () => {
+    const { root, fixture } = await render(seedData());
+    const seg = root.querySelector('[data-testid=donut-segment]')!;
+    seg.dispatchEvent(new Event('mouseenter'));
+    seg.dispatchEvent(new Event('click'));
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid=donut-center]')).not.toBeNull();
+    seg.dispatchEvent(new Event('click'));
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid=donut-center]')).toBeNull();
+  });
+
   it('lists every category with icon, name, spent and percent of limit', async () => {
     const { root, store } = await render(
       withData((d) => {

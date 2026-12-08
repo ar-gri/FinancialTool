@@ -132,7 +132,7 @@ export class OverviewView {
   });
 
   private readonly hoveredId = signal<string | null>(null);
-  private readonly selectedId = signal<string | null>(null);
+  protected readonly selectedId = signal<string | null>(null);
   /** The segment shown in the donut center: the one under the pointer or focus, else the clicked one. */
   protected readonly activeSegment = computed(() => {
     const id = this.hoveredId() ?? this.selectedId();
@@ -145,6 +145,7 @@ export class OverviewView {
 
   /** Clicking the selected segment again clears the selection. */
   protected toggleSegment(id: string): void {
+    this.hoveredId.set(null);
     this.selectedId.update((current) => (current === id ? null : id));
   }
 
