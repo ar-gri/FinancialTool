@@ -8,7 +8,7 @@ import {
 import { ComdirectClient, ComdirectHttpError } from './comdirect-client';
 import { ComdirectError, createPhoneSession, SESSION_TOKEN, SessionSecrets } from './phone-session';
 
-export const MAX_WINDOW_DAYS = 365;
+export const MAX_WINDOW_DAYS = 3650;
 const DAY_MS = 86_400_000;
 
 const isoDate = (ms: number) => {

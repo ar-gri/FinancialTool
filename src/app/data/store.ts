@@ -113,7 +113,9 @@ function withKeywordsMoved(
 /** Names, lowercase, of the category that takes synced purchases without a payee rule. */
 const FALLBACK_CATEGORY_NAMES = ['other', 'sonstiges'];
 
-export const COMDIRECT_WINDOWS: readonly number[] = [30, 90, 365];
+/** The last entry stands for the whole history the bank still serves (no bank keeps ten years of data online). */
+export const COMDIRECT_ALL_WINDOW = 3650;
+export const COMDIRECT_WINDOWS: readonly number[] = [30, 90, 365, COMDIRECT_ALL_WINDOW];
 export const DEFAULT_COMDIRECT_WINDOW = 90;
 
 /**
@@ -202,6 +204,10 @@ export class Store {
   readonly comdirectBackground = computed(() => this.state().settings.comdirectBackground);
   readonly comdirectWindowDays = computed(
     () => this.state().settings.comdirectWindowDays ?? DEFAULT_COMDIRECT_WINDOW,
+  );
+  /** Whether the user picked a window or pressed "Sync now"; until then nothing is booked. */
+  readonly comdirectWindowChosen = computed(
+    () => this.state().settings.comdirectWindowDays !== undefined,
   );
   readonly categoryRules = computed(() => this.state().categoryRules ?? []);
   /** Keywords per category id; the built-in defaults until the user first changes them. */

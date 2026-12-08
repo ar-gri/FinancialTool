@@ -482,6 +482,7 @@ export const en = {
     'You enter the master password each time the app starts. It cannot be recovered: if you forget it, remove the login and enter the details again.',
   'comdirect.window': 'HISTORY TO FETCH',
   'comdirect.windowDays': 'Last {days} days',
+  'comdirect.windowAll': 'Everything the bank provides',
   'comdirect.syncNow': 'Sync now',
   'comdirect.syncing': 'Syncing with comdirect …',
   'comdirect.lastSync': 'Last synced at {time}.',

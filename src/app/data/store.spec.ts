@@ -1234,6 +1234,9 @@ describe('Store.setComdirectWindowDays', () => {
     const { store } = setup(withCategories());
     await store.init();
     expect(store.comdirectWindowDays()).toBe(90);
+    expect(store.comdirectWindowChosen()).toBe(false);
+    expect(store.setComdirectWindowDays(3650)).toBe(true);
+    expect(store.comdirectWindowChosen()).toBe(true);
     expect(store.setComdirectWindowDays(365)).toBe(true);
     expect(store.comdirectWindowDays()).toBe(365);
     expect(store.setComdirectWindowDays(45)).toBe(false);

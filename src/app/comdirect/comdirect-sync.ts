@@ -139,9 +139,15 @@ export class ComdirectSync {
     this.running.set(true);
     const generation = this.generation;
     try {
-      const result = await this.bridge.fetchTransactions(this.store.comdirectWindowDays());
+      // Before the user chose a window the fetch only keeps the session alive: one day, never booked.
+      const chosen = this.store.comdirectWindowChosen();
+      const result = await this.bridge.fetchTransactions(
+        chosen ? this.store.comdirectWindowDays() : 1,
+      );
       if (generation !== this.generation) return;
-      if (result.ok) {
+      if (result.ok && !chosen) {
+        this.failure.set(null);
+      } else if (result.ok) {
         const imported = this.store.importBankTransactions(result.rows);
         this.outcome.set(imported);
         this.held.set(imported.conflicts);

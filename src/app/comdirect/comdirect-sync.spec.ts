@@ -56,8 +56,18 @@ describe('ComdirectSync', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
+  it('books nothing and fetches one day until the user chose a window', async () => {
+    const { sync, store, fetchTransactions } = await setup();
+    await sync.start();
+    await vi.advanceTimersByTimeAsync(SYNC_INTERVAL_MS);
+    expect(fetchTransactions.mock.calls.map((c) => c[0])).toEqual([1, 1]);
+    expect(store.transactions()).toHaveLength(0);
+    expect(sync.lastResult()).toBeNull();
+  });
+
   it('syncs at start with a stored session and books the rows', async () => {
     const { sync, store, fetchTransactions } = await setup();
+    store.setComdirectWindowDays(90);
     await sync.start();
     expect(fetchTransactions).toHaveBeenCalledWith(90);
     expect(store.transactions()).toHaveLength(1);
@@ -72,6 +82,7 @@ describe('ComdirectSync', () => {
 
   it('stops the periodic sync and drops a running sync result on reset', async () => {
     const { sync, store, fetchTransactions } = await setup();
+    store.setComdirectWindowDays(90);
     let finish!: (r: ComdirectFetchResult) => void;
     fetchTransactions.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
     const running = sync.start();
@@ -226,6 +237,7 @@ describe('ComdirectSync', () => {
 
   it('runs one follow-up when a sync is asked for during a running sync', async () => {
     const { sync, store, fetchTransactions } = await setup();
+    store.setComdirectWindowDays(90);
     const first = sync.sync();
     store.setComdirectWindowDays(365);
     await Promise.all([sync.sync(), sync.sync(), first]);
@@ -242,6 +254,7 @@ describe('ComdirectSync', () => {
 
   it('holds a purchase that matches an own entry until the user resolves it', async () => {
     const { sync, store } = await setup();
+    store.setComdirectWindowDays(90);
     store.addTransaction({
       amountCents: 500,
       categoryId: store.categories()[0].id,
@@ -258,6 +271,7 @@ describe('ComdirectSync', () => {
 
   it('drops a held purchase from the list when its entry is gone', async () => {
     const { sync, store } = await setup();
+    store.setComdirectWindowDays(90);
     store.addTransaction({
       amountCents: 500,
       categoryId: store.categories()[0].id,

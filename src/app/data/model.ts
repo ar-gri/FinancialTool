@@ -185,7 +185,7 @@ export interface Settings {
   language?: Language;
   /** Whether the user dismissed the first-run guide; missing in older files, which means not yet. */
   onboardingDismissed?: boolean;
-  /** Days of bank history the comdirect sync asks for; missing means 90. */
+  /** Days of bank history the comdirect sync asks for; missing means the user has not chosen yet (the view shows 90). */
   comdirectWindowDays?: number;
   /**
    * Whether the app keeps the comdirect session alive while it is closed or in the background.

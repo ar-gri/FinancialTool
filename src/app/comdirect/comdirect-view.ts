@@ -7,7 +7,13 @@ import {
   ComdirectResult,
   ComdirectStatus,
 } from './comdirect-bridge';
-import { BankConflict, BankConflictChoice, COMDIRECT_WINDOWS, Store } from '../data/store';
+import {
+  BankConflict,
+  BankConflictChoice,
+  COMDIRECT_ALL_WINDOW,
+  COMDIRECT_WINDOWS,
+  Store,
+} from '../data/store';
 import { MoneyPipe } from '../data/money.pipe';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
@@ -38,6 +44,7 @@ export class ComdirectView implements OnInit {
   protected readonly sync = inject(ComdirectSync);
   private readonly store = inject(Store);
   protected readonly windows = COMDIRECT_WINDOWS;
+  protected readonly allWindow = COMDIRECT_ALL_WINDOW;
   protected readonly windowDays = this.store.comdirectWindowDays;
   protected readonly background = this.store.comdirectBackground;
   protected readonly lastSyncTime = computed(() => {
@@ -211,6 +218,8 @@ export class ComdirectView implements OnInit {
   }
 
   protected syncNow(): Promise<void> {
+    // Pressing the button without touching the list accepts the window it shows.
+    if (!this.store.comdirectWindowChosen()) this.store.setComdirectWindowDays(this.windowDays());
     return this.sync.sync();
   }
 

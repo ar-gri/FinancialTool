@@ -13,7 +13,7 @@ const SESSIONS_URL = `${BASE}/api/session/clients/user/v1/sessions`;
 const ACCOUNTS_URL = `${BASE}/api/banking/clients/user/v2/accounts/balances`;
 
 /** Safety limit for the transaction paging loop: 100 pages are 2000 rows at 20 per page. */
-const MAX_PAGES = 100;
+const MAX_PAGES = 500;
 
 const TAN_TYPES: Record<string, string> = { M_TAN: 'sms', P_TAN: 'photo', P_TAN_PUSH: 'push' };
 
