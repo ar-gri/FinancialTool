@@ -170,6 +170,55 @@ describe('BudgetsView', () => {
     expect(dialog(root)).not.toBeNull();
   });
 
+  describe('new category and orphan keywords', () => {
+    const click = (root: HTMLElement, id: string) =>
+      root.querySelector<HTMLElement>(`[data-testid=${id}]`)!.click();
+
+    it('creates a category from the new tile, in a dialog with the category tab only', async () => {
+      const { store, root, fixture } = await render(seedData());
+      const before = store.categories().length;
+      click(root, 'new-category');
+      fixture.detectChanges();
+      expect(dialog(root)).not.toBeNull();
+      expect(root.querySelector('[role=tab]')).toBeNull();
+      const name = root.querySelector<HTMLInputElement>('[data-testid=category-name]')!;
+      name.value = 'Pets';
+      name.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      click(root, 'category-save');
+      fixture.detectChanges();
+      expect(store.categories().length).toBe(before + 1);
+      expect(dialog(root)).toBeNull();
+      expect(card(root, 'Pets')).toBeTruthy();
+    });
+
+    it('opens the create dialog from the empty-state action when no category exists', async () => {
+      const data = structuredClone(seedData());
+      data.categories = [];
+      data.transactions = [];
+      data.recurring = [];
+      data.deposits = [];
+      const { root, fixture } = await render(data);
+      root.querySelector<HTMLElement>('[data-testid=budgets-empty] button')!.click();
+      fixture.detectChanges();
+      expect(dialog(root)).not.toBeNull();
+    });
+
+    it('lists keywords left behind by a deleted category', async () => {
+      const { store, root, fixture } = await render(seedData());
+      expect(root.querySelector('[data-testid=orphan-open]')).toBeNull();
+      store.deleteCategory('health', 'dining');
+      fixture.detectChanges();
+      click(root, 'orphan-open');
+      fixture.detectChanges();
+      expect(root.querySelector('[data-testid=orphan-dialog]')).not.toBeNull();
+      click(root, 'orphan-remove-all');
+      await fixture.whenStable();
+      expect(store.orphanKeywords()).toEqual([]);
+      expect(root.querySelector('[data-testid=orphan-open]')).toBeNull();
+    });
+  });
+
   it('shows the total budget and updates it when a limit changes', async () => {
     const { store, root, fixture } = await render(seedData());
     const total = () => root.querySelector('[data-testid=budget-total]')!.textContent!;

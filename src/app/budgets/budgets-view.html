@@ -8,7 +8,7 @@
     data-testid="budgets-empty"
     [message]="'budgets.emptyNoCategories' | t"
     [actionLabel]="'empty.addCategory' | t"
-    link="/categories"
+    (action)="startNew()"
   />
 } @else if (total() === 0) {
   <app-empty-state
@@ -17,6 +17,20 @@
     [actionLabel]="'budgets.emptyAction' | t"
     (action)="openOptions(cards()[0].category.id)"
   />
+}
+
+@if (orphanCount() > 0) {
+  <button
+    type="button"
+    class="orphan-button"
+    data-testid="orphan-open"
+    (click)="orphanDialogOpen.set(true)"
+  >
+    {{ 'keywords.orphanButton' | t: { count: orphanCount() } }}
+  </button>
+}
+@if (orphanDialogOpen() && orphanCount() > 0) {
+  <app-orphan-keywords-dialog (closed)="orphanDialogOpen.set(false)" />
 }
 
 <div class="grid">
@@ -106,10 +120,22 @@
       }
     </section>
   }
+  <button
+    type="button"
+    class="new-tile"
+    data-testid="new-category"
+    (click)="startNew($any($event.currentTarget))"
+  >
+    ＋ {{ 'categories.new' | t }}
+  </button>
 </div>
 
-@if (optionsId(); as id) {
-  <app-budget-options-dialog [categoryId]="id" [month]="month()" (closed)="closeOptions()" />
+@if (optionsId() !== null || creating()) {
+  <app-budget-options-dialog
+    [categoryId]="optionsId()"
+    [month]="month()"
+    (closed)="closeOptions()"
+  />
 }
 
 <section class="pocket" data-testid="pocket-section">

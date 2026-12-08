@@ -315,3 +315,28 @@
     min-height: 44px;
   }
 }
+
+.new-tile {
+  min-height: 72px;
+  padding: 18px;
+  border: 2px dashed var(--color-muted);
+  border-radius: var(--radius-xl);
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.orphan-button {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 2px dashed var(--color-accent-dark);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-accent-dark);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}

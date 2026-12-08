@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { OrphanKeywordsDialog } from '../categories/orphan-keywords-dialog';
 import { BudgetOptionsDialog } from './budget-options-dialog';
 import { MoneyPipe } from '../data/money.pipe';
 import { TPipe } from '../i18n/t.pipe';
@@ -10,7 +11,7 @@ import { Icon } from '../ui/icon';
 
 @Component({
   selector: 'app-budgets-view',
-  imports: [BudgetOptionsDialog, Icon, EmptyState, MoneyPipe, TPipe],
+  imports: [BudgetOptionsDialog, Icon, EmptyState, MoneyPipe, OrphanKeywordsDialog, TPipe],
   styleUrl: './budgets-view.css',
   templateUrl: './budgets-view.html',
 })
@@ -32,7 +33,17 @@ export class BudgetsView {
 
   /** Id of the category whose options dialog is open. */
   protected readonly optionsId = signal<string | null>(null);
+  /** True while the dialog is open to create a new category. */
+  protected readonly creating = signal(false);
   private opener: HTMLElement | null = null;
+
+  protected readonly orphanCount = computed(() => this.store.orphanKeywords().length);
+  protected readonly orphanDialogOpen = signal(false);
+
+  protected startNew(opener?: HTMLElement | null): void {
+    this.opener = opener ?? null;
+    this.creating.set(true);
+  }
 
   protected openOptions(id: string, opener?: HTMLElement | null): void {
     this.opener = opener ?? null;
@@ -42,6 +53,7 @@ export class BudgetsView {
   /** Closes the dialog and returns focus to the card that opened it. */
   protected closeOptions(): void {
     this.optionsId.set(null);
+    this.creating.set(false);
     this.opener?.focus();
     this.opener = null;
   }
