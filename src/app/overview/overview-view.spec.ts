@@ -47,9 +47,10 @@ describe('OverviewView', () => {
     });
 
     it('shows a dash while a bank is connectable but no balance has arrived', async () => {
-      const { text } = await render(withData(() => {}), [
-        { provide: COMDIRECT, useValue: {} },
-      ]);
+      const { text } = await render(
+        withData(() => {}),
+        [{ provide: COMDIRECT, useValue: {} }],
+      );
       expect(text('balance')).toBe('–');
     });
 
@@ -240,6 +241,15 @@ describe('OverviewView', () => {
       }),
     );
     expect(text('forecast-note')).toContain('0 € a day');
+  });
+
+  it('lists the category rows from most to least spent', async () => {
+    const { root } = await render(seedData());
+    const spent = [
+      ...root.querySelectorAll('.rows .row:not([data-testid=pocket-row]) .row-spent'),
+    ].map((e) => Number(e.textContent!.replace(/[^\d,]/g, '').replace(',', '.')));
+    expect(spent.length).toBeGreaterThan(1);
+    expect(spent).toEqual([...spent].sort((a, b) => b - a));
   });
 
   it('shows spent, budget and remaining for the month', async () => {

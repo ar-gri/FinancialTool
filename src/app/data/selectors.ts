@@ -85,6 +85,11 @@ export function categorySpend(
   });
 }
 
+/** Most spent first; categories with equal spend keep their order. */
+export function sortBySpent<T extends { spentCents: Cents }>(spends: readonly T[]): T[] {
+  return [...spends].sort((a, b) => b.spentCents - a.spentCents);
+}
+
 const FIXED_DEFAULT_NAMES = new Set(['rent', 'miete', 'subscriptions', 'abos']);
 
 /**
