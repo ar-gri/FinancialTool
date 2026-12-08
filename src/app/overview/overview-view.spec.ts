@@ -601,4 +601,13 @@ describe('OverviewView derived budget', () => {
     );
     expect(href('budget-link')).toBe('/budgets');
   });
+
+  it('links every category row to its expenses of the month', async () => {
+    const { root, store } = await render(withData((d) => setBudget(d, 200000)));
+    const first = root.querySelector<HTMLAnchorElement>('[data-testid=category-row]')!;
+    const id = store.categories()[0].id;
+    expect(first.getAttribute('href')).toBe(
+      `/transactions?kind=expense&from=2026-11-01&to=2026-11-30&category=${id}`,
+    );
+  });
 });

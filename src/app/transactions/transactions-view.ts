@@ -37,8 +37,12 @@ interface SplitDraft {
 
 const toText = (cents: number) => (cents / 100).toFixed(2).replace('.', ',');
 
-/** The filter a link carries as `from`, `to`, `kind` and `fixed` query parameters; anything invalid is ignored. */
-function filterFromQuery(query: ParamMap, fixedIds: readonly string[]): TransactionFilter {
+/** The filter a link carries as `from`, `to`, `kind`, `fixed` and `category` query parameters; anything invalid is ignored. */
+function filterFromQuery(
+  query: ParamMap,
+  fixedIds: readonly string[],
+  categoryIds: readonly string[],
+): TransactionFilter {
   const day = (key: string) => {
     const value = query.get(key);
     return value !== null && DAY.test(value) ? value : null;
@@ -48,6 +52,7 @@ function filterFromQuery(query: ParamMap, fixedIds: readonly string[]): Transact
     ...EMPTY_FILTER,
     from: day('from'),
     to: day('to'),
+    categoryId: categoryIds.includes(query.get('category') ?? '') ? query.get('category') : null,
     kind: kind === 'expense' || kind === 'income' ? kind : null,
     excludeCategoryIds: query.get('fixed') === 'exclude' ? fixedIds : null,
   };
@@ -86,6 +91,7 @@ export class TransactionsView {
         .categories()
         .filter((c) => !isVariableCategory(c))
         .map((c) => c.id),
+      this.store.categories().map((c) => c.id),
     ),
   );
   /** The typed amount bounds, kept apart from the parsed filter so an invalid text stays visible. */

@@ -128,23 +128,30 @@
 
     <ul class="rows">
       @for (row of rows(); track row.category.id) {
-        <li class="row" data-testid="category-row">
-          <span class="tile" [style.background]="row.category.color"
-            ><app-icon [name]="row.category.icon"
-          /></span>
-          <b class="row-name">{{ row.category.name }}</b>
-          <span class="row-spent">{{ row.spentCents | money }}</span>
-          <span
-            class="row-percent"
-            [class.over]="row.over"
-            [class.warn]="row.warn"
-            data-testid="row-percent"
-            >{{
-              row.percent === null
-                ? ('overview.noLimit' | t)
-                : ('overview.percentOfLimit' | t: { percent: row.percent })
-            }}</span
+        <li>
+          <a
+            class="row"
+            routerLink="/transactions"
+            [queryParams]="categoryQuery(row.category.id)"
+            data-testid="category-row"
           >
+            <span class="tile" [style.background]="row.category.color"
+              ><app-icon [name]="row.category.icon"
+            /></span>
+            <b class="row-name">{{ row.category.name }}</b>
+            <span class="row-spent">{{ row.spentCents | money }}</span>
+            <span
+              class="row-percent"
+              [class.over]="row.over"
+              [class.warn]="row.warn"
+              data-testid="row-percent"
+              >{{
+                row.percent === null
+                  ? ('overview.noLimit' | t)
+                  : ('overview.percentOfLimit' | t: { percent: row.percent })
+                }}</span
+            >
+          </a>
         </li>
       }
       @if (pocketRow(); as pocket) {

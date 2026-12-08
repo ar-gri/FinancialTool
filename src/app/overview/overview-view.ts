@@ -97,6 +97,11 @@ export class OverviewView {
     };
   });
 
+  /** Link to the expenses of one category in the shown month. */
+  protected categoryQuery(categoryId: string) {
+    return { ...this.spentQuery(), fixed: null, category: categoryId };
+  }
+
   protected readonly hasTransactions = computed(() =>
     this.store.transactions().some((t) => monthOf(t.date) === this.month()),
   );
