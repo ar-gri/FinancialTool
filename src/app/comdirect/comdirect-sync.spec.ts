@@ -131,6 +131,7 @@ describe('ComdirectSync', () => {
     fetchTransactions.mockResolvedValueOnce({ ok: false, code: 'LOCKED', message: 'locked' });
     await vi.advanceTimersByTimeAsync(SYNC_INTERVAL_MS);
     expect(sync.needsSignIn()).toBe(true);
+    expect(sync.needsUnlock()).toBe(true);
     expect(sync.error()).toBeNull();
     await vi.advanceTimersByTimeAsync(3 * SYNC_INTERVAL_MS);
     expect(fetchTransactions).toHaveBeenCalledTimes(2);
@@ -185,10 +186,23 @@ describe('ComdirectSync', () => {
     expect(keepAlive.notify).toHaveBeenCalledTimes(1);
   });
 
-  it('does not sync at start while the vault is locked', async () => {
+  it('asks for the master password at start while the vault is locked', async () => {
     const { sync, fetchTransactions } = await setup('locked');
     await sync.start();
     expect(fetchTransactions).not.toHaveBeenCalled();
+    expect(sync.needsSignIn()).toBe(true);
+    expect(sync.needsUnlock()).toBe(true);
+    await sync.signedIn();
+    expect(sync.needsSignIn()).toBe(false);
+    expect(sync.needsUnlock()).toBe(false);
+  });
+
+  it('asks for a TAN, not the password, once the vault is unlocked into an ended session', async () => {
+    const { sync } = await setup('locked');
+    await sync.start();
+    sync.unlocked();
+    expect(sync.needsUnlock()).toBe(false);
+    expect(sync.needsSignIn()).toBe(true);
   });
 
   it('keeps the timer after a failed fetch and shows the error', async () => {

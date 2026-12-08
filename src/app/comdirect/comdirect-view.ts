@@ -187,6 +187,8 @@ export class ComdirectView implements OnInit {
         // A fresh sign-in starts the sync; the TAN prompt itself never comes from the sync.
         if (result.status.state === 'active' && before && before !== 'active') {
           void this.sync.signedIn();
+        } else if (before === 'locked' && result.status.state !== 'locked') {
+          this.sync.unlocked();
         }
       } else {
         this.failure.set({ code: result.code, message: result.message });

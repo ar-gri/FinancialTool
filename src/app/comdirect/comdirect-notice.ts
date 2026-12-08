@@ -15,9 +15,11 @@ import { ComdirectSync } from './comdirect-sync';
   template: `
     @if (sync.needsSignIn()) {
       <div class="notice" role="alert" data-testid="comdirect-notice">
-        <span class="text">{{ 'comdirect.notice' | t }}</span>
+        <span class="text">{{
+          (sync.needsUnlock() ? 'comdirect.noticeLocked' : 'comdirect.notice') | t
+        }}</span>
         <a class="action" routerLink="/comdirect" data-testid="comdirect-notice-action">{{
-          'comdirect.noticeAction' | t
+          (sync.needsUnlock() ? 'comdirect.noticeUnlockAction' : 'comdirect.noticeAction') | t
         }}</a>
       </div>
     }

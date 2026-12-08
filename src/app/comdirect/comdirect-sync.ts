@@ -38,6 +38,7 @@ export class ComdirectSync {
   private readonly failure = signal<{ code: string; message: string } | null>(null);
   private readonly outcome = signal<BankImportResult | null>(null);
   private readonly signInNeeded = signal(false);
+  private readonly unlockNeeded = signal(false);
   private readonly held = signal<BankConflict[]>([]);
 
   readonly syncing = this.running.asReadonly();
@@ -48,6 +49,8 @@ export class ComdirectSync {
   /** Bank purchases that look like the user's own entries and wait for a choice. */
   readonly conflicts = this.held.asReadonly();
   readonly needsSignIn = this.signInNeeded.asReadonly();
+  /** The notice is about the locked vault, not an ended session: the master password is needed first. */
+  readonly needsUnlock = this.unlockNeeded.asReadonly();
   readonly available = computed(() => this.bridge !== null);
 
   constructor() {
@@ -57,7 +60,8 @@ export class ComdirectSync {
   /**
    * Call at app start: syncs now and periodically when a session is stored. A session that ended
    * while the app was closed raises `needsSignIn`, so the user hears about it instead of finding
-   * stale data.
+   * stale data. The secret store is locked after every app start, so nothing can sync until the
+   * user enters the master password; that raises the notice too.
    */
   async start(): Promise<void> {
     if (!this.bridge) return;
@@ -65,16 +69,26 @@ export class ComdirectSync {
     if (!result?.ok) return;
     if (result.status.state === 'active') await this.signedIn();
     else if (result.status.state === 'expired') this.signInNeeded.set(true);
+    else if (result.status.state === 'locked') {
+      this.unlockNeeded.set(true);
+      this.signInNeeded.set(true);
+    }
   }
 
   /** Call when the comdirect view reports an active session. */
   async signedIn(): Promise<void> {
     if (!this.bridge) return;
     this.signInNeeded.set(false);
+    this.unlockNeeded.set(false);
     clearInterval(this.timer);
     this.timer = setInterval(() => void this.sync(), SYNC_INTERVAL_MS);
     await this.applyBackground();
     await this.sync();
+  }
+
+  /** The vault was unlocked but no session is left: the notice now asks for a TAN, not the password. */
+  unlocked(): void {
+    this.unlockNeeded.set(false);
   }
 
   /** Whether this platform can keep the app running in the background at all. */
@@ -135,6 +149,7 @@ export class ComdirectSync {
         this.failure.set(null);
       } else if (SIGN_IN_CODES.includes(result.code)) {
         this.stop();
+        this.unlockNeeded.set(result.code === 'LOCKED');
         this.signInNeeded.set(true);
         if (document.hidden && this.store.comdirectBackground() === true) this.notifyInBackground();
       } else {
@@ -170,6 +185,7 @@ export class ComdirectSync {
     this.failure.set(null);
     this.outcome.set(null);
     this.signInNeeded.set(false);
+    this.unlockNeeded.set(false);
     this.held.set([]);
   }
 
