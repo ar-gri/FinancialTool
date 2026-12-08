@@ -196,4 +196,21 @@ describe('mergeSync', () => {
     expect(last.data.categories.map((c) => c.id)).toEqual(['a1']);
     expect(last.changedLocal).toBe(false);
   });
+
+  it('collapses a bank booking that two devices created under different ids', () => {
+    const booked = (id: string): Transaction => ({
+      ...tx(id),
+      source: 'import',
+      externalId: 'ref-1',
+    });
+    const a = device(data([booked('a-id')]));
+    const b = device(data([booked('b-id')]));
+    const fromA = sync(a, null, 1000);
+    const firstB = sync(b, fromA, 2000);
+    expect(b.data.transactions.map((t) => t.id)).toEqual(['a-id']);
+    const fromB = sync(b, firstB, 3000);
+    sync(a, fromB, 4000);
+    expect(a.data.transactions.map((t) => t.id)).toEqual(['a-id']);
+    expect(fromB.entries['transactions:b-id']?.deleted).toBe(true);
+  });
 });

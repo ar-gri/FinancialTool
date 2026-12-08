@@ -1,5 +1,6 @@
 import { mergeDuplicateCategories } from '../data/category-dedupe';
 import { StoreData } from '../data/model';
+import { mergeDuplicateTransactions } from '../data/transaction-dedupe';
 import {
   DEVICE_SETTINGS,
   hashRecord,
@@ -153,8 +154,8 @@ export function mergeSync({ data, ledger, remote, now }: MergeInput): MergeResul
   const changedFromFile = adopted.size > 0 || removed.size > 0 || refsChanged;
   const file: SyncFile = { format: 1, entries: outEntries, dismissedBankRefs: refs };
   const applied = changedFromFile ? applyToData(data, adopted, removed, refs) : data;
-  // The collapse is not in the file yet; the next round sees it as a local change and uploads it.
-  const deduped = mergeDuplicateCategories(applied);
+  // The collapses are not in the file yet; the next round sees it as a local change and uploads it.
+  const deduped = mergeDuplicateTransactions(mergeDuplicateCategories(applied));
   const changedLocal = changedFromFile || deduped !== applied;
   return { data: deduped, ledger: outLedger, file, changedLocal };
 }
