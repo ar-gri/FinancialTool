@@ -4,10 +4,13 @@ import { signal } from '@angular/core';
 import { ComdirectNotice } from './comdirect-notice';
 import { ComdirectSync } from './comdirect-sync';
 
-function render(needsSignIn: boolean) {
+function render(needsSignIn: boolean, needsUnlock = false) {
   const flag = signal(needsSignIn);
   TestBed.configureTestingModule({
-    providers: [provideRouter([]), { provide: ComdirectSync, useValue: { needsSignIn: flag } }],
+    providers: [
+      provideRouter([]),
+      { provide: ComdirectSync, useValue: { needsSignIn: flag, needsUnlock: signal(needsUnlock) } },
+    ],
   });
   const fixture = TestBed.createComponent(ComdirectNotice);
   fixture.detectChanges();
@@ -25,6 +28,13 @@ describe('ComdirectNotice', () => {
     expect(el.querySelector('[data-testid="comdirect-notice"]')?.textContent).toContain('paused');
     expect(el.querySelector('[data-testid="comdirect-notice-action"]')?.getAttribute('href')).toBe(
       '/comdirect',
+    );
+  });
+
+  it('asks for the master password when the vault is locked', () => {
+    const { el } = render(true, true);
+    expect(el.querySelector('[data-testid="comdirect-notice"]')?.textContent).toContain(
+      'master password',
     );
   });
 
