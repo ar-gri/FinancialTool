@@ -13,6 +13,7 @@ export interface NavEntry {
 
 export const NAV_ENTRIES: readonly NavEntry[] = [
   { path: 'overview', label: 'nav.overview', icon: 'pie', title: 'nav.overview', usesMonth: true },
+  { path: 'budgets', label: 'nav.budgets', icon: 'target', title: 'nav.budgets', usesMonth: true },
   {
     path: 'transactions',
     label: 'nav.transactions',
@@ -29,7 +30,6 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   },
   { path: 'import', label: 'nav.import', icon: 'download', title: 'nav.import', usesMonth: false },
   { path: 'rules', label: 'nav.rules', icon: 'rules', title: 'nav.rules', usesMonth: false },
-  { path: 'budgets', label: 'nav.budgets', icon: 'target', title: 'nav.budgets', usesMonth: true },
   { path: 'quests', label: 'nav.quests', icon: 'star', title: 'nav.quests', usesMonth: false },
   {
     path: 'comdirect',

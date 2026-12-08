@@ -34,7 +34,7 @@ import { SyncIndicator } from './ui/sync-indicator';
 import { UndoSnackbar } from './ui/undo-snackbar';
 
 /** Entries with their own phone tab; every other entry sits behind More. */
-const TAB_PATHS = ['overview', 'transactions', 'budgets'];
+const TAB_PATHS = ['overview', 'budgets', 'transactions'];
 
 @Component({
   imports: [
