@@ -242,6 +242,6 @@ export interface StoreData {
   pocketSpends?: PocketMoneySpend[];
   /** Bank references of synced purchases the user deleted; the sync does not book them again. */
   dismissedBankRefs?: string[];
-  /** Payee keys of proposed recurring costs the user dismissed; they are not proposed again. */
+  /** Payee keys of proposed recurring costs the user dismissed; they are not proposed again. Synced between devices. */
   dismissedRecurring?: string[];
 }

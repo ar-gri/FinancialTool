@@ -27,6 +27,8 @@ export interface SyncFile {
   format: 1;
   entries: Record<string, SyncEntry>;
   dismissedBankRefs: string[];
+  /** Dismissed recurring proposals; missing in files written before they were synced. */
+  dismissedRecurring?: string[];
 }
 
 export interface MergeInput {
@@ -151,9 +153,18 @@ export function mergeSync({ data, ledger, remote, now }: MergeInput): MergeResul
     ...new Set([...(data.dismissedBankRefs ?? []), ...(remote?.dismissedBankRefs ?? [])]),
   ];
   const refsChanged = refs.length !== (data.dismissedBankRefs ?? []).length;
-  const changedFromFile = adopted.size > 0 || removed.size > 0 || refsChanged;
-  const file: SyncFile = { format: 1, entries: outEntries, dismissedBankRefs: refs };
-  const applied = changedFromFile ? applyToData(data, adopted, removed, refs) : data;
+  const dismissed = [
+    ...new Set([...(data.dismissedRecurring ?? []), ...(remote?.dismissedRecurring ?? [])]),
+  ];
+  const dismissedChanged = dismissed.length !== (data.dismissedRecurring ?? []).length;
+  const changedFromFile = adopted.size > 0 || removed.size > 0 || refsChanged || dismissedChanged;
+  const file: SyncFile = {
+    format: 1,
+    entries: outEntries,
+    dismissedBankRefs: refs,
+    dismissedRecurring: dismissed,
+  };
+  const applied = changedFromFile ? applyToData(data, adopted, removed, refs, dismissed) : data;
   // The collapses are not in the file yet; the next round sees it as a local change and uploads it.
   const deduped = mergeDuplicateTransactions(mergeDuplicateCategories(applied));
   const changedLocal = changedFromFile || deduped !== applied;
@@ -171,8 +182,13 @@ function applyToData(
   adopted: Map<string, RecordValue>,
   removed: Set<string>,
   refs: string[],
+  dismissed: string[],
 ): StoreData {
-  const next: StoreData = { ...data, dismissedBankRefs: refs };
+  const next: StoreData = {
+    ...data,
+    dismissedBankRefs: refs,
+    ...(dismissed.length > 0 && { dismissedRecurring: dismissed }),
+  };
   for (const kind of SYNC_COLLECTIONS) {
     const prefix = recordKey(kind);
     const kept = recordsOf(data, kind)

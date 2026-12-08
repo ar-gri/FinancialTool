@@ -265,6 +265,23 @@ describe('RecurringView proposals', () => {
     expect(store.recurring()[0]).toMatchObject({ interval: 'monthly', nextDue: '2027-01-03' });
   });
 
+  it('keeps the usual booking day when the next due date was clamped', async () => {
+    const base = withNetflix();
+    const dates = ['2026-10-31', '2026-11-30', '2026-12-31'];
+    const { root, fixture, store } = await render({
+      ...base,
+      transactions: dates.map((date, i) => ({
+        ...base.transactions[0],
+        id: `end-${i}`,
+        date,
+        note: 'Rundfunk ARD ZDF',
+      })),
+    });
+    click(root, '[data-testid=accept-proposal]');
+    await fixture.whenStable();
+    expect(store.recurring()[0]).toMatchObject({ nextDue: '2027-01-31', dayOfMonth: 31 });
+  });
+
   it('keeps a dismissed proposal away, also after the data is loaded again', async () => {
     const { root, fixture, store } = await render(withNetflix());
     click(root, '[data-testid=dismiss-proposal]');

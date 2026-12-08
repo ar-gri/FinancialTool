@@ -156,6 +156,14 @@ describe('mergeSync', () => {
     expect(b.data.dismissedBankRefs?.sort()).toEqual(['x', 'y']);
   });
 
+  it('unites the dismissed recurring proposals', () => {
+    const a = device({ ...data(), dismissedRecurring: ['netflix'] });
+    const b = device({ ...data(), dismissedRecurring: ['adac'] });
+    const file = sync(a, null, 1000);
+    sync(b, file, 2000);
+    expect(b.data.dismissedRecurring?.sort()).toEqual(['adac', 'netflix']);
+  });
+
   it('hashes equal records equally whatever the key order', () => {
     expect(hashRecord({ a: 1, b: 2 })).toBe(hashRecord({ b: 2, a: 1 }));
     expect(hashRecord({ a: 1 })).not.toBe(hashRecord({ a: 2 }));

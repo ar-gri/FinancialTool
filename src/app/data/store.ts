@@ -1233,13 +1233,23 @@ export class Store {
 
   /** Adds the proposal as an active recurring item and returns its id; `null` when it is invalid. */
   acceptRecurringProposal(proposal: RecurringProposal): string | null {
-    return this.addRecurring({
+    const id = this.addRecurring({
       name: proposal.name,
       amountCents: proposal.amountCents,
       categoryId: proposal.categoryId,
       interval: proposal.interval,
       nextDue: proposal.nextDue,
     });
+    // `nextDue` may be a clamped 28 Feb for a payee that books on the 31st; keep the usual day.
+    if (id) {
+      this.update((d) => ({
+        ...d,
+        recurring: d.recurring.map((r) =>
+          r.id === id ? { ...r, dayOfMonth: proposal.dayOfMonth } : r,
+        ),
+      }));
+    }
+    return id;
   }
 
   /** Stops proposing the payee. Safe to call twice. */
