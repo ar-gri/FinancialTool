@@ -153,3 +153,19 @@ describe('forecast with a recurring item accepted from a proposal', () => {
     expect(upcomingRecurring([accepted], '2026-12-08')).toBe(1399);
   });
 });
+
+describe('forecast with a split transaction', () => {
+  it('keeps only the variable parts in the daily average but counts the whole amount as spent', () => {
+    const split: Transaction = {
+      ...tx('s', '2026-11-05', 10000),
+      splits: [
+        { categoryId: 'food', amountCents: 4000 },
+        { categoryId: 'rent', amountCents: 6000 },
+      ],
+    };
+    const f = forecastMonthEnd([split], cats, [], 100000, '2026-11-10');
+    expect(f.spentCents).toBe(10000);
+    expect(f.dailyAverageCents).toBe(400);
+    expect(f.forecastCents).toBe(100000 - 10000 - 400 * 20);
+  });
+});

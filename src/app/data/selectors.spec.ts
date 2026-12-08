@@ -365,3 +365,64 @@ describe('fixedCostTransactions', () => {
     expect(fixedCostTransactions([food, gym], list, '2026-11').map((t) => t.id)).toEqual(['a']);
   });
 });
+
+describe('split transactions', () => {
+  const home: Category = { ...food, id: 'home', name: 'Household', monthlyLimitCents: 10000 };
+  const receipt: Transaction = {
+    ...tx('s', 'food', '2026-11-12', 10000),
+    splits: [
+      { categoryId: 'food', amountCents: 7000 },
+      { categoryId: 'home', amountCents: 3000 },
+    ],
+  };
+
+  it('counts each part in its own category and keeps the month total', () => {
+    const spend = categorySpend([food, home], [receipt], '2026-11');
+    expect(spend.map((s) => [s.category.id, s.spentCents])).toEqual([
+      ['food', 7000],
+      ['home', 3000],
+    ]);
+    expect(monthTotal([receipt], '2026-11')).toBe(10000);
+  });
+
+  it('counts the parts toward the budget status of each category', () => {
+    const [foodSpend, homeSpend] = categorySpend([food, home], [receipt], '2026-11');
+    expect(foodSpend.usedRatio).toBeCloseTo(7000 / 25000);
+    expect(homeSpend.usedRatio).toBeCloseTo(3000 / 10000);
+  });
+
+  it('counts a split that does not add up as one part in its main category', () => {
+    const stale = { ...receipt, amountCents: 12000 };
+    const spend = categorySpend([food, home], [stale], '2026-11');
+    expect(spend.map((s) => s.spentCents)).toEqual([12000, 0]);
+  });
+
+  it('rolls over what the parts of the previous month left unspent', () => {
+    const saver = { ...home, rollover: true };
+    const previous = { ...receipt, date: '2026-10-12' };
+    expect(rolloverCents(saver, [previous], '2026-11')).toBe(7000);
+  });
+
+  it('shares the year over the parts', () => {
+    const shares = yearCategoryShares([food, home], [receipt], 2026);
+    expect(shares.map((s) => [s.category?.id, s.spentCents])).toEqual([
+      ['food', 7000],
+      ['home', 3000],
+    ]);
+    expect(yearMonthTotals([receipt], 2026)[10]).toBe(10000);
+  });
+
+  it('lists only the fixed-cost parts of a split in the fixed costs', () => {
+    const mixed: Transaction = {
+      ...tx('m', 'rent', '2026-11-03', 9000),
+      splits: [
+        { categoryId: 'rent', amountCents: 8000 },
+        { categoryId: 'food', amountCents: 1000 },
+      ],
+    };
+    const [row] = fixedCostTransactions([food, rent], [mixed], '2026-11');
+    expect(row.amountCents).toBe(8000);
+    expect(row.categoryId).toBe('rent');
+    expect(row.splits).toBeUndefined();
+  });
+});
