@@ -7,7 +7,7 @@ import { TPipe } from '../i18n/t.pipe';
 import { DatePicker } from '../ui/date-picker';
 import { successHaptic } from '../ui/haptics';
 import { GameEvents } from '../mascot/game-events';
-import { ReceiptSource } from '../platform/capacitor-camera';
+import { CaptureResult, ReceiptSource } from '../platform/capacitor-camera';
 import { parseAmount } from './amount';
 import { isoDateOf } from './iso-date';
 import { parseReceipt } from './receipt-parse';
@@ -20,6 +20,16 @@ const RECEIPT_ACCEPT = RECEIPT_TYPES.join(',');
 /** Keep in sync with `maxlength` of the note input in the template. */
 const NOTE_MAX_LENGTH = 120;
 const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
+/** The form as it was when the camera opened; Android may kill the app meanwhile. */
+const DRAFT_KEY = 'kakeibo.expenseDraft';
+
+interface Draft {
+  kind: 'expense' | 'income';
+  amount: string;
+  categoryId: string | null;
+  date: string;
+  note: string;
+}
 
 @Component({
   selector: 'app-add-expense-dialog',
@@ -60,6 +70,10 @@ export class AddExpenseDialog {
   private openedDate = '';
   /** Bumped on every opening and capture, so a slow recognition cannot fill a newer form. */
   private recognitionRun = 0;
+  /** A form saved before the app was killed; the next opening uses it instead of a blank form. */
+  private restoredDraft: Draft | null = null;
+  /** The photo that arrived with the restart; the opening effect applies it after the reset. */
+  private restoredCapture: CaptureResult | null = null;
 
   protected readonly kind = signal<'expense' | 'income'>('expense');
   protected readonly amount = signal('');
@@ -97,11 +111,13 @@ export class AddExpenseDialog {
     effect(() => {
       if (!this.dialog.isOpen()) return;
       untracked(() => {
-        this.kind.set('expense');
-        this.amount.set('');
-        this.note.set('');
+        const draft = this.restoredDraft;
+        this.restoredDraft = null;
+        this.kind.set(draft?.kind ?? 'expense');
+        this.amount.set(draft?.amount ?? '');
+        this.note.set(draft?.note ?? '');
         this.openedDate = isoDateOf(new Date());
-        this.date.set(this.openedDate);
+        this.date.set(draft?.date || this.openedDate);
         this.suggested.set({});
         this.recognitionRun++;
         this.receipt.set(null);
@@ -109,9 +125,59 @@ export class AddExpenseDialog {
         this.dragging.set(false);
         this.capturing.set(false);
         this.saving.set(false);
-        this.categoryId.set(this.store.categories()[0]?.id ?? null);
+        const draftCategory = this.store.categories().find((c) => c.id === draft?.categoryId);
+        this.categoryId.set(draftCategory?.id ?? this.store.categories()[0]?.id ?? null);
+        const capture = this.restoredCapture;
+        this.restoredCapture = null;
+        if (capture) void this.finishCapture(capture, 'camera');
       });
     });
+    this.camera?.onRestored?.((result) => this.resumeAfterRestart(result));
+  }
+
+  private saveDraft(): void {
+    const draft: Draft = {
+      kind: this.kind(),
+      amount: this.amount(),
+      categoryId: this.categoryId(),
+      date: this.date(),
+      note: this.note(),
+    };
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch {
+      // Without the draft the form opens blank after a restart; the photo still attaches.
+    }
+  }
+
+  private clearDraft(): void {
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      // Nothing to clear.
+    }
+  }
+
+  private takeDraft(): Draft | null {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      localStorage.removeItem(DRAFT_KEY);
+      return raw ? (JSON.parse(raw) as Draft) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** The app was killed while the camera was open: reopen the form and use the photo. */
+  private resumeAfterRestart(result: CaptureResult): void {
+    const draft = this.takeDraft();
+    if (this.dialog.isOpen()) {
+      void this.finishCapture(result, 'camera');
+      return;
+    }
+    this.restoredDraft = draft;
+    this.restoredCapture = result;
+    this.dialog.show();
   }
 
   /** Closes without saving. Ignored while a save runs, so a cancel cannot race the write. */
@@ -152,22 +218,28 @@ export class AddExpenseDialog {
     if (!this.camera || this.capturing()) return;
     this.capturing.set(true);
     this.receiptError.set(null);
+    this.saveDraft();
     try {
-      const result = await this.camera.capture(source);
-      if (result.ok) {
-        this.attach(result.file);
-        if (this.receipt() === result.file) void this.suggestFrom(result.file);
-      } else if (result.reason === 'denied') {
-        this.receiptError.set(
-          this.i18n.t(
-            source === 'camera' ? 'expense.errorCameraDenied' : 'expense.errorGalleryDenied',
-          ),
-        );
-      } else if (result.reason === 'failed') {
-        this.receiptError.set(this.i18n.t('expense.errorCapture'));
-      }
+      await this.finishCapture(await this.camera.capture(source), source);
     } finally {
       this.capturing.set(false);
+      this.clearDraft();
+    }
+  }
+
+  private async finishCapture(result: CaptureResult, source: ReceiptSource): Promise<void> {
+    this.receiptError.set(null);
+    if (result.ok) {
+      this.attach(result.file);
+      if (this.receipt() === result.file) void this.suggestFrom(result.file);
+    } else if (result.reason === 'denied') {
+      this.receiptError.set(
+        this.i18n.t(
+          source === 'camera' ? 'expense.errorCameraDenied' : 'expense.errorGalleryDenied',
+        ),
+      );
+    } else if (result.reason === 'failed') {
+      this.receiptError.set(this.i18n.t('expense.errorCapture'));
     }
   }
 

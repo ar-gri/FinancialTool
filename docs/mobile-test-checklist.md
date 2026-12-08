@@ -32,6 +32,7 @@ Record device model, Android version, date and tester at the bottom.
 ## Platform features
 - [ ] Receipt capture: camera permission prompt, photo saved, shown again after restart.
 - [ ] Receipt scan: photograph a printed receipt; amount, date and note fill in within a few seconds, each marked "Suggestion from receipt", and editing a field removes its mark. Photograph a blank page or a wall: the form stays empty and no error shows. Repeat in airplane mode; recognition still works.
+- [ ] Receipt scan after the app was killed: in the developer options turn on "Don't keep activities" or run `adb shell am kill app.financialtool` while the camera is open, accept the photo. The expense form reopens with what was typed before and the photo is prefilled.
 - [ ] Data persists after force-stop and relaunch (`kakeibo.json`).
 - [ ] Reset removes data and Comdirect secrets.
 - [ ] Share sheet opens for the export file.

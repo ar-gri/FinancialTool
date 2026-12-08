@@ -5,7 +5,7 @@ import { defaultCategories } from '../data/seed';
 import { emptyData, Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
 import { GameEvents } from '../mascot/game-events';
-import { ReceiptCamera } from '../platform/capacitor-camera';
+import { CaptureResult, ReceiptCamera } from '../platform/capacitor-camera';
 import { ReceiptReader } from '../platform/receipt-ocr';
 import { AddExpenseDialog } from './add-expense-dialog';
 import { ExpenseDialog } from './expense-dialog';
@@ -280,6 +280,38 @@ describe('AddExpenseDialog', () => {
         await fixture.whenStable();
         expect(capture).toHaveBeenCalledWith('gallery');
         expect(q('receipt-name')).toBeTruthy();
+      });
+
+      describe('after Android killed the app while the camera was open', () => {
+        it('reopens the form with the earlier input and prefills from the photo', async () => {
+          localStorage.setItem(
+            'kakeibo.expenseDraft',
+            JSON.stringify({
+              kind: 'expense',
+              amount: '',
+              categoryId: null,
+              date: '',
+              note: 'Lunch',
+            }),
+          );
+          let restored!: (r: CaptureResult) => void;
+          const camera: ReceiptCamera = {
+            capture: vi.fn(),
+            onRestored: (handler) => (restored = handler),
+          };
+          const ctx = await render(vi.fn(), camera, {
+            read: vi.fn().mockResolvedValue(['REWE Markt', 'SUMME EUR 3,68']),
+          });
+          restored({ ok: true, file: photo() });
+          await ctx.fixture.whenStable();
+          await flush();
+          await ctx.fixture.whenStable();
+          expect(ctx.q('amount')).toBeTruthy();
+          expect(ctx.q<HTMLInputElement>('amount')!.value).toBe('3,68');
+          expect(ctx.q<HTMLInputElement>('note')!.value).toBe('Lunch');
+          expect(ctx.q('receipt-name')).toBeTruthy();
+          expect(localStorage.getItem('kakeibo.expenseDraft')).toBeNull();
+        });
       });
 
       describe('suggestions from the receipt', () => {
