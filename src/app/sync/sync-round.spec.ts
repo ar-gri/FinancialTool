@@ -59,7 +59,7 @@ function fakeDrive() {
   return { drive, files, state };
 }
 
-function device(drive: AppDataDrive, initial: StoreData, passphrase = 'pw') {
+function device(drive: AppDataDrive, initial: StoreData, passphrase = 'pw', id = 'dev') {
   const d = {
     data: initial,
     ledger: {} as Ledger,
@@ -73,6 +73,7 @@ function device(drive: AppDataDrive, initial: StoreData, passphrase = 'pw') {
         loadLedger: () => d.ledger,
         saveLedger: (l) => (d.ledger = l),
         now: () => (d.time += 1000),
+        device: { id, name: `Name ${id}` },
       }),
   };
   return d;
@@ -98,6 +99,26 @@ describe('runSyncRound', () => {
     await b.run();
     await a.run();
     expect(a.data.transactions[0].amountCents).toBe(5);
+  });
+
+  it('reports the devices that synced and the records another device replaced', async () => {
+    const { drive } = fakeDrive();
+    const a = device(drive, data([tx('t1')]), 'pw', 'a');
+    const b = device(drive, data(), 'pw', 'b');
+    await a.run();
+    await b.run();
+    // B's clock runs far ahead, so its edit is stamped later than A's later edit.
+    b.time = 100_000;
+    b.data = data([tx('t1', 222)]);
+    await b.run();
+    a.data = data([tx('t1', 111)]);
+    const result = await a.run();
+    expect(a.data.transactions[0].amountCents).toBe(222);
+    expect(result.overwritten.map((o) => [o.key, o.change])).toEqual([
+      ['transactions:t1', 'replaced'],
+    ]);
+    expect(result.devices.map((d) => d.id).sort()).toEqual(['a', 'b']);
+    expect(result.clockSkew).toBeNull(); // the fake Drive has no real times
   });
 
   it('rewrites the file with a fresh IV each round, content unchanged', async () => {

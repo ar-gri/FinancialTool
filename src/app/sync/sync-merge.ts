@@ -22,6 +22,12 @@ export interface SyncEntry {
   value?: RecordValue;
 }
 
+/** When one device last synced, by that device's own clock. */
+export interface DeviceStamp {
+  name: string;
+  at: number;
+}
+
 /** The content of the sync file before encryption. */
 export interface SyncFile {
   format: 1;
@@ -29,6 +35,26 @@ export interface SyncFile {
   dismissedBankRefs: string[];
   /** Dismissed recurring proposals; missing in files written before they were synced. */
   dismissedRecurring?: string[];
+  /** Last sync per device id. Absent in files from older versions. */
+  devices?: Record<string, DeviceStamp>;
+  /** The device that uploaded this file; its stamp pairs with Drive's upload time of the file. */
+  lastWriter?: string;
+}
+
+/** A local record that lost to a newer version from the file although it had unsynced changes. */
+export interface OverwrittenRecord {
+  /** Ledger key, for example `transactions:abc`. */
+  key: string;
+  /** The collection or singleton the record belongs to. */
+  kind: string;
+  /** The local record was replaced by another version, or removed by a deletion. */
+  change: 'replaced' | 'removed';
+  /** When the lost local change was made, by this device's clock. */
+  localAt: number;
+  /** When the winning change was made, by the other device's clock. */
+  remoteAt: number;
+  /** Name, title, note or date of the lost local record; empty when it has none. */
+  label: string;
 }
 
 export interface MergeInput {
@@ -38,6 +64,8 @@ export interface MergeInput {
   remote: SyncFile | null;
   /** Current time in ms since the epoch. */
   now: number;
+  /** This device; its entry in the file is set to `now`. Without it the device list stays as it is. */
+  device?: { id: string; name: string };
 }
 
 export interface MergeResult {
@@ -48,6 +76,8 @@ export interface MergeResult {
   file: SyncFile;
   /** Whether the file changed local data, so that the store must be updated. */
   changedLocal: boolean;
+  /** Local records with unsynced changes that the file replaced; the other device's change was newer. */
+  overwritten: OverwrittenRecord[];
 }
 
 const isSingleton = (key: string) => SYNC_SINGLETONS.some((s) => key === recordKey(s));
@@ -96,7 +126,7 @@ function detectLocalChanges(
  * tie the file wins. A record that this device synced before, has not changed since and is
  * missing from the file was purged there (its tombstone expired) and is removed here.
  */
-export function mergeSync({ data, ledger, remote, now }: MergeInput): MergeResult {
+export function mergeSync({ data, ledger, remote, now, device }: MergeInput): MergeResult {
   const local = extractRecords(data);
   // A device meeting an existing file for the first time has no history: on a conflict the file
   // wins, so that the defaults of a fresh install do not overwrite synced data.
@@ -108,6 +138,7 @@ export function mergeSync({ data, ledger, remote, now }: MergeInput): MergeResul
   /** Records taken from the file, and keys removed because of it. */
   const adopted = new Map<string, RecordValue>();
   const removed = new Set<string>();
+  const overwritten: OverwrittenRecord[] = [];
 
   for (const key of new Set([...Object.keys(marked), ...Object.keys(remoteEntries)])) {
     const mine = marked[key];
@@ -131,6 +162,18 @@ export function mergeSync({ data, ledger, remote, now }: MergeInput): MergeResul
         mine &&
         (theirs.deleted ? mine.deleted : !mine.deleted && mine.hash === outLedger[key].hash);
       if (same) continue;
+      // Without a local change since the last merge this is an ordinary update, not a lost edit.
+      // At 0 the record is a fresh install's default, which the file is meant to replace.
+      if (mine && !mine.deleted && mine.at > 0 && mine.hash !== mine.base) {
+        overwritten.push({
+          key,
+          kind: key.slice(0, key.indexOf(':')),
+          change: theirs.deleted ? 'removed' : 'replaced',
+          localAt: mine.at,
+          remoteAt: theirs.at,
+          label: labelOf(local.get(key)),
+        });
+      }
       if (theirs.deleted) removed.add(key);
       else adopted.set(key, theirs.value!);
       continue;
@@ -164,11 +207,26 @@ export function mergeSync({ data, ledger, remote, now }: MergeInput): MergeResul
     dismissedBankRefs: refs,
     dismissedRecurring: dismissed,
   };
+  if (device || remote?.devices) {
+    file.devices = { ...remote?.devices };
+    if (device) {
+      file.devices[device.id] = { name: device.name, at: now };
+      file.lastWriter = device.id;
+    }
+  }
   const applied = changedFromFile ? applyToData(data, adopted, removed, refs, dismissed) : data;
   // The collapses are not in the file yet; the next round sees it as a local change and uploads it.
   const deduped = mergeDuplicateTransactions(mergeDuplicateCategories(applied));
   const changedLocal = changedFromFile || deduped !== applied;
-  return { data: deduped, ledger: outLedger, file, changedLocal };
+  return { data: deduped, ledger: outLedger, file, changedLocal, overwritten };
+}
+
+function labelOf(record: RecordValue | undefined): string {
+  for (const field of ['name', 'title', 'note', 'date']) {
+    const value = record?.[field];
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  return '';
 }
 
 function entryFromRemote(theirs: SyncEntry): LedgerEntry {

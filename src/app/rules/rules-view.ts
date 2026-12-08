@@ -10,8 +10,10 @@ import {
   signal,
 } from '@angular/core';
 import { CategoryRule } from '../data/model';
+import { MoneyPipe } from '../data/money.pipe';
 import { Store } from '../data/store';
 import { TPipe } from '../i18n/t.pipe';
+import { Undo } from '../ui/undo';
 import { EmptyState } from '../ui/empty-state';
 import { RuleApplyBanner } from './rule-apply';
 import { Icon } from '../ui/icon';
@@ -23,16 +25,20 @@ interface Draft {
   categoryId: string;
 }
 
+/** How many matching entries the sample lists. */
+const SAMPLE_SIZE = 5;
+
 const EDITOR_TEXT = '[data-testid=editor] [data-testid=field-text]';
 
 @Component({
   selector: 'app-rules-view',
-  imports: [TPipe, EmptyState, Icon, RuleApplyBanner, NgTemplateOutlet],
+  imports: [TPipe, MoneyPipe, EmptyState, Icon, RuleApplyBanner, NgTemplateOutlet],
   styleUrl: './rules-view.css',
   templateUrl: './rules-view.html',
 })
 export class RulesView {
   private readonly store = inject(Store);
+  private readonly undo = inject(Undo);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
@@ -74,10 +80,20 @@ export class RulesView {
   });
 
   /** After a save or an apply: the rule, how many stored transactions it would change, how many did. */
-  protected readonly saved = signal<{ ruleId: string; count: number; done: number | null } | null>(
-    null,
-  );
+  protected readonly saved = signal<{ ruleId: string; count: number } | null>(null);
   protected readonly draft = signal<Draft | null>(null);
+  /** Stored entries the draft would change, recomputed on every keystroke. */
+  protected readonly preview = computed(() => {
+    const d = this.draft();
+    if (!d) return [];
+    return this.store.previewRule({ ruleId: d.id, text: d.text, categoryId: d.categoryId });
+  });
+  /** Whether the sample of previewed entries is open. */
+  protected readonly sampleOpen = signal(false);
+  /** The first entries of the preview, newest first. */
+  protected readonly sample = computed(() =>
+    [...this.preview()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, SAMPLE_SIZE),
+  );
 
   constructor() {
     // A dropped filter must not come back when a rule for that category is added later.
@@ -117,6 +133,7 @@ export class RulesView {
   }
 
   protected patch(change: Partial<Draft>): void {
+    if (change.text !== undefined || change.categoryId !== undefined) this.sampleOpen.set(false);
     this.draft.update((d) => (d ? { ...d, ...change } : d));
   }
 
@@ -124,6 +141,7 @@ export class RulesView {
   protected cancel(): void {
     const id = this.draft()?.id;
     this.draft.set(null);
+    this.sampleOpen.set(false);
     this.error.set(false);
     this.focus(id ? `[data-rule-id="${id}"] [data-testid=edit-rule]` : '[data-testid=new-rule]');
   }
@@ -147,13 +165,13 @@ export class RulesView {
     if (this.activeFilter() && this.activeFilter() !== fields.categoryId)
       this.categoryFilter.set('');
     const count = this.store.ruleMatches(id).length;
-    this.saved.set(count > 0 ? { ruleId: id, count, done: null } : null);
+    this.saved.set(count > 0 ? { ruleId: id, count } : null);
   }
 
   /** Moves the stored transactions this rule decides to its category. */
   protected applyToStored(ruleId: string): void {
-    const done = this.store.applyRuleToExisting(ruleId);
-    this.saved.set({ ruleId, count: done, done });
+    this.saved.set(null);
+    this.undo.afterRuleApplied(this.store.applyRuleReversibly(ruleId));
   }
 
   protected setFilter(categoryId: string): void {

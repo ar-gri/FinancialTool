@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
+import { Undo } from '../ui/undo';
 import { RulesView } from './rules-view';
 
 async function render() {
@@ -283,11 +284,21 @@ describe('RulesView', () => {
       await click(q('save-rule'));
       expect(q('rule-apply')!.textContent).toContain('Apply it to 2 stored transactions?');
       await click(q('apply-existing'));
-      expect(q('apply-done')!.textContent).toContain('2 transactions updated.');
-      expect(store.transactions().map((t) => t.categoryId)).toEqual(['food', 'food']);
-      await click(q('apply-dismiss'));
       expect(q('rule-apply')).toBeNull();
+      expect(TestBed.inject(Undo).current()!.message).toBe('2 transactions updated.');
+      expect(store.transactions().map((t) => t.categoryId)).toEqual(['food', 'food']);
       await fixture.whenStable();
+    });
+
+    it('takes back an applied rule with Undo', async () => {
+      const { q, click, store, seed, rows } = await withStored();
+      await seed('rewe');
+      const before = store.data();
+      await click(q('rule-apply-row', rows()[0]));
+      expect(store.transactions().map((t) => t.categoryId)).toEqual(['food', 'food']);
+      TestBed.inject(Undo).run();
+      expect(store.transactions()).toEqual(before.transactions);
+      expect(TestBed.inject(Undo).current()).toBeNull();
     });
 
     it('shows no banner when the saved rule changes nothing', async () => {
@@ -303,7 +314,7 @@ describe('RulesView', () => {
       await seed('rewe');
       expect(q('rule-apply-row', rows()[0])!.textContent).toContain('Apply to 2');
       await click(q('rule-apply-row', rows()[0]));
-      expect(q('apply-done')!.textContent).toContain('2 transactions updated.');
+      expect(TestBed.inject(Undo).current()!.message).toBe('2 transactions updated.');
       expect(store.transactions().every((t) => t.categoryId === 'food')).toBe(true);
       expect(q('rule-apply-row', rows()[0])).toBeNull();
     });
@@ -345,4 +356,124 @@ describe('RulesView', () => {
   });
 
   afterEach(() => TestBed.inject(I18n).setLanguage('en'));
+  describe('match preview', () => {
+    const entry = (id: string, note: string, purpose: string | undefined, date = '2026-11-01') => ({
+      id,
+      amountCents: 1250,
+      categoryId: 'home',
+      date,
+      note,
+      purpose,
+      source: 'manual' as const,
+    });
+
+    async function withStored() {
+      const ctx = await render();
+      ctx.store.update((d) => ({
+        ...d,
+        transactions: [
+          entry('recv', 'Kaufland Berlin', 'Einkauf 4711'),
+          entry('msg', 'SEPA Lastschrift', 'Miete Dezember'),
+        ],
+      }));
+      await ctx.click(ctx.q('new-rule'));
+      return ctx;
+    }
+    const preview = (q: (id: string) => HTMLElement | null) =>
+      q('match-preview')!.textContent!.replace(/\s+/g, ' ').trim();
+
+    it('asks for a keyword while the field is empty', async () => {
+      const { q } = await withStored();
+      expect(preview(q)).toContain('Type a keyword');
+    });
+
+    it('counts a keyword that matches the receiver only', async () => {
+      const { q, type } = await withStored();
+      await type('field-text', 'kaufland');
+      expect(preview(q)).toBe('1 stored transaction would change.');
+    });
+
+    it('counts a keyword that matches the message only', async () => {
+      const { q, type } = await withStored();
+      await type('field-text', 'miete');
+      expect(preview(q)).toBe('1 stored transaction would change.');
+    });
+
+    it('counts a keyword that matches neither', async () => {
+      const { q, type } = await withStored();
+      await type('field-text', 'zalando');
+      expect(preview(q)).toBe('No stored transaction would change.');
+      expect(q('preview-toggle')).toBeNull();
+    });
+
+    it('updates while typing', async () => {
+      const { q, type } = await withStored();
+      await type('field-text', 'e');
+      expect(preview(q)).toBe('2 stored transactions would change.');
+      await type('field-text', 'kaufland');
+      expect(preview(q)).toBe('1 stored transaction would change.');
+    });
+
+    it('opens a sample from the count', async () => {
+      const { q, click, type, root } = await withStored();
+      await type('field-text', 'e');
+      expect(q('preview-sample')).toBeNull();
+      await click(q('preview-toggle'));
+      const lines = [...root.querySelectorAll('[data-testid=preview-entry]')].map((e) =>
+        e.textContent!.replace(/\s+/g, ' ').trim(),
+      );
+      expect(lines).toHaveLength(2);
+      expect(lines.join('|')).toContain('Kaufland Berlin');
+      expect(lines.join('|')).toContain('Miete Dezember');
+      await type('field-text', 'kaufland');
+      expect(q('preview-sample')).toBeNull();
+    });
+
+    it('limits the sample and says how many more match', async () => {
+      const { q, click, type, store, root } = await withStored();
+      store.update((d) => ({
+        ...d,
+        transactions: Array.from({ length: 8 }, (_, n) => entry(`t${n}`, 'REWE', undefined)),
+      }));
+      await type('field-text', 'rewe');
+      await click(q('preview-toggle'));
+      expect(root.querySelectorAll('[data-testid=preview-entry]')).toHaveLength(5);
+      expect(q('preview-more')!.textContent).toContain('3 more');
+    });
+
+    it('leaves out entries that already have the category', async () => {
+      const { q, type, store } = await withStored();
+      store.update((d) => ({
+        ...d,
+        transactions: [
+          entry('recv', 'Kaufland Berlin', undefined),
+          { ...entry('x', 'Kaufland', undefined), categoryId: 'food' },
+        ],
+      }));
+      await type('field-text', 'kaufland');
+      expect(preview(q)).toBe('1 stored transaction would change.');
+    });
+
+    it('previews an edited rule with its new text, not the stored one', async () => {
+      const { q, click, type, store, rows, fixture } = await withStored();
+      await click(q('cancel-rule'));
+      store.addRule({ field: 'any', text: 'kaufland', categoryId: 'food' });
+      await fixture.whenStable();
+      await click(q('edit-rule', rows()[0]));
+      expect(preview(q)).toBe('1 stored transaction would change.');
+      await type('field-text', 'miete');
+      expect(preview(q)).toBe('1 stored transaction would change.');
+      await type('field-text', 'zalando');
+      expect(preview(q)).toBe('No stored transaction would change.');
+    });
+
+    it('equals what saving and applying changes', async () => {
+      const { q, click, type, store } = await withStored();
+      await type('field-text', 'e');
+      const shown = Number(preview(q).match(/^(\d+)/)![1]);
+      await click(q('save-rule'));
+      await click(q('apply-existing'));
+      expect(store.transactions().filter((t) => t.categoryId === 'food')).toHaveLength(shown);
+    });
+  });
 });
