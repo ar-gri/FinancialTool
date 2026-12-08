@@ -100,7 +100,11 @@ describe('nativeCamera', () => {
       fetchImage as never,
       async (b) => b,
     )!.capture('camera');
-    expect(nativePromise).toHaveBeenCalledWith('Camera', 'takePhoto', expect.any(Object));
+    expect(nativePromise).toHaveBeenCalledWith(
+      'Camera',
+      'getPhoto',
+      expect.objectContaining({ source: 'CAMERA', resultType: 'uri' }),
+    );
   });
 
   describe('after Android killed the app', () => {
@@ -129,7 +133,7 @@ describe('nativeCamera', () => {
     it('hands over the photo the camera took', async () => {
       const handler = await restore({
         pluginId: 'Camera',
-        methodName: 'takePhoto',
+        methodName: 'getPhoto',
         success: true,
         data: { webPath: 'http://localhost/_capacitor_file_/a.jpg' },
       });
@@ -140,7 +144,7 @@ describe('nativeCamera', () => {
       const handler = await restore({
         pluginId: 'Camera',
         success: false,
-        error: { code: 'OS-PLUG-CAMR-0006' },
+        error: { message: 'User cancelled photos app' },
       });
       expect(handler).toHaveBeenCalledWith({ ok: false, reason: 'cancelled' });
     });

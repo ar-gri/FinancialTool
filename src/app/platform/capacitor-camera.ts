@@ -44,7 +44,7 @@ interface RestoredResult {
   pluginId?: string;
   methodName?: string;
   success?: boolean;
-  error?: { code?: unknown };
+  error?: { code?: unknown; message?: unknown };
   data?: { webPath?: string; results?: { webPath?: string }[] };
 }
 
@@ -85,7 +85,17 @@ export function nativeCamera(
       call.call(capacitor, 'Camera', name, options) as Promise<T>;
   return createReceiptCamera(
     {
-      takePhoto: method('takePhoto'),
+      // `getPhoto` is deprecated but the only camera call whose result survives Android killing
+      // the app; `takePhoto` keeps its pending call in memory only.
+      takePhoto: (o) =>
+        method<{ webPath?: string }>('getPhoto')({
+          quality: o.quality,
+          width: o.targetWidth,
+          height: o.targetHeight,
+          correctOrientation: o.correctOrientation,
+          source: 'CAMERA',
+          resultType: 'uri',
+        }),
       chooseFromGallery: method('chooseFromGallery'),
     },
     fetchImage,
@@ -180,6 +190,10 @@ function reasonOf(err: unknown): 'cancelled' | 'denied' | 'failed' {
     if (DENIED_CODES.includes(code)) return 'denied';
     if (CANCELLED_CODES.includes(code)) return 'cancelled';
   }
+  // `getPhoto` rejects without a code; these are its messages.
+  const message = (err as { message?: unknown } | null)?.message;
+  if (message === 'User cancelled photos app') return 'cancelled';
+  if (message === 'User denied access to camera') return 'denied';
   console.error('Receipt photo failed', err);
   return 'failed';
 }

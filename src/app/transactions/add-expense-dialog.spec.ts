@@ -303,7 +303,6 @@ describe('AddExpenseDialog', () => {
             read: vi.fn().mockResolvedValue(['REWE Markt', 'SUMME EUR 3,68']),
           });
           restored({ ok: true, file: photo() });
-          await flush();
           await ctx.fixture.whenStable();
           await flush();
           await ctx.fixture.whenStable();

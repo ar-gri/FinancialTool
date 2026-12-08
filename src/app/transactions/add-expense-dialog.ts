@@ -72,6 +72,8 @@ export class AddExpenseDialog {
   private recognitionRun = 0;
   /** A form saved before the app was killed; the next opening uses it instead of a blank form. */
   private restoredDraft: Draft | null = null;
+  /** The photo that arrived with the restart; the opening effect applies it after the reset. */
+  private restoredCapture: CaptureResult | null = null;
 
   protected readonly kind = signal<'expense' | 'income'>('expense');
   protected readonly amount = signal('');
@@ -125,6 +127,9 @@ export class AddExpenseDialog {
         this.saving.set(false);
         const draftCategory = this.store.categories().find((c) => c.id === draft?.categoryId);
         this.categoryId.set(draftCategory?.id ?? this.store.categories()[0]?.id ?? null);
+        const capture = this.restoredCapture;
+        this.restoredCapture = null;
+        if (capture) void this.finishCapture(capture, 'camera');
       });
     });
     this.camera?.onRestored?.((result) => this.resumeAfterRestart(result));
@@ -145,6 +150,14 @@ export class AddExpenseDialog {
     }
   }
 
+  private clearDraft(): void {
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      // Nothing to clear.
+    }
+  }
+
   private takeDraft(): Draft | null {
     try {
       const raw = localStorage.getItem(DRAFT_KEY);
@@ -157,10 +170,14 @@ export class AddExpenseDialog {
 
   /** The app was killed while the camera was open: reopen the form and use the photo. */
   private resumeAfterRestart(result: CaptureResult): void {
-    this.restoredDraft = this.takeDraft();
+    const draft = this.takeDraft();
+    if (this.dialog.isOpen()) {
+      void this.finishCapture(result, 'camera');
+      return;
+    }
+    this.restoredDraft = draft;
+    this.restoredCapture = result;
     this.dialog.show();
-    // Wait for the opening effect to reset the form before the photo and its suggestions land.
-    setTimeout(() => void this.finishCapture(result, 'camera'));
   }
 
   /** Closes without saving. Ignored while a save runs, so a cancel cannot race the write. */
@@ -206,7 +223,7 @@ export class AddExpenseDialog {
       await this.finishCapture(await this.camera.capture(source), source);
     } finally {
       this.capturing.set(false);
-      this.takeDraft();
+      this.clearDraft();
     }
   }
 
