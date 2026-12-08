@@ -29,6 +29,7 @@ export const en = {
   'rules.empty': 'No rules yet. A rule sets the category of matching bookings.',
   'rules.emptyAction': 'Create a rule',
   'rules.offerCreate': 'Always use {category} when the payee contains',
+  'rules.offerCreatePurpose': 'Always use {category} when the text contains',
   'rules.offerChange': 'Change the rule to {category} when the text contains',
   'rules.offerCreateButton': 'Create rule',
   'rules.offerChangeButton': 'Change rule',

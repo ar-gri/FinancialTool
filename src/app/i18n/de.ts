@@ -31,6 +31,7 @@ export const de: Record<keyof typeof en, string> = {
   'rules.empty': 'Noch keine Regeln. Eine Regel legt die Kategorie passender Buchungen fest.',
   'rules.emptyAction': 'Regel anlegen',
   'rules.offerCreate': 'Immer {category} verwenden, wenn der Empfänger enthält',
+  'rules.offerCreatePurpose': 'Immer {category} verwenden, wenn der Text enthält',
   'rules.offerChange': 'Regel auf {category} ändern, wenn der Text enthält',
   'rules.offerCreateButton': 'Regel anlegen',
   'rules.offerChangeButton': 'Regel ändern',

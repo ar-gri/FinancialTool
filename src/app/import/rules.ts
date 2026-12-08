@@ -1,5 +1,5 @@
 import { withoutFieldMarkers } from '../data/keywords';
-import { CategoryRule } from '../data/model';
+import { CategoryRule, RuleField } from '../data/model';
 
 /** The texts of one booking that rules look at. */
 export interface RuleTarget {
@@ -63,8 +63,10 @@ export function rulesFromLegacy(importRules: Readonly<Record<string, string>>): 
 export interface RuleOffer {
   /** Id of the rule to change; `null` offers a new payee rule. */
   ruleId: string | null;
-  /** What the rule looks for: the booking's payee, or the text of the rule to change. */
+  /** What the rule looks for: the booking's payee or, without one, its purpose; or the text of the rule to change. */
   text: string;
+  /** Field of the new rule; a payee rule when missing. Unused when `ruleId` is set. */
+  field?: RuleField;
   categoryId: string;
 }
 
@@ -82,8 +84,8 @@ export function suggestRuleText(payee: string): string {
 
 /**
  * The offer after the user picked `categoryId` for a booking: change the rule that matches it
- * when that sets another category, else create a payee rule. `null` without a payee, or when a
- * rule already gives that category.
+ * when that sets another category, else create a payee rule, or a purpose rule when the booking
+ * has no payee. `null` without payee and purpose, or when a rule already gives that category.
  */
 export function offerFor(
   rules: readonly CategoryRule[],
@@ -97,6 +99,8 @@ export function offerFor(
       ? null
       : { ruleId: matching.id, text: matching.text, categoryId };
   }
-  const text = suggestRuleText(target.payee);
-  return text ? { ruleId: null, text, categoryId } : null;
+  const payeeText = suggestRuleText(target.payee);
+  if (payeeText) return { ruleId: null, text: payeeText, categoryId };
+  const purposeText = suggestRuleText(target.purpose ?? '');
+  return purposeText ? { ruleId: null, text: purposeText, field: 'purpose', categoryId } : null;
 }

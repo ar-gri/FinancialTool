@@ -19,8 +19,12 @@ import { RuleOffer } from '../import/rules';
     <div class="offer" data-testid="rule-offer" role="dialog" aria-modal="false">
       <label class="lead" for="offer-text">
         {{
-          (offer().ruleId ? 'rules.offerChange' : 'rules.offerCreate')
-            | t: { category: categoryName() }
+          (offer().ruleId
+            ? 'rules.offerChange'
+            : offer().field === 'purpose'
+              ? 'rules.offerCreatePurpose'
+              : 'rules.offerCreate'
+          ) | t: { category: categoryName() }
         }}
       </label>
       <input
