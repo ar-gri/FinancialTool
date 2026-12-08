@@ -442,6 +442,18 @@ describe('OverviewView in German', () => {
     expect(root.querySelector('.label')?.textContent).toBe('AUSGEGEBEN');
   });
 
+  it('shows pocket money spends with a German short date', async () => {
+    const { root, fixture } = await render(
+      withData((d) => {
+        d.pocketMoney = [{ id: 'a', name: 'Ann', amountCents: 2000 }];
+        d.pocketSpends = [{ id: 's1', amountCents: 500, date: '2026-11-02', note: 'Sticker' }];
+      }),
+    );
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid=pocket-spend-meta]')?.textContent).toContain('2. Nov.');
+  });
+
   it('shows the empty state in German', async () => {
     const { text, root, fixture } = await render(
       withData((d) => {
