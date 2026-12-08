@@ -80,6 +80,7 @@ export const en = {
   'nav.annualTitle': '2026 at a glance',
   'language.en': 'English',
   'language.de': 'Deutsch',
+  'overview.balance': 'ACCOUNT BALANCE',
   'overview.spent': 'SPENT',
   'overview.budget': 'BUDGET',
   'overview.overBudget': 'OVER BUDGET',

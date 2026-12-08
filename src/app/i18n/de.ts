@@ -83,6 +83,7 @@ export const de: Record<keyof typeof en, string> = {
   'nav.annualTitle': '2026 im Überblick',
   'language.en': 'English',
   'language.de': 'Deutsch',
+  'overview.balance': 'KONTOSTAND',
   'overview.spent': 'AUSGEGEBEN',
   'overview.budget': 'BUDGET',
   'overview.overBudget': 'BUDGET ÜBERSCHRITTEN',

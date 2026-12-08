@@ -21,7 +21,10 @@ let sync;
 beforeEach(() => {
   session = { getAccessToken: vi.fn(async () => 'token') };
   client = {
-    listAccounts: vi.fn(async () => [{ accountId: 'a' }, { accountId: 'b' }]),
+    listAccounts: vi.fn(async () => [
+      { accountId: 'a', balanceCents: 150000 },
+      { accountId: 'b', balanceCents: -2550 },
+    ]),
     listTransactions: vi.fn(async (_t, id) =>
       id === 'a'
         ? [row('r1', '2026-11-30'), row('r2', '2026-09-01')]
@@ -33,8 +36,9 @@ beforeEach(() => {
 
 describe('fetchTransactions', () => {
   it('merges accounts and keeps rows inside the window', async () => {
-    const rows = await sync.fetchTransactions(30);
+    const { rows, balanceCents } = await sync.fetchTransactions(30);
     expect(rows.map((r) => r.reference)).toEqual(['r1', 'r3']);
+    expect(balanceCents).toBe(147450);
     expect(client.listTransactions).toHaveBeenCalledWith('token', 'a', '2026-11-01');
     expect(client.listTransactions).toHaveBeenCalledWith('token', 'b', '2026-11-01');
   });
@@ -45,13 +49,23 @@ describe('fetchTransactions', () => {
       row('edge', '2026-11-01'),
       row('old', '2026-10-31'),
     ]);
-    const rows = await sync.fetchTransactions(30);
+    const { rows } = await sync.fetchTransactions(30);
     expect(rows.map((r) => r.reference)).toEqual(['edge']);
   });
 
   it('returns an empty list when there are no accounts or no rows', async () => {
     client.listAccounts = vi.fn(async () => []);
-    expect(await sync.fetchTransactions(90)).toEqual([]);
+    expect(await sync.fetchTransactions(90)).toEqual({ rows: [], balanceCents: null });
+  });
+
+  it('ignores accounts without a balance and reports null when none has one', async () => {
+    client.listAccounts = vi.fn(async () => [
+      { accountId: 'a', balanceCents: 1000 },
+      { accountId: 'b', balanceCents: null },
+    ]);
+    expect((await sync.fetchTransactions(30)).balanceCents).toBe(1000);
+    client.listAccounts = vi.fn(async () => [{ accountId: 'a', balanceCents: null }]);
+    expect((await sync.fetchTransactions(31)).balanceCents).toBeNull();
   });
 
   it('shares one fetch between concurrent calls for the same window', async () => {
@@ -65,7 +79,7 @@ describe('fetchTransactions', () => {
   it('lets a failed fetch be retried by the next call', async () => {
     client.listAccounts.mockRejectedValueOnce(new Error('network'));
     await expect(sync.fetchTransactions(30)).rejects.toMatchObject({ code: 'SYNC_FAILED' });
-    expect(await sync.fetchTransactions(30)).toHaveLength(2);
+    expect((await sync.fetchTransactions(30)).rows).toHaveLength(2);
   });
 
   it('passes SESSION_EXPIRED and SIGNED_OUT through without calling the API', async () => {

@@ -66,7 +66,7 @@ export interface ComdirectClient {
   completeLogin(pending: PendingLogin, tan: string): Promise<Tokens>;
   refresh(tokens: Tokens): Promise<Tokens>;
   revoke(tokens: Tokens): Promise<void>;
-  listAccounts(accessToken: string): Promise<{ accountId: string }[]>;
+  listAccounts(accessToken: string): Promise<{ accountId: string; balanceCents: number | null }[]>;
   listTransactions(
     accessToken: string,
     accountId: string,
@@ -210,12 +210,21 @@ export function createComdirectClient(deps: {
     });
   }
 
-  /** Checking accounts (`CA`); savings and securities accounts are not synced. */
+  /**
+   * Checking accounts (`CA`); savings and securities accounts are not synced. `balanceCents` is
+   * the account balance in EUR, or `null` when the bank sends none or one in another currency.
+   */
   async function listAccounts(accessToken: string) {
     const json = await (await send(ACCOUNTS_URL, { headers: apiHeaders(accessToken) })).json();
     return ((json.values ?? []) as any[])
       .filter((v) => v.account?.accountType?.key === 'CA')
-      .map((v) => ({ accountId: v.accountId as string }));
+      .map((v) => {
+        const balance = v.balanceEUR ?? v.balance;
+        return {
+          accountId: v.accountId as string,
+          balanceCents: balance?.unit === 'EUR' ? parseCents(balance.value) : null,
+        };
+      });
   }
 
   /**

@@ -1,4 +1,15 @@
 <section class="summary" data-testid="summary">
+  @if (balanceCents() !== null) {
+    <div class="balance" data-testid="balance-card">
+      <div class="balance-main">
+        <span class="label">{{ 'overview.balance' | t }}</span>
+        <b class="balance-value" [class.negative]="balanceCents()! < 0" data-testid="balance">{{
+          balanceCents()! | money: 'always'
+        }}</b>
+      </div>
+      <span class="balance-source">comdirect</span>
+    </div>
+  }
   <a
     class="stat stat-link"
     routerLink="/transactions"

@@ -28,7 +28,8 @@ export interface BankTransaction {
 }
 
 export type ComdirectFetchResult =
-  { ok: true; rows: BankTransaction[] } | { ok: false; code: string; message: string };
+  | { ok: true; rows: BankTransaction[]; balanceCents: number | null }
+  | { ok: false; code: string; message: string };
 
 /** Stored after the first save. Zugangsnummer and PIN are not part of it: see `ComdirectLogin`. */
 export interface ComdirectCredentials {

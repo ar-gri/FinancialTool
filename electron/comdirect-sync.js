@@ -9,8 +9,15 @@ const isoDate = (ms) => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
 
+/** Sum of the checking account balances; `null` when no account reports one. */
+function totalBalance(accounts) {
+  const known = accounts.map((a) => a.balanceCents).filter((c) => Number.isSafeInteger(c));
+  return known.length === 0 ? null : known.reduce((sum, c) => sum + c, 0);
+}
+
 /**
- * Fetches booked transactions for the checking accounts, for the renderer to book.
+ * Fetches booked transactions and the balance of the checking accounts, for the renderer to book
+ * and show: `{ rows, balanceCents }`.
  *
  * The client pages through each account until the window is covered, and this service keeps
  * rows booked within the last `windowDays` days. Overlap between calls is harmless:
@@ -32,7 +39,10 @@ function createComdirectSync({ session, client, now = Date.now }) {
       for (const { accountId } of accounts) {
         lists.push(await client.listTransactions(accessToken, accountId, cutoff));
       }
-      return lists.flat().filter((row) => row.bookingDate >= cutoff);
+      return {
+        rows: lists.flat().filter((row) => row.bookingDate >= cutoff),
+        balanceCents: totalBalance(accounts),
+      };
     } catch (err) {
       // The bank refused a token that looked valid: the session is over, only a new TAN helps.
       if (err?.status === 401) {
@@ -65,4 +75,4 @@ function createComdirectSync({ session, client, now = Date.now }) {
   return { fetchTransactions };
 }
 
-module.exports = { createComdirectSync, MAX_WINDOW_DAYS };
+module.exports = { createComdirectSync, totalBalance, MAX_WINDOW_DAYS };

@@ -40,6 +40,7 @@ export class ComdirectSync {
   private readonly signInNeeded = signal(false);
   private readonly unlockNeeded = signal(false);
   private readonly held = signal<BankConflict[]>([]);
+  private readonly balance = signal<number | null>(null);
 
   readonly syncing = this.running.asReadonly();
   /** When the last successful sync finished, epoch ms. Not kept across restarts. */
@@ -51,6 +52,11 @@ export class ComdirectSync {
   readonly needsSignIn = this.signInNeeded.asReadonly();
   /** The notice is about the locked vault, not an ended session: the master password is needed first. */
   readonly needsUnlock = this.unlockNeeded.asReadonly();
+  /**
+   * Total balance of the checking accounts in cents from the last successful fetch, `null` before
+   * one or when the bank sent none. Kept in memory only: it is not stored or exported.
+   */
+  readonly balanceCents = this.balance.asReadonly();
   readonly available = computed(() => this.bridge !== null);
 
   constructor() {
@@ -145,6 +151,7 @@ export class ComdirectSync {
         chosen ? this.store.comdirectWindowDays() : 1,
       );
       if (generation !== this.generation) return;
+      if (result.ok) this.balance.set(result.balanceCents ?? null);
       if (result.ok && !chosen) {
         this.failure.set(null);
       } else if (result.ok) {
@@ -154,6 +161,8 @@ export class ComdirectSync {
         this.finishedAt.set(Date.now());
         this.failure.set(null);
       } else if (SIGN_IN_CODES.includes(result.code)) {
+        // The figure would look current while the session that delivered it is gone.
+        this.balance.set(null);
         this.stop();
         this.unlockNeeded.set(result.code === 'LOCKED');
         this.signInNeeded.set(true);
@@ -193,6 +202,7 @@ export class ComdirectSync {
     this.signInNeeded.set(false);
     this.unlockNeeded.set(false);
     this.held.set([]);
+    this.balance.set(null);
   }
 
   private stop(): void {
