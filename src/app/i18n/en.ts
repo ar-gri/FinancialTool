@@ -420,8 +420,7 @@ export const en = {
   'comdirect.signInAgain': 'Sign in again',
   'comdirect.remove': 'Remove login',
   'comdirect.notice': 'comdirect updates are paused. Sign in again with a TAN to continue.',
-  'comdirect.noticeLocked':
-    'comdirect updates are paused. Enter your master password to continue.',
+  'comdirect.noticeLocked': 'comdirect updates are paused. Enter your master password to continue.',
   'comdirect.noticeUnlockAction': 'Unlock',
   'comdirect.keepAliveTitle': 'comdirect sync is running',
   'comdirect.keepAliveText': 'The app keeps your comdirect session alive for up to 30 days.',
@@ -460,6 +459,16 @@ export const en = {
   'comdirect.error.WRONG_PASSWORD': 'Wrong master password.',
   'comdirect.error.LOCKED': 'Unlock with your master password first.',
   'comdirect.signInFieldsNote': 'Zugangsnummer and PIN are not stored. Enter them at each sign-in.',
+  'comdirect.remember': 'Remember Zugangsnummer and PIN',
+  'comdirect.rememberNote':
+    'Off by default. When on, both are stored encrypted on this device, so a later sign-in only needs your master password and the TAN. Anyone who can unlock the app and knows the master password can then start a sign-in.',
+  'comdirect.reconnect': 'Reconnect',
+  'comdirect.reconnectNote':
+    'Zugangsnummer and PIN are stored. Enter your master password to request a new TAN.',
+  'comdirect.forgetLogin': 'Forget stored login',
+  'comdirect.error.NO_STORED_LOGIN': 'No Zugangsnummer and PIN are stored.',
+  'comdirect.error.STORED_LOGIN_REJECTED':
+    'comdirect rejected the stored login. Sign in with your Zugangsnummer and PIN again.',
   'comdirect.unlock': 'Unlock',
   'comdirect.lockedNote':
     'The login is locked. Enter your master password to unlock it. Nothing is synced until then.',

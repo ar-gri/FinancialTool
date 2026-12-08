@@ -432,3 +432,59 @@ describe('ComdirectView in German', () => {
     });
   });
 });
+
+describe('ComdirectView stored login', () => {
+  const withReconnect = (initial: ComdirectStatus) => ({
+    ...fakeBridge(initial),
+    reconnect: vi.fn(async (_secret?: string) =>
+      ok({
+        state: 'awaiting-tan',
+        challenge: { type: 'push', hint: 'Approve' },
+        hasStoredLogin: true,
+      } as ComdirectStatus),
+    ),
+    forgetLogin: vi.fn(async () => ok({ state: 'expired', hasStoredLogin: false })),
+  });
+
+  it('offers no remember option where the platform cannot reconnect', async () => {
+    const { q } = await render(fakeBridge({ state: 'signed-out' }));
+    expect(q('remember')).toBeNull();
+  });
+
+  it('leaves remember off by default and sends the choice with the sign-in', async () => {
+    const bridge = withReconnect({ state: 'signed-out' });
+    const { q, type, click } = await render(bridge);
+    expect((q('remember') as HTMLInputElement).checked).toBe(false);
+    await type('field-username', '12345678');
+    await type('field-password', '123456');
+    await click('remember');
+    await click('sign-in');
+    expect(bridge.startLogin).toHaveBeenCalledWith({
+      username: '12345678',
+      password: '123456',
+      remember: true,
+    });
+  });
+
+  it('asks for the master password and reconnects without showing the PIN', async () => {
+    const bridge = withReconnect({ state: 'expired', hasStoredLogin: true });
+    const { root, q, type, click } = await render(bridge);
+    expect((q('remember') as HTMLInputElement).checked).toBe(true);
+    await type('field-reconnect-master', 'a long master password');
+    await click('reconnect-button');
+    expect(bridge.reconnect).toHaveBeenCalledWith('a long master password');
+    expect(q('tan-form')).not.toBeNull();
+    expect(root.textContent).not.toContain('123456');
+  });
+
+  it('hides the reconnect block when nothing is stored, and forgets on request', async () => {
+    const none = await render(withReconnect({ state: 'expired', hasStoredLogin: false }));
+    expect(none.q('reconnect')).toBeNull();
+    TestBed.resetTestingModule();
+    const bridge = withReconnect({ state: 'expired', hasStoredLogin: true });
+    const { q, click } = await render(bridge);
+    await click('forget-login');
+    expect(bridge.forgetLogin).toHaveBeenCalledOnce();
+    expect(q('reconnect')).toBeNull();
+  });
+});

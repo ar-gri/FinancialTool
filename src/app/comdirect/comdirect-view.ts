@@ -77,6 +77,17 @@ export class ComdirectView implements OnInit {
   protected readonly unlockPassword = signal('');
   protected readonly login = signal<ComdirectLogin>({ ...EMPTY_LOGIN });
   protected readonly tan = signal('');
+  protected readonly reconnectPassword = signal('');
+  protected readonly canReconnect = computed(
+    () => !!this.bridge?.reconnect && !!this.bridge.forgetLogin,
+  );
+  /** Zugangsnummer and PIN are stored; the main process reports only that fact. */
+  protected readonly storedLogin = computed(() => {
+    const s = this.status();
+    return !!s && 'hasStoredLogin' in s && s.hasStoredLogin === true;
+  });
+  /** Ticked by default while a login is stored, so a normal sign-in does not drop it silently. */
+  protected readonly remember = computed(() => this.login().remember ?? this.storedLogin());
 
   constructor() {
     // The periodic sync found the session gone: show the sign-in prompt for the real state.
@@ -129,13 +140,29 @@ export class ComdirectView implements OnInit {
 
   /** Zugangsnummer and PIN go to the main process once and are not kept here. */
   protected startLogin(): Promise<void> {
-    const login = this.login();
+    const typed = this.login();
+    const login = this.canReconnect() ? { ...typed, remember: this.remember() } : typed;
     this.tan.set('');
     return this.run(async () => {
       const result = await this.bridge!.startLogin(login);
       this.login.set({ ...EMPTY_LOGIN });
       return result;
     });
+  }
+
+  /** The master password goes to the main process once and is not kept here. */
+  protected reconnect(): Promise<void> {
+    const secret = this.askMaster ? this.reconnectPassword() : undefined;
+    this.tan.set('');
+    return this.run(async () => {
+      const result = await this.bridge!.reconnect!(secret);
+      this.reconnectPassword.set('');
+      return result;
+    });
+  }
+
+  protected forgetLogin(): Promise<void> {
+    return this.run(() => this.bridge!.forgetLogin!());
   }
 
   protected confirmTan(): Promise<void> {
