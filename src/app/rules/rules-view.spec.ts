@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
+import { Undo } from '../ui/undo';
 import { RulesView } from './rules-view';
 
 async function render() {
@@ -283,11 +284,21 @@ describe('RulesView', () => {
       await click(q('save-rule'));
       expect(q('rule-apply')!.textContent).toContain('Apply it to 2 stored transactions?');
       await click(q('apply-existing'));
-      expect(q('apply-done')!.textContent).toContain('2 transactions updated.');
-      expect(store.transactions().map((t) => t.categoryId)).toEqual(['food', 'food']);
-      await click(q('apply-dismiss'));
       expect(q('rule-apply')).toBeNull();
+      expect(TestBed.inject(Undo).current()!.message).toBe('2 transactions updated.');
+      expect(store.transactions().map((t) => t.categoryId)).toEqual(['food', 'food']);
       await fixture.whenStable();
+    });
+
+    it('takes back an applied rule with Undo', async () => {
+      const { q, click, store, seed, rows } = await withStored();
+      await seed('rewe');
+      const before = store.data();
+      await click(q('rule-apply-row', rows()[0]));
+      expect(store.transactions().map((t) => t.categoryId)).toEqual(['food', 'food']);
+      TestBed.inject(Undo).run();
+      expect(store.transactions()).toEqual(before.transactions);
+      expect(TestBed.inject(Undo).current()).toBeNull();
     });
 
     it('shows no banner when the saved rule changes nothing', async () => {
@@ -303,7 +314,7 @@ describe('RulesView', () => {
       await seed('rewe');
       expect(q('rule-apply-row', rows()[0])!.textContent).toContain('Apply to 2');
       await click(q('rule-apply-row', rows()[0]));
-      expect(q('apply-done')!.textContent).toContain('2 transactions updated.');
+      expect(TestBed.inject(Undo).current()!.message).toBe('2 transactions updated.');
       expect(store.transactions().every((t) => t.categoryId === 'food')).toBe(true);
       expect(q('rule-apply-row', rows()[0])).toBeNull();
     });

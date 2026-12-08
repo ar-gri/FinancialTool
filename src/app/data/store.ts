@@ -46,6 +46,14 @@ export type IncomeFields = Pick<Deposit, 'amountCents' | 'date'> & {
   note: string;
 };
 
+/** The result of a change that can be taken back; `undo` restores what the change touched. */
+export interface Reversible {
+  /** How many entries the change touched. */
+  count: number;
+  /** Puts the touched entries back as they were. Entries edited since are left alone. */
+  undo(): void;
+}
+
 /** A row accepted in the import preview. */
 export interface ImportRow {
   amountCents: Cents;
@@ -646,13 +654,23 @@ export class Store {
    * teaches no rule; the view offers one (see `addRule`).
    */
   setTransactionsCategory(ids: readonly string[], categoryId: string): number {
-    if (!this.state().categories.some((c) => c.id === categoryId)) return 0;
+    return this.recategorizeReversibly(ids, categoryId)?.count ?? 0;
+  }
+
+  /**
+   * Like `setTransactionsCategory`, but returns how to take the change back, or `null` when
+   * nothing changed. Undoing moves an entry back only while it still has the new category.
+   */
+  recategorizeReversibly(ids: readonly string[], categoryId: string): Reversible | null {
+    if (!this.state().categories.some((c) => c.id === categoryId)) return null;
     const wanted = new Set(ids);
-    const hit = (t: { id: string; categoryId?: string }) =>
+    const hit = (t: { id: string; categoryId?: string | null }) =>
       wanted.has(t.id) && t.categoryId !== categoryId;
     const data = this.state();
-    const count = data.transactions.filter(hit).length + (data.deposits ?? []).filter(hit).length;
-    if (count === 0) return 0;
+    const before = new Map<string, string | null | undefined>();
+    for (const t of [...data.transactions, ...(data.deposits ?? [])])
+      if (hit(t)) before.set(t.id, t.categoryId);
+    if (before.size === 0) return null;
     this.update((d) => ({
       ...d,
       transactions: d.transactions.map((t) => (hit(t) ? { ...t, categoryId } : t)),
@@ -660,7 +678,21 @@ export class Store {
         ? { deposits: d.deposits.map((x) => (hit(x) ? { ...x, categoryId } : x)) }
         : {}),
     }));
-    return count;
+    const back = <T extends { id: string; categoryId?: string | null }>(t: T): T => {
+      if (!before.has(t.id) || t.categoryId !== categoryId) return t;
+      const { categoryId: _moved, ...rest } = t;
+      const previous = before.get(t.id);
+      return (previous === undefined ? rest : { ...rest, categoryId: previous }) as T;
+    };
+    return {
+      count: before.size,
+      undo: () =>
+        this.update((d) => ({
+          ...d,
+          transactions: d.transactions.map(back),
+          ...(d.deposits ? { deposits: d.deposits.map(back) } : {}),
+        })),
+    };
   }
 
   /**
@@ -668,26 +700,63 @@ export class Store {
    * removed. Bank references of deleted synced entries are remembered so the sync skips them.
    */
   deleteTransactions(ids: readonly string[]): number {
+    return this.deleteReversibly(ids)?.count ?? 0;
+  }
+
+  /**
+   * Like `deleteTransactions`, but returns how to take the deletion back, or `null` when nothing
+   * matched. Undoing puts the entries back whole, with their receipts, at their old positions and
+   * lets the sync book their bank references again.
+   */
+  deleteReversibly(ids: readonly string[]): Reversible | null {
     const wanted = new Set(ids);
     const data = this.state();
-    const count =
-      data.transactions.filter((t) => wanted.has(t.id)).length +
-      (data.deposits ?? []).filter((x) => wanted.has(x.id)).length;
-    if (count === 0) return 0;
-    this.update((d) => {
-      const refs = [...d.transactions, ...(d.deposits ?? [])]
-        .filter((t) => wanted.has(t.id) && t.externalId)
-        .map((t) => t.externalId!);
-      return {
-        ...d,
-        transactions: d.transactions.filter((t) => !wanted.has(t.id)),
-        ...(d.deposits ? { deposits: d.deposits.filter((x) => !wanted.has(x.id)) } : {}),
-        ...(refs.length > 0
-          ? { dismissedBankRefs: [...(d.dismissedBankRefs ?? []), ...refs] }
-          : {}),
-      };
-    });
-    return count;
+    const take = <T extends { id: string }>(list: readonly T[]) =>
+      list.flatMap((value, index) => (wanted.has(value.id) ? [{ index, value }] : []));
+    const transactions = take(data.transactions);
+    const deposits = take(data.deposits ?? []);
+    const count = transactions.length + deposits.length;
+    if (count === 0) return null;
+    const refs = [...transactions, ...deposits]
+      .map((e) => e.value.externalId)
+      .filter((r): r is string => !!r);
+    this.update((d) => ({
+      ...d,
+      transactions: d.transactions.filter((t) => !wanted.has(t.id)),
+      ...(d.deposits ? { deposits: d.deposits.filter((x) => !wanted.has(x.id)) } : {}),
+      ...(refs.length > 0 ? { dismissedBankRefs: [...(d.dismissedBankRefs ?? []), ...refs] } : {}),
+    }));
+    const putBack = <T extends { id: string }>(
+      list: readonly T[],
+      entries: readonly { index: number; value: T }[],
+    ): T[] => {
+      const next = [...list];
+      const present = new Set(next.map((x) => x.id));
+      for (const { index, value } of entries)
+        if (!present.has(value.id)) next.splice(Math.min(index, next.length), 0, value);
+      return next;
+    };
+    return {
+      count,
+      undo: () =>
+        this.update((d) => {
+          const left = [...refs];
+          const dismissed = (d.dismissedBankRefs ?? []).filter((r) => {
+            const at = left.indexOf(r);
+            if (at < 0) return true;
+            left.splice(at, 1);
+            return false;
+          });
+          return {
+            ...d,
+            transactions: putBack(d.transactions, transactions),
+            ...(deposits.length > 0 || d.deposits
+              ? { deposits: putBack(d.deposits ?? [], deposits) }
+              : {}),
+            ...(d.dismissedBankRefs ? { dismissedBankRefs: dismissed } : {}),
+          };
+        }),
+    };
   }
 
   /**
@@ -884,8 +953,13 @@ export class Store {
 
   /** Moves everything `ruleMatches` lists to the rule's category. Returns how many changed. */
   applyRuleToExisting(ruleId: string): number {
+    return this.applyRuleReversibly(ruleId)?.count ?? 0;
+  }
+
+  /** Like `applyRuleToExisting`, but returns how to take the change back; `null` when nothing changed. */
+  applyRuleReversibly(ruleId: string): Reversible | null {
     const rule = this.categoryRules().find((r) => r.id === ruleId);
-    return rule ? this.setTransactionsCategory(this.ruleMatches(ruleId), rule.categoryId) : 0;
+    return rule ? this.recategorizeReversibly(this.ruleMatches(ruleId), rule.categoryId) : null;
   }
 
   removeRule(id: string): void {

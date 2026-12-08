@@ -1,0 +1,41 @@
+.snackbar {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+  max-width: min(440px, calc(100vw - 32px));
+  padding: 10px 12px 10px 16px;
+  background: var(--color-sidebar);
+  color: var(--color-on-sidebar);
+  border-radius: var(--radius-xl);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.action {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* On the phone the tab bar sits at the bottom; the mascot and its bubble are in the top corner. */
+@media (max-width: 1023.98px) {
+  .snackbar {
+    bottom: calc(58px + env(safe-area-inset-bottom) + 12px);
+  }
+}
