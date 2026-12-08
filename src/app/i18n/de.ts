@@ -464,6 +464,8 @@ export const de: Record<keyof typeof en, string> = {
     'Der Zugang ließ sich nicht entsperren. Prüfe, ob der Schlüsselbund des Betriebssystems verfügbar ist.',
   'comdirect.error.PASSWORD_MISMATCH': 'Die beiden Master-Passwörter sind verschieden.',
   'comdirect.error.WEAK_PASSWORD': 'Das Master-Passwort braucht mindestens 12 Zeichen.',
+  'comdirect.error.UNLOCK_TOO_SOON':
+    'Zu viele falsche Passwörter. Warte einen Moment und versuche es erneut.',
   'comdirect.error.WRONG_PASSWORD': 'Falsches Master-Passwort.',
   'comdirect.error.LOCKED': 'Entsperre zuerst mit deinem Master-Passwort.',
   'comdirect.signInFieldsNote':

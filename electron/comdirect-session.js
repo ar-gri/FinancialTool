@@ -94,6 +94,7 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
   let unresolvedStarts = 0;
   let lastStartAt = null;
   let wrongPasswords = 0;
+  let unlockQueue = Promise.resolve();
   let lastWrongPasswordAt = 0;
 
   function resetAttempts() {
@@ -204,8 +205,17 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
     return status();
   }
 
-  /** Verifies the master password and unlocks the vault, throttled after wrong entries. */
-  async function checkMasterPassword(password) {
+  /**
+   * Verifies the master password and unlocks the vault, throttled after wrong entries. Calls run
+   * one after another, so a burst cannot pass the wait check before the first failure is counted.
+   */
+  function checkMasterPassword(password) {
+    const run = unlockQueue.then(() => checkMasterPasswordNow(password));
+    unlockQueue = run.catch(() => {});
+    return run;
+  }
+
+  async function checkMasterPasswordNow(password) {
     if (wrongPasswords > 0) {
       const delay = Math.min(UNLOCK_BASE_DELAY_MS * 2 ** (wrongPasswords - 1), UNLOCK_MAX_DELAY_MS);
       const waitMs = lastWrongPasswordAt + delay - now();

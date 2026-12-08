@@ -222,6 +222,21 @@ describe('comdirect session', () => {
     expect((await session.unlock(MASTER)).state).not.toBe('locked');
   });
 
+  it('throttles a burst of concurrent attempts', async () => {
+    await signIn();
+    secrets.lock();
+    const results = await Promise.allSettled([
+      session.unlock('wrong 1'),
+      session.unlock('wrong 2'),
+      session.unlock(MASTER),
+    ]);
+    expect(results.map((r) => r.reason?.code)).toEqual([
+      'WRONG_PASSWORD',
+      'UNLOCK_TOO_SOON',
+      'UNLOCK_TOO_SOON',
+    ]);
+  });
+
   it('throttles reconnect with the same counter', async () => {
     await signIn();
     await expect(session.reconnect('wrong')).rejects.toMatchObject({ code: 'WRONG_PASSWORD' });
