@@ -1,6 +1,5 @@
 export const en = {
   'nav.overview': 'Overview',
-  'nav.categories': 'Categories',
   'nav.recurring': 'Recurring',
   'nav.import': 'Import',
   'nav.rules': 'Rules',

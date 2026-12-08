@@ -37,7 +37,7 @@ describe('App', () => {
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.logo-name')?.textContent).toContain('Kakeibo');
-    expect(el.querySelectorAll('.nav-link').length).toBe(14);
+    expect(el.querySelectorAll('.nav-link').length).toBe(13);
     expect(el.querySelector('[data-testid="mascot-slot"]')).toBeTruthy();
   });
 
@@ -618,7 +618,7 @@ describe('App', () => {
 });
 
 describe('App navigation with sync', () => {
-  it('shows the sync link where the shell can sync, as the fifteenth entry', async () => {
+  it('shows the sync link where the shell can sync, as the fourteenth entry', async () => {
     const secrets = {
       get: async () => null,
       set: async () => {},
@@ -645,8 +645,8 @@ describe('App navigation with sync', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const links = (fixture.nativeElement as HTMLElement).querySelectorAll('.nav-link');
-    expect(links.length).toBe(15);
-    expect(links[14].getAttribute('href')).toContain('sync');
+    expect(links.length).toBe(14);
+    expect(links[13].getAttribute('href')).toContain('sync');
   });
 });
 

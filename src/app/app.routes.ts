@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import { AnnualView } from './annual/annual-view';
 import { BossView } from './boss/boss-view';
 import { BudgetsView } from './budgets/budgets-view';
-import { CategoriesView } from './categories/categories-view';
 import { ComdirectView } from './comdirect/comdirect-view';
 import { GoalsView } from './goals/goals-view';
 import { ImportView } from './import/import-view';
@@ -19,7 +18,6 @@ import { WardrobeView } from './wardrobe/wardrobe-view';
 
 const IMPLEMENTED = new Set([
   'overview',
-  'categories',
   'budgets',
   'quests',
   'recurring',
@@ -38,7 +36,7 @@ const IMPLEMENTED = new Set([
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: NAV_ENTRIES[0].path },
   { path: 'overview', component: OverviewView },
-  { path: 'categories', component: CategoriesView },
+  { path: 'categories', redirectTo: 'budgets' },
   { path: 'budgets', component: BudgetsView },
   { path: 'quests', component: QuestsView },
   { path: 'import', component: ImportView },

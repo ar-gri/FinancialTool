@@ -2,7 +2,6 @@ import { en } from './en';
 
 export const de: Record<keyof typeof en, string> = {
   'nav.overview': 'Übersicht',
-  'nav.categories': 'Kategorien',
   'nav.recurring': 'Wiederkehrend',
   'nav.import': 'Import',
   'nav.rules': 'Regeln',

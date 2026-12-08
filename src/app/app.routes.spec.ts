@@ -10,7 +10,7 @@ describe('routes', () => {
   });
 
   it('has one route per nav entry', () => {
-    expect(NAV_ENTRIES.length).toBe(15);
+    expect(NAV_ENTRIES.length).toBe(14);
     for (const entry of NAV_ENTRIES) {
       expect(routes.some((r) => r.path === entry.path && r.component)).toBe(true);
     }
@@ -22,5 +22,11 @@ describe('routes', () => {
     expect(router.url).toBe('/overview');
     await router.navigateByUrl('/does-not-exist');
     expect(router.url).toBe('/overview');
+  });
+
+  it('redirects the removed categories route to the budgets', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/categories');
+    expect(router.url).toBe('/budgets');
   });
 });
