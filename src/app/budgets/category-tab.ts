@@ -1,4 +1,13 @@
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { CATEGORY_COLORS, CATEGORY_ICONS } from '../categories/category-options';
 import { KeywordEditor } from '../categories/keyword-editor';
 import { isVariableCategory } from '../data/selectors';
@@ -39,9 +48,11 @@ export class CategoryTab {
   protected readonly canSave = computed(() => !!this.name().trim() && !this.nameTaken());
 
   constructor() {
-    // Load the working copy when the dialog opens on another category.
+    // Load the working copy only when the id changes; other store updates (a limit, a keyword)
+    // must not overwrite an unsaved draft.
     effect(() => {
-      const category = this.store.categories().find((c) => c.id === this.categoryId());
+      const id = this.categoryId();
+      const category = untracked(() => this.store.categories().find((c) => c.id === id));
       if (!category) return;
       this.name.set(category.name);
       this.icon.set(category.icon);

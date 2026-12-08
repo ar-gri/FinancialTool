@@ -179,6 +179,20 @@ describe('BudgetOptionsDialog', () => {
       fixture.detectChanges();
     });
 
+    it('keeps the draft when another setting of the category changes', async () => {
+      const { el, click, store, fixture } = await open();
+      click('tab-category');
+      const name = el<HTMLInputElement>('category-name');
+      name.value = 'Draft';
+      name.dispatchEvent(new Event('input'));
+      click('tab-budget');
+      type(el<HTMLInputElement>('limit-input'), '99');
+      expect(store.categories().find((c) => c.id === 'groceries')!.monthlyLimitCents).toBe(9900);
+      click('tab-category');
+      fixture.detectChanges();
+      expect(el<HTMLInputElement>('category-name').value).toBe('Draft');
+    });
+
     it('blocks a name that is already taken', async () => {
       const { el, click, store, fixture } = await open();
       click('tab-category');
