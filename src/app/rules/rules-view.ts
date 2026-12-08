@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { CategoryRule } from '../data/model';
+import { MoneyPipe } from '../data/money.pipe';
 import { Store } from '../data/store';
 import { TPipe } from '../i18n/t.pipe';
 import { EmptyState } from '../ui/empty-state';
@@ -23,11 +24,14 @@ interface Draft {
   categoryId: string;
 }
 
+/** How many matching entries the sample lists. */
+const SAMPLE_SIZE = 5;
+
 const EDITOR_TEXT = '[data-testid=editor] [data-testid=field-text]';
 
 @Component({
   selector: 'app-rules-view',
-  imports: [TPipe, EmptyState, Icon, RuleApplyBanner, NgTemplateOutlet],
+  imports: [TPipe, MoneyPipe, EmptyState, Icon, RuleApplyBanner, NgTemplateOutlet],
   styleUrl: './rules-view.css',
   templateUrl: './rules-view.html',
 })
@@ -78,6 +82,18 @@ export class RulesView {
     null,
   );
   protected readonly draft = signal<Draft | null>(null);
+  /** Stored entries the draft would change, recomputed on every keystroke. */
+  protected readonly preview = computed(() => {
+    const d = this.draft();
+    if (!d) return [];
+    return this.store.previewRule({ ruleId: d.id, text: d.text, categoryId: d.categoryId });
+  });
+  /** Whether the sample of previewed entries is open. */
+  protected readonly sampleOpen = signal(false);
+  /** The first entries of the preview, newest first. */
+  protected readonly sample = computed(() =>
+    [...this.preview()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, SAMPLE_SIZE),
+  );
 
   constructor() {
     // A dropped filter must not come back when a rule for that category is added later.
@@ -117,6 +133,7 @@ export class RulesView {
   }
 
   protected patch(change: Partial<Draft>): void {
+    if (change.text !== undefined || change.categoryId !== undefined) this.sampleOpen.set(false);
     this.draft.update((d) => (d ? { ...d, ...change } : d));
   }
 
@@ -124,6 +141,7 @@ export class RulesView {
   protected cancel(): void {
     const id = this.draft()?.id;
     this.draft.set(null);
+    this.sampleOpen.set(false);
     this.error.set(false);
     this.focus(id ? `[data-rule-id="${id}"] [data-testid=edit-rule]` : '[data-testid=new-rule]');
   }

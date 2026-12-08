@@ -171,6 +171,50 @@
   font-size: 13px;
 }
 
+.preview {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sample {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.sample li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.sample-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sample-purpose,
+.sample-meta,
+.sample-more {
+  color: var(--color-muted);
+}
+
 .field {
   display: flex;
   flex-direction: column;
