@@ -85,4 +85,24 @@ describe('mergeDuplicateTransactions', () => {
     );
     expect(out.transactions[0].categoryId).toBe('food');
   });
+
+  it('keeps a split made on any copy together with its category', () => {
+    const splits = [
+      { categoryId: 'food', amountCents: 150 },
+      { categoryId: 'other', amountCents: 300 },
+    ];
+    const out = mergeDuplicateTransactions(
+      data([tx('a', { categoryId: 'other' }), tx('b', { categoryId: 'other', splits })]),
+    );
+    expect(out.transactions).toEqual([tx('a', { categoryId: 'other', splits })]);
+  });
+
+  it('ignores a split that does not add up to the amount', () => {
+    const splits = [
+      { categoryId: 'food', amountCents: 100 },
+      { categoryId: 'other', amountCents: 100 },
+    ];
+    const out = mergeDuplicateTransactions(data([tx('a'), tx('b', { splits })]));
+    expect(out.transactions[0].splits).toBeUndefined();
+  });
 });

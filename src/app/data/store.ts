@@ -15,6 +15,7 @@ import {
   SavingsTransfer,
   StoreData,
   Transaction,
+  TransactionSplit,
 } from './model';
 import { toggleEquipped } from '../game/items';
 import { levelForXp, XP_PER_EXPENSE } from '../game/xp';
@@ -29,6 +30,12 @@ import {
 } from './recurrence';
 import { applyRules, findRule, RuleOffer, rulesFromLegacy } from '../import/rules';
 import { defaultKeywords, keywordMatcher, normalizeKeyword } from './keywords';
+import {
+  isValidSplit,
+  moveTransactionCategories,
+  primaryCategoryOf,
+  touchesCategory,
+} from './split';
 import { STORAGE } from './storage';
 import { RecurringProposal } from './recurring-detect';
 
@@ -62,7 +69,9 @@ function pendingByRule(data: StoreData, rules: readonly CategoryRule[]): Map<str
     if (!rule || byId.get(rule.id)!.categoryId === categoryId) return;
     pending.set(rule.id, [...(pending.get(rule.id) ?? []), id]);
   };
-  for (const t of data.transactions) visit(t.id, t.categoryId, t.note, t.purpose);
+  for (const t of data.transactions) {
+    if (!t.splits) visit(t.id, t.categoryId, t.note, t.purpose);
+  }
   for (const x of data.deposits ?? []) visit(x.id, x.categoryId, x.payee, x.purpose);
   return pending;
 }
@@ -500,7 +509,7 @@ export class Store {
     const d = this.state();
     if (d.categories.length < 2 || !d.categories.some((c) => c.id === id)) return false;
     const used =
-      d.transactions.some((t) => t.categoryId === id) ||
+      d.transactions.some((t) => touchesCategory(t, id) || t.categoryId === id) ||
       d.recurring.some((r) => r.categoryId === id) ||
       (d.deposits ?? []).some((x) => x.categoryId === id);
     if (used && (!moveToId || moveToId === id || !d.categories.some((c) => c.id === moveToId))) {
@@ -511,7 +520,9 @@ export class Store {
     this.update((data) => ({
       ...data,
       categories: data.categories.filter((c) => c.id !== id),
-      transactions: data.transactions.map(move),
+      transactions: moveToId
+        ? data.transactions.map((t) => moveTransactionCategories(t, new Map([[id, moveToId]])))
+        : data.transactions,
       recurring: data.recurring.map(move),
       ...(data.deposits ? { deposits: data.deposits.map(move) } : {}),
       categoryRules:
@@ -658,6 +669,42 @@ export class Store {
   }
 
   /**
+   * Divides an expense over several categories, or takes the split back with `null`. The parts
+   * must add up to the amount of the expense and use known categories. The expense then belongs
+   * to the category of its largest part. Returns `false`, changing nothing, when the expense or a
+   * category is unknown or the parts are not a valid split. Taking a split back puts the whole
+   * amount into the category of the largest part.
+   */
+  splitTransaction(id: string, parts: readonly TransactionSplit[] | null): boolean {
+    const target = this.state().transactions.find((t) => t.id === id);
+    if (!target) return false;
+    if (parts === null) {
+      if (!target.splits) return false;
+      this.update((d) => ({
+        ...d,
+        transactions: d.transactions.map((t) => {
+          if (t.id !== id) return t;
+          const { splits: _removed, ...rest } = t;
+          return rest;
+        }),
+      }));
+      return true;
+    }
+    const known = new Set(this.state().categories.map((c) => c.id));
+    if (!isValidSplit(target.amountCents, parts) || !parts.every((p) => known.has(p.categoryId))) {
+      return false;
+    }
+    const splits = parts.map((p) => ({ categoryId: p.categoryId, amountCents: p.amountCents }));
+    this.update((d) => ({
+      ...d,
+      transactions: d.transactions.map((t) =>
+        t.id === id ? { ...t, categoryId: primaryCategoryOf(splits), splits } : t,
+      ),
+    }));
+    return true;
+  }
+
+  /**
    * Appends manual income and returns its id. Returns `null`, adding nothing, when the amount is
    * not a positive whole number of cents, the date is not `YYYY-MM-DD`, or a given category does
    * not exist. Income earns no XP and counts toward no budget.
@@ -697,8 +744,8 @@ export class Store {
   recategorizeReversibly(ids: readonly string[], categoryId: string): Reversible | null {
     if (!this.state().categories.some((c) => c.id === categoryId)) return null;
     const wanted = new Set(ids);
-    const hit = (t: { id: string; categoryId?: string | null }) =>
-      wanted.has(t.id) && t.categoryId !== categoryId;
+    const hit = (t: { id: string; categoryId?: string | null; splits?: unknown }) =>
+      wanted.has(t.id) && t.categoryId !== categoryId && !t.splits;
     const data = this.state();
     const before = new Map<string, string | null | undefined>();
     for (const t of [...data.transactions, ...(data.deposits ?? [])])

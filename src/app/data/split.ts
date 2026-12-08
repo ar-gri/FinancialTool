@@ -46,3 +46,29 @@ export function touchesCategory(
 ): boolean {
   return partsOf(t).some((p) => p.categoryId === categoryId);
 }
+
+/**
+ * Moves an expense, and the parts of its split, to other categories: `moves` maps an old category
+ * id to its new one. Parts that end up in the same category merge into one, and a split left with
+ * a single part becomes a plain expense. Returns `t` itself when nothing moves.
+ */
+export function moveTransactionCategories(
+  t: Transaction,
+  moves: ReadonlyMap<string, string>,
+): Transaction {
+  const touched = moves.has(t.categoryId) || !!t.splits?.some((p) => moves.has(p.categoryId));
+  if (!touched) return t;
+  const { splits, ...rest } = t;
+  const categoryId = moves.get(t.categoryId) ?? t.categoryId;
+  if (!splits) return { ...rest, categoryId };
+  const merged: TransactionSplit[] = [];
+  for (const part of splits) {
+    const to = moves.get(part.categoryId) ?? part.categoryId;
+    const same = merged.find((m) => m.categoryId === to);
+    if (same) same.amountCents += part.amountCents;
+    else merged.push({ categoryId: to, amountCents: part.amountCents });
+  }
+  return merged.length < 2
+    ? { ...rest, categoryId: merged[0]?.categoryId ?? categoryId }
+    : { ...rest, categoryId: primaryCategoryOf(merged), splits: merged };
+}
