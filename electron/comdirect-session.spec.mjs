@@ -97,6 +97,7 @@ describe('comdirect session', () => {
     expect(waiting).toEqual({
       state: 'awaiting-tan',
       challenge: { type: 'push', hint: 'Open the app' },
+      hasStoredLogin: false,
     });
     expect((await session.confirmTan('123456')).state).toBe('active');
     expect(client.completeLogin).toHaveBeenCalledWith({ id: 'p1' }, '123456');
@@ -114,12 +115,20 @@ describe('comdirect session', () => {
     client.refresh.mockImplementation(async () => bare());
     await signIn();
     const end = time + 30 * day;
-    expect(await session.status()).toEqual({ state: 'active', sessionExpiresAt: end });
+    expect(await session.status()).toEqual({
+      state: 'active',
+      sessionExpiresAt: end,
+      hasStoredLogin: false,
+    });
     for (let i = 0; i < 29; i++) {
       time += day;
       await session.getAccessToken();
     }
-    expect(await session.status()).toEqual({ state: 'active', sessionExpiresAt: end });
+    expect(await session.status()).toEqual({
+      state: 'active',
+      sessionExpiresAt: end,
+      hasStoredLogin: false,
+    });
     time = end;
     await expect(session.getAccessToken()).rejects.toMatchObject({ code: 'SESSION_EXPIRED' });
     expect((await session.status()).state).toBe('expired');
@@ -596,5 +605,62 @@ describe('comdirect session', () => {
     // Only clear() refreshed, to revoke the expired token; the interrupted getAccessToken did not.
     expect(client.refresh).toHaveBeenCalledTimes(1);
     expect(secrets.map.size).toBe(0);
+  });
+
+  describe('stored login', () => {
+    const STORED_KEY = 'comdirect.login';
+
+    beforeEach(async () => {
+      await session.saveCredentials(CREDENTIALS, MASTER);
+    });
+
+    it('stores nothing unless the user asks for it', async () => {
+      const status = await session.startLogin(LOGIN);
+      expect(secrets.map.has(STORED_KEY)).toBe(false);
+      expect(status.hasStoredLogin).toBe(false);
+    });
+
+    it('stores the login once the bank accepted it and reports only a flag', async () => {
+      const status = await session.startLogin({ ...LOGIN, remember: true });
+      expect(JSON.parse(secrets.map.get(STORED_KEY))).toEqual(LOGIN);
+      expect(status.hasStoredLogin).toBe(true);
+      expect(JSON.stringify(status)).not.toContain(LOGIN.password);
+    });
+
+    it('does not store a login the bank rejected', async () => {
+      client.startLogin.mockRejectedValueOnce(new Error('rejected'));
+      await expect(session.startLogin({ ...LOGIN, remember: true })).rejects.toMatchObject({
+        code: 'LOGIN_FAILED',
+      });
+      expect(secrets.map.has(STORED_KEY)).toBe(false);
+    });
+
+    it('drops the stored login when a later sign-in does not ask to remember', async () => {
+      await session.startLogin({ ...LOGIN, remember: true });
+      session.cancelLogin();
+      time += 60_000;
+      const status = await session.startLogin(LOGIN);
+      expect(secrets.map.has(STORED_KEY)).toBe(false);
+      expect(status.hasStoredLogin).toBe(false);
+    });
+
+    it('forgets the login on request, also while a session is active', async () => {
+      await session.startLogin({ ...LOGIN, remember: true });
+      await session.confirmTan('123456');
+      const status = await session.forgetLogin();
+      expect(secrets.map.has(STORED_KEY)).toBe(false);
+      expect(status).toMatchObject({ state: 'active', hasStoredLogin: false });
+    });
+
+    it('refuses to forget while the vault is locked', async () => {
+      secrets.lock();
+      await expect(session.forgetLogin()).rejects.toMatchObject({ code: 'LOCKED' });
+    });
+
+    it('removes the stored login with everything else on clear', async () => {
+      await session.startLogin({ ...LOGIN, remember: true });
+      await session.clear();
+      expect(secrets.map.has(STORED_KEY)).toBe(false);
+    });
   });
 });
