@@ -133,8 +133,8 @@
             class="row"
             routerLink="/transactions"
             [queryParams]="categoryQuery(row.category.id)"
-              data-testid="category-row"
-            >
+            data-testid="category-row"
+          >
             <span class="tile" [style.background]="row.category.color"
               ><app-icon [name]="row.category.icon"
             /></span>
@@ -149,7 +149,7 @@
                 row.percent === null
                   ? ('overview.noLimit' | t)
                   : ('overview.percentOfLimit' | t: { percent: row.percent })
-              }}</span
+                }}</span
           >
           </a>
         </li>
