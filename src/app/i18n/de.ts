@@ -243,6 +243,7 @@ export const de: Record<keyof typeof en, string> = {
   'expense.errorGalleryDenied':
     'Der Fotozugriff ist verweigert. Erlaube ihn für diese App in den Handy-Einstellungen und versuche es erneut.',
   'expense.errorCapture': 'Das Foto konnte nicht geladen werden. Versuche es erneut.',
+  'expense.suggested': 'Vorschlag vom Beleg',
   'transactions.receipt': 'Beleg',
   'transactions.receiptClose': 'Beleg schließen',
   'import.dropTitle': 'Kontoauszug hierher ziehen',

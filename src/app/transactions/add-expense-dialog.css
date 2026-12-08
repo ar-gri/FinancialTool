@@ -110,6 +110,19 @@
   color: var(--color-accent-dark);
 }
 
+.suggestion {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-accent-dark);
+}
+
+.label .suggestion {
+  margin: 0 0 0 6px;
+  font-weight: 400;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;

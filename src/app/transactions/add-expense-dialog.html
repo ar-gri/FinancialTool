@@ -63,6 +63,9 @@
         />
         <span class="currency" aria-hidden="true">€</span>
       </label>
+      @if (amountSuggested()) {
+        <p class="suggestion" data-testid="amount-suggested">{{ 'expense.suggested' | t }}</p>
+      }
       @if (amountInvalid()) {
         <p class="error" data-testid="amount-error" role="alert">
           {{ 'expense.errorAmount' | t }}
@@ -106,11 +109,25 @@
 
       <div class="fields">
         <label class="field">
-          <span class="label">{{ 'expense.date' | t }}</span>
+          <span class="label">
+            {{ 'expense.date' | t }}
+            @if (dateSuggested()) {
+              <span class="suggestion" data-testid="date-suggested">{{
+                'expense.suggested' | t
+              }}</span>
+            }
+          </span>
           <app-date-picker data-testid="date" [(value)]="date" />
         </label>
         <label class="field">
-          <span class="label">{{ 'expense.note' | t }}</span>
+          <span class="label">
+            {{ 'expense.note' | t }}
+            @if (noteSuggested()) {
+              <span class="suggestion" data-testid="note-suggested">{{
+                'expense.suggested' | t
+              }}</span>
+            }
+          </span>
           <input
             type="text"
             data-testid="note"
