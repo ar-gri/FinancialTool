@@ -847,6 +847,7 @@ export const de: Record<keyof typeof en, string> = {
   'sync.kind.categoryKeywords': 'Kategorie-Stichwörter',
   'sync.syncNow': 'Jetzt abgleichen',
   'sync.syncing': 'Gleiche ab …',
+  'sync.indicator': 'Gleiche ab',
   'sync.disconnect': 'Trennen',
   'sync.disconnectHint':
     'Entfernt Login, Client-Daten und Passphrase von diesem Gerät. Die Datei in Drive und deine Daten bleiben.',

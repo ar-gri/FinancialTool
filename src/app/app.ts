@@ -30,6 +30,7 @@ import { MonthPicker } from './ui/month-picker';
 import { Icon } from './ui/icon';
 import { isHapticTarget, tapHaptic } from './ui/haptics';
 import { SaveErrorNotice } from './data/save-error-notice';
+import { SyncIndicator } from './ui/sync-indicator';
 import { UndoSnackbar } from './ui/undo-snackbar';
 
 /** Entries with their own phone tab; every other entry sits behind More. */
@@ -49,6 +50,7 @@ const TAB_PATHS = ['overview', 'transactions', 'budgets'];
     ResetControl,
     RouterOutlet,
     SaveErrorNotice,
+    SyncIndicator,
     TPipe,
     UndoSnackbar,
     UpdateNotice,
