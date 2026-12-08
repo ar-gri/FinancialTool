@@ -128,7 +128,13 @@
 
     <ul class="rows">
       @for (row of rows(); track row.category.id) {
-        <li class="row" data-testid="category-row">
+        <li>
+          <a
+            class="row"
+            routerLink="/transactions"
+            [queryParams]="categoryQuery(row.category.id)"
+            data-testid="category-row"
+          >
           <span class="tile" [style.background]="row.category.color"
             ><app-icon [name]="row.category.icon"
           /></span>
@@ -145,6 +151,7 @@
                 : ('overview.percentOfLimit' | t: { percent: row.percent })
             }}</span
           >
+          </a>
         </li>
       }
       @if (pocketRow(); as pocket) {

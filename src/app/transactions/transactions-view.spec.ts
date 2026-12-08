@@ -738,6 +738,18 @@ describe('TransactionsView in German', () => {
     expect(notes()).toEqual(['Deutsche Bahn']);
     expect(all('filter-chip').map((c) => c.textContent!.trim())).toEqual(['Without fixed costs']);
   });
+
+  it('filters to the category a link names and ignores unknown ones', async () => {
+    const rentId = defaultCategories()[0].id;
+    const linked = await render(false, 0, undefined, { category: rentId }, false);
+    expect(linked.notes()).toEqual(['Rewe City', 'REWE Markt']);
+    expect(linked.all('filter-chip').length).toBe(1);
+  });
+
+  it('ignores a category in the link that does not exist', async () => {
+    const { all } = await render(false, 0, undefined, { category: 'nope' }, false);
+    expect(all('filter-chip')).toEqual([]);
+  });
 });
 
 describe('TransactionsView splitting', () => {
