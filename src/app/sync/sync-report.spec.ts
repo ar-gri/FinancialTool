@@ -18,6 +18,7 @@ function fileWrittenBy(id: string, at: number): SyncFile {
     entries: {},
     dismissedBankRefs: [],
     devices: { old: { name: 'Old', at: 1 }, [id]: { name: 'Other', at } },
+    lastWriter: id,
   };
 }
 
@@ -46,6 +47,15 @@ describe('estimateClockSkew', () => {
 
   it('is unknown when this device wrote the file last', () => {
     expect(estimateClockSkew(fileWrittenBy('a', T), 'a', iso(T), T, iso(T))).toBeNull();
+  });
+
+  it('ignores a skewed device that is not the last writer', () => {
+    const remote = fileWrittenBy('b', T + 3_600_000);
+    remote.devices!['c'] = { name: 'C', at: T };
+    remote.lastWriter = 'c';
+    expect(estimateClockSkew(remote, 'a', iso(T), T, iso(T))).toEqual({ deviceName: 'C', ms: 0 });
+    remote.lastWriter = 'a';
+    expect(estimateClockSkew(remote, 'a', iso(T), T, iso(T))).toBeNull();
   });
 
   it('is unknown for a file without device list or with unreadable Drive times', () => {

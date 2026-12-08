@@ -35,6 +35,8 @@ export interface SyncFile {
   dismissedBankRefs: string[];
   /** Last sync per device id. Absent in files from older versions. */
   devices?: Record<string, DeviceStamp>;
+  /** The device that uploaded this file; its stamp pairs with Drive's upload time of the file. */
+  lastWriter?: string;
 }
 
 /** A local record that lost to a newer version from the file although it had unsynced changes. */
@@ -196,7 +198,10 @@ export function mergeSync({ data, ledger, remote, now, device }: MergeInput): Me
   const file: SyncFile = { format: 1, entries: outEntries, dismissedBankRefs: refs };
   if (device || remote?.devices) {
     file.devices = { ...remote?.devices };
-    if (device) file.devices[device.id] = { name: device.name, at: now };
+    if (device) {
+      file.devices[device.id] = { name: device.name, at: now };
+      file.lastWriter = device.id;
+    }
   }
   const applied = changedFromFile ? applyToData(data, adopted, removed, refs) : data;
   // The collapses are not in the file yet; the next round sees it as a local change and uploads it.

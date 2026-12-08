@@ -35,8 +35,8 @@ export function devicesOf(file: SyncFile): DeviceSync[] {
 /**
  * How far the clock of the device that wrote the file before this sync is ahead of this one. Both
  * devices stamp their own clock into the file and Drive stamps its own clock on the upload, so each
- * clock is compared to Drive and the two differences are subtracted. Network delay of a few seconds
- * is inside the error. `null` when this device wrote the file last, the file has no device list,
+ * clock is compared to Drive and the two differences are subtracted. Network delay and receipt uploads
+ * add to the error, normally seconds. `null` when this device wrote the file last, the file has no device list,
  * or Drive's times cannot be read.
  */
 export function estimateClockSkew(
@@ -46,8 +46,9 @@ export function estimateClockSkew(
   ownAt: number,
   writtenModifiedTime: string,
 ): ClockSkew | null {
-  const last = devicesOf(remote ?? { format: 1, entries: {}, dismissedBankRefs: [] })[0];
-  if (!last || last.id === ownId) return null;
+  const lastId = remote?.lastWriter;
+  const last = lastId ? remote?.devices?.[lastId] : undefined;
+  if (!lastId || !last || lastId === ownId) return null;
   const read = Date.parse(readModifiedTime);
   const written = Date.parse(writtenModifiedTime);
   if (Number.isNaN(read) || Number.isNaN(written)) return null;
