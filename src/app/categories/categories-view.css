@@ -99,9 +99,10 @@
 .editor {
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
   width: 460px;
   max-width: calc(100vw - 32px);
-  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   overflow: auto;
   padding: 24px;
   border: var(--border-card);

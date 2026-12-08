@@ -54,7 +54,6 @@
         aria-labelledby="editor-title"
         data-testid="editor"
         (submit)="$event.preventDefault(); save()"
-        (keydown.escape)="cancel()"
       >
         <b id="editor-title" class="editor-title">{{
           (d.id ? 'categories.editTitle' : 'categories.new') | t
@@ -102,6 +101,7 @@
             class="swatch custom"
             data-testid="custom-swatch"
             [class.chosen]="isCustomColor(d.color)"
+            [attr.aria-pressed]="isCustomColor(d.color)"
             [style.background]="isCustomColor(d.color) ? d.color : null"
             [attr.title]="'categories.colorCustom' | t"
           >

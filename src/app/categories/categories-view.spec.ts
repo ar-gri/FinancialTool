@@ -92,7 +92,7 @@ describe('CategoriesView', () => {
       q(root, 'new-category').click();
       await fixture.whenStable();
       expect(q(root, 'editor').getAttribute('aria-modal')).toBe('true');
-      q(root, 'editor').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       await fixture.whenStable();
       expect(root.querySelector('[data-testid=editor]')).toBeNull();
     });

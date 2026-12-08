@@ -25,6 +25,7 @@ interface Draft {
   imports: [Icon, EmptyState, KeywordEditor, MoneyPipe, OrphanKeywordsDialog, TPipe],
   styleUrl: './categories-view.css',
   templateUrl: './categories-view.html',
+  host: { '(document:keydown.escape)': 'draft() && cancel()' },
 })
 export class CategoriesView {
   private readonly store = inject(Store);
