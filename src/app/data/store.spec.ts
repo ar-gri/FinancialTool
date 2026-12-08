@@ -588,7 +588,7 @@ describe('Store category rules', () => {
     it('lists what the rule decides and that is not in its category yet', async () => {
       const store = await withEntries();
       const id = store.addRule({ field: 'payee', text: 'rewe', categoryId: 'a' })!;
-      expect(store.ruleMatches(id)).toEqual(['t1', 'd1']);
+      expect(store.ruleMatches(id)).toEqual(['t1', 't3', 'd1']);
     });
 
     it('leaves out entries an earlier rule decides, and takes the purpose into account', async () => {
@@ -601,8 +601,8 @@ describe('Store category rules', () => {
     it('moves them in one go, income included, and reports how many changed', async () => {
       const store = await withEntries();
       const id = store.addRule({ field: 'payee', text: 'rewe', categoryId: 'a' })!;
-      expect(store.applyRuleToExisting(id)).toBe(2);
-      expect(store.transactions().map((t) => t.categoryId)).toEqual(['a', 'a', 'b', 'b']);
+      expect(store.applyRuleToExisting(id)).toBe(3);
+      expect(store.transactions().map((t) => t.categoryId)).toEqual(['a', 'a', 'a', 'b']);
       expect(store.deposits()[0].categoryId).toBe('a');
       expect(store.applyRuleToExisting(id)).toBe(0);
     });
@@ -632,7 +632,7 @@ describe('Store category rules', () => {
     });
   });
 
-  it('converts legacy import rules into payee rules on load, longest text first', async () => {
+  it('converts legacy import rules into rules on load, longest text first', async () => {
     const { store } = setup({
       ...emptyData(),
       categories: [{ id: 'a', name: 'A', icon: 'a', color: '#fff', monthlyLimitCents: null }],
@@ -640,8 +640,8 @@ describe('Store category rules', () => {
     });
     await store.init();
     expect(store.categoryRules().map((r) => [r.field, r.text, r.categoryId])).toEqual([
-      ['payee', 'rewe markt', 'a'],
-      ['payee', 'rewe', 'a'],
+      ['any', 'rewe markt', 'a'],
+      ['any', 'rewe', 'a'],
     ]);
     expect(store.data().importRules).toBeUndefined();
   });
@@ -1110,6 +1110,17 @@ describe('Store.importBankTransactions', () => {
     expect(store.transactions().at(-2)!.purpose).toBe('Ihr Einkauf');
     expect(store.transactions().at(-1)!.purpose).toBeUndefined();
     expect(store.deposits().at(-1)!.purpose).toBe('Lohn');
+  });
+
+  it('categorizes a synced purchase by a keyword in its purpose', async () => {
+    const { store, a, other } = await ready();
+    expect(store.addKeyword(a, 'zzgeschaeft')).toBe(true);
+    store.importBankTransactions([
+      { ...buy('r1', -1250, 'PayPal'), purpose: 'Rechnung ZZGeschaeft' },
+      buy('r2', -300, 'PayPal'),
+    ]);
+    expect(store.transactions().at(-2)!.categoryId).toBe(a);
+    expect(store.transactions().at(-1)!.categoryId).toBe(other);
   });
 
   it('adds the purpose text to an already synced entry without one', async () => {

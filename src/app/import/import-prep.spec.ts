@@ -87,6 +87,12 @@ describe('prepareImport', () => {
     expect(result.rows[0]).toMatchObject({ categoryId: 'food', purpose: 'Miete November' });
   });
 
+  it('matches a keyword in the purpose when the payee has none', () => {
+    const row = { date: '2026-11-03', payee: 'PayPal', purpose: 'REWE Einkauf', amountCents: -5 };
+    const result = prepareImport([row], [], [], categories, { food: ['rewe'] });
+    expect(result.rows[0].categoryId).toBe('food');
+  });
+
   it('falls back to a keyword, and a rule wins over it', () => {
     const keywords = { food: ['rewe', 'aldi'], deleted: ['lidl'] };
     const rules: CategoryRule[] = [

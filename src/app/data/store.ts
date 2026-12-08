@@ -836,11 +836,7 @@ export class Store {
         ? existing.id
         : null;
     }
-    return this.addRule({
-      field: offer.field ?? 'payee',
-      text: offer.text,
-      categoryId: offer.categoryId,
-    });
+    return this.addRule({ field: 'any', text: offer.text, categoryId: offer.categoryId });
   }
 
   /**
@@ -994,7 +990,8 @@ export class Store {
         conflicts.push({ row, kind: 'purchase', entryId: entry.id });
         continue;
       }
-      const categoryId = applyRules(rules, { payee, purpose }, known) ?? byKeyword(payee) ?? other;
+      const categoryId =
+        applyRules(rules, { payee, purpose }, known) ?? byKeyword(payee, purpose) ?? other;
       if (!categoryId) {
         needCategory++;
         seen.delete(row.reference);

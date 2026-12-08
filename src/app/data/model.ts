@@ -194,10 +194,10 @@ export interface Settings {
   comdirectBackground?: boolean;
 }
 
-/** Which text of a booking a rule looks at. */
+/** Legacy: rules look at the payee and the purpose whatever this says. New rules use `any`. */
 export type RuleField = 'payee' | 'purpose' | 'any';
 
-/** `text` found in the payee and/or purpose (ignoring case) assigns `categoryId`. */
+/** `text` found in the payee or the purpose (ignoring case) assigns `categoryId`. */
 export interface CategoryRule {
   id: string;
   field: RuleField;

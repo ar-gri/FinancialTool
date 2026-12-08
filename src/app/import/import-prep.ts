@@ -68,7 +68,7 @@ export function prepareImport(
       payee: row.payee,
       purpose: row.purpose,
       amountCents: cents,
-      categoryId: applyRules(rules, row, known) ?? byKeyword(row.payee),
+      categoryId: applyRules(rules, row, known) ?? byKeyword(row.payee, row.purpose),
     });
   }
   return result;

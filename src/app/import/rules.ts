@@ -1,5 +1,5 @@
 import { withoutFieldMarkers } from '../data/keywords';
-import { CategoryRule, RuleField } from '../data/model';
+import { CategoryRule } from '../data/model';
 
 /** The texts of one booking that rules look at. */
 export interface RuleTarget {
@@ -12,15 +12,18 @@ export function normalizeText(text: string): string {
   return text.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
-/** True when the rule's text is part of the field it looks at. An empty rule text never matches. */
+/**
+ * True when the rule's text is part of the payee or the purpose. `rule.field` is ignored: rules
+ * stored with an older `payee` or `purpose` field look at both texts too. An empty rule text
+ * never matches.
+ */
 export function ruleMatches(rule: CategoryRule, target: RuleTarget): boolean {
   const needle = normalizeText(rule.text);
   if (!needle) return false;
-  const payee = normalizeText(target.payee).includes(needle);
-  const purpose = normalizeText(target.purpose ?? '').includes(needle);
-  if (rule.field === 'payee') return payee;
-  if (rule.field === 'purpose') return purpose;
-  return payee || purpose;
+  return (
+    normalizeText(target.payee).includes(needle) ||
+    normalizeText(target.purpose ?? '').includes(needle)
+  );
 }
 
 /**
@@ -45,7 +48,7 @@ export function applyRules(
 }
 
 /**
- * Turns legacy exact-payee rules into payee rules. Longer texts come first, because as
+ * Turns legacy exact-payee rules into rules. Longer texts come first, because as
  * contains-rules a short text would otherwise shadow a longer, more specific one.
  */
 export function rulesFromLegacy(importRules: Readonly<Record<string, string>>): CategoryRule[] {
@@ -53,7 +56,7 @@ export function rulesFromLegacy(importRules: Readonly<Record<string, string>>): 
     .sort(([a], [b]) => b.length - a.length)
     .map(([text, categoryId]) => ({
       id: crypto.randomUUID(),
-      field: 'payee',
+      field: 'any',
       text,
       categoryId,
     }));
@@ -61,12 +64,13 @@ export function rulesFromLegacy(importRules: Readonly<Record<string, string>>): 
 
 /** A rule the user is asked to create or change after picking a category for a booking. */
 export interface RuleOffer {
-  /** Id of the rule to change; `null` offers a new payee rule. */
+  /** Id of the rule to change; `null` offers a new rule. */
   ruleId: string | null;
-  /** What the rule looks for: the booking's payee or, without one, its purpose; or the text of the rule to change. */
+  /**
+   * What the rule looks for: the booking's payee or, without one, its purpose; or the text of the
+   * rule to change.
+   */
   text: string;
-  /** Field of the new rule; a payee rule when missing. Unused when `ruleId` is set. */
-  field?: RuleField;
   categoryId: string;
 }
 
@@ -84,8 +88,8 @@ export function suggestRuleText(payee: string): string {
 
 /**
  * The offer after the user picked `categoryId` for a booking: change the rule that matches it
- * when that sets another category, else create a payee rule, or a purpose rule when the booking
- * has no payee. `null` without payee and purpose, or when a rule already gives that category.
+ * when that sets another category, else create a rule from the payee, or from the purpose when the
+ * booking has no payee. `null` without payee and purpose, or when a rule already gives that category.
  */
 export function offerFor(
   rules: readonly CategoryRule[],
@@ -102,5 +106,5 @@ export function offerFor(
   const payeeText = suggestRuleText(target.payee);
   if (payeeText) return { ruleId: null, text: payeeText, categoryId };
   const purposeText = suggestRuleText(target.purpose ?? '');
-  return purposeText ? { ruleId: null, text: purposeText, field: 'purpose', categoryId } : null;
+  return purposeText ? { ruleId: null, text: purposeText, categoryId } : null;
 }

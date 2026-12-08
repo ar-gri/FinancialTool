@@ -236,7 +236,7 @@ describe('TransactionsView', () => {
     expect(q<HTMLInputElement>('offer-text')!.value).toBe('REWE Markt');
     await click(q('offer-accept'));
     expect(store.categoryRules().map((r) => [r.field, r.text, r.categoryId])).toEqual([
-      ['payee', 'REWE Markt', b],
+      ['any', 'REWE Markt', b],
     ]);
     expect(q('rule-offer')).toBeNull();
   });
@@ -294,7 +294,7 @@ describe('TransactionsView', () => {
     ]);
   });
 
-  it('suggests the purpose as a purpose rule when the transaction has no receiver', async () => {
+  it('suggests the purpose as a rule when the transaction has no receiver', async () => {
     tweak = (d) =>
       (d.transactions[0] = { ...d.transactions[0], note: '', purpose: 'Miete Dezember' });
     const { store, all, q, click, fixture, b } = await render();
@@ -309,7 +309,7 @@ describe('TransactionsView', () => {
     await fixture.whenStable();
     await click(q('offer-accept'));
     expect(store.categoryRules().map((r) => [r.field, r.text, r.categoryId])).toEqual([
-      ['purpose', 'Miete', b],
+      ['any', 'Miete', b],
     ]);
   });
 

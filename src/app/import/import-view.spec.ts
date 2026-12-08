@@ -207,12 +207,12 @@ describe('ImportView in German', () => {
       const { store, q, text, rows, upload, choose, fixture } = await render();
       await upload('october.sta', MT940_SAMPLE);
       await choose(rows()[0].querySelector('select')!, 'food');
-      expect(text('rule-offer')).toContain('Always use Food when the payee contains');
+      expect(text('rule-offer')).toContain('Always use Food when the receiver or message contains');
       expect(q<HTMLInputElement>('offer-text')!.value).toBe('REWE Markt GmbH Filiale');
       q<HTMLButtonElement>('offer-accept')!.click();
       await fixture.whenStable();
       expect(store.categoryRules().map((r) => [r.field, r.text, r.categoryId])).toEqual([
-        ['payee', 'REWE Markt GmbH Filiale', 'food'],
+        ['any', 'REWE Markt GmbH Filiale', 'food'],
       ]);
       expect(q('rule-offer')).toBeNull();
     });
@@ -228,7 +228,7 @@ describe('ImportView in German', () => {
       q<HTMLButtonElement>('offer-accept')!.click();
       await fixture.whenStable();
       expect(store.categoryRules().map((r) => [r.field, r.text, r.categoryId])).toEqual([
-        ['payee', 'rewe', 'food'],
+        ['any', 'rewe', 'food'],
       ]);
     });
 
