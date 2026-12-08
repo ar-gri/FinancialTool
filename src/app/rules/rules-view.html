@@ -8,7 +8,6 @@
 @if (saved(); as s) {
   <app-rule-apply
     [count]="s.count"
-    [done]="s.done"
     (apply)="applyToStored(s.ruleId)"
     (dismissed)="saved.set(null)"
   />

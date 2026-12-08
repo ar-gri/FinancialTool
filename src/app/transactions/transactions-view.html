@@ -123,12 +123,7 @@
 
 <h2 class="label">{{ 'transactions.title' | t }}</h2>
 @if (saved(); as s) {
-  <app-rule-apply
-    [count]="s.count"
-    [done]="s.done"
-    (apply)="applyToStored()"
-    (dismissed)="saved.set(null)"
-  />
+  <app-rule-apply [count]="s.count" (apply)="applyToStored()" (dismissed)="saved.set(null)" />
 }
 @if (offer(); as o) {
   <app-rule-offer

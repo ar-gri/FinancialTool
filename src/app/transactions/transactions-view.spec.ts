@@ -6,6 +6,7 @@ import { defaultCategories } from '../data/seed';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
+import { Undo } from '../ui/undo';
 import { TransactionsView } from './transactions-view';
 
 function stored(withIncome = false, extra = 0): StoreData {
@@ -221,10 +222,11 @@ describe('TransactionsView', () => {
     await click(q('offer-accept'));
     expect(q('rule-apply')!.textContent).toContain('Apply it to 1 stored transaction?');
     await click(q('apply-existing'));
-    expect(q('apply-done')!.textContent).toContain('1 transaction updated.');
-    expect(store.transactions().find((t) => t.id === 't9')!.categoryId).toBe(b);
-    await click(q('apply-dismiss'));
     expect(q('rule-apply')).toBeNull();
+    expect(TestBed.inject(Undo).current()!.message).toBe('1 transaction updated.');
+    expect(store.transactions().find((t) => t.id === 't9')!.categoryId).toBe(b);
+    TestBed.inject(Undo).run();
+    expect(store.transactions().find((t) => t.id === 't9')!.categoryId).not.toBe(b);
   });
 
   it('offers a payee rule after a single row changes, and creates it on accept', async () => {
@@ -462,6 +464,42 @@ describe('TransactionsView', () => {
     await click(q('bulk-delete-confirm'));
     expect(store.transactions().map((t) => t.id)).toEqual(['t1', 't3']);
     expect(q('bulk-delete')).toBeNull();
+  });
+
+  it('offers Undo after a bulk delete and restores the rows with their receipt', async () => {
+    const { store, q, all, notes, click } = await render();
+    const before = store.data();
+    await click(all('tx-select')[notes().indexOf('REWE Markt')]);
+    await click(all('tx-select')[notes().indexOf('Rewe City')]);
+    await click(q('bulk-delete'));
+    await click(q('bulk-delete-confirm'));
+    expect(TestBed.inject(Undo).current()!.message).toBe('2 transactions deleted.');
+    expect(store.transactions().map((t) => t.id)).toEqual(['t2']);
+    TestBed.inject(Undo).run();
+    expect(store.transactions()).toEqual(before.transactions);
+    expect(store.transactions().find((t) => t.id === 't3')!.receipt).toBe('receipts/r.jpg');
+  });
+
+  it('offers Undo after deleting one row from its bin', async () => {
+    const { store, q, all, notes, click } = await render();
+    const before = store.data();
+    await click(all('tx-delete')[notes().indexOf('Deutsche Bahn')]);
+    await click(q('delete-confirm'));
+    expect(TestBed.inject(Undo).current()!.message).toBe('1 transaction deleted.');
+    expect(store.transactions().map((t) => t.id)).toEqual(['t1', 't3']);
+    TestBed.inject(Undo).run();
+    expect(store.transactions()).toEqual(before.transactions);
+  });
+
+  it('offers Undo after a bulk category change and restores the old categories', async () => {
+    const { store, q, type, click, b } = await render();
+    const before = store.data();
+    await click(q('select-all'));
+    await type('bulk-category', b);
+    expect(TestBed.inject(Undo).current()!.message).toContain('moved to the new category');
+    expect(store.transactions().every((t) => t.categoryId === b)).toBe(true);
+    TestBed.inject(Undo).run();
+    expect(store.transactions()).toEqual(before.transactions);
   });
 
   it('drops the delete confirmation when the selection changes', async () => {

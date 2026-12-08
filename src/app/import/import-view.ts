@@ -5,6 +5,7 @@ import { Store } from '../data/store';
 import { TextKey } from '../i18n/en';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
+import { Undo } from '../ui/undo';
 import { RuleApplyBanner } from '../rules/rule-apply';
 import { RuleOfferBanner } from '../rules/rule-offer';
 import { ColumnMapping, CsvTable, guessMapping, parseCsvTable, rowsFromCsv } from './csv';
@@ -32,6 +33,7 @@ function errorText(err: unknown): ErrorText | null {
 export class ImportView {
   private readonly store = inject(Store);
   private readonly i18n = inject(I18n);
+  private readonly undo = inject(Undo);
 
   protected readonly categories = this.store.categories;
   protected readonly fileName = signal<string | null>(null);
@@ -123,9 +125,7 @@ export class ImportView {
 
   protected readonly offer = signal<RuleOffer | null>(null);
   /** After an accepted offer: the saved rule and how many stored transactions it would change. */
-  protected readonly saved = signal<{ ruleId: string; count: number; done: number | null } | null>(
-    null,
-  );
+  protected readonly saved = signal<{ ruleId: string; count: number } | null>(null);
   protected readonly offerCategory = computed(() => {
     const id = this.offer()?.categoryId;
     return this.categories().find((c) => c.id === id)?.name ?? '';
@@ -145,12 +145,14 @@ export class ImportView {
 
   private followUp(ruleId: string | null): void {
     const count = ruleId ? this.store.ruleMatches(ruleId).length : 0;
-    this.saved.set(ruleId && count > 0 ? { ruleId, count, done: null } : null);
+    this.saved.set(ruleId && count > 0 ? { ruleId, count } : null);
   }
 
   protected applyToStored(): void {
     const s = this.saved();
-    if (s) this.saved.set({ ...s, done: this.store.applyRuleToExisting(s.ruleId) });
+    if (!s) return;
+    this.saved.set(null);
+    this.undo.afterRuleApplied(this.store.applyRuleReversibly(s.ruleId));
   }
 
   /** Creates the offered rule, or changes the one that matched; rows still open may match it now. */

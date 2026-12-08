@@ -19,6 +19,7 @@ import { RuleOfferBanner } from '../rules/rule-offer';
 import { TPipe } from '../i18n/t.pipe';
 import { DatePicker } from '../ui/date-picker';
 import { Icon } from '../ui/icon';
+import { Undo } from '../ui/undo';
 
 /** Rows per table page. */
 export const PAGE_SIZE = 20;
@@ -54,6 +55,7 @@ function filterFromQuery(query: ParamMap, fixedIds: readonly string[]): Transact
 export class TransactionsView {
   private readonly store = inject(Store);
   private readonly i18n = inject(I18n);
+  private readonly undo = inject(Undo);
   private readonly storage = inject(STORAGE);
 
   /** Whether this platform can display stored receipts; the button is hidden when it cannot. */
@@ -220,7 +222,10 @@ export class TransactionsView {
   protected recategorize(categoryId: string, select: HTMLSelectElement): void {
     this.offer.set(null);
     this.saved.set(null);
-    if (categoryId) this.store.setTransactionsCategory(this.selectedIds(), categoryId);
+    if (categoryId)
+      this.undo.afterRecategorize(
+        this.store.recategorizeReversibly(this.selectedIds(), categoryId),
+      );
     select.value = '';
   }
 
@@ -261,21 +266,21 @@ export class TransactionsView {
   }
 
   /** After an accepted offer: the saved rule and how many other stored transactions it would change. */
-  protected readonly saved = signal<{ ruleId: string; count: number; done: number | null } | null>(
-    null,
-  );
+  protected readonly saved = signal<{ ruleId: string; count: number } | null>(null);
 
   protected acceptOffer(text: string): void {
     const offer = this.offer();
     const ruleId = offer ? this.store.applyRuleOffer({ ...offer, text }) : null;
     const count = ruleId ? this.store.ruleMatches(ruleId).length : 0;
-    this.saved.set(ruleId && count > 0 ? { ruleId, count, done: null } : null);
+    this.saved.set(ruleId && count > 0 ? { ruleId, count } : null);
     this.offer.set(null);
   }
 
   protected applyToStored(): void {
     const s = this.saved();
-    if (s) this.saved.set({ ...s, done: this.store.applyRuleToExisting(s.ruleId) });
+    if (!s) return;
+    this.saved.set(null);
+    this.undo.afterRuleApplied(this.store.applyRuleReversibly(s.ruleId));
   }
 
   /** The row whose bin was tapped; the dialog asks before it is deleted. */
@@ -295,7 +300,7 @@ export class TransactionsView {
     if (!pending) return;
     this.pendingDelete.set(null);
     this.saved.set(null);
-    this.store.deleteTransactions([pending.id]);
+    this.undo.afterDelete(this.store.deleteReversibly([pending.id]));
     this.selection.update((set) => new Set([...set].filter((id) => id !== pending.id)));
   }
 
@@ -317,7 +322,7 @@ export class TransactionsView {
     this.saved.set(null);
     if (!this.confirming()) return;
     const deleted = new Set(this.deletableIds());
-    this.store.deleteTransactions([...deleted]);
+    this.undo.afterDelete(this.store.deleteReversibly([...deleted]));
     this.armedFor.set(null);
     this.selection.update((set) => new Set([...set].filter((id) => !deleted.has(id))));
   }
