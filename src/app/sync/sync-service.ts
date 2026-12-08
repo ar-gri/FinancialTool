@@ -122,7 +122,9 @@ export class SyncService {
     }
     this.doc.addEventListener('visibilitychange', () => {
       if (this.doc.visibilityState === 'visible') void this.autoSync();
+      else this.flushPendingUpload();
     });
+    this.doc.defaultView?.addEventListener('pagehide', () => this.flushPendingUpload());
     await this.autoSync();
   }
 
@@ -301,6 +303,19 @@ export class SyncService {
       if (this.syncing()) this.changedWhileSyncing = true;
       else void this.syncNow();
     }, CHANGE_SYNC_DELAY_MS);
+  }
+
+  /**
+   * The app is being hidden or closed: a change still waiting for its delay goes out now, since
+   * the timer may not survive. Nothing is sent when every change has already been uploaded.
+   */
+  private flushPendingUpload(): void {
+    if (!this.uploadTimer) return;
+    clearTimeout(this.uploadTimer);
+    this.uploadTimer = null;
+    if (!this.active) return;
+    if (this.syncing()) this.changedWhileSyncing = true;
+    else void this.syncNow();
   }
 
   /** Receipt sync needs a platform that reads and stores receipt files; the browser has none. */
