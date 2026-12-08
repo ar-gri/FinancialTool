@@ -27,6 +27,7 @@ Client id, secret, tokens and the remembered login are in the Keystore through t
 
 ## Known limits
 
+- Android: the Keystore plugin (`capacitor-secure-storage-plugin`) encrypts values with an RSA key (PKCS#1 v1.5 padding) that needs no user authentication and is hardware-backed only where the phone supports it. On a rooted phone or with root malware the client secret, tokens and the remembered PIN can be read. Decision 2026-12-08: kept as is; a password layer for the PIN and no PIN on Android were considered.
 - Unticking "remember" takes effect when the bank accepts the next sign-in; "Forget stored login" deletes at once, also while the vault is locked.
 - A `forgetLogin` issued in the instant between the bank accepting a reconnect and the login being written back is overwritten. Not fixed: closing it needs a generation bump that would also abort a running sync.
 - The vault directory is not fsynced after the rename (durability only; the rename stays atomic).
