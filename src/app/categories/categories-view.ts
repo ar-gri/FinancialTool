@@ -36,6 +36,11 @@ export class CategoriesView {
   protected readonly colors = CATEGORY_COLORS;
   protected readonly glyphs = CATEGORY_ICONS;
   protected readonly resolveIcon = resolveIcon;
+
+  protected isCustomColor(color: string): boolean {
+    return !this.colors.some((c) => c.value === color);
+  }
+
   protected readonly draft = signal<Draft | null>(null);
   protected readonly nameTaken = computed(() => {
     const draft = this.draft();

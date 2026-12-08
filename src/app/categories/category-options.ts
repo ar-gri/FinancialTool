@@ -1,6 +1,6 @@
 import { IconName } from '../ui/icons';
 
-/** Colors offered in the category editor. Keep in sync with the `--cat-*` tokens in `styles.css`. */
+/** Colors offered in the category editor. The first eight match the `--cat-*` tokens in `styles.css`; the user can also enter any color. */
 export const CATEGORY_COLORS: readonly { name: string; value: string }[] = [
   { name: 'Cherry', value: '#ee7a9b' },
   { name: 'Apricot', value: '#f6b26b' },
@@ -10,6 +10,22 @@ export const CATEGORY_COLORS: readonly { name: string; value: string }[] = [
   { name: 'Sky', value: '#9ed6ee' },
   { name: 'Wisteria', value: '#b9a7f0' },
   { name: 'Sakura', value: '#f9c0d0' },
+  { name: 'Coral', value: '#f28b82' },
+  { name: 'Peach', value: '#f9b9a0' },
+  { name: 'Honey', value: '#f2c94c' },
+  { name: 'Pistachio', value: '#cfe3a0' },
+  { name: 'Sage', value: '#9fc5a0' },
+  { name: 'Aqua', value: '#8fdde0' },
+  { name: 'Cornflower', value: '#8fb3f0' },
+  { name: 'Lavender', value: '#d4b8f2' },
+  { name: 'Orchid', value: '#d99be0' },
+  { name: 'Rose', value: '#f08fc0' },
+  { name: 'Sand', value: '#e6d3b0' },
+  { name: 'Clay', value: '#d09a7c' },
+  { name: 'Teal', value: '#5fb7ae' },
+  { name: 'Ocean', value: '#5b8fd0' },
+  { name: 'Slate', value: '#9aa5b8' },
+  { name: 'Stone', value: '#c7c2b8' },
 ];
 
 /** Icons offered in the category editor. */
@@ -26,4 +42,28 @@ export const CATEGORY_ICONS: readonly IconName[] = [
   'book',
   'paw',
   'flower',
+  'car',
+  'coffee',
+  'music',
+  'bolt',
+  'phone',
+  'briefcase',
+  'gift',
+  'coin',
+  'piggy',
+  'bank',
+  'star',
+  'flame',
+  'trophy',
+  'sun',
+  'moon',
+  'flag',
+  'shield',
+  'target',
+  'calendar',
+  'cloud',
+  'tag',
+  'pie',
+  'monitor',
+  'lock',
 ];
