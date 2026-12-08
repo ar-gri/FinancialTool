@@ -38,6 +38,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.balance-value.pending {
+  color: var(--color-muted);
+}
+
 .balance-value.negative {
   color: var(--color-accent-dark);
 }

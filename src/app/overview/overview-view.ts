@@ -42,6 +42,8 @@ export class OverviewView {
 
   /** Current balance of the comdirect checking accounts; `null` until a sync delivered one. Not tied to the month shown. */
   protected readonly balanceCents = this.comdirect.balanceCents;
+  /** Where a bank is connectable the card stays visible and shows a dash until a balance arrives. */
+  protected readonly bankAvailable = this.comdirect.available;
 
   /** The month shown: the one picked in the header. */
   protected readonly month = this.store.selectedMonth;
