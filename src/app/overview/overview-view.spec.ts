@@ -372,12 +372,14 @@ describe('OverviewView', () => {
   it('shows name and amount of a hovered or clicked segment in the donut center', async () => {
     const { root, store, fixture, text } = await render(seedData());
     expect(root.querySelector('[data-testid=donut-center]')).toBeNull();
+    expect(root.querySelector('[data-testid=donut]')!.classList).not.toContain('has-active');
     const segments = Array.from(root.querySelectorAll('[data-testid=donut-segment]'));
     segments[0].dispatchEvent(new Event('mouseenter'));
     fixture.detectChanges();
     const names = store.categories().map((c) => c.name);
     expect(names.some((n) => text('donut-center')!.includes(n))).toBe(true);
     expect(text('donut-center')).toMatch(/€/);
+    expect(root.querySelector('[data-testid=donut]')!.classList).toContain('has-active');
     segments[0].dispatchEvent(new Event('mouseleave'));
     fixture.detectChanges();
     expect(root.querySelector('[data-testid=donut-center]')).toBeNull();
