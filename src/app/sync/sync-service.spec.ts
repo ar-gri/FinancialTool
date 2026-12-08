@@ -213,6 +213,33 @@ describe('SyncService', () => {
       expect(syncNow).toHaveBeenCalledTimes(1);
     });
 
+    it('uploads a waiting change at once when the page is closed', async () => {
+      const { syncNow, edit } = await connected();
+      edit();
+      window.dispatchEvent(new Event('pagehide'));
+      expect(syncNow).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(CHANGE_SYNC_DELAY_MS * 2);
+      expect(syncNow).toHaveBeenCalledTimes(1);
+    });
+
+    it('uploads a waiting change at once when the app is hidden', async () => {
+      const { syncNow, edit } = await connected();
+      edit();
+      const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+      document.dispatchEvent(new Event('visibilitychange'));
+      hidden.mockRestore();
+      expect(syncNow).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends nothing on close when every change was already uploaded', async () => {
+      const { syncNow, edit } = await connected();
+      edit();
+      await vi.advanceTimersByTimeAsync(CHANGE_SYNC_DELAY_MS);
+      expect(syncNow).toHaveBeenCalledTimes(1);
+      window.dispatchEvent(new Event('pagehide'));
+      expect(syncNow).toHaveBeenCalledTimes(1);
+    });
+
     it('does nothing while sync is off', async () => {
       const { service, syncNow, edit } = await connected();
       await service.setEnabled(false);
