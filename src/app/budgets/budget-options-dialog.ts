@@ -2,6 +2,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -69,6 +70,19 @@ export class BudgetOptionsDialog {
   protected readonly warningMax = WARNING_MAX;
 
   constructor() {
+    // Back (browser, swipe or the Android back button) closes the dialog: it owns one history entry.
+    window.history.pushState(null, '');
+    let pushed = true;
+    const onPop = () => {
+      pushed = false;
+      this.closed.emit();
+    };
+    window.addEventListener('popstate', onPop);
+    inject(DestroyRef).onDestroy(() => {
+      window.removeEventListener('popstate', onPop);
+      if (pushed) window.history.back();
+    });
+
     // The category can disappear while the dialog is open (deleted, or a sync replaced the data).
     effect(() => {
       if (!this.creating() && !this.category()) this.closed.emit();
