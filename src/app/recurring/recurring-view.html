@@ -170,6 +170,48 @@
   }
 </ul>
 
+@if (proposals().length > 0) {
+  <h2 class="section-title">{{ 'recurring.proposalsTitle' | t }}</h2>
+  <p class="schedule">{{ 'recurring.proposalsHint' | t }}</p>
+  <ul class="list" data-testid="proposals">
+    @for (row of proposals(); track row.proposal.key) {
+      <li class="row" data-testid="proposal-row">
+        <span class="tile" [style.background]="row.category?.color"
+          ><app-icon [name]="row.category?.icon ?? 'tag'"
+        /></span>
+        <span class="text">
+          <b class="name" data-testid="proposal-name">{{ row.proposal.name }}</b>
+          <span class="schedule" data-testid="proposal-schedule"
+            >{{ row.schedule }} ·
+            {{ 'recurring.proposalSeen' | t: { count: row.proposal.occurrences } }}</span
+          >
+        </span>
+        <b class="amount" data-testid="proposal-amount">{{ row.proposal.amountCents | money }}</b>
+        <span class="row-actions">
+          <button
+            type="button"
+            class="button"
+            data-testid="accept-proposal"
+            [attr.aria-label]="'recurring.acceptAria' | t: { name: row.proposal.name }"
+            (click)="accept(row.proposal)"
+          >
+            {{ 'recurring.accept' | t }}
+          </button>
+          <button
+            type="button"
+            class="button ghost"
+            data-testid="dismiss-proposal"
+            [attr.aria-label]="'recurring.dismissAria' | t: { name: row.proposal.name }"
+            (click)="dismiss(row.proposal)"
+          >
+            {{ 'recurring.dismiss' | t }}
+          </button>
+        </span>
+      </li>
+    }
+  </ul>
+}
+
 @if (fixedTransactions().length > 0) {
   <h2 class="section-title">{{ 'recurring.bookedTitle' | t }}</h2>
   <ul class="list" data-testid="fixed-transactions">

@@ -177,6 +177,11 @@ function planMerge(current: StoreData, incoming: StoreData): ImportPlan {
       ...new Set([...(current.dismissedBankRefs ?? []), ...incoming.dismissedBankRefs]),
     ];
   }
+  if (incoming.dismissedRecurring?.length) {
+    data.dismissedRecurring = [
+      ...new Set([...(current.dismissedRecurring ?? []), ...incoming.dismissedRecurring]),
+    ];
+  }
 
   const row = (kind: PreviewKind, added: number, skipped: number): PreviewRow => ({
     kind,

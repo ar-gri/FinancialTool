@@ -30,6 +30,7 @@ import {
 import { applyRules, findRule, RuleOffer, rulesFromLegacy } from '../import/rules';
 import { defaultKeywords, keywordMatcher, normalizeKeyword } from './keywords';
 import { STORAGE } from './storage';
+import { RecurringProposal } from './recurring-detect';
 
 export type CategoryFields = Pick<Category, 'name' | 'icon' | 'color' | 'variable'>;
 
@@ -236,6 +237,7 @@ export class Store {
   readonly settings = computed(() => this.state().settings);
   readonly savingsTransfers = computed(() => this.state().savingsTransfers ?? []);
   readonly goals = computed(() => this.state().goals ?? []);
+  readonly dismissedRecurring = computed(() => this.state().dismissedRecurring ?? []);
   readonly pocketMoney = computed(() => this.state().pocketMoney ?? []);
   readonly pocketSpends = computed(() => this.state().pocketSpends ?? []);
   readonly deposits = computed(() => this.state().deposits ?? []);
@@ -1369,6 +1371,33 @@ export class Store {
       ),
     }));
     return true;
+  }
+
+  /** Adds the proposal as an active recurring item and returns its id; `null` when it is invalid. */
+  acceptRecurringProposal(proposal: RecurringProposal): string | null {
+    const id = this.addRecurring({
+      name: proposal.name,
+      amountCents: proposal.amountCents,
+      categoryId: proposal.categoryId,
+      interval: proposal.interval,
+      nextDue: proposal.nextDue,
+    });
+    // `nextDue` may be a clamped 28 Feb for a payee that books on the 31st; keep the usual day.
+    if (id) {
+      this.update((d) => ({
+        ...d,
+        recurring: d.recurring.map((r) =>
+          r.id === id ? { ...r, dayOfMonth: proposal.dayOfMonth } : r,
+        ),
+      }));
+    }
+    return id;
+  }
+
+  /** Stops proposing the payee. Safe to call twice. */
+  dismissRecurringProposal(key: string): void {
+    if (this.state().dismissedRecurring?.includes(key)) return;
+    this.update((d) => ({ ...d, dismissedRecurring: [...(d.dismissedRecurring ?? []), key] }));
   }
 
   deleteRecurring(id: string): boolean {

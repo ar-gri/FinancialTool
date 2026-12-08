@@ -4,6 +4,7 @@ import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { RecurrenceInterval, RecurringItem } from '../data/model';
 import { intervalMonths, MAX_EVERY_MONTHS, monthlyTotal, scheduleText } from '../data/recurrence';
+import { detectRecurring, RecurringProposal } from '../data/recurring-detect';
 import { fixedCostTransactions } from '../data/selectors';
 import { RecurringFields, Store } from '../data/store';
 import { parseAmount } from '../transactions/amount';
@@ -48,6 +49,28 @@ export class RecurringView {
         schedule: scheduleText(item, this.i18n),
       }))
       .sort((a, b) => a.item.nextDue.localeCompare(b.item.nextDue));
+  });
+
+  /** Regular payees in the bookings that no recurring item covers and the user has not dismissed. */
+  protected readonly proposals = computed(() => {
+    const categories = new Map(this.store.categories().map((c) => [c.id, c]));
+    return detectRecurring(
+      this.store.transactions(),
+      this.store.recurring(),
+      this.store.dismissedRecurring(),
+      isoDateOf(new Date()),
+    ).map((proposal) => ({
+      proposal,
+      category: categories.get(proposal.categoryId),
+      schedule: scheduleText(
+        {
+          ...proposal,
+          id: proposal.key,
+          paused: false,
+        },
+        this.i18n,
+      ),
+    }));
   });
 
   /** Transactions of the selected month in fixed-cost categories that no recurring item booked. */
@@ -132,6 +155,14 @@ export class RecurringView {
 
   protected togglePause(item: RecurringItem): void {
     this.store.setRecurringPaused(item.id, !item.paused, isoDateOf(new Date()));
+  }
+
+  protected accept(proposal: RecurringProposal): void {
+    this.store.acceptRecurringProposal(proposal);
+  }
+
+  protected dismiss(proposal: RecurringProposal): void {
+    this.store.dismissRecurringProposal(proposal.key);
   }
 
   protected askDelete(id: string): void {

@@ -119,6 +119,15 @@ describe('planImport merge', () => {
     expect(planImport(current, incoming, 'merge').data.dismissedBankRefs).toEqual(['x', 'y']);
   });
 
+  it('unions dismissed recurring proposals', () => {
+    const current = data({ dismissedRecurring: ['netflix'] });
+    const incoming = data({ dismissedRecurring: ['netflix', 'adac'] });
+    expect(planImport(current, incoming, 'merge').data.dismissedRecurring).toEqual([
+      'netflix',
+      'adac',
+    ]);
+  });
+
   it('changes nothing when the file holds nothing new', () => {
     const same = data({ categories: [cat('a', 'A')], transactions: [tx('t', 'a')] });
     const plan = planImport(same, same, 'merge');
