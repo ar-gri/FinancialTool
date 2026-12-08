@@ -1,6 +1,6 @@
 const { ComdirectError } = require('./comdirect-session');
 
-const MAX_WINDOW_DAYS = 365;
+const MAX_WINDOW_DAYS = 3650;
 const DAY_MS = 86_400_000;
 
 const isoDate = (ms) => {

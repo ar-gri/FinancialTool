@@ -178,7 +178,10 @@
           >
             @for (days of windows; track days) {
               <option [value]="days" [selected]="days === windowDays()">
-                {{ 'comdirect.windowDays' | t: { days } }}
+                {{
+                  (days === allWindow ? 'comdirect.windowAll' : 'comdirect.windowDays')
+                    | t: { days }
+                }}
               </option>
             }
           </select>

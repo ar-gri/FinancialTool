@@ -96,7 +96,7 @@ describe('fetchTransactions', () => {
     expect(error.message).not.toContain('secret-token');
   });
 
-  it.each([0, -1, 366, 1.5, NaN, '30', undefined])('rejects window %s', async (days) => {
+  it.each([0, -1, 3651, 1.5, NaN, '30', undefined])('rejects window %s', async (days) => {
     await expect(sync.fetchTransactions(days)).rejects.toMatchObject({ code: 'INVALID_WINDOW' });
     expect(session.getAccessToken).not.toHaveBeenCalled();
   });

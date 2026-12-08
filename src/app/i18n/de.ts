@@ -491,6 +491,7 @@ export const de: Record<keyof typeof en, string> = {
     'Das Master-Passwort gibst du bei jedem Start der App ein. Es lässt sich nicht wiederherstellen: Wenn du es vergisst, entferne den Zugang und trage die Daten neu ein.',
   'comdirect.window': 'ZEITRAUM',
   'comdirect.windowDays': 'Letzte {days} Tage',
+  'comdirect.windowAll': 'Alles, was die Bank liefert',
   'comdirect.syncNow': 'Jetzt abgleichen',
   'comdirect.syncing': 'Abgleich mit comdirect läuft …',
   'comdirect.lastSync': 'Zuletzt abgeglichen um {time}.',
