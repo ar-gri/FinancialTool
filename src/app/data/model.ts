@@ -34,11 +34,28 @@ export interface Category {
 
 export type TransactionSource = 'manual' | 'import' | 'recurring';
 
+/** One part of a split expense: the share of the amount that belongs to `categoryId`. */
+export interface TransactionSplit {
+  categoryId: string;
+  /** Positive. */
+  amountCents: Cents;
+}
+
 /** An expense. `amountCents` is positive. */
 export interface Transaction {
   id: string;
   amountCents: Cents;
+  /**
+   * The category of the whole expense. With `splits` it is the category of the largest part, so
+   * app versions that do not know splits still file the expense under one category.
+   */
   categoryId: string;
+  /**
+   * Two or more parts whose amounts add up to `amountCents`. Missing means the whole amount
+   * belongs to `categoryId`. Files saved before splits have none; a value whose parts do not add
+   * up is ignored (see `partsOf`).
+   */
+  splits?: TransactionSplit[];
   date: IsoDate;
   note: string;
   /** Purpose text of a synced bank booking, shown below the note; missing on other entries. */
