@@ -32,6 +32,7 @@ import { isHapticTarget, tapHaptic } from './ui/haptics';
 import { SaveErrorNotice } from './data/save-error-notice';
 import { SyncIndicator } from './ui/sync-indicator';
 import { UndoSnackbar } from './ui/undo-snackbar';
+import { QUICK_ADD } from './platform/quick-add';
 
 /** Entries with their own phone tab; every other entry sits behind More. */
 const TAB_PATHS = ['overview', 'budgets', 'transactions'];
@@ -219,7 +220,16 @@ export class App {
   protected readonly cheering = computed(() => this.cheer() !== null);
   protected readonly equipped = computed(() => this.store.game().equipped);
 
+  /** The launcher shortcut asked for the add-expense dialog; it waits here while the app is locked. */
+  private readonly quickAddPending = signal(false);
+
   constructor() {
+    inject(QUICK_ADD)?.onRequested(() => this.quickAddPending.set(true));
+    effect(() => {
+      if (!this.quickAddPending() || this.lock.blocked()) return;
+      this.quickAddPending.set(false);
+      this.headerEvents.requestAddExpense();
+    });
     effect(() => {
       this.url();
       this.moreOpen.set(false);

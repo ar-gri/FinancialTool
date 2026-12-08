@@ -8,6 +8,8 @@ import { STORAGE } from './data/storage';
 import { emptyData, Store } from './data/store';
 import { HeaderEvents } from './header-events';
 import { Onboarding } from './onboarding/onboarding';
+import { AppLock } from './lock/app-lock';
+import { QUICK_ADD } from './platform/quick-add';
 import { APP_UPDATE } from './update/updater';
 import { CHEER_DURATION_MS, GameEvents } from './mascot/game-events';
 
@@ -538,6 +540,36 @@ describe('App', () => {
       q(fixture, 'add-expense').click();
       q(fixture, 'add-expense').click();
       expect(events.addExpenseRequested()).toBe(2);
+    });
+  });
+
+  describe('launcher shortcut', () => {
+    let fire: () => void;
+    beforeEach(() => {
+      TestBed.overrideProvider(QUICK_ADD, {
+        useValue: { onRequested: (handler: () => void) => (fire = handler) },
+      });
+    });
+
+    it('opens the add-expense dialog', async () => {
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      fire();
+      await fixture.whenStable();
+      expect(TestBed.inject(HeaderEvents).addExpenseRequested()).toBe(1);
+    });
+
+    it('waits for the unlock while the app lock is shown', async () => {
+      const lock = TestBed.inject(AppLock);
+      lock.state.set('locked');
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      fire();
+      await fixture.whenStable();
+      expect(TestBed.inject(HeaderEvents).addExpenseRequested()).toBe(0);
+      lock.state.set('unlocked');
+      await fixture.whenStable();
+      expect(TestBed.inject(HeaderEvents).addExpenseRequested()).toBe(1);
     });
   });
 
