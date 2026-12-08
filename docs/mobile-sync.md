@@ -34,6 +34,7 @@ The app has no shared Google client. You create your own, so no Google review of
 
 - Not synced: theme and language, the comdirect login and the comdirect session.
 - If two devices edit the same record, the later edit wins as a whole; fields are not merged.
+- "Later" is measured by each device's own clock (`Date.now()`), not by a shared one. The time stamp is the time of the sync that detects a change. A device whose clock runs ahead overwrites newer edits and deletions from the other device. This is inherent to last-writer-wins. Keep date and time on automatic (network time) on every device. If a clock was ahead, its time stamps stay in the future: an edit on a correct device wins only once real time passes the wrong stamp, which can take as long as the clock was off. If a clock was behind, set it right and edit the affected records again.
 - The order of rules and categories is kept per device. Records from another device are appended at the end.
 - After 60 days the deletion marker is dropped. A device that was offline for longer removes its unchanged copy of such a record; if it changed the record meanwhile, the record stays and is sent again.
 - If the sync file is deleted from Drive, the next sync uploads everything on each device again; nothing is removed locally.
