@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
         // Local plugins must be registered before the bridge starts.
         registerPlugin(AppUpdatePlugin.class);
         registerPlugin(KeepAlivePlugin.class);
+        registerPlugin(ReceiptOcrPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }
