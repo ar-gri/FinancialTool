@@ -831,6 +831,7 @@ export const en = {
   'sync.kind.categoryKeywords': 'Category keywords',
   'sync.syncNow': 'Sync now',
   'sync.syncing': 'Syncing …',
+  'sync.indicator': 'Syncing',
   'sync.disconnect': 'Disconnect',
   'sync.disconnectHint':
     'Removes the login, client data and passphrase from this device. The file in Drive and your data stay.',
