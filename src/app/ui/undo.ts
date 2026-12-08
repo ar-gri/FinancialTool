@@ -5,6 +5,7 @@ import { I18n } from '../i18n/i18n';
 /** How long the Undo snackbar stays. */
 export const UNDO_MS = 6000;
 
+/** The message the snackbar shows and the function its Undo button runs. */
 export interface UndoOffer {
   message: string;
   undo: () => void;
@@ -19,6 +20,7 @@ export class Undo {
 
   readonly current = this.offer.asReadonly();
 
+  /** Shows the snackbar for `UNDO_MS`, replacing an earlier offer. */
   show(message: string, undo: () => void): void {
     this.clearTimer();
     this.offer.set({ message, undo });
@@ -57,6 +59,7 @@ export class Undo {
     offer?.undo();
   }
 
+  /** Hides the snackbar without undoing. */
   dismiss(): void {
     this.clearTimer();
     this.offer.set(null);
