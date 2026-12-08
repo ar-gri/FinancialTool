@@ -159,8 +159,9 @@ function createSecretStore(filePath, safeStorage) {
   }
 
   /**
-   * The version 2 file re-sealed with additional data. Entries that no longer decrypt (changed
-   * keychain key, damaged) are dropped: `get` would have treated them as not stored anyway.
+   * The version 2 file re-sealed with additional data. An entry that does not decrypt (damaged,
+   * or the keychain failed for a moment) keeps its original ciphertext: the upgrade must never
+   * destroy data. `get` treats it as not stored, as it did before.
    */
   function upgraded(data, withKey) {
     const entries = {};
@@ -168,7 +169,7 @@ function createSecretStore(filePath, safeStorage) {
       try {
         entries[name] = seal(open(encoded, undefined, withKey), entryAad(name), withKey);
       } catch {
-        // see above
+        entries[name] = encoded;
       }
     }
     return {

@@ -236,6 +236,30 @@ describe('master password', () => {
     expect(store.isUnlocked()).toBe(true);
   });
 
+  it('keeps an entry that does not decrypt during the upgrade instead of dropping it', async () => {
+    const { deriveKey, encrypt } = createRequire(import.meta.url)('./vault.js');
+    const store = await unlockedStore();
+    const raw = JSON.parse(await readFile(file, 'utf8'));
+    const key = await deriveKey(PASSWORD, Buffer.from(raw.salt, 'base64'), raw.kdf);
+    const seal = (text) => fakeSafeStorage().encryptString(encrypt(key, text)).toString('base64');
+    const damaged = Buffer.from('enc:not-a-real-entry').toString('base64');
+    await writeFile(
+      file,
+      JSON.stringify({
+        ...raw,
+        version: 2,
+        verifier: seal('kakeibo-vault-v2'),
+        entries: { good: seal('ok'), bad: damaged },
+      }),
+    );
+    const second = createSecretStore(file, fakeSafeStorage());
+    await second.unlock(PASSWORD);
+    expect(await second.get('good')).toBe('ok');
+    expect(await second.get('bad')).toBeNull();
+    expect(JSON.parse(await readFile(file, 'utf8')).entries.bad).toBe(damaged);
+    expect(store.isUnlocked()).toBe(true);
+  });
+
   it('does not decrypt an entry that was moved to another name in the file', async () => {
     const store = await unlockedStore();
     await store.set('a', 'secret-a');
