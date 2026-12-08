@@ -652,9 +652,11 @@ describe('comdirect session', () => {
       expect(status).toMatchObject({ state: 'active', hasStoredLogin: false });
     });
 
-    it('refuses to forget while the vault is locked', async () => {
+    it('forgets the login also while the vault is locked', async () => {
+      await session.startLogin({ ...LOGIN, remember: true });
       secrets.lock();
-      await expect(session.forgetLogin()).rejects.toMatchObject({ code: 'LOCKED' });
+      await session.forgetLogin();
+      expect(secrets.map.has(STORED_KEY)).toBe(false);
     });
 
     it('removes the stored login with everything else on clear', async () => {

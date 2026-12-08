@@ -308,7 +308,7 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
 
   /** Deletes the stored Zugangsnummer and PIN; the session itself is not touched. */
   async function forgetLogin() {
-    if (!secrets.isUnlocked()) throw LOCKED();
+    // Removing needs no key, so this works while the vault is locked too.
     await secrets.remove(LOGIN_KEY);
     return status();
   }

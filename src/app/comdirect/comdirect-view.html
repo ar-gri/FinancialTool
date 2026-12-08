@@ -330,6 +330,7 @@
               autocomplete="current-password"
               [value]="reconnectPassword()"
               (input)="reconnectPassword.set($any($event.target).value)"
+              (keydown.enter)="$event.preventDefault(); reconnect()"
             />
           </label>
         }
