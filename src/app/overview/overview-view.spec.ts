@@ -1,3 +1,4 @@
+import { Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Category, StoreData } from '../data/model';
@@ -6,15 +7,16 @@ import { STORAGE, StorageBridge } from '../data/storage';
 import { Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
 import { ComdirectSync } from '../comdirect/comdirect-sync';
+import { COMDIRECT } from '../comdirect/comdirect-bridge';
 import { OverviewView } from './overview-view';
 
-async function render(stored: StoreData) {
+async function render(stored: StoreData, extraProviders: Provider[] = []) {
   const bridge: StorageBridge = {
     load: () => Promise.resolve(stored),
     save: () => Promise.resolve(),
   };
   TestBed.configureTestingModule({
-    providers: [{ provide: STORAGE, useValue: bridge }, provideRouter([])],
+    providers: [{ provide: STORAGE, useValue: bridge }, provideRouter([]), ...extraProviders],
   });
   const store = TestBed.inject(Store);
   await store.init();
@@ -42,6 +44,13 @@ describe('OverviewView', () => {
     it('is hidden until the bank delivered a balance', async () => {
       const { root } = await render(withData(() => {}));
       expect(root.querySelector('[data-testid=balance-card]')).toBeNull();
+    });
+
+    it('shows a dash while a bank is connectable but no balance has arrived', async () => {
+      const { text } = await render(withData(() => {}), [
+        { provide: COMDIRECT, useValue: {} },
+      ]);
+      expect(text('balance')).toBe('–');
     });
 
     it('shows the comdirect balance with cents, also when negative', async () => {
