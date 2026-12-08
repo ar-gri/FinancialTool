@@ -9,11 +9,17 @@ export const MAX_SPLIT_PARTS = 20;
  */
 export function isValidSplit(totalCents: Cents, parts: readonly TransactionSplit[]): boolean {
   return (
+    Array.isArray(parts) &&
     parts.length >= 2 &&
     parts.length <= MAX_SPLIT_PARTS &&
     parts.every((p) => Number.isSafeInteger(p.amountCents) && p.amountCents > 0) &&
     parts.reduce((sum, p) => sum + p.amountCents, 0) === totalCents
   );
+}
+
+/** Whether the expense carries a split that adds up; a stale or malformed one does not count. */
+export function hasSplit(t: Pick<Transaction, 'amountCents' | 'splits'>): boolean {
+  return !!t.splits && isValidSplit(t.amountCents, t.splits);
 }
 
 /** What is left of `totalCents` after `parts`; negative when the parts exceed it. */
@@ -56,9 +62,11 @@ export function moveTransactionCategories(
   t: Transaction,
   moves: ReadonlyMap<string, string>,
 ): Transaction {
-  const touched = moves.has(t.categoryId) || !!t.splits?.some((p) => moves.has(p.categoryId));
+  const splits0 = Array.isArray(t.splits) ? t.splits : undefined;
+  const touched = moves.has(t.categoryId) || !!splits0?.some((p) => moves.has(p.categoryId));
   if (!touched) return t;
-  const { splits, ...rest } = t;
+  const { splits: _stored, ...rest } = t;
+  const splits = splits0;
   const categoryId = moves.get(t.categoryId) ?? t.categoryId;
   if (!splits) return { ...rest, categoryId };
   const merged: TransactionSplit[] = [];

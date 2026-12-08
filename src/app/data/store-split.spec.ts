@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { StoreData } from './model';
 import { defaultCategories } from './seed';
 import { STORAGE } from './storage';
+import { partsOf } from './split';
 import { emptyData, Store } from './store';
 
 async function setup() {
@@ -139,5 +140,36 @@ describe('Store.splitTransaction', () => {
     ).toBe(1);
     expect(store.transactions().find((x) => x.id === id)!.splits).toHaveLength(2);
     expect(store.transactions()).toHaveLength(2);
+  });
+
+  it('lets the user recategorize a transaction whose split went stale', async () => {
+    const { store, a, b, c, id } = await setup();
+    store.update((d) => ({
+      ...d,
+      transactions: d.transactions.map((t) =>
+        t.id === id
+          ? {
+              ...t,
+              amountCents: 12000,
+              splits: [
+                { categoryId: a, amountCents: 3000 },
+                { categoryId: b, amountCents: 7000 },
+              ],
+            }
+          : t,
+      ),
+    }));
+    expect(store.setTransactionsCategory([id], c)).toBe(1);
+  });
+
+  it('survives a malformed splits value from an imported file', async () => {
+    const { store, id } = await setup();
+    store.update((d) => ({
+      ...d,
+      transactions: d.transactions.map((t) =>
+        t.id === id ? { ...t, splits: 'oops' as never } : t,
+      ),
+    }));
+    expect(partsOf(store.transactions()[0])).toHaveLength(1);
   });
 });

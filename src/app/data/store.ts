@@ -31,6 +31,7 @@ import {
 import { applyRules, findRule, RuleOffer, rulesFromLegacy } from '../import/rules';
 import { defaultKeywords, keywordMatcher, normalizeKeyword } from './keywords';
 import {
+  hasSplit,
   isValidSplit,
   moveTransactionCategories,
   primaryCategoryOf,
@@ -70,10 +71,16 @@ function pendingByRule(data: StoreData, rules: readonly CategoryRule[]): Map<str
     pending.set(rule.id, [...(pending.get(rule.id) ?? []), id]);
   };
   for (const t of data.transactions) {
-    if (!t.splits) visit(t.id, t.categoryId, t.note, t.purpose);
+    if (!hasSplit(t)) visit(t.id, t.categoryId, t.note, t.purpose);
   }
   for (const x of data.deposits ?? []) visit(x.id, x.categoryId, x.payee, x.purpose);
   return pending;
+}
+
+/** The expense without its split, for when its amount changes and the parts no longer fit. */
+function withoutSplits(t: Transaction): Transaction {
+  const { splits: _splits, ...rest } = t;
+  return rest;
 }
 
 export type ExpenseFields = Pick<
@@ -744,8 +751,9 @@ export class Store {
   recategorizeReversibly(ids: readonly string[], categoryId: string): Reversible | null {
     if (!this.state().categories.some((c) => c.id === categoryId)) return null;
     const wanted = new Set(ids);
-    const hit = (t: { id: string; categoryId?: string | null; splits?: unknown }) =>
-      wanted.has(t.id) && t.categoryId !== categoryId && !t.splits;
+    const hit = (
+      t: Pick<Transaction, 'id' | 'amountCents' | 'splits'> & { categoryId?: string | null },
+    ) => wanted.has(t.id) && t.categoryId !== categoryId && !hasSplit(t);
     const data = this.state();
     const before = new Map<string, string | null | undefined>();
     for (const t of [...data.transactions, ...(data.deposits ?? [])])
@@ -1321,7 +1329,7 @@ export class Store {
         transactions: d.transactions.map((t) =>
           t.id === entryId
             ? {
-                ...t,
+                ...withoutSplits(t),
                 amountCents: -row.amountCents,
                 date: row.bookingDate,
                 note: payee,

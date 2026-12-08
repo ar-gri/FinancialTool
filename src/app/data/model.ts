@@ -53,7 +53,7 @@ export interface Transaction {
   /**
    * Two or more parts whose amounts add up to `amountCents`. Missing means the whole amount
    * belongs to `categoryId`. Files saved before splits have none; a value whose parts do not add
-   * up is ignored (see `partsOf`).
+   * up is ignored (see `partsOf`). An older app version that changes `categoryId` leaves `splits` as they are, so that edit does not take effect here.
    */
   splits?: TransactionSplit[];
   date: IsoDate;

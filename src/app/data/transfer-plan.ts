@@ -1,3 +1,4 @@
+import { moveTransactionCategories } from './split';
 import { rulesFromLegacy } from '../import/rules';
 import { defaultKeywords } from './keywords';
 import { StoreData } from './model';
@@ -103,10 +104,10 @@ function planMerge(current: StoreData, incoming: StoreData): ImportPlan {
   }
   const mapId = (id: string) => categoryMap.get(id) ?? id;
 
-  const transactions = mergeList(current.transactions, incoming.transactions, (t) => ({
-    ...t,
-    categoryId: mapId(t.categoryId),
-  }));
+  const moves = new Map([...categoryMap].filter(([from, to]) => from !== to));
+  const transactions = mergeList(current.transactions, incoming.transactions, (t) =>
+    moveTransactionCategories(t, moves),
+  );
   const deposits = mergeList(current.deposits ?? [], incoming.deposits ?? [], (d) =>
     d.categoryId ? { ...d, categoryId: mapId(d.categoryId) } : d,
   );

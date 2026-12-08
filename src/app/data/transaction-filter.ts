@@ -104,7 +104,10 @@ export function filterTransactions<T extends Filterable & { kind?: TransactionRo
     .filter((t) => {
       const note = `${t.note} ${t.purpose ?? ''}`.toLowerCase();
       const size = Math.abs(t.amountCents);
-      const categories = t.splits?.length ? t.splits.map((p) => p.categoryId) : [t.categoryId];
+      const categories =
+        Array.isArray(t.splits) && t.splits.length
+          ? t.splits.map((p) => p.categoryId)
+          : [t.categoryId];
       return (
         words.every((w) => note.includes(w)) &&
         (filter.categoryId === null || categories.includes(filter.categoryId)) &&
