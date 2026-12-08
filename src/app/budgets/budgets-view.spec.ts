@@ -49,6 +49,15 @@ describe('BudgetsView', () => {
     expect(groceries.querySelector<HTMLElement>('[data-testid=bar-fill]')!.style.width).toBe('82%');
   });
 
+  it('orders the cards from most to least spent', async () => {
+    const { root } = await render(seedData());
+    const spent = [...root.querySelectorAll('[data-testid=budget-spent]')].map((e) =>
+      Number(e.textContent!.replace(/[^\d,]/g, '').replace(',', '.')),
+    );
+    expect(spent.length).toBeGreaterThan(1);
+    expect(spent).toEqual([...spent].sort((a, b) => b - a));
+  });
+
   it('shows the status tag and sets the status on the card', async () => {
     const { store, root, fixture } = await render(seedData());
     const tag = (name: string) => card(root, name).querySelector('[data-testid=status-tag]')!;

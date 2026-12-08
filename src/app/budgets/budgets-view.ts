@@ -3,7 +3,13 @@ import { OrphanKeywordsDialog } from '../categories/orphan-keywords-dialog';
 import { BudgetOptionsDialog } from './budget-options-dialog';
 import { MoneyPipe } from '../data/money.pipe';
 import { TPipe } from '../i18n/t.pipe';
-import { categorySpend, pocketMoneyTotal, sortBySpent, spendStatus, totalBudget } from '../data/selectors';
+import {
+  categorySpend,
+  pocketMoneyTotal,
+  sortBySpent,
+  spendStatus,
+  totalBudget,
+} from '../data/selectors';
 import { Store } from '../data/store';
 import { parseEuros } from './parse-euros';
 import { EmptyState } from '../ui/empty-state';
