@@ -11,6 +11,7 @@ import {
   warningRatioOf,
   totalBudget,
   categorySpend,
+  sortBySpent,
   monthOf,
   monthTotal,
   pocketMoneyTotal,
@@ -197,7 +198,7 @@ export class OverviewView {
   );
 
   protected readonly rows = computed(() =>
-    this.spends().map((s) => ({
+    sortBySpent(this.spends()).map((s) => ({
       ...s,
       percent: s.usedRatio === null ? null : Math.round(s.usedRatio * 100),
       over: !s.category.paused && (s.usedRatio ?? 0) >= OVER_RATIO,

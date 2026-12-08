@@ -13,6 +13,7 @@ import {
   pocketSpentBy,
   pocketSpentTotal,
   rolloverCents,
+  sortBySpent,
   spendStatus,
   totalBudget,
   warningRatioOf,
@@ -73,6 +74,13 @@ describe('selectors', () => {
       rolloverCents: 0,
       usedRatio: null,
     });
+  });
+
+  it('orders categories from most to least spent, keeping the order on ties', () => {
+    const spends = categorySpend([food, rent], transactions, '2026-11');
+    expect(sortBySpent(spends).map((s) => s.category.id)).toEqual(['rent', 'food']);
+    const empty = categorySpend([food, rent], transactions, '2025-01');
+    expect(sortBySpent(empty).map((s) => s.category.id)).toEqual(['food', 'rent']);
   });
 
   it('derives budget limits from categories that have one', () => {
