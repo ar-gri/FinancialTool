@@ -86,6 +86,11 @@ export class ComdirectSync {
     await this.sync();
   }
 
+  /** The vault was unlocked but no session is left: the notice now asks for a TAN, not the password. */
+  unlocked(): void {
+    this.unlockNeeded.set(false);
+  }
+
   /** Whether this platform can keep the app running in the background at all. */
   readonly backgroundAvailable = computed(
     () => !!this.bridge?.setBackground || this.keepAlive !== null,

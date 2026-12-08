@@ -197,6 +197,14 @@ describe('ComdirectSync', () => {
     expect(sync.needsUnlock()).toBe(false);
   });
 
+  it('asks for a TAN, not the password, once the vault is unlocked into an ended session', async () => {
+    const { sync } = await setup('locked');
+    await sync.start();
+    sync.unlocked();
+    expect(sync.needsUnlock()).toBe(false);
+    expect(sync.needsSignIn()).toBe(true);
+  });
+
   it('keeps the timer after a failed fetch and shows the error', async () => {
     const { sync, fetchTransactions } = await setup();
     await sync.start();
