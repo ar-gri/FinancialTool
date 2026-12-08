@@ -33,7 +33,7 @@ The mockup is `Mockups/Expense Tracker Mobile.dc.html`. Navigation is a bottom b
 
 | Desktop view | On the phone | Where | Reason |
 | --- | --- | --- | --- |
-| overview | kept | Home | The main screen: left-this-month, forecast teaser, categories, recent. |
+| overview | kept | Home | The main screen: left-this-month, forecast teaser, categories. |
 | annual | merged | Home, second swipe card | Twelve bars fit one card; a separate screen adds a tap for little content. |
 | transactions | kept | Transactions tab | Search and category filter stay; the table becomes a list. The mockup draws the filter chips; the search field is shown but does not filter. |
 | budgets | kept | Budgets tab | One card per category with bar and status; the forecast opens from the top card. |

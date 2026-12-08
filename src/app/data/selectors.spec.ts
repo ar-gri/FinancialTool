@@ -12,7 +12,6 @@ import {
   pocketMoneyTotal,
   pocketSpentBy,
   pocketSpentTotal,
-  recentTransactions,
   rolloverCents,
   spendStatus,
   totalBudget,
@@ -61,7 +60,6 @@ describe('selectors', () => {
     expect(categorySpend([food], transactions, '2025-01')).toEqual([
       { category: food, spentCents: 0, limitCents: 25000, rolloverCents: 0, usedRatio: 0 },
     ]);
-    expect(recentTransactions([], 5)).toEqual([]);
   });
 
   it('sums spend per category and computes the used ratio against the limit', () => {
@@ -75,10 +73,6 @@ describe('selectors', () => {
       rolloverCents: 0,
       usedRatio: null,
     });
-  });
-
-  it('lists the newest transactions first and honors the count', () => {
-    expect(recentTransactions(transactions, 3).map((t) => t.id)).toEqual(['d', 'a', 'b']);
   });
 
   it('derives budget limits from categories that have one', () => {

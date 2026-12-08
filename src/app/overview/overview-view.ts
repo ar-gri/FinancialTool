@@ -16,7 +16,6 @@ import {
   pocketMoneyTotal,
   pocketSpentBy,
   pocketSpentTotal,
-  recentTransactions,
 } from '../data/selectors';
 import { Store } from '../data/store';
 import { HeaderEvents } from '../header-events';
@@ -159,28 +158,6 @@ export class OverviewView {
         (s.usedRatio ?? 0) < OVER_RATIO,
     })),
   );
-
-  /** The five newest transactions of the month, with their category resolved; the note is the display name. */
-  protected readonly recent = computed(() => {
-    const categories = new Map(this.store.categories().map((c) => [c.id, c]));
-    return recentTransactions(
-      this.store.transactions().filter((t) => monthOf(t.date) === this.month()),
-      5,
-    ).flatMap((t) => {
-      const category = categories.get(t.categoryId);
-      return category
-        ? [
-            {
-              id: t.id,
-              name: t.note || category.name,
-              category,
-              date: t.date,
-              amountCents: t.amountCents,
-            },
-          ]
-        : [];
-    });
-  });
 
   protected readonly warning = computed(() => {
     const worst = budgetWarning(this.spends());

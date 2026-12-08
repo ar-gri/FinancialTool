@@ -147,31 +147,6 @@
   color: var(--color-accent-dark);
 }
 
-.recent {
-  margin-top: 20px;
-  padding: 20px;
-  border: var(--border-card);
-  border-radius: var(--radius-2xl);
-  background: var(--color-surface);
-}
-
-.recent-title {
-  margin: 0 0 12px;
-  font-size: 16px;
-}
-
-.tx {
-  display: grid;
-  grid-template-columns: 36px 1fr auto;
-  gap: 12px;
-  align-items: center;
-}
-
-.tx-text {
-  display: flex;
-  flex-direction: column;
-}
-
 .tx-meta {
   font-size: 13px;
   color: var(--color-muted);
@@ -330,13 +305,8 @@
     font-size: 13px;
   }
 
-  .recent,
   .pocket {
     padding: 16px;
-  }
-
-  .tx {
-    grid-template-columns: 36px minmax(0, 1fr) auto;
   }
 
   .pocket-input {
@@ -346,8 +316,7 @@
     font-size: 16px;
   }
 
-  .pocket-note-text,
-  .tx-text {
+  .pocket-note-text {
     overflow-wrap: anywhere;
   }
 

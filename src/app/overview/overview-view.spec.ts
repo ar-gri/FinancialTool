@@ -400,45 +400,6 @@ describe('OverviewView', () => {
     expect(root.querySelectorAll('[data-testid=category-row]').length).toBe(0);
   });
 
-  it('lists the five newest transactions with icon, name, category, date and amount', async () => {
-    const { root, store } = await render(seedData());
-    const items = root.querySelectorAll<HTMLElement>('[data-testid=transaction]');
-    expect(items.length).toBe(5);
-    const newest = [...store.transactions()].sort((a, b) => b.date.localeCompare(a.date))[0];
-    const category = store.categories().find((c) => c.id === newest.categoryId)!;
-    const first = items[0];
-    expect(first.querySelector('app-icon')!.getAttribute('data-icon')).toBe(category.icon);
-    expect(first.querySelector('[data-testid=tx-name]')?.textContent).toBe(newest.note);
-    expect(first.querySelector('[data-testid=tx-meta]')?.textContent).toContain(category.name);
-    expect(first.querySelector('[data-testid=tx-meta]')?.textContent).toMatch(/\d{1,2} \w{3}/);
-    expect(first.querySelector('[data-testid=tx-amount]')?.textContent).toContain('€');
-  });
-
-  it('falls back to the category name when a transaction has no note', async () => {
-    const { root, store } = await render(
-      withData((d) => {
-        d.transactions.forEach((t) => (t.note = ''));
-      }),
-    );
-    const name = root.querySelector('[data-testid=tx-name]')?.textContent;
-    expect(store.categories().map((c) => c.name)).toContain(name);
-  });
-
-  it('shows only transactions of the current month in the recent list', async () => {
-    const { root } = await render(
-      withData((d) => {
-        d.transactions = [
-          { ...d.transactions[0], id: 'old', date: '2026-09-02', note: 'Old one' },
-          { ...d.transactions[0], id: 'new', date: '2026-11-05', note: 'New one' },
-        ];
-      }),
-    );
-    const names = Array.from(root.querySelectorAll('[data-testid=tx-name]')).map(
-      (e) => e.textContent,
-    );
-    expect(names).toEqual(['New one']);
-  });
-
   it('calls a category over its limit at 100.4 percent, which rounds to 100', async () => {
     const { text, root } = await render(
       withData((d) => {
@@ -469,7 +430,7 @@ describe('OverviewView in German', () => {
     TestBed.inject(I18n).setLanguage('en');
   });
 
-  it('shows a German heading and a German short date', async () => {
+  it('shows a German heading', async () => {
     const { root, fixture } = await render(
       withData((d) => {
         d.transactions = [{ ...d.transactions[0], date: '2026-11-02' }];
@@ -478,9 +439,19 @@ describe('OverviewView in German', () => {
     );
     TestBed.inject(I18n).setLanguage('de');
     fixture.detectChanges();
-    expect(root.querySelector('.recent-title')?.textContent).toBe('Letzte Buchungen');
-    expect(root.querySelector('[data-testid=tx-meta]')?.textContent).toContain('2. Nov.');
     expect(root.querySelector('.label')?.textContent).toBe('AUSGEGEBEN');
+  });
+
+  it('shows pocket money spends with a German short date', async () => {
+    const { root, fixture } = await render(
+      withData((d) => {
+        d.pocketMoney = [{ id: 'a', name: 'Ann', amountCents: 2000 }];
+        d.pocketSpends = [{ id: 's1', amountCents: 500, date: '2026-11-02', note: 'Sticker' }];
+      }),
+    );
+    TestBed.inject(I18n).setLanguage('de');
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid=pocket-spend-meta]')?.textContent).toContain('2. Nov.');
   });
 
   it('shows the empty state in German', async () => {
@@ -547,14 +518,11 @@ describe('OverviewView derived budget', () => {
         ];
       }),
     );
-    const names = () =>
-      Array.from(root.querySelectorAll('[data-testid=tx-name]')).map((e) => e.textContent);
-    expect(names()).toEqual(['November one']);
+    expect(root.querySelector('[data-testid=spent]')?.textContent).toContain('10');
     expect(root.querySelector('[data-testid=forecast]')).not.toBeNull();
 
     store.stepMonth(-2);
     fixture.detectChanges();
-    expect(names()).toEqual(['September one']);
     expect(root.querySelector('[data-testid=forecast]')).toBeNull();
     expect(root.querySelector('[data-testid=spent]')?.textContent).toContain('40');
   });

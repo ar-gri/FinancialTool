@@ -88,7 +88,6 @@ export const en = {
   'overview.donutLabel': 'Spend by category',
   'overview.noLimit': 'no limit',
   'overview.percentOfLimit': '{percent}% of limit',
-  'overview.recent': 'Recent transactions',
   'overview.warningOver': '{name} is over its limit ({percent}%)',
   'overview.warningAt': '{name} is at {percent}% of its limit',
   'categories.nameTaken': 'A category with this name already exists.',
