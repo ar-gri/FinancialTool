@@ -116,6 +116,28 @@ describe('AppLock', () => {
     expect(await lock.unlockWithPassword('long-enough')).toBe('ok');
   });
 
+  it('serializes parallel wrong passwords so none slips past the lockout', async () => {
+    const vault = fakeVault('long-enough', SAVED);
+    let running = 0;
+    let overlap = 0;
+    const verify = vault.verify;
+    vault.verify = async (p) => {
+      overlap = Math.max(overlap, ++running);
+      await new Promise((r) => setTimeout(r));
+      running--;
+      return verify(p);
+    };
+    const { lock } = setup({ vault });
+    await lock.init();
+    for (let i = 0; i < MAX_FAILED_ATTEMPTS - 1; i++) await lock.unlockWithPassword('wrong-one');
+    const results = await Promise.all([
+      lock.unlockWithPassword('wrong-one'),
+      lock.unlockWithPassword('wrong-two'),
+    ]);
+    expect(results).toEqual(['wrong', 'wait']);
+    expect(overlap).toBe(1);
+  });
+
   it('keeps the count and the wait after the app is restarted', async () => {
     const vault = fakeVault('long-enough', SAVED);
     const clock = { t: 1_000_000 };
