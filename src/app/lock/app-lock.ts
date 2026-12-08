@@ -64,6 +64,7 @@ export class AppLock {
   private hiddenAt: number | null = null;
   /** The system prompt pauses the WebView; the events it causes must not relock the app. */
   private verifying = false;
+  private attemptQueue: Promise<unknown> = Promise.resolve();
 
   /** Reads the saved lock. Never rejects: a failure leaves the app closed in `error`. */
   async init(): Promise<void> {
@@ -111,7 +112,14 @@ export class AppLock {
     return this.checkPassword(password);
   }
 
-  private async checkPassword(password: string): Promise<UnlockResult> {
+  /** Runs the attempts one after the other, so each sees the count and lockout the last one left. */
+  private checkPassword(password: string): Promise<UnlockResult> {
+    const result = this.attemptQueue.then(() => this.runCheck(password));
+    this.attemptQueue = result.catch(() => undefined);
+    return result;
+  }
+
+  private async runCheck(password: string): Promise<UnlockResult> {
     if (this.deps.now() < this.lockoutUntil()) return 'wait';
     const vault = this.deps.vault!;
     if (await vault.verify(password)) {
