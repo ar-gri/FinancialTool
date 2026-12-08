@@ -58,6 +58,12 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
 
+## What is encrypted
+
+The desktop app writes `kakeibo.json` (accounts, transactions, rules) and the receipt images in `receipts/` unencrypted to Electron's `userData` folder. Anyone with access to your user account or a disk copy can read them; use full-disk encryption if that matters. The Android app keeps the same two items unencrypted in its private files folder, which other apps cannot read without root.
+
+Encrypted: the Comdirect secrets (desktop: master password plus the OS keychain through `safeStorage`; Android: Keystore), the desktop sync settings (`safeStorage`), and the file and receipt copies in Google Drive (AES-256-GCM with your sync passphrase). Details: [docs/comdirect-secrets.md](docs/comdirect-secrets.md) and [docs/mobile-sync.md](docs/mobile-sync.md). The app lock on Android hides the UI but does not encrypt the data.
+
 ## Android (Capacitor)
 
 The native shell lives in `mobile/` and loads the Angular build from `dist/financial-tool/browser`. UI code stays in `src/`.
