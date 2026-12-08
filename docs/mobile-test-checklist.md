@@ -33,6 +33,7 @@ Record device model, Android version, date and tester at the bottom.
 - [ ] Receipt capture: camera permission prompt, photo saved, shown again after restart.
 - [ ] Receipt scan: photograph a printed receipt; amount, date and note fill in within a few seconds, each marked "Suggestion from receipt", and editing a field removes its mark. Photograph a blank page or a wall: the form stays empty and no error shows. Repeat in airplane mode; recognition still works.
 - [ ] Receipt scan after the app was killed: in the developer options turn on "Don't keep activities" or run `adb shell am kill app.financialtool` while the camera is open, accept the photo. The expense form reopens with what was typed before and the photo is prefilled.
+- [ ] Launcher shortcut: long-press the Kakeibo icon, tap "Add expense" ("Ausgabe"). The add-expense dialog opens on the first screen, with the app closed (swiped away) and with the app in the background.
 - [ ] Data persists after force-stop and relaunch (`kakeibo.json`).
 - [ ] Reset removes data and Comdirect secrets.
 - [ ] Share sheet opens for the export file.
@@ -48,6 +49,7 @@ Record device model, Android version, date and tester at the bottom.
 - [ ] Five wrong passwords make the sixth attempt wait 30 s; force-stopping the app does not clear the wait.
 - [ ] Sidebar, App lock: change interval, switch biometrics on and off, change password (the old one stops working).
 - [ ] Taking a receipt photo with interval "every time" returns to the lock screen; the expense dialog is still there after unlocking.
+- [ ] Launcher shortcut with the lock on: the lock screen shows first; the add-expense dialog opens only after unlocking (password and biometrics), with the app closed and in the background. With interval "1 minute" and a return within 30 s, the dialog opens at once.
 - [ ] Reset app keeps the lock.
 
 ## Sync (two devices, see docs/mobile-sync.md)
