@@ -294,6 +294,25 @@ describe('TransactionsView', () => {
     ]);
   });
 
+  it('suggests the purpose as a purpose rule when the transaction has no receiver', async () => {
+    tweak = (d) =>
+      (d.transactions[0] = { ...d.transactions[0], note: '', purpose: 'Miete Dezember' });
+    const { store, all, q, click, fixture, b } = await render();
+    const select = all('tx-category-select')[2] as HTMLSelectElement;
+    select.value = b;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    const input = q<HTMLInputElement>('offer-text')!;
+    expect(input.value).toBe('Miete Dezember');
+    input.value = 'Miete';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    await click(q('offer-accept'));
+    expect(store.categoryRules().map((r) => [r.field, r.text, r.categoryId])).toEqual([
+      ['purpose', 'Miete', b],
+    ]);
+  });
+
   it('dismisses the offer on a backdrop tap, but not on a tap inside it', async () => {
     const { all, q, click, fixture, b } = await render();
     const select = all('tx-category-select')[2] as HTMLSelectElement;

@@ -836,7 +836,11 @@ export class Store {
         ? existing.id
         : null;
     }
-    return this.addRule({ field: 'payee', text: offer.text, categoryId: offer.categoryId });
+    return this.addRule({
+      field: offer.field ?? 'payee',
+      text: offer.text,
+      categoryId: offer.categoryId,
+    });
   }
 
   /**

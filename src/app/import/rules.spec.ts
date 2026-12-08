@@ -99,4 +99,17 @@ describe('offerFor', () => {
     expect(offerFor(rules, { payee: 'REWE' }, 'food', known)).toBeNull();
     expect(offerFor(rules, { payee: '  ' }, 'fun', known)).toBeNull();
   });
+
+  it('offers a purpose rule with the purpose when there is no payee', () => {
+    expect(offerFor(rules, { payee: '', purpose: ' Miete Dezember ' }, 'fun', known)).toEqual({
+      ruleId: null,
+      text: 'Miete Dezember',
+      field: 'purpose',
+      categoryId: 'fun',
+    });
+  });
+
+  it('keeps the payee when both are present', () => {
+    expect(offerFor(rules, { payee: 'Aldi', purpose: 'Einkauf' }, 'fun', known)?.text).toBe('Aldi');
+  });
 });
