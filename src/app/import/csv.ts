@@ -82,17 +82,25 @@ export function guessMapping(header: readonly string[]): ColumnMapping {
     }
     return -1;
   };
-  const payee = find(
-    /empf(ä|ae)nger|auftraggeber|beg(ü|ue)nstigter|zahlungsempf|payee|merchant|name/i,
-    /verwendungszweck|buchungstext|beschreibung|description|purpose|text/i,
+  // Ordered by specificity: Sparkasse exports have both "Buchungstext" (booking type) and "Verwendungszweck".
+  const purposeColumn = find(
+    /verwendungszweck/i,
+    /buchungstext/i,
+    /beschreibung|description|purpose/i,
   );
-  const purpose = find(/verwendungszweck|buchungstext|beschreibung|description|purpose|text/i);
+  // `name` only counts as a whole leading word, so "Kontoname" (account name) does not match.
+  const payeeColumn = find(
+    /empf(ä|ae)nger|auftraggeber|beg(ü|ue)nstigter|zahlungsempf|payee|merchant/i,
+    /^name\b/i,
+  );
+  // A file with only a text column (comdirect) uses it as the payee; it is not also the purpose.
+  const payee = payeeColumn >= 0 ? payeeColumn : purposeColumn;
   return {
     date: find(/buchungstag|buchungsdatum/i, /datum|date|valuta/i),
     payee,
-    amount: find(/betrag|amount|umsatz/i),
-    // A file with only a text column uses it as the payee; it is not also the purpose.
-    purpose: purpose === payee ? -1 : purpose,
+    // `^betrag` first: Sparkasse has "Lastschrift Ursprungsbetrag" before "Betrag".
+    amount: find(/^(betrag|amount)\b/i, /betrag|amount|umsatz/i),
+    purpose: purposeColumn === payee ? -1 : purposeColumn,
   };
 }
 

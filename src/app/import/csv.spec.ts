@@ -21,6 +21,35 @@ describe('parseCsvTable and guessMapping', () => {
     expect(guessMapping(table.header)).toEqual({ date: -1, payee: -1, amount: -1, purpose: -1 });
   });
 
+  it('maps a comdirect header: booking text is the payee, there is no separate purpose', () => {
+    const header = parseCsvTable(
+      '"Buchungstag";"Wertstellung (Valuta)";"Vorgang";"Buchungstext";"Umsatz in EUR";\n' +
+        '"02.11.2026";"02.11.2026";"Lastschrift";"Auftraggeber: Cafe Corner Buchungstext: Kaffee";"-4,20";',
+    ).header;
+    expect(guessMapping(header)).toEqual({ date: 0, payee: 3, amount: 4, purpose: -1 });
+  });
+
+  it('maps a Sparkasse CAMT header: payee, Verwendungszweck and Betrag, not Buchungstext or Ursprungsbetrag', () => {
+    const header = parseCsvTable(
+      '"Auftragskonto";"Buchungstag";"Valutadatum";"Buchungstext";"Verwendungszweck";"Glaeubiger ID";' +
+        '"Mandatsreferenz";"Kundenreferenz (End-to-End)";"Sammlerreferenz";"Lastschrift Ursprungsbetrag";' +
+        '"Auslagenersatz Ruecklastschrift";"Beguenstigter/Zahlungspflichtiger";"Kontonummer/IBAN";' +
+        '"BIC (SWIFT-Code)";"Betrag";"Waehrung";"Info"\n' +
+        '"DE001";"02.11.26";"02.11.26";"FOLGELASTSCHRIFT";"Rechnung 1";"";"";"";"";"";"";"Cafe";"DE002";"X";"-4,20";"EUR";"Umsatz gebucht"',
+    ).header;
+    expect(guessMapping(header)).toEqual({ date: 1, payee: 11, amount: 14, purpose: 4 });
+  });
+
+  it('does not take an account name column as the payee', () => {
+    expect(guessMapping(['Datum', 'Kontoname', 'Verwendungszweck', 'Betrag'])).toEqual({
+      date: 0,
+      payee: 2,
+      amount: 3,
+      purpose: -1,
+    });
+    expect(guessMapping(['Datum', 'Kontoname', 'Name', 'Verwendungszweck', 'Betrag']).payee).toBe(2);
+  });
+
   it('rejects a file without data rows', () => {
     expect(() => parseCsvTable('Date;Payee;Amount\n')).toThrow(StatementError);
     expect(() => parseCsvTable('')).toThrow(StatementError);
