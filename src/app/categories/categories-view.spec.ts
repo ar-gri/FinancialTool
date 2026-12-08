@@ -78,12 +78,38 @@ describe('CategoriesView', () => {
       await fixture.whenStable();
     };
 
-    it('offers 8 colors and 12 icons', async () => {
+    it('offers 24 colors, a custom color and 36 icons', async () => {
       const { fixture, root } = await render(seedData());
       q(root, 'new-category').click();
       await fixture.whenStable();
-      expect(root.querySelectorAll('[data-testid=swatch]').length).toBe(8);
-      expect(root.querySelectorAll('[data-testid=glyph]').length).toBe(12);
+      expect(root.querySelectorAll('[data-testid=swatch]').length).toBe(24);
+      expect(root.querySelector('[data-testid=custom-color]')).toBeTruthy();
+      expect(root.querySelectorAll('[data-testid=glyph]').length).toBe(36);
+    });
+
+    it('opens the editor as a dialog and closes it on Escape', async () => {
+      const { fixture, root } = await render(seedData());
+      q(root, 'new-category').click();
+      await fixture.whenStable();
+      expect(q(root, 'editor').getAttribute('aria-modal')).toBe('true');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await fixture.whenStable();
+      expect(root.querySelector('[data-testid=editor]')).toBeNull();
+    });
+
+    it('saves a custom color picked with the color input', async () => {
+      const { store, fixture, root } = await render(seedData());
+      root.querySelectorAll<HTMLElement>('[data-testid=category-card]')[1].click();
+      await fixture.whenStable();
+      const input = q(root, 'custom-color') as HTMLInputElement;
+      input.value = '#123456';
+      input.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      expect(q(root, 'preview-icon').style.background).toBe('rgb(18, 52, 86)');
+      expect(q(root, 'custom-swatch').classList).toContain('chosen');
+      q(root, 'save').click();
+      await fixture.whenStable();
+      expect(store.categories()[1].color).toBe('#123456');
     });
 
     it('updates the preview while editing', async () => {

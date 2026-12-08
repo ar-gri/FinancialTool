@@ -21,7 +21,7 @@
   <app-orphan-keywords-dialog (closed)="orphanDialogOpen.set(false)" />
 }
 
-<div class="layout" [class.with-editor]="draft()">
+<div class="layout">
   <div class="grid">
     @for (card of cards(); track card.category.id) {
       <button
@@ -46,149 +46,183 @@
   </div>
 
   @if (draft(); as d) {
-    <form class="editor" data-testid="editor" (submit)="$event.preventDefault(); save()">
-      <div class="preview" data-testid="preview">
-        <span class="preview-tile" [style.background]="d.color" data-testid="preview-icon"
-          ><app-icon [name]="d.icon"
-        /></span>
-        <b class="preview-name" data-testid="preview-name">{{
-          d.name.trim() || ('categories.newName' | t)
+    <div class="backdrop">
+      <form
+        class="editor"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="editor-title"
+        data-testid="editor"
+        (submit)="$event.preventDefault(); save()"
+      >
+        <b id="editor-title" class="editor-title">{{
+          (d.id ? 'categories.editTitle' : 'categories.new') | t
         }}</b>
-      </div>
+        <div class="preview" data-testid="preview">
+          <span class="preview-tile" [style.background]="d.color" data-testid="preview-icon"
+            ><app-icon [name]="d.icon"
+          /></span>
+          <b class="preview-name" data-testid="preview-name">{{
+            d.name.trim() || ('categories.newName' | t)
+          }}</b>
+        </div>
 
-      <label class="label" for="category-name">{{ 'categories.name' | t }}</label>
-      <input
-        id="category-name"
-        class="name-input"
-        type="text"
-        maxlength="40"
-        [value]="d.name"
-        (input)="patch({ name: $any($event.target).value })"
-      />
+        <label class="label" for="category-name">{{ 'categories.name' | t }}</label>
+        <input
+          id="category-name"
+          class="name-input"
+          type="text"
+          maxlength="40"
+          [value]="d.name"
+          (input)="patch({ name: $any($event.target).value })"
+        />
 
-      @if (nameTaken()) {
-        <p class="name-error" role="alert" data-testid="name-taken">
-          {{ 'categories.nameTaken' | t }}
-        </p>
-      }
-
-      <div class="label">{{ 'categories.color' | t }}</div>
-      <div class="swatches">
-        @for (c of colors; track c.value) {
-          <button
-            type="button"
-            class="swatch"
-            data-testid="swatch"
-            [style.background]="c.value"
-            [class.chosen]="c.value === d.color"
-            [attr.aria-label]="'categories.color.' + c.name | t"
-            [attr.aria-pressed]="c.value === d.color"
-            (click)="patch({ color: c.value })"
-          ></button>
+        @if (nameTaken()) {
+          <p class="name-error" role="alert" data-testid="name-taken">
+            {{ 'categories.nameTaken' | t }}
+          </p>
         }
-      </div>
 
-      <div class="label">{{ 'categories.icon' | t }}</div>
-      <div class="glyphs">
-        @for (g of glyphs; track g) {
-          <button
-            type="button"
-            class="glyph"
-            data-testid="glyph"
-            [attr.aria-label]="'icon.' + g | t"
-            [class.chosen]="g === resolveIcon(d.icon)"
-            [attr.aria-pressed]="g === resolveIcon(d.icon)"
-            (click)="patch({ icon: g })"
-          >
-            <app-icon [name]="g" />
-          </button>
-        }
-      </div>
-
-      <div class="label" id="category-cost-type">{{ 'categories.costType' | t }}</div>
-      <div class="cost-type" role="group" aria-labelledby="category-cost-type">
-        <button
-          type="button"
-          class="cost-option"
-          data-testid="cost-variable"
-          [class.chosen]="d.variable === true"
-          [attr.aria-pressed]="d.variable === true"
-          (click)="patch({ variable: true })"
-        >
-          {{ 'categories.variable' | t }}
-        </button>
-        <button
-          type="button"
-          class="cost-option"
-          data-testid="cost-fixed"
-          [class.chosen]="d.variable === false"
-          [attr.aria-pressed]="d.variable === false"
-          (click)="patch({ variable: false })"
-        >
-          {{ 'categories.fixed' | t }}
-        </button>
-      </div>
-      <p class="cost-hint">{{ 'categories.costTypeHint' | t }}</p>
-
-      @if (d.id) {
-        <div class="label">{{ 'keywords.title' | t }}</div>
-        <app-keyword-editor [categoryId]="d.id" />
-      }
-
-      @if (moveTarget(); as target) {
-        <div class="move" data-testid="move-prompt" role="alertdialog" aria-labelledby="move-title">
-          <b id="move-title">
-            {{
-              (usageCount() === 1 ? 'categories.moveOne' : 'categories.moveMany')
-                | t: { count: usageCount() }
-            }}
-          </b>
-          <label class="label" for="move-target">{{ 'categories.moveTo' | t }}</label>
-          <select
-            id="move-target"
-            class="name-input"
-            [value]="target"
-            (change)="moveTarget.set($any($event.target).value)"
-          >
-            @for (o of moveOptions(); track o.id) {
-              <option [value]="o.id" [selected]="o.id === target">{{ o.name }}</option>
-            }
-          </select>
-          <div class="actions">
+        <div class="label">{{ 'categories.color' | t }}</div>
+        <div class="swatches">
+          @for (c of colors; track c.value) {
             <button
               type="button"
-              class="danger"
-              data-testid="confirm-delete"
-              (click)="confirmDelete()"
-            >
-              {{ 'categories.moveAndDelete' | t }}
-            </button>
-            <button type="button" class="secondary" (click)="moveTarget.set(null)">
-              {{ 'categories.back' | t }}
-            </button>
-          </div>
+              class="swatch"
+              data-testid="swatch"
+              [style.background]="c.value"
+              [class.chosen]="c.value === d.color"
+              [attr.aria-label]="'categories.color.' + c.name | t"
+              [attr.aria-pressed]="c.value === d.color"
+              (click)="patch({ color: c.value })"
+            ></button>
+          }
+          <label
+            class="swatch custom"
+            data-testid="custom-swatch"
+            [class.chosen]="isCustomColor(d.color)"
+            [attr.aria-pressed]="isCustomColor(d.color)"
+            [style.background]="isCustomColor(d.color) ? d.color : null"
+            [attr.title]="'categories.colorCustom' | t"
+          >
+            <input
+              type="color"
+              class="custom-input"
+              data-testid="custom-color"
+              [value]="d.color"
+              [attr.aria-label]="'categories.colorCustomHint' | t"
+              (input)="patch({ color: $any($event.target).value })"
+            />
+          </label>
         </div>
-      }
 
-      <div class="actions">
-        <button type="submit" class="primary" data-testid="save" [disabled]="!canSave()">
-          {{ (d.id ? 'categories.save' : 'categories.create') | t }}
-        </button>
-        <button type="button" class="secondary" data-testid="cancel" (click)="cancel()">
-          {{ 'categories.cancel' | t }}
-        </button>
-      </div>
-      @if (d.id) {
-        <button
-          type="button"
-          class="delete"
-          data-testid="delete"
-          [disabled]="!canDelete()"
-          (click)="requestDelete()"
-        >
-          {{ 'categories.delete' | t }}
-        </button>
-      }
-    </form>
+        <div class="label">{{ 'categories.icon' | t }}</div>
+        <div class="glyphs">
+          @for (g of glyphs; track g) {
+            <button
+              type="button"
+              class="glyph"
+              data-testid="glyph"
+              [attr.aria-label]="'icon.' + g | t"
+              [class.chosen]="g === resolveIcon(d.icon)"
+              [attr.aria-pressed]="g === resolveIcon(d.icon)"
+              (click)="patch({ icon: g })"
+            >
+              <app-icon [name]="g" />
+            </button>
+          }
+        </div>
+
+        <div class="label" id="category-cost-type">{{ 'categories.costType' | t }}</div>
+        <div class="cost-type" role="group" aria-labelledby="category-cost-type">
+          <button
+            type="button"
+            class="cost-option"
+            data-testid="cost-variable"
+            [class.chosen]="d.variable === true"
+            [attr.aria-pressed]="d.variable === true"
+            (click)="patch({ variable: true })"
+          >
+            {{ 'categories.variable' | t }}
+          </button>
+          <button
+            type="button"
+            class="cost-option"
+            data-testid="cost-fixed"
+            [class.chosen]="d.variable === false"
+            [attr.aria-pressed]="d.variable === false"
+            (click)="patch({ variable: false })"
+          >
+            {{ 'categories.fixed' | t }}
+          </button>
+        </div>
+        <p class="cost-hint">{{ 'categories.costTypeHint' | t }}</p>
+
+        @if (d.id) {
+          <div class="label">{{ 'keywords.title' | t }}</div>
+          <app-keyword-editor [categoryId]="d.id" />
+        }
+
+        @if (moveTarget(); as target) {
+          <div
+            class="move"
+            data-testid="move-prompt"
+            role="alertdialog"
+            aria-labelledby="move-title"
+          >
+            <b id="move-title">
+              {{
+                (usageCount() === 1 ? 'categories.moveOne' : 'categories.moveMany')
+                  | t: { count: usageCount() }
+              }}
+            </b>
+            <label class="label" for="move-target">{{ 'categories.moveTo' | t }}</label>
+            <select
+              id="move-target"
+              class="name-input"
+              [value]="target"
+              (change)="moveTarget.set($any($event.target).value)"
+            >
+              @for (o of moveOptions(); track o.id) {
+                <option [value]="o.id" [selected]="o.id === target">{{ o.name }}</option>
+              }
+            </select>
+            <div class="actions">
+              <button
+                type="button"
+                class="danger"
+                data-testid="confirm-delete"
+                (click)="confirmDelete()"
+              >
+                {{ 'categories.moveAndDelete' | t }}
+              </button>
+              <button type="button" class="secondary" (click)="moveTarget.set(null)">
+                {{ 'categories.back' | t }}
+              </button>
+            </div>
+          </div>
+        }
+
+        <div class="actions">
+          <button type="submit" class="primary" data-testid="save" [disabled]="!canSave()">
+            {{ (d.id ? 'categories.save' : 'categories.create') | t }}
+          </button>
+          <button type="button" class="secondary" data-testid="cancel" (click)="cancel()">
+            {{ 'categories.cancel' | t }}
+          </button>
+        </div>
+        @if (d.id) {
+          <button
+            type="button"
+            class="delete"
+            data-testid="delete"
+            [disabled]="!canDelete()"
+            (click)="requestDelete()"
+          >
+            {{ 'categories.delete' | t }}
+          </button>
+        }
+      </form>
+    </div>
   }
 </div>
