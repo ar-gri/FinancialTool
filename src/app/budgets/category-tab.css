@@ -1,0 +1,151 @@
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.preview-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 26px;
+  color: #3a2030;
+  font-size: 42px;
+  font-weight: 900;
+  transform: rotate(-4deg);
+}
+
+.preview-name {
+  font-size: 18px;
+}
+
+.label {
+  margin: 18px 0 8px;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.name-input {
+  padding: 10px 12px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.swatch {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.swatch.chosen {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.glyphs {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.glyph {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-deep);
+  color: var(--color-ink);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.glyph.chosen {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.custom {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: conic-gradient(#ee7a9b, #f7e08a, #b5d68c, #9ed6ee, #b9a7f0, #ee7a9b);
+}
+
+.custom-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.custom:focus-within {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+}
+
+.name-error {
+  margin: 6px 0 0;
+  color: var(--color-accent-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.save {
+  margin-top: 22px;
+  padding: 10px 12px;
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.save:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1023.98px) {
+  .name-input {
+    min-height: 44px;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+
+  .swatch {
+    width: 40px;
+    height: 40px;
+  }
+
+  .save {
+    min-height: 44px;
+  }
+}

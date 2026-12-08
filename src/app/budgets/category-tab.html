@@ -1,0 +1,85 @@
+<form class="tab" data-testid="category-tab" (submit)="$event.preventDefault(); save()">
+  <div class="preview" data-testid="preview">
+    <span class="preview-tile" [style.background]="color()" data-testid="preview-icon"
+      ><app-icon [name]="icon()"
+    /></span>
+    <b class="preview-name" data-testid="preview-name">{{
+      name().trim() || ('categories.newName' | t)
+    }}</b>
+  </div>
+
+  <label class="label" for="category-name">{{ 'categories.name' | t }}</label>
+  <input
+    id="category-name"
+    class="name-input"
+    data-testid="category-name"
+    type="text"
+    maxlength="40"
+    [value]="name()"
+    (input)="name.set($any($event.target).value)"
+  />
+  @if (nameTaken()) {
+    <p class="name-error" role="alert" data-testid="name-taken">
+      {{ 'categories.nameTaken' | t }}
+    </p>
+  }
+
+  <div class="label">{{ 'categories.color' | t }}</div>
+  <div class="swatches">
+    @for (c of colors; track c.value) {
+      <button
+        type="button"
+        class="swatch"
+        data-testid="swatch"
+        [style.background]="c.value"
+        [class.chosen]="c.value === color()"
+        [attr.aria-label]="'categories.color.' + c.name | t"
+        [attr.aria-pressed]="c.value === color()"
+        (click)="color.set(c.value)"
+      ></button>
+    }
+    <label
+      class="swatch custom"
+      data-testid="custom-swatch"
+      [class.chosen]="isCustomColor(color())"
+      [attr.aria-pressed]="isCustomColor(color())"
+      [style.background]="isCustomColor(color()) ? color() : null"
+      [attr.title]="'categories.colorCustom' | t"
+    >
+      <input
+        type="color"
+        class="custom-input"
+        data-testid="custom-color"
+        [value]="color()"
+        [attr.aria-label]="'categories.colorCustomHint' | t"
+        (input)="color.set($any($event.target).value)"
+      />
+    </label>
+  </div>
+
+  <div class="label">{{ 'categories.icon' | t }}</div>
+  <div class="glyphs">
+    @for (g of glyphs; track g) {
+      <button
+        type="button"
+        class="glyph"
+        data-testid="glyph"
+        [attr.aria-label]="'icon.' + g | t"
+        [class.chosen]="g === resolveIcon(icon())"
+        [attr.aria-pressed]="g === resolveIcon(icon())"
+        (click)="icon.set(g)"
+      >
+        <app-icon [name]="g" />
+      </button>
+    }
+  </div>
+
+  @if (categoryId(); as id) {
+    <div class="label">{{ 'keywords.title' | t }}</div>
+    <app-keyword-editor [categoryId]="id" />
+  }
+
+  <button type="submit" class="save" data-testid="category-save" [disabled]="!canSave()">
+    {{ (categoryId() ? 'categories.save' : 'categories.create') | t }}
+  </button>
+</form>

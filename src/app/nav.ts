@@ -14,13 +14,6 @@ export interface NavEntry {
 export const NAV_ENTRIES: readonly NavEntry[] = [
   { path: 'overview', label: 'nav.overview', icon: 'pie', title: 'nav.overview', usesMonth: true },
   {
-    path: 'categories',
-    label: 'nav.categories',
-    icon: 'tag',
-    title: 'nav.categories',
-    usesMonth: true,
-  },
-  {
     path: 'transactions',
     label: 'nav.transactions',
     icon: 'list',

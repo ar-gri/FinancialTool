@@ -1,6 +1,5 @@
 export const en = {
   'nav.overview': 'Overview',
-  'nav.categories': 'Categories',
   'nav.recurring': 'Recurring',
   'nav.import': 'Import',
   'nav.rules': 'Rules',
@@ -583,6 +582,8 @@ export const en = {
   'budgets.rolloverAvailable': '= {amount} available',
   'budgets.rolloverToggle': 'Carry unspent budget into next month',
   'budgetOptions.title': '{name} budget',
+  'budgetOptions.tabBudget': 'Budget',
+  'budgetOptions.tabCategory': 'Category',
   'budgetOptions.done': 'Done',
   'budgetOptions.resetRollover': 'Reset carried-over amount',
   'budgetOptions.warningLabel': 'WARN FROM (% OF LIMIT)',

@@ -2,7 +2,6 @@ import { en } from './en';
 
 export const de: Record<keyof typeof en, string> = {
   'nav.overview': 'Übersicht',
-  'nav.categories': 'Kategorien',
   'nav.recurring': 'Wiederkehrend',
   'nav.import': 'Import',
   'nav.rules': 'Regeln',
@@ -594,6 +593,8 @@ export const de: Record<keyof typeof en, string> = {
   'budgets.rolloverAvailable': '= {amount} verfügbar',
   'budgets.rolloverToggle': 'Nicht ausgegebenes Budget in den nächsten Monat übertragen',
   'budgetOptions.title': 'Budget {name}',
+  'budgetOptions.tabBudget': 'Budget',
+  'budgetOptions.tabCategory': 'Kategorie',
   'budgetOptions.done': 'Fertig',
   'budgetOptions.resetRollover': 'Übertragenen Betrag zurücksetzen',
   'budgetOptions.warningLabel': 'WARNEN AB (% DES LIMITS)',
