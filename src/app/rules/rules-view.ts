@@ -9,9 +9,8 @@ import {
   Injector,
   signal,
 } from '@angular/core';
-import { CategoryRule, RuleField } from '../data/model';
+import { CategoryRule } from '../data/model';
 import { Store } from '../data/store';
-import { TextKey } from '../i18n/en';
 import { TPipe } from '../i18n/t.pipe';
 import { EmptyState } from '../ui/empty-state';
 import { RuleApplyBanner } from './rule-apply';
@@ -20,18 +19,11 @@ import { Icon } from '../ui/icon';
 interface Draft {
   /** Id of the rule being edited; `null` for a new one. */
   id: string | null;
-  field: RuleField;
   text: string;
   categoryId: string;
 }
 
 const EDITOR_TEXT = '[data-testid=editor] [data-testid=field-text]';
-
-const FIELD_LABELS: Record<RuleField, TextKey> = {
-  payee: 'rules.fieldPayee',
-  purpose: 'rules.fieldPurpose',
-  any: 'rules.fieldAny',
-};
 
 @Component({
   selector: 'app-rules-view',
@@ -45,7 +37,6 @@ export class RulesView {
   private readonly injector = inject(Injector);
 
   protected readonly categories = this.store.categories;
-  protected readonly fields = Object.entries(FIELD_LABELS) as [RuleField, TextKey][];
   /** Category the list is filtered by; empty shows all rules. */
   protected readonly categoryFilter = signal('');
   /** Categories that have at least one rule, with how many. */
@@ -76,7 +67,6 @@ export class RulesView {
       .filter((rule) => !only || rule.categoryId === only)
       .map((rule) => ({
         rule,
-        fieldKey: FIELD_LABELS[rule.field],
         category: categories.get(rule.categoryId),
         /** Stored transactions this rule decides and would move to its category. */
         pending: this.store.ruleMatches(rule.id).length,
@@ -112,7 +102,6 @@ export class RulesView {
     this.error.set(false);
     this.draft.set({
       id: null,
-      field: 'payee',
       text: '',
       categoryId: this.activeFilter() || (this.store.categories()[0]?.id ?? ''),
     });
@@ -142,7 +131,7 @@ export class RulesView {
   protected save(): void {
     const d = this.draft();
     if (!d) return;
-    const fields = { field: d.field, text: d.text, categoryId: d.categoryId };
+    const fields = { field: 'any' as const, text: d.text, categoryId: d.categoryId };
     const id =
       d.id === null
         ? this.store.addRule(fields)

@@ -94,7 +94,6 @@ describe('planImport merge', () => {
     expect(merged.map((r) => [r.field, r.text, r.categoryId])).toEqual([
       ['payee', 'shop', 'a'],
       ['payee', 'cafe', 'b'],
-      ['any', 'shop', 'b'],
     ]);
     expect(merged[0].id).toBe('1');
   });
@@ -102,7 +101,7 @@ describe('planImport merge', () => {
   it('converts legacy import rules of the incoming file', () => {
     const merged = planImport(data({}), data({ importRules: { shop: 'b' } }), 'merge').data
       .categoryRules!;
-    expect(merged.map((r) => [r.field, r.text, r.categoryId])).toEqual([['payee', 'shop', 'b']]);
+    expect(merged.map((r) => [r.field, r.text, r.categoryId])).toEqual([['any', 'shop', 'b']]);
   });
 
   it('merges keywords without taking a word another category already has', () => {

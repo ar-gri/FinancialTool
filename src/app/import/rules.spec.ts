@@ -13,17 +13,18 @@ describe('ruleMatches', () => {
     expect(ruleMatches(rule('REWE  markt', 'food'), { payee: 'rewe markt 123' })).toBe(true);
   });
 
-  it('looks only at the field the rule names', () => {
+  it('looks at the payee and the purpose whatever field the rule stores', () => {
     const target = { payee: 'Shop', purpose: 'Rechnung REWE' };
-    expect(ruleMatches(rule('rewe', 'food', 'payee'), target)).toBe(false);
-    expect(ruleMatches(rule('rewe', 'food', 'purpose'), target)).toBe(true);
-    expect(ruleMatches(rule('shop', 'food', 'any'), target)).toBe(true);
-    expect(ruleMatches(rule('rewe', 'food', 'any'), target)).toBe(true);
+    for (const field of ['payee', 'purpose', 'any'] as const) {
+      expect(ruleMatches(rule('rewe', 'food', field), target)).toBe(true);
+      expect(ruleMatches(rule('shop', 'food', field), target)).toBe(true);
+      expect(ruleMatches(rule('lidl', 'food', field), target)).toBe(false);
+    }
   });
 
   it('never matches an empty rule text or a missing purpose', () => {
     expect(ruleMatches(rule('  ', 'food', 'any'), { payee: 'x' })).toBe(false);
-    expect(ruleMatches(rule('x', 'food', 'purpose'), { payee: 'x' })).toBe(false);
+    expect(ruleMatches(rule('y', 'food', 'purpose'), { payee: 'x' })).toBe(false);
   });
 });
 
@@ -46,11 +47,11 @@ describe('applyRules', () => {
 });
 
 describe('rulesFromLegacy', () => {
-  it('makes payee rules, longest text first', () => {
+  it('makes rules, longest text first', () => {
     const rules = rulesFromLegacy({ rewe: 'a', 'rewe markt': 'b' });
     expect(rules.map((r) => [r.field, r.text, r.categoryId])).toEqual([
-      ['payee', 'rewe markt', 'b'],
-      ['payee', 'rewe', 'a'],
+      ['any', 'rewe markt', 'b'],
+      ['any', 'rewe', 'a'],
     ]);
     expect(new Set(rules.map((r) => r.id)).size).toBe(2);
   });

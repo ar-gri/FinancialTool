@@ -236,7 +236,7 @@ describe('TransactionsView', () => {
     expect(q<HTMLInputElement>('offer-text')!.value).toBe('REWE Markt');
     await click(q('offer-accept'));
     expect(store.categoryRules().map((r) => [r.field, r.text, r.categoryId])).toEqual([
-      ['payee', 'REWE Markt', b],
+      ['any', 'REWE Markt', b],
     ]);
     expect(q('rule-offer')).toBeNull();
   });

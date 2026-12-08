@@ -53,6 +53,16 @@ describe('keywordMatcher', () => {
     expect(match('Google Play Apps, Dublin')).toBe('subscriptions');
   });
 
+  it('matches a keyword in the purpose as well as in the payee', () => {
+    const matcher = keywordMatcher({ groceries: ['rewe'], dining: ['lieferando'] }, [
+      { id: 'groceries', name: 'Groceries' } as Category,
+      { id: 'dining', name: 'Dining' } as Category,
+    ]);
+    expect(matcher('PayPal Europe', 'Rechnung REWE Markt')).toBe('groceries');
+    expect(matcher('Lieferando', 'Bestellung')).toBe('dining');
+    expect(matcher('PayPal Europe', 'Rechnung 4711')).toBeNull();
+  });
+
   it('cuts the Comdirect field markers glued to the merchant', () => {
     expect(match('01aldi nord, damme  de  02karte nr. 4871 78xx xxxx 5643')).toBe('groceries');
     expect(match('01shell 1945, lohne  de 02karte nr. 4871')).toBe('transport');

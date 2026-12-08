@@ -135,17 +135,16 @@ function planMerge(current: StoreData, incoming: StoreData): ImportPlan {
   if (pocketSpends.added.length) data.pocketSpends = pocketSpends.merged;
 
   // The device's own rules keep their order and come first; an incoming rule is added after them
-  // unless the device has one with the same field and text.
+  // unless the device has one with the same text.
   const incomingRules = [
     ...(incoming.categoryRules ?? []),
     ...(incoming.importRules ? rulesFromLegacy(incoming.importRules) : []),
   ];
   if (incomingRules.length) {
     const rules = [...(current.categoryRules ?? [])];
-    const has = (field: string, text: string) =>
-      rules.some((r) => r.field === field && r.text.toLowerCase() === text.toLowerCase());
+    const has = (text: string) => rules.some((r) => r.text.toLowerCase() === text.toLowerCase());
     for (const rule of incomingRules) {
-      if (has(rule.field, rule.text)) continue;
+      if (has(rule.text)) continue;
       rules.push({ ...rule, id: crypto.randomUUID(), categoryId: mapId(rule.categoryId) });
     }
     data.categoryRules = rules;

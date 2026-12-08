@@ -212,7 +212,7 @@ describe('ImportView in German', () => {
       q<HTMLButtonElement>('offer-accept')!.click();
       await fixture.whenStable();
       expect(store.categoryRules().map((r) => [r.field, r.text, r.categoryId])).toEqual([
-        ['payee', 'REWE Markt GmbH Filiale', 'food'],
+        ['any', 'REWE Markt GmbH Filiale', 'food'],
       ]);
       expect(q('rule-offer')).toBeNull();
     });
@@ -228,7 +228,7 @@ describe('ImportView in German', () => {
       q<HTMLButtonElement>('offer-accept')!.click();
       await fixture.whenStable();
       expect(store.categoryRules().map((r) => [r.field, r.text, r.categoryId])).toEqual([
-        ['payee', 'rewe', 'food'],
+        ['any', 'rewe', 'food'],
       ]);
     });
 

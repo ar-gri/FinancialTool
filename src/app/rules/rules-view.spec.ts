@@ -39,7 +39,7 @@ async function render() {
   }
   /** Adds rules through the store and waits for the view to catch up. */
   async function seed(...texts: string[]) {
-    for (const text of texts) store.addRule({ field: 'payee', text, categoryId: 'food' });
+    for (const text of texts) store.addRule({ field: 'any', text, categoryId: 'food' });
     await fixture.whenStable();
   }
   return { store, q, rows, texts, click, type, seed, fixture, root };
@@ -56,7 +56,7 @@ describe('RulesView', () => {
     await click(q('new-rule'));
     await type('field-text', 'REWE');
     await click(q('save-rule'));
-    expect(texts()).toEqual(['payee contains “REWE”']);
+    expect(texts()).toEqual(['Receiver or message contains “REWE”']);
     expect(q('rule-category', rows()[0])!.textContent).toContain('Food');
     expect(q('editor')).toBeNull();
   });
@@ -123,11 +123,13 @@ describe('RulesView', () => {
     const { q, click, type, texts, rows, store, seed } = await render();
     await seed('rewe', 'aldi');
     await click(q('edit-rule', rows()[0]));
-    await type('field-field', 'any');
     await type('field-text', 'edeka');
     await type('field-category', 'home');
     await click(q('save-rule'));
-    expect(texts()).toEqual(['payee or purpose contains “edeka”', 'payee contains “aldi”']);
+    expect(texts()).toEqual([
+      'Receiver or message contains “edeka”',
+      'Receiver or message contains “aldi”',
+    ]);
     expect(store.categoryRules()[0].categoryId).toBe('home');
   });
 
@@ -135,7 +137,10 @@ describe('RulesView', () => {
     const { q, click, texts, rows, seed } = await render();
     await seed('a', 'b');
     await click(q('rule-down', rows()[0]));
-    expect(texts()).toEqual(['payee contains “b”', 'payee contains “a”']);
+    expect(texts()).toEqual([
+      'Receiver or message contains “b”',
+      'Receiver or message contains “a”',
+    ]);
     expect(q<HTMLButtonElement>('rule-up', rows()[0])!.disabled).toBe(true);
     expect(q<HTMLButtonElement>('rule-down', rows()[1])!.disabled).toBe(true);
   });
@@ -154,15 +159,15 @@ describe('RulesView', () => {
     await seed('rewe');
     TestBed.inject(I18n).setLanguage('de');
     await fixture.whenStable();
-    expect(texts()).toEqual(['Empfänger enthält „rewe“']);
+    expect(texts()).toEqual(['Empfänger oder Verwendungszweck enthält „rewe“']);
   });
 
   describe('filter by category', () => {
     async function withRules() {
       const ctx = await render();
-      ctx.store.addRule({ field: 'payee', text: 'rewe', categoryId: 'food' });
-      ctx.store.addRule({ field: 'payee', text: 'miete', categoryId: 'home' });
-      ctx.store.addRule({ field: 'payee', text: 'edeka', categoryId: 'food' });
+      ctx.store.addRule({ field: 'any', text: 'rewe', categoryId: 'food' });
+      ctx.store.addRule({ field: 'any', text: 'miete', categoryId: 'home' });
+      ctx.store.addRule({ field: 'any', text: 'edeka', categoryId: 'food' });
       await ctx.fixture.whenStable();
       return ctx;
     }
@@ -180,7 +185,10 @@ describe('RulesView', () => {
       );
       expect(options).toEqual(['All categories', 'Food (2)', 'Home (1)']);
       await type('rule-filter', 'food');
-      expect(texts()).toEqual(['payee contains “rewe”', 'payee contains “edeka”']);
+      expect(texts()).toEqual([
+        'Receiver or message contains “rewe”',
+        'Receiver or message contains “edeka”',
+      ]);
       await type('rule-filter', '');
       expect(texts()).toHaveLength(3);
     });
@@ -219,7 +227,7 @@ describe('RulesView', () => {
       await type('rule-filter', 'home');
       store.removeRule(store.categoryRules().find((r) => r.text === 'miete')!.id);
       await fixture.whenStable();
-      store.addRule({ field: 'payee', text: 'strom', categoryId: 'home' });
+      store.addRule({ field: 'any', text: 'strom', categoryId: 'home' });
       await fixture.whenStable();
       expect(texts()).toHaveLength(3);
     });

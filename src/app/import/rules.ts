@@ -12,15 +12,18 @@ export function normalizeText(text: string): string {
   return text.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
-/** True when the rule's text is part of the field it looks at. An empty rule text never matches. */
+/**
+ * True when the rule's text is part of the payee or the purpose. `rule.field` is ignored: rules
+ * stored with an older `payee` or `purpose` field look at both texts too. An empty rule text
+ * never matches.
+ */
 export function ruleMatches(rule: CategoryRule, target: RuleTarget): boolean {
   const needle = normalizeText(rule.text);
   if (!needle) return false;
-  const payee = normalizeText(target.payee).includes(needle);
-  const purpose = normalizeText(target.purpose ?? '').includes(needle);
-  if (rule.field === 'payee') return payee;
-  if (rule.field === 'purpose') return purpose;
-  return payee || purpose;
+  return (
+    normalizeText(target.payee).includes(needle) ||
+    normalizeText(target.purpose ?? '').includes(needle)
+  );
 }
 
 /**
@@ -45,7 +48,7 @@ export function applyRules(
 }
 
 /**
- * Turns legacy exact-payee rules into payee rules. Longer texts come first, because as
+ * Turns legacy exact-payee rules into rules. Longer texts come first, because as
  * contains-rules a short text would otherwise shadow a longer, more specific one.
  */
 export function rulesFromLegacy(importRules: Readonly<Record<string, string>>): CategoryRule[] {
@@ -53,7 +56,7 @@ export function rulesFromLegacy(importRules: Readonly<Record<string, string>>): 
     .sort(([a], [b]) => b.length - a.length)
     .map(([text, categoryId]) => ({
       id: crypto.randomUUID(),
-      field: 'payee',
+      field: 'any',
       text,
       categoryId,
     }));
@@ -61,7 +64,7 @@ export function rulesFromLegacy(importRules: Readonly<Record<string, string>>): 
 
 /** A rule the user is asked to create or change after picking a category for a booking. */
 export interface RuleOffer {
-  /** Id of the rule to change; `null` offers a new payee rule. */
+  /** Id of the rule to change; `null` offers a new rule. */
   ruleId: string | null;
   /** What the rule looks for: the booking's payee, or the text of the rule to change. */
   text: string;
@@ -82,7 +85,7 @@ export function suggestRuleText(payee: string): string {
 
 /**
  * The offer after the user picked `categoryId` for a booking: change the rule that matches it
- * when that sets another category, else create a payee rule. `null` without a payee, or when a
+ * when that sets another category, else create a rule. `null` without a payee, or when a
  * rule already gives that category.
  */
 export function offerFor(

@@ -291,7 +291,7 @@ function escapeRegExp(text: string): string {
 }
 
 /**
- * Builds a function that finds the category of a payee by keyword. A keyword matches only as
+ * Builds a function that finds the category of a booking by keyword in its payee or purpose. A keyword matches only as
  * whole words (no letter or digit on either side). Of several matching keywords the longest wins,
  * so `dm apotheke` beats `dm`. Keywords of categories that no longer exist are skipped.
  * Returns `null` when nothing matches.
@@ -299,7 +299,7 @@ function escapeRegExp(text: string): string {
 export function keywordMatcher(
   keywords: CategoryKeywords,
   categories: readonly Category[],
-): (payee: string) => string | null {
+): (payee: string, purpose?: string) => string | null {
   const known = new Set(categories.map((c) => c.id));
   const entries = Object.entries(keywords)
     .filter(([categoryId]) => known.has(categoryId))
@@ -314,8 +314,8 @@ export function keywordMatcher(
       categoryId,
       pattern: new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(word)}(?![\\p{L}\\p{N}])`, 'u'),
     }));
-  return (payee) => {
-    const text = withoutFieldMarkers(normalizeKeyword(payee));
-    return entries.find((e) => e.pattern.test(text))?.categoryId ?? null;
+  return (payee, purpose) => {
+    const texts = [payee, purpose ?? ''].map((t) => withoutFieldMarkers(normalizeKeyword(t)));
+    return entries.find((e) => texts.some((t) => e.pattern.test(t)))?.categoryId ?? null;
   };
 }

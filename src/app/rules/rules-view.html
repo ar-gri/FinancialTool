@@ -17,18 +17,6 @@
 <ng-template #editorForm let-d>
   <form class="editor" data-testid="editor" (submit)="$event.preventDefault(); save()">
     <p class="sentence">
-      <label class="field">
-        <span class="label">{{ 'rules.lookIn' | t }}</span>
-        <select
-          data-testid="field-field"
-          [value]="d.field"
-          (change)="patch({ field: $any($event.target).value })"
-        >
-          @for (f of fields; track f[0]) {
-            <option [value]="f[0]" [selected]="f[0] === d.field">{{ f[1] | t }}</option>
-          }
-        </select>
-      </label>
       <label class="field text-field">
         <span class="label">{{ 'rules.contains' | t }}</span>
         <input
@@ -109,7 +97,7 @@
         /></span>
         <span class="text">
           <b class="name" data-testid="rule-text">{{
-            'rules.rowText' | t: { field: (row.fieldKey | t), text: row.rule.text }
+            'rules.rowText' | t: { text: row.rule.text }
           }}</b>
           <span class="target" data-testid="rule-category"
             >→ {{ row.category?.name ?? ('rules.missingCategory' | t) }}</span
