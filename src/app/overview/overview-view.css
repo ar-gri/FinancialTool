@@ -93,8 +93,51 @@
   background: var(--color-surface);
 }
 
+.donut-wrap {
+  position: relative;
+}
+
 .donut {
+  display: block;
   width: 100%;
+}
+
+.donut-segment {
+  cursor: pointer;
+  outline: none;
+  transition: stroke-width 0.15s;
+}
+
+.donut-segment:hover,
+.donut-segment:focus-visible,
+.donut-segment.active {
+  stroke-width: 7.5;
+}
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 22%;
+  text-align: center;
+  pointer-events: none;
+}
+
+.donut-center-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.donut-center-amount {
+  font-size: 20px;
+  color: var(--color-ink);
 }
 
 .donut circle {
@@ -314,8 +357,9 @@
     padding: 16px;
   }
 
-  .donut {
+  .donut-wrap {
     justify-self: center;
+    width: 100%;
     max-width: 220px;
   }
 

@@ -67,27 +67,46 @@
   />
 } @else {
   <section class="breakdown">
-    <svg
-      class="donut"
-      viewBox="0 0 42 42"
-      role="img"
-      [attr.aria-label]="'overview.donutLabel' | t"
-      data-testid="donut"
-    >
-      <circle class="donut-track" cx="21" cy="21" r="15.9155" />
-      @for (seg of segments(); track seg.id) {
-        <circle
-          class="donut-segment"
-          data-testid="donut-segment"
-          cx="21"
-          cy="21"
-          r="15.9155"
-          [attr.stroke]="seg.color"
-          [attr.stroke-dasharray]="seg.share + ' ' + (100 - seg.share)"
-          [attr.stroke-dashoffset]="25 - seg.offset"
-        />
+    <div class="donut-wrap">
+      <svg
+        class="donut"
+        viewBox="0 0 42 42"
+        role="img"
+        [attr.aria-label]="'overview.donutLabel' | t"
+        data-testid="donut"
+      >
+        <circle class="donut-track" cx="21" cy="21" r="15.9155" />
+        @for (seg of segments(); track seg.id) {
+          <circle
+            class="donut-segment"
+            [class.active]="activeSegment()?.id === seg.id"
+            data-testid="donut-segment"
+            role="button"
+            tabindex="0"
+            [attr.aria-label]="seg.name + ': ' + (seg.spentCents | money)"
+            (click)="toggleSegment(seg.id)"
+            (keydown.enter)="toggleSegment(seg.id)"
+            (keydown.space)="toggleSegment(seg.id); $event.preventDefault()"
+            (mouseenter)="hoverSegment(seg.id)"
+            (mouseleave)="hoverSegment(null)"
+            (focus)="hoverSegment(seg.id)"
+            (blur)="hoverSegment(null)"
+            cx="21"
+            cy="21"
+            r="15.9155"
+            [attr.stroke]="seg.color"
+            [attr.stroke-dasharray]="seg.share + ' ' + (100 - seg.share)"
+            [attr.stroke-dashoffset]="25 - seg.offset"
+          />
+        }
+      </svg>
+      @if (activeSegment(); as active) {
+        <div class="donut-center" data-testid="donut-center" aria-live="polite">
+          <span class="donut-center-name">{{ active.name }}</span>
+          <b class="donut-center-amount">{{ active.spentCents | money }}</b>
+        </div>
       }
-    </svg>
+    </div>
 
     <ul class="rows">
       @for (row of rows(); track row.category.id) {
