@@ -71,6 +71,16 @@ describe('App', () => {
     expect(more().classList).toContain('active');
   });
 
+  it('flags the entries that already have a phone tab so the More sheet can hide them', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const flagged = [...el.querySelectorAll('.nav-link.has-tab')].map((link) =>
+      link.getAttribute('href'),
+    );
+    expect(flagged).toEqual(['#/overview', '#/transactions', '#/budgets']);
+  });
+
   it('adds an expense from the centre tab button', async () => {
     const fixture = TestBed.createComponent(App);
     const events = TestBed.inject(HeaderEvents);

@@ -62,6 +62,8 @@ const TAB_PATHS = ['overview', 'transactions', 'budgets'];
   templateUrl: './app.html',
 })
 export class App {
+  /** Entries that the phone tab bar already offers; the More sheet hides them. */
+  protected readonly tabPaths = TAB_PATHS;
   protected readonly navEntries = NAV_ENTRIES.filter(
     (entry) => !entry.needsSync || inject(SyncService).available,
   );
