@@ -54,6 +54,28 @@ describe('planImport merge', () => {
     expect(JSON.stringify(current)).toBe(snapshot);
   });
 
+  it('maps the categories of the parts of a split like the transaction itself', () => {
+    const current = data({ categories: [cat('c1', 'Food')] });
+    const incoming = data({
+      categories: [cat('c2', 'Food'), cat('c3', 'Fun')],
+      transactions: [
+        tx('a', 'c2', {
+          amountCents: 1000,
+          splits: [
+            { categoryId: 'c2', amountCents: 600 },
+            { categoryId: 'c3', amountCents: 400 },
+          ],
+        }),
+      ],
+    });
+    const [added] = planImport(current, incoming, 'merge').data.transactions;
+    expect(added.categoryId).toBe('c1');
+    expect(added.splits).toEqual([
+      { categoryId: 'c1', amountCents: 600 },
+      { categoryId: 'c3', amountCents: 400 },
+    ]);
+  });
+
   it('maps a category with the same name to the device category', () => {
     const current = data({ categories: [cat('c1', 'Food')] });
     const incoming = data({

@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
 import { parseEuros } from '../budgets/parse-euros';
 import { MoneyPipe } from '../data/money.pipe';
+import { MAX_SPLIT_PARTS, isValidSplit, splitRemainder } from '../data/split';
 import { isVariableCategory } from '../data/selectors';
 import { STORAGE } from '../data/storage';
 import { Store } from '../data/store';
@@ -26,6 +27,16 @@ export const PAGE_SIZE = 20;
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
+/** The split editor: one line per part, the amounts as the user typed them. */
+interface SplitDraft {
+  id: string;
+  note: string;
+  totalCents: number;
+  parts: { categoryId: string; amount: string }[];
+}
+
+const toText = (cents: number) => (cents / 100).toFixed(2).replace('.', ',');
+
 /** The filter a link carries as `from`, `to`, `kind` and `fixed` query parameters; anything invalid is ignored. */
 function filterFromQuery(query: ParamMap, fixedIds: readonly string[]): TransactionFilter {
   const day = (key: string) => {
@@ -49,7 +60,8 @@ function filterFromQuery(query: ParamMap, fixedIds: readonly string[]): Transact
   templateUrl: './transactions-view.html',
   host: {
     '(document:click)': 'closePicker($event)',
-    '(document:keydown.escape)': 'closePickerOnEscape(); closeReceipt(); cancelDelete()',
+    '(document:keydown.escape)':
+      'closePickerOnEscape(); closeReceipt(); cancelDelete(); cancelSplit()',
   },
 })
 export class TransactionsView {
@@ -281,6 +293,124 @@ export class TransactionsView {
     if (!s) return;
     this.saved.set(null);
     this.undo.afterRuleApplied(this.store.applyRuleReversibly(s.ruleId));
+  }
+
+  protected readonly splitting = signal<SplitDraft | null>(null);
+  protected readonly maxParts = MAX_SPLIT_PARTS;
+  /** The typed amounts in cents; `null` for a part whose text is not a positive amount. */
+  private readonly partCents = computed(() =>
+    (this.splitting()?.parts ?? []).map((p) => {
+      const cents = parseEuros(p.amount);
+      return cents !== null && cents > 0 ? cents : null;
+    }),
+  );
+  /** What is left of the total after the typed parts; negative when they exceed it. */
+  protected readonly splitRemainder = computed(() =>
+    splitRemainder(
+      this.splitting()?.totalCents ?? 0,
+      this.partCents().map((cents) => ({ amountCents: cents ?? 0 })),
+    ),
+  );
+  protected readonly splitValid = computed(() => {
+    const draft = this.splitting();
+    if (!draft) return false;
+    const cents = this.partCents();
+    const parts = draft.parts.map((p, i) => ({
+      categoryId: p.categoryId,
+      amountCents: cents[i] ?? 0,
+    }));
+    return parts.every((p) => p.categoryId !== '') && isValidSplit(draft.totalCents, parts);
+  });
+
+  /** Whether the transaction in the editor already carries a split, so the editor offers to remove it. */
+  protected readonly hasStoredSplit = computed(() => {
+    const draft = this.splitting();
+    return !!draft && !!this.rows().find((r) => r.id === draft.id)?.splits;
+  });
+
+  protected startSplit(id: string): void {
+    const row = this.rows().find((t) => t.id === id);
+    if (!row || row.kind !== 'expense') return;
+    const totalCents = -row.amountCents;
+    const first = row.categoryId ?? this.categories()[0]?.id ?? '';
+    const other = this.categories().find((c) => c.id !== first)?.id ?? first;
+    this.saved.set(null);
+    this.offer.set(null);
+    this.splitting.set({
+      id,
+      note: row.note,
+      totalCents,
+      parts: row.splits
+        ? row.splits.map((p) => ({ categoryId: p.categoryId, amount: toText(p.amountCents) }))
+        : [
+            { categoryId: first, amount: toText(totalCents) },
+            { categoryId: other, amount: '' },
+          ],
+    });
+  }
+
+  private patchSplit(change: (draft: SplitDraft) => SplitDraft): void {
+    this.splitting.update((draft) => (draft ? change(draft) : draft));
+  }
+
+  protected setPartCategory(index: number, categoryId: string): void {
+    this.patchSplit((d) => ({
+      ...d,
+      parts: d.parts.map((p, i) => (i === index ? { ...p, categoryId } : p)),
+    }));
+  }
+
+  protected setPartAmount(index: number, amount: string): void {
+    this.patchSplit((d) => ({
+      ...d,
+      parts: d.parts.map((p, i) => (i === index ? { ...p, amount } : p)),
+    }));
+  }
+
+  /** Adds a part that starts with what the others leave over. */
+  protected addPart(): void {
+    const left = this.splitRemainder();
+    this.patchSplit((d) =>
+      d.parts.length >= MAX_SPLIT_PARTS
+        ? d
+        : {
+            ...d,
+            parts: [
+              ...d.parts,
+              { categoryId: this.categories()[0]?.id ?? '', amount: left > 0 ? toText(left) : '' },
+            ],
+          },
+    );
+  }
+
+  protected removePart(index: number): void {
+    this.patchSplit((d) =>
+      d.parts.length <= 2 ? d : { ...d, parts: d.parts.filter((_, i) => i !== index) },
+    );
+  }
+
+  protected saveSplit(): void {
+    const draft = this.splitting();
+    if (!draft || !this.splitValid()) return;
+    const cents = this.partCents();
+    const ok = this.store.splitTransaction(
+      draft.id,
+      draft.parts.map((p, i) => ({ categoryId: p.categoryId, amountCents: cents[i] ?? 0 })),
+    );
+    if (ok) this.splitting.set(null);
+  }
+
+  protected unsplit(): void {
+    const draft = this.splitting();
+    if (draft && this.store.splitTransaction(draft.id, null)) this.splitting.set(null);
+  }
+
+  protected cancelSplit(): void {
+    this.splitting.set(null);
+  }
+
+  protected onSplitBackdrop(event: Event): void {
+    if (event.target === event.currentTarget) this.cancelSplit();
   }
 
   /** The row whose bin was tapped; the dialog asks before it is deleted. */

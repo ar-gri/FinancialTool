@@ -1,6 +1,7 @@
 import { Category, Cents, IsoDate, RecurringItem, Transaction } from './model';
 import { daysInMonth, formatIsoDate, nextOccurrence, parseIsoDate } from './recurrence';
 import { isVariableCategory, monthOf } from './selectors';
+import { partsOf } from './split';
 
 export interface MonthForecast {
   /** Everything booked so far this month. */
@@ -47,8 +48,10 @@ export function forecastMonthEnd(
   const spentCents = inMonth.reduce((sum, t) => sum + t.amountCents, 0);
   const fixedIds = new Set(categories.filter((c) => !isVariableCategory(c)).map((c) => c.id));
   const variableCents = inMonth
-    .filter((t) => t.source !== 'recurring' && !fixedIds.has(t.categoryId))
-    .reduce((sum, t) => sum + t.amountCents, 0);
+    .filter((t) => t.source !== 'recurring')
+    .flatMap((t) => partsOf(t))
+    .filter((p) => !fixedIds.has(p.categoryId))
+    .reduce((sum, p) => sum + p.amountCents, 0);
   const remainingDays = daysInMonth(year, month) - day;
   const dailyAverageCents = Math.round(variableCents / day);
   const upcomingRecurringCents = upcomingRecurring(recurring, today);

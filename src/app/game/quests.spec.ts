@@ -91,6 +91,25 @@ describe('quests', () => {
       });
       expect(quest(d, '2026-11-30', 'dining-limit').done).toBe(true);
     });
+    it('counts only the dining part of a split transaction', () => {
+      const split = tx('2026-11-05', {
+        amountCents: 9000,
+        categoryId: 'groceries',
+        splits: [
+          { categoryId: 'groceries', amountCents: 5000 },
+          { categoryId: 'dining', amountCents: 4000 },
+        ],
+      });
+      expect(quest(data([split]), '2026-11-26', 'dining-limit').current).toBe(26);
+      const over = {
+        ...split,
+        splits: [
+          { categoryId: 'groceries', amountCents: 3999 },
+          { categoryId: 'dining', amountCents: 5001 },
+        ],
+      };
+      expect(quest(data([over]), '2026-11-26', 'dining-limit').current).toBe(0);
+    });
     it('resets to 0 once over the limit', () => {
       const d = data([tx('2026-11-05', { amountCents: 5001 })]);
       expect(quest(d, '2026-11-26', 'dining-limit').current).toBe(0);

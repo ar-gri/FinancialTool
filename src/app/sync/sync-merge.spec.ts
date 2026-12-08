@@ -170,6 +170,21 @@ describe('mergeSync', () => {
     expect(b.data.transactions[0].amountCents).toBe(999);
   });
 
+  it('carries the split of a transaction to the other device', () => {
+    const a = device(data([tx('t1', 1000)]));
+    const b = device(data());
+    let file = sync(a, null, 1000);
+    sync(b, file, 2000);
+    const splits = [
+      { categoryId: 'c1', amountCents: 600 },
+      { categoryId: 'c2', amountCents: 400 },
+    ];
+    a.data = data([{ ...tx('t1', 1000), splits }]);
+    file = sync(a, file, 3000);
+    sync(b, file, 4000);
+    expect(b.data.transactions[0].splits).toEqual(splits);
+  });
+
   it('carries a deletion to the other device', () => {
     const a = device(data([tx('t1'), tx('t2')]));
     const b = device(data());

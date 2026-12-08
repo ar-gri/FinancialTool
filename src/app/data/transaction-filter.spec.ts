@@ -187,3 +187,37 @@ describe('purpose text', () => {
     expect(rows.map((r) => r.purpose)).toEqual(['Ihr Einkauf bei ZALANDO', undefined, 'Lohn']);
   });
 });
+
+describe('split transactions in the list', () => {
+  const splits = [
+    { categoryId: 'food', amountCents: 700 },
+    { categoryId: 'home', amountCents: 300 },
+  ];
+  const receipt = tx('s', { note: 'Supermarket', amountCents: 1000, splits });
+
+  it('shows one row with its parts', () => {
+    const rows = toRows([receipt], []);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].amountCents).toBe(-1000);
+    expect(rows[0].splits).toEqual(splits);
+  });
+
+  it('leaves out a split that does not add up', () => {
+    const [row] = toRows([{ ...receipt, amountCents: 1200 }], []);
+    expect(row.splits).toBeUndefined();
+  });
+
+  it('finds the row by the category of any part', () => {
+    const rows = toRows([receipt], []);
+    expect(filterTransactions(rows, filter({ categoryId: 'home' }))).toHaveLength(1);
+    expect(filterTransactions(rows, filter({ categoryId: 'fun' }))).toHaveLength(0);
+  });
+
+  it('hides the row from a fixed-cost exclusion only when every part is excluded', () => {
+    const rows = toRows([receipt], []);
+    expect(filterTransactions(rows, filter({ excludeCategoryIds: ['home'] }))).toHaveLength(1);
+    expect(filterTransactions(rows, filter({ excludeCategoryIds: ['home', 'food'] }))).toHaveLength(
+      0,
+    );
+  });
+});

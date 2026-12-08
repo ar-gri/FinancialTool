@@ -9,6 +9,7 @@ import {
   Transaction,
 } from './model';
 import { addMonths } from './month';
+import { partsOf } from './split';
 
 export interface CategorySpend {
   category: Category;
@@ -45,9 +46,13 @@ export function rolloverCents(
   if (!category.rollover || !limit) return 0;
   if (category.rolloverResetMonth && month <= category.rolloverResetMonth) return 0;
   const previous = addMonths(month, -1);
-  const spent = transactions
-    .filter((t) => t.categoryId === category.id && monthOf(t.date) === previous)
-    .reduce((sum, t) => sum + t.amountCents, 0);
+  let spent = 0;
+  for (const t of transactions) {
+    if (monthOf(t.date) !== previous) continue;
+    for (const part of partsOf(t)) {
+      if (part.categoryId === category.id) spent += part.amountCents;
+    }
+  }
   return Math.max(0, limit - spent);
 }
 
@@ -60,7 +65,9 @@ export function categorySpend(
   const spent = new Map<string, Cents>();
   for (const t of transactions) {
     if (monthOf(t.date) === month) {
-      spent.set(t.categoryId, (spent.get(t.categoryId) ?? 0) + t.amountCents);
+      for (const part of partsOf(t)) {
+        spent.set(part.categoryId, (spent.get(part.categoryId) ?? 0) + part.amountCents);
+      }
     }
   }
   return categories.map((category) => {
@@ -102,7 +109,8 @@ export function pocketSpentBy(
 
 /**
  * Transactions of `month` in fixed-cost categories, newest first. Bookings made by a recurring item
- * are left out: the item itself is already listed as a fixed cost.
+ * are left out: the item itself is already listed as a fixed cost. A split transaction appears
+ * with only its fixed-cost parts: its amount is their sum and its category the first of them.
  */
 export function fixedCostTransactions(
   categories: readonly Category[],
@@ -111,9 +119,20 @@ export function fixedCostTransactions(
 ): Transaction[] {
   const fixedIds = new Set(categories.filter((c) => !isVariableCategory(c)).map((c) => c.id));
   return transactions
-    .filter(
-      (t) => monthOf(t.date) === month && t.source !== 'recurring' && fixedIds.has(t.categoryId),
-    )
+    .filter((t) => monthOf(t.date) === month && t.source !== 'recurring')
+    .flatMap((t): Transaction[] => {
+      const fixed = partsOf(t).filter((p) => fixedIds.has(p.categoryId));
+      if (fixed.length === 0) return [];
+      if (fixed.length === partsOf(t).length) return [t];
+      const { splits: _splits, ...rest } = t;
+      return [
+        {
+          ...rest,
+          amountCents: fixed.reduce((sum, p) => sum + p.amountCents, 0),
+          categoryId: fixed[0].categoryId,
+        },
+      ];
+    })
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
@@ -233,7 +252,9 @@ export function yearCategoryShares(
   const spent = new Map<string, Cents>();
   for (const t of transactions) {
     if (t.date.slice(0, 4) === String(year)) {
-      spent.set(t.categoryId, (spent.get(t.categoryId) ?? 0) + t.amountCents);
+      for (const part of partsOf(t)) {
+        spent.set(part.categoryId, (spent.get(part.categoryId) ?? 0) + part.amountCents);
+      }
     }
   }
   const entries = categories

@@ -1,5 +1,6 @@
 import { de } from '../i18n/de';
 import { en } from '../i18n/en';
+import { moveTransactionCategories } from './split';
 import { Category, StoreData } from './model';
 import { defaultCategories } from './seed';
 
@@ -60,7 +61,7 @@ export function mergeDuplicateCategories(data: StoreData): StoreData {
     categories: data.categories
       .filter((c) => !survivorOf.has(c.id))
       .map((c) => survivors.get(c.id) ?? c),
-    transactions: data.transactions.map(redirect),
+    transactions: data.transactions.map((t) => moveTransactionCategories(t, survivorOf)),
     recurring: data.recurring.map(redirect),
   };
   if (data.deposits) next.deposits = data.deposits.map(redirect);

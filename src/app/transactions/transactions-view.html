@@ -257,23 +257,53 @@
         }
       </span>
       <span class="category-cell" role="cell" data-testid="tx-category">
-        <select
-          class="field row-category"
-          data-testid="tx-category-select"
-          [attr.aria-label]="'transactions.rowCategoryAria' | t: { note: t.note }"
-          (change)="setRowCategory(t.id, $any($event.target).value)"
-        >
-          @if (categoryOf(t.categoryId) === undefined) {
-            <option value="" selected>
-              {{ (t.categoryId !== null ? 'transactions.unknown' : 'transactions.noCategory') | t }}
-            </option>
+        @if (t.splits; as parts) {
+          <button
+            type="button"
+            class="split-parts"
+            data-testid="tx-split-edit"
+            [attr.aria-label]="'transactions.splitEditAria' | t: { note: t.note }"
+            (click)="startSplit(t.id)"
+          >
+            @for (p of parts; track $index) {
+              <span class="split-part" data-testid="tx-split-part">
+                {{ categoryOf(p.categoryId)?.name ?? ('transactions.unknown' | t) }}
+                {{ p.amountCents | money }}
+              </span>
+            }
+          </button>
+        } @else {
+          <select
+            class="field row-category"
+            data-testid="tx-category-select"
+            [attr.aria-label]="'transactions.rowCategoryAria' | t: { note: t.note }"
+            (change)="setRowCategory(t.id, $any($event.target).value)"
+          >
+            @if (categoryOf(t.categoryId) === undefined) {
+              <option value="" selected>
+                {{
+                  (t.categoryId !== null ? 'transactions.unknown' : 'transactions.noCategory') | t
+                }}
+              </option>
+            }
+            @for (c of categories(); track c.id) {
+              <option [value]="c.id" [selected]="t.categoryId === c.id">
+                {{ c.name }}
+              </option>
+            }
+          </select>
+          @if (t.kind === 'expense') {
+            <button
+              type="button"
+              class="split-link"
+              data-testid="tx-split"
+              [attr.aria-label]="'transactions.splitAria' | t: { note: t.note }"
+              (click)="startSplit(t.id)"
+            >
+              {{ 'transactions.split' | t }}
+            </button>
           }
-          @for (c of categories(); track c.id) {
-            <option [value]="c.id" [selected]="t.categoryId === c.id">
-              {{ c.name }}
-            </option>
-          }
-        </select>
+        }
       </span>
       <strong class="num" role="cell" data-testid="tx-amount" [class.income]="t.kind === 'income'"
         >{{ t.kind === 'income' ? '+' : '' }}{{ t.amountCents | money }}</strong
@@ -394,6 +424,98 @@
         {{ 'transactions.cancel' | t }}
       </button>
     </div>
+  </div>
+}
+
+@if (splitting(); as draft) {
+  <div class="confirm-backdrop" data-testid="split-backdrop" (click)="onSplitBackdrop($event)">
+    <form
+      class="confirm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="split-title"
+      data-testid="split-dialog"
+      (submit)="$event.preventDefault(); saveSplit()"
+    >
+      <p id="split-title" class="confirm-text">
+        {{
+          'transactions.splitTitle'
+            | t
+              : {
+                  note: draft.note || ('transactions.noNote' | t),
+                  total: (draft.totalCents | money),
+                }
+        }}
+      </p>
+      @for (part of draft.parts; track $index) {
+        <div class="split-line" data-testid="split-line">
+          <select
+            class="field"
+            data-testid="split-category"
+            [attr.aria-label]="'transactions.splitPartCategory' | t: { n: $index + 1 }"
+            (change)="setPartCategory($index, $any($event.target).value)"
+          >
+            @for (c of categories(); track c.id) {
+              <option [value]="c.id" [selected]="part.categoryId === c.id">{{ c.name }}</option>
+            }
+          </select>
+          <input
+            class="field split-amount"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            data-testid="split-amount"
+            [attr.aria-label]="'transactions.splitPartAmount' | t: { n: $index + 1 }"
+            [value]="part.amount"
+            (input)="setPartAmount($index, $any($event.target).value)"
+          />
+          <button
+            type="button"
+            class="ghost"
+            data-testid="split-remove"
+            [disabled]="draft.parts.length <= 2"
+            [attr.aria-label]="'transactions.splitRemoveAria' | t: { n: $index + 1 }"
+            (click)="removePart($index)"
+          >
+            ✕
+          </button>
+        </div>
+      }
+      <p class="split-left" data-testid="split-left" [class.split-off]="splitRemainder() !== 0">
+        @if (splitRemainder() > 0) {
+          {{ 'transactions.splitLeft' | t: { amount: (splitRemainder() | money) } }}
+        } @else if (splitRemainder() < 0) {
+          {{ 'transactions.splitOver' | t: { amount: (-splitRemainder() | money) } }}
+        } @else {
+          {{ 'transactions.splitBalanced' | t }}
+        }
+      </p>
+      <button
+        type="button"
+        class="ghost"
+        data-testid="split-add"
+        [disabled]="draft.parts.length >= maxParts"
+        (click)="addPart()"
+      >
+        {{ 'transactions.splitAdd' | t }}
+      </button>
+      <button
+        type="submit"
+        class="confirm-save"
+        data-testid="split-save"
+        [disabled]="!splitValid()"
+      >
+        {{ 'transactions.splitSave' | t }}
+      </button>
+      @if (hasStoredSplit()) {
+        <button type="button" class="confirm-no" data-testid="split-undo" (click)="unsplit()">
+          {{ 'transactions.splitRemove' | t }}
+        </button>
+      }
+      <button type="button" class="confirm-no" data-testid="split-cancel" (click)="cancelSplit()">
+        {{ 'transactions.cancel' | t }}
+      </button>
+    </form>
   </div>
 }
 
