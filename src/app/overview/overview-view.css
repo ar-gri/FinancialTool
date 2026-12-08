@@ -105,7 +105,17 @@
 .donut-segment {
   cursor: pointer;
   outline: none;
-  transition: stroke-width 0.15s;
+  transition:
+    stroke-width 0.15s ease-out,
+    opacity 0.15s ease-out;
+}
+
+.donut.has-active .donut-segment:not(.active, :hover, :focus-visible) {
+  opacity: 0.5;
+}
+
+.donut-segment:active {
+  stroke-width: 8.5;
 }
 
 .donut-segment:hover,
@@ -128,6 +138,22 @@
   padding: 0 22%;
   text-align: center;
   pointer-events: none;
+  animation: donut-center-in 0.18s ease-out;
+}
+
+@keyframes donut-center-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .donut-segment,
+  .donut-center {
+    transition: none;
+    animation: none;
+  }
 }
 
 .donut-center-name {

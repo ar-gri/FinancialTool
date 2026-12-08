@@ -70,6 +70,7 @@
     <div class="donut-wrap">
       <svg
         class="donut"
+        [class.has-active]="activeSegment() !== null"
         viewBox="0 0 42 42"
         role="group"
         [attr.aria-label]="'overview.donutLabel' | t"
@@ -101,7 +102,7 @@
           />
         }
       </svg>
-      @if (activeSegment(); as active) {
+      @for (active of activeSegment() ? [activeSegment()!] : []; track active.id) {
         <div class="donut-center" data-testid="donut-center" aria-live="polite">
           <span class="donut-center-name">{{ active.name }}</span>
           <b class="donut-center-amount">{{ active.spentCents | money }}</b>
