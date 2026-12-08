@@ -102,4 +102,52 @@ describe('nativeCamera', () => {
     )!.capture('camera');
     expect(nativePromise).toHaveBeenCalledWith('Camera', 'takePhoto', expect.any(Object));
   });
+
+  describe('after Android killed the app', () => {
+    const restore = async (event: object, type?: string) => {
+      let deliver!: (data: unknown) => void;
+      const nativeCallback = vi.fn((_p, _m, _o, cb) => (deliver = cb));
+      const nativePromise = vi.fn();
+      const camera = nativeCamera(
+        { Capacitor: { nativePromise, nativeCallback } },
+        (async () => image(type)) as never,
+        async (b) => b,
+      )!;
+      const handler = vi.fn();
+      camera.onRestored!(handler);
+      expect(nativeCallback).toHaveBeenCalledWith(
+        'App',
+        'addListener',
+        { eventName: 'appRestoredResult' },
+        expect.any(Function),
+      );
+      deliver(event);
+      await new Promise((resolve) => setTimeout(resolve));
+      return handler;
+    };
+
+    it('hands over the photo the camera took', async () => {
+      const handler = await restore({
+        pluginId: 'Camera',
+        methodName: 'takePhoto',
+        success: true,
+        data: { webPath: 'http://localhost/_capacitor_file_/a.jpg' },
+      });
+      expect(handler).toHaveBeenCalledWith({ ok: true, file: expect.any(File) });
+    });
+
+    it('reports a cancelled camera', async () => {
+      const handler = await restore({
+        pluginId: 'Camera',
+        success: false,
+        error: { code: 'OS-PLUG-CAMR-0006' },
+      });
+      expect(handler).toHaveBeenCalledWith({ ok: false, reason: 'cancelled' });
+    });
+
+    it('ignores results of other plugins', async () => {
+      const handler = await restore({ pluginId: 'Share', success: true, data: {} });
+      expect(handler).not.toHaveBeenCalled();
+    });
+  });
 });

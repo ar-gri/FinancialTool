@@ -7,6 +7,11 @@ export type CaptureResult =
 /** Takes or picks a receipt photo. Present on Capacitor only. */
 export interface ReceiptCamera {
   capture(source: ReceiptSource): Promise<CaptureResult>;
+  /**
+   * Android may kill the app while the camera is open. The photo then arrives after the restart,
+   * not through the `capture` promise. The handler gets it once; it runs at most once per start.
+   */
+  onRestored?(handler: (result: CaptureResult) => void): void;
 }
 
 /** The part of `@capacitor/camera` this module calls. */
@@ -25,7 +30,22 @@ interface PhotoOptions {
 interface CapacitorWindow {
   Capacitor?: {
     nativePromise?: (plugin: string, method: string, options: object) => Promise<unknown>;
+    nativeCallback?: (
+      plugin: string,
+      method: string,
+      options: object,
+      callback: (data: unknown) => void,
+    ) => unknown;
   };
+}
+
+/** What `@capacitor/app` reports as `appRestoredResult` after Android killed the app. */
+interface RestoredResult {
+  pluginId?: string;
+  methodName?: string;
+  success?: boolean;
+  error?: { code?: unknown };
+  data?: { webPath?: string; results?: { webPath?: string }[] };
 }
 
 /**
@@ -70,6 +90,14 @@ export function nativeCamera(
     },
     fetchImage,
     scale,
+    (handler) =>
+      capacitor.nativeCallback?.call(
+        capacitor,
+        'App',
+        'addListener',
+        { eventName: 'appRestoredResult' },
+        (data) => handler(data as RestoredResult),
+      ),
   );
 }
 
@@ -107,7 +135,18 @@ export function createReceiptCamera(
   camera: CameraApi,
   fetchImage: typeof fetch = (input, init) => fetch(input, init),
   scale: ImageScaler = scaleToFit,
+  listenRestored?: (handler: (result: RestoredResult) => void) => void,
 ): ReceiptCamera {
+  const load = async (webPath: string | undefined): Promise<CaptureResult> => {
+    try {
+      if (!webPath) return { ok: false, reason: 'cancelled' };
+      const blob = await scale(await (await fetchImage(webPath)).blob());
+      const type = blob.type || 'image/jpeg';
+      return { ok: true, file: new File([blob], `receipt.${extensionOf(type)}`, { type }) };
+    } catch (err) {
+      return { ok: false, reason: reasonOf(err) };
+    }
+  };
   return {
     async capture(source) {
       try {
@@ -115,14 +154,23 @@ export function createReceiptCamera(
           source === 'camera'
             ? (await camera.takePhoto(PHOTO_OPTIONS)).webPath
             : (await camera.chooseFromGallery(PHOTO_OPTIONS)).results[0]?.webPath;
-        if (!webPath) return { ok: false, reason: 'cancelled' };
-        const blob = await scale(await (await fetchImage(webPath)).blob());
-        const type = blob.type || 'image/jpeg';
-        return { ok: true, file: new File([blob], `receipt.${extensionOf(type)}`, { type }) };
+        return await load(webPath);
       } catch (err) {
         return { ok: false, reason: reasonOf(err) };
       }
     },
+    onRestored:
+      listenRestored &&
+      ((handler) =>
+        listenRestored((restored) => {
+          if (restored.pluginId !== 'Camera') return;
+          if (restored.success === false) {
+            handler({ ok: false, reason: reasonOf(restored.error) });
+            return;
+          }
+          const webPath = restored.data?.webPath ?? restored.data?.results?.[0]?.webPath;
+          void load(webPath).then(handler);
+        })),
   };
 }
 
