@@ -78,4 +78,11 @@ describe('mergeDuplicateTransactions', () => {
     const out = mergeDuplicateTransactions(data([], [dep('y'), dep('x')]));
     expect(out.deposits?.map((d) => d.id)).toEqual(['x']);
   });
+
+  it('prefers an existing category over a deleted one', () => {
+    const out = mergeDuplicateTransactions(
+      data([tx('a', { categoryId: 'gone' }), tx('b', { categoryId: 'food' })]),
+    );
+    expect(out.transactions[0].categoryId).toBe('food');
+  });
 });

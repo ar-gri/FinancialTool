@@ -8,7 +8,7 @@ type Booked = { id: string; externalId?: string; categoryId?: string; purpose?: 
  * each create it under a random id, and the Google sync merges by id, so both copies survive.
  * The copy with the lowest id stays, so every device picks the same one. It keeps the category
  * of the first copy (by id) whose category is not the fallback `Other`, falling back to its own,
- * and takes a purpose or receipt another copy has when it lacks one. Returns the same object
+ * and takes a purpose or receipt another copy has when it lacks one (the survivor's own wins). A category that no longer exists counts like `Other`. Edits to the note or amount of a dropped copy are lost. Returns the same object
  * when there is nothing to collapse.
  */
 export function mergeDuplicateTransactions(data: StoreData): StoreData {
@@ -32,7 +32,7 @@ function collapse<T extends Booked>(
 
   const isFallback = (id: string | undefined) => {
     const category = categories.find((c) => c.id === id);
-    return !!category && seedIdOf(category) === 'other';
+    return !category || seedIdOf(category) === 'other';
   };
   const survivors = new Map<string, T>();
   const dropped = new Set<string>();
