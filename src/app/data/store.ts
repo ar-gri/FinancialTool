@@ -205,10 +205,18 @@ export class Store {
   readonly comdirectWindowDays = computed(
     () => this.state().settings.comdirectWindowDays ?? DEFAULT_COMDIRECT_WINDOW,
   );
-  /** Whether the user picked a window or pressed "Sync now"; until then nothing is booked. */
-  readonly comdirectWindowChosen = computed(
-    () => this.state().settings.comdirectWindowDays !== undefined,
-  );
+  /**
+   * Whether the user picked a window or pressed "Sync now"; until then nothing is booked. Data
+   * that already holds synced rows counts as chosen, so users of the old 90-day default keep syncing.
+   */
+  readonly comdirectWindowChosen = computed(() => {
+    const d = this.state();
+    return (
+      d.settings.comdirectWindowDays !== undefined ||
+      d.transactions.some((t) => t.externalId !== undefined) ||
+      (d.deposits ?? []).some((i) => i.externalId !== undefined)
+    );
+  });
   readonly categoryRules = computed(() => this.state().categoryRules ?? []);
   /** Keywords per category id; the built-in defaults until the user first changes them. */
   readonly categoryKeywords = computed(

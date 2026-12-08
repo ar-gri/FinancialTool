@@ -65,6 +65,13 @@ describe('ComdirectSync', () => {
     expect(sync.lastResult()).toBeNull();
   });
 
+  it('keeps syncing for users who already hold synced rows', async () => {
+    const { sync, store, fetchTransactions } = await setup();
+    store.importBankTransactions([row('old', -100)]);
+    await sync.start();
+    expect(fetchTransactions).toHaveBeenCalledWith(90);
+  });
+
   it('syncs at start with a stored session and books the rows', async () => {
     const { sync, store, fetchTransactions } = await setup();
     store.setComdirectWindowDays(90);
