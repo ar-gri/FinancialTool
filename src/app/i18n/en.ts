@@ -237,6 +237,7 @@ export const en = {
   'expense.errorGalleryDenied':
     'Photo access is denied. Allow it for this app in the phone settings, then try again.',
   'expense.errorCapture': 'The photo could not be loaded. Try again.',
+  'expense.suggested': 'Suggestion from receipt',
   'transactions.receipt': 'Receipt',
   'transactions.receiptClose': 'Close receipt',
   'import.dropTitle': 'Drop a bank statement here',

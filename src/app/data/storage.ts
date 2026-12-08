@@ -2,6 +2,7 @@ import { InjectionToken } from '@angular/core';
 import { ComdirectBridge, SecretsApi } from '../comdirect/comdirect-bridge';
 import { capacitorBridge } from '../platform/capacitor-bridge';
 import { nativeCamera, ReceiptCamera } from '../platform/capacitor-camera';
+import { nativeReceiptReader, ReceiptReader } from '../platform/receipt-ocr';
 import { createComdirectClient } from '../comdirect/comdirect-client';
 import { createPhoneComdirect } from '../comdirect/phone-comdirect';
 import { nativeHttpFetch, nativeSyncFetch } from '../platform/native-http';
@@ -62,6 +63,8 @@ export interface StorageBridge extends StorageApi, Partial<ReceiptApi>, Partial<
   secrets?: SecretsApi;
   /** Takes or picks a receipt photo; set on Capacitor only. */
   camera?: ReceiptCamera;
+  /** Reads text from a receipt photo on the device; set on Capacitor only. */
+  receiptReader?: ReceiptReader;
   /** Secret storage and HTTP for the device sync; absent in a plain browser. */
   sync?: SyncPlatform;
 }
@@ -120,8 +123,9 @@ export function createStorageBridge(win: Window): StorageBridge {
     createLocalStorageBridge(win.localStorage);
   if (platform !== 'capacitor') return bridge;
   const camera = nativeCamera(win) ?? undefined;
+  const receiptReader = nativeReceiptReader(win) ?? undefined;
   const plugin = nativeSecureStorage(win);
-  if (!plugin) return { ...bridge, camera };
+  if (!plugin) return { ...bridge, camera, receiptReader };
   const secrets = createKeystoreSecrets(plugin);
   const fetch = nativeHttpFetch(win);
   const syncSecrets = createSyncSecrets(plugin);
@@ -143,6 +147,7 @@ export function createStorageBridge(win: Window): StorageBridge {
   return {
     ...bridge,
     camera,
+    receiptReader,
     secrets,
     comdirect,
     sync,

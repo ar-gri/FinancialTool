@@ -6,15 +6,21 @@ import { emptyData, Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
 import { GameEvents } from '../mascot/game-events';
 import { ReceiptCamera } from '../platform/capacitor-camera';
+import { ReceiptReader } from '../platform/receipt-ocr';
 import { AddExpenseDialog } from './add-expense-dialog';
 import { ExpenseDialog } from './expense-dialog';
 
-async function render(saveReceipt?: StorageBridge['saveReceipt'], camera?: ReceiptCamera) {
+async function render(
+  saveReceipt?: StorageBridge['saveReceipt'],
+  camera?: ReceiptCamera,
+  receiptReader?: ReceiptReader,
+) {
   const bridge: StorageBridge = {
     load: () => Promise.resolve({ ...emptyData(), categories: defaultCategories() }),
     save: () => Promise.resolve(),
     saveReceipt,
     camera,
+    receiptReader,
   };
   TestBed.configureTestingModule({
     providers: [{ provide: STORAGE, useValue: bridge }],
@@ -274,6 +280,86 @@ describe('AddExpenseDialog', () => {
         await fixture.whenStable();
         expect(capture).toHaveBeenCalledWith('gallery');
         expect(q('receipt-name')).toBeTruthy();
+      });
+
+      describe('suggestions from the receipt', () => {
+        const lines = ['REWE Markt', 'SUMME EUR 3,68', '25.11.2026'];
+        const scan = (read: ReceiptReader['read']) =>
+          render(
+            vi.fn().mockResolvedValue('receipts/p.jpg'),
+            {
+              capture: vi.fn().mockResolvedValue({ ok: true, file: photo() }),
+            },
+            { read },
+          );
+        const take = async (ctx: Awaited<ReturnType<typeof scan>>) => {
+          await ctx.open();
+          ctx.q<HTMLButtonElement>('receipt-camera')!.click();
+          await ctx.fixture.whenStable();
+          await flush();
+          await ctx.fixture.whenStable();
+        };
+
+        it('prefills amount, date and note and marks them as suggestions', async () => {
+          const ctx = await scan(vi.fn().mockResolvedValue(lines));
+          await take(ctx);
+          expect(ctx.q<HTMLInputElement>('amount')!.value).toBe('3,68');
+          expect(ctx.q<HTMLInputElement>('note')!.value).toBe('REWE Markt');
+          expect(ctx.fixture.componentInstance['date']()).toBe('2026-11-25');
+          expect(ctx.q('amount-suggested')).toBeTruthy();
+          expect(ctx.q('date-suggested')).toBeTruthy();
+          expect(ctx.q('note-suggested')).toBeTruthy();
+        });
+
+        it('drops the label of a field once the user edits it', async () => {
+          const ctx = await scan(vi.fn().mockResolvedValue(lines));
+          await take(ctx);
+          await ctx.type('amount', '4,00');
+          expect(ctx.q('amount-suggested')).toBeNull();
+          expect(ctx.q('note-suggested')).toBeTruthy();
+        });
+
+        it('keeps what the user already typed', async () => {
+          const ctx = await scan(vi.fn().mockResolvedValue(lines));
+          await ctx.open();
+          await ctx.type('amount', '9');
+          ctx.q<HTMLButtonElement>('receipt-camera')!.click();
+          await ctx.fixture.whenStable();
+          await flush();
+          await ctx.fixture.whenStable();
+          expect(ctx.q<HTMLInputElement>('amount')!.value).toBe('9');
+          expect(ctx.q('amount-suggested')).toBeNull();
+          expect(ctx.q<HTMLInputElement>('note')!.value).toBe('REWE Markt');
+        });
+
+        it.each([
+          ['a failed recognition', null],
+          ['an empty recognition', []],
+          ['unreadable text', ['#%&', '1 2']],
+        ])('leaves the form as it is after %s', async (_name, result) => {
+          const ctx = await scan(vi.fn().mockResolvedValue(result));
+          await take(ctx);
+          expect(ctx.q<HTMLInputElement>('amount')!.value).toBe('');
+          expect(ctx.q<HTMLInputElement>('note')!.value).toBe('');
+          expect(ctx.q('amount-suggested')).toBeNull();
+          expect(ctx.q('receipt-error')).toBeNull();
+          expect(ctx.q('receipt-name')).toBeTruthy();
+        });
+
+        it('ignores a result that arrives after the dialog was reopened', async () => {
+          let finish!: (value: string[]) => void;
+          const ctx = await scan(() => new Promise((resolve) => (finish = resolve)));
+          await ctx.open();
+          ctx.q<HTMLButtonElement>('receipt-camera')!.click();
+          await ctx.fixture.whenStable();
+          ctx.dialog.hide();
+          await ctx.fixture.whenStable();
+          await ctx.open();
+          finish(lines);
+          await flush();
+          await ctx.fixture.whenStable();
+          expect(ctx.q<HTMLInputElement>('amount')!.value).toBe('');
+        });
       });
 
       it('explains a denied camera permission', async () => {

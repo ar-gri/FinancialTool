@@ -9,17 +9,16 @@ import { successHaptic } from '../ui/haptics';
 import { GameEvents } from '../mascot/game-events';
 import { ReceiptSource } from '../platform/capacitor-camera';
 import { parseAmount } from './amount';
+import { isoDateOf } from './iso-date';
+import { parseReceipt } from './receipt-parse';
 import { ExpenseDialog } from './expense-dialog';
 
-/** `YYYY-MM-DD` of the local calendar day, the format of `<input type="date">`. */
-export function isoDateOf(day: Date): string {
-  const month = String(day.getMonth() + 1).padStart(2, '0');
-  const date = String(day.getDate()).padStart(2, '0');
-  return `${day.getFullYear()}-${month}-${date}`;
-}
+export { isoDateOf };
 
 /** Keep the size limit in sync with `MAX_RECEIPT_BYTES` in `electron/storage.js`. */
 const RECEIPT_ACCEPT = RECEIPT_TYPES.join(',');
+/** Keep in sync with `maxlength` of the note input in the template. */
+const NOTE_MAX_LENGTH = 120;
 const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
 
 @Component({
@@ -46,6 +45,21 @@ export class AddExpenseDialog {
   protected readonly receiptError = signal<string | null>(null);
   protected readonly dragging = signal(false);
   protected readonly saving = signal(false);
+  /** Values read from the receipt photo. A label shows while the field still holds its value. */
+  protected readonly suggested = signal<{ amount?: string; date?: string; note?: string }>({});
+  protected readonly amountSuggested = computed(
+    () => this.suggested().amount !== undefined && this.amount() === this.suggested().amount,
+  );
+  protected readonly dateSuggested = computed(
+    () => this.suggested().date !== undefined && this.date() === this.suggested().date,
+  );
+  protected readonly noteSuggested = computed(
+    () => this.suggested().note !== undefined && this.note() === this.suggested().note,
+  );
+  /** The date the form opened with; a different date means the user chose one. */
+  private openedDate = '';
+  /** Bumped on every opening and capture, so a slow recognition cannot fill a newer form. */
+  private recognitionRun = 0;
 
   protected readonly kind = signal<'expense' | 'income'>('expense');
   protected readonly amount = signal('');
@@ -86,7 +100,10 @@ export class AddExpenseDialog {
         this.kind.set('expense');
         this.amount.set('');
         this.note.set('');
-        this.date.set(isoDateOf(new Date()));
+        this.openedDate = isoDateOf(new Date());
+        this.date.set(this.openedDate);
+        this.suggested.set({});
+        this.recognitionRun++;
         this.receipt.set(null);
         this.receiptError.set(null);
         this.dragging.set(false);
@@ -127,6 +144,7 @@ export class AddExpenseDialog {
   protected removeReceipt(): void {
     this.receipt.set(null);
     this.receiptError.set(null);
+    this.recognitionRun++;
   }
 
   /** Takes a photo or picks one from the gallery; the user sees an error if the access is denied. */
@@ -136,8 +154,10 @@ export class AddExpenseDialog {
     this.receiptError.set(null);
     try {
       const result = await this.camera.capture(source);
-      if (result.ok) this.attach(result.file);
-      else if (result.reason === 'denied') {
+      if (result.ok) {
+        this.attach(result.file);
+        if (this.receipt() === result.file) void this.suggestFrom(result.file);
+      } else if (result.reason === 'denied') {
         this.receiptError.set(
           this.i18n.t(
             source === 'camera' ? 'expense.errorCameraDenied' : 'expense.errorGalleryDenied',
@@ -149,6 +169,37 @@ export class AddExpenseDialog {
     } finally {
       this.capturing.set(false);
     }
+  }
+
+  /**
+   * Reads the photo on the device and fills the fields the user has not touched. Any failure or
+   * empty result leaves the form as it is.
+   */
+  private async suggestFrom(file: File): Promise<void> {
+    const reader = this.storage.receiptReader;
+    if (!reader) return;
+    const run = ++this.recognitionRun;
+    const lines = await reader.read(file);
+    if (!lines || run !== this.recognitionRun || this.kind() !== 'expense') return;
+    const found = parseReceipt(lines);
+    const next: { amount?: string; date?: string; note?: string } = {};
+    if (found.amountCents !== undefined && this.amount() === '') {
+      next.amount = (found.amountCents / 100).toFixed(2).replace('.', ',');
+      this.amount.set(next.amount);
+    }
+    if (
+      found.date !== undefined &&
+      found.date !== this.openedDate &&
+      this.date() === this.openedDate
+    ) {
+      next.date = found.date;
+      this.date.set(found.date);
+    }
+    if (found.payee !== undefined && this.note() === '') {
+      next.note = found.payee.slice(0, NOTE_MAX_LENGTH);
+      this.note.set(next.note);
+    }
+    this.suggested.update((previous) => ({ ...previous, ...next }));
   }
 
   private attach(file: File | undefined): void {

@@ -31,6 +31,7 @@ Record device model, Android version, date and tester at the bottom.
 
 ## Platform features
 - [ ] Receipt capture: camera permission prompt, photo saved, shown again after restart.
+- [ ] Receipt scan: photograph a printed receipt; amount, date and note fill in within a few seconds, each marked "Suggestion from receipt", and editing a field removes its mark. Photograph a blank page or a wall: the form stays empty and no error shows. Repeat in airplane mode; recognition still works.
 - [ ] Data persists after force-stop and relaunch (`kakeibo.json`).
 - [ ] Reset removes data and Comdirect secrets.
 - [ ] Share sheet opens for the export file.
