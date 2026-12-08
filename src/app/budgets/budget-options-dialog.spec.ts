@@ -214,4 +214,29 @@ describe('BudgetOptionsDialog', () => {
       expect(closed).toHaveBeenCalled();
     });
   });
+
+  describe('history', () => {
+    it('closes on a back navigation', async () => {
+      const { closed } = await open();
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      expect(closed).toHaveBeenCalledTimes(1);
+    });
+
+    it('gives back its history entry when closed another way', async () => {
+      const back = vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+      const { fixture } = await open();
+      fixture.destroy();
+      expect(back).toHaveBeenCalledTimes(1);
+      back.mockRestore();
+    });
+
+    it('does not go back again after a back navigation closed it', async () => {
+      const back = vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+      const { fixture } = await open();
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      fixture.destroy();
+      expect(back).not.toHaveBeenCalled();
+      back.mockRestore();
+    });
+  });
 });
