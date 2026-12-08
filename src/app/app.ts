@@ -30,7 +30,6 @@ import { MonthPicker } from './ui/month-picker';
 import { Icon } from './ui/icon';
 import { isHapticTarget, tapHaptic } from './ui/haptics';
 import { SaveErrorNotice } from './data/save-error-notice';
-import { Toast } from './ui/toast';
 
 /** Entries with their own phone tab; every other entry sits behind More. */
 const TAB_PATHS = ['overview', 'transactions', 'budgets'];
@@ -49,7 +48,6 @@ const TAB_PATHS = ['overview', 'transactions', 'budgets'];
     ResetControl,
     RouterOutlet,
     SaveErrorNotice,
-    Toast,
     TPipe,
     UpdateNotice,
     ComdirectNotice,

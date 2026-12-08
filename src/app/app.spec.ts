@@ -359,6 +359,52 @@ describe('App', () => {
       await fixture.whenStable();
       expect(bubble(fixture)).not.toBe(before);
     });
+
+    describe('in the mobile header', () => {
+      const header = (fixture: { nativeElement: unknown }) =>
+        (fixture.nativeElement as HTMLElement).querySelector('[data-testid="header-mascot"]')!;
+
+      it('sits in the page header with the same bubble, mood and items as the sidebar', async () => {
+        const fixture = TestBed.createComponent(App);
+        await TestBed.inject(Router).navigateByUrl('/wardrobe');
+        await fixture.whenStable();
+        TestBed.inject(Store).update((d) => ({
+          ...d,
+          game: { ...d.game, equipped: { head: 'crown', face: null, neck: null } },
+        }));
+        await fixture.whenStable();
+        const el = fixture.nativeElement as HTMLElement;
+        const mobile = header(fixture);
+        expect(el.querySelector('main .main-header')!.contains(mobile)).toBe(true);
+        expect(
+          mobile.querySelector('[data-testid="header-mascot-bubble"]')!.textContent!.trim(),
+        ).toBe(bubble(fixture)!.trim());
+        const sidebar = el.querySelector('[data-testid="mascot-slot"] app-mochi')!;
+        expect(mobile.querySelector('app-mochi')!.innerHTML).toBe(sidebar.innerHTML);
+        expect(mobile.querySelector('.crown-fill')).not.toBeNull();
+      });
+
+      it('raises its arms and shows the cheer while a game event runs', async () => {
+        TestBed.overrideProvider(CHEER_DURATION_MS, { useValue: 30 });
+        const fixture = TestBed.createComponent(App);
+        await TestBed.inject(Router).navigateByUrl('/import');
+        await fixture.whenStable();
+        const before = header(fixture).querySelector(
+          '[data-testid="header-mascot-bubble"]',
+        )!.textContent;
+
+        TestBed.inject(GameEvents).emit('expense-added');
+        await fixture.whenStable();
+        expect(header(fixture).querySelector('app-mochi')!.getAttribute('data-arms')).toBe('up');
+        expect(
+          header(fixture).querySelector('[data-testid="header-mascot-bubble"]')!.textContent,
+        ).not.toBe(before);
+
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        await fixture.whenStable();
+        expect(header(fixture).querySelector('app-mochi')!.getAttribute('data-arms')).toBe('down');
+      });
+    });
   });
 
   describe('month switcher', () => {
@@ -558,7 +604,9 @@ describe('App', () => {
       touch(el.querySelector('main')!, 'touchstart', 100);
       touch(el.querySelector('main')!, 'touchmove', 180);
       fixture.detectChanges();
-      expect(el.querySelector<HTMLElement>('.view-slide')!.style.transform).toBe('translateX(20px)');
+      expect(el.querySelector<HTMLElement>('.view-slide')!.style.transform).toBe(
+        'translateX(20px)',
+      );
     });
 
     it('stays put at the first and last tab and on views behind More', async () => {

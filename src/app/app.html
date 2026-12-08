@@ -90,6 +90,20 @@
 >
   <header class="main-header">
     <h1 class="view-title">{{ viewTitle() }}</h1>
+    <div class="header-mascot" data-testid="header-mascot">
+      <app-mochi
+        [size]="56"
+        [mood]="bubble().mood"
+        [arms]="cheering() ? 'up' : 'down'"
+        [head]="equipped().head"
+        [face]="equipped().face"
+        [neck]="equipped().neck"
+        [body]="equipped().body ?? null"
+      />
+      <p class="header-bubble" data-testid="header-mascot-bubble" aria-live="polite">
+        {{ bubble().text }}
+      </p>
+    </div>
     <div class="header-actions">
       @if (showMonthSwitcher()) {
         <div class="header-month">
@@ -213,7 +227,6 @@
 
 <app-add-expense-dialog [attr.inert]="shellInert() ? '' : null" />
 <app-onboarding-guide [attr.inert]="shellInert() ? '' : null" />
-<app-toast />
 <app-save-error-notice [attr.inert]="shellInert() ? '' : null" />
 <app-update-notice [attr.inert]="lock.blocked() ? '' : null" />
 <app-comdirect-notice [attr.inert]="shellInert() ? '' : null" />
