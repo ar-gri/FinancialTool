@@ -456,6 +456,7 @@ export const en = {
     'The login could not be unlocked. Check that the OS keychain is available.',
   'comdirect.error.PASSWORD_MISMATCH': 'The two master passwords differ.',
   'comdirect.error.WEAK_PASSWORD': 'The master password needs at least 12 characters.',
+  'comdirect.error.UNLOCK_TOO_SOON': 'Too many wrong passwords. Wait a moment and try again.',
   'comdirect.error.WRONG_PASSWORD': 'Wrong master password.',
   'comdirect.error.LOCKED': 'Unlock with your master password first.',
   'comdirect.signInFieldsNote': 'Zugangsnummer and PIN are not stored. Enter them at each sign-in.',
