@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { StoreData } from '../data/model';
 import { STORAGE } from '../data/storage';
 import { Store } from '../data/store';
@@ -16,6 +16,17 @@ import { WrongPassphraseError } from './sync-crypto';
 import { createSyncConfig, EMPTY_SYNC_SETTINGS, SyncConfig, SyncSettings } from './sync-config';
 import { clearLedger, loadLedger, saveLedger } from './sync-ledger';
 import { createReceiptSync } from './sync-receipts';
+import {
+  CLOCK_SKEW_LIMIT_MS,
+  clearReport,
+  deviceId,
+  deviceName,
+  EMPTY_REPORT,
+  loadReport,
+  MAX_OVERWRITTEN,
+  saveReport,
+  SyncReport,
+} from './sync-report';
 import { PassphraseTooShortError, runSyncRound, SyncConflictError } from './sync-round';
 
 /** Shortest passphrase for a new sync file; the file in Drive can be attacked offline. */
@@ -57,6 +68,20 @@ export class SyncService {
   readonly settings = signal<SyncSettings>(EMPTY_SYNC_SETTINGS);
   readonly syncing = signal(false);
   readonly lastSyncAt = signal<number | null>(null);
+  /** Last sync per device, overwritten records and clock difference from the last syncs. */
+  readonly report = signal<SyncReport>(EMPTY_REPORT);
+  /** The id of this device in the sync file; empty until the first sync. */
+  readonly ownDeviceId = signal('');
+  /** The other device whose clock is off by more than the limit, with the difference in minutes. */
+  readonly clockWarning = computed(() => {
+    const skew = this.report().clockSkew;
+    if (!skew || Math.abs(skew.ms) <= CLOCK_SKEW_LIMIT_MS) return null;
+    return {
+      name: skew.deviceName,
+      minutes: Math.round(Math.abs(skew.ms) / 60_000),
+      ahead: skew.ms > 0,
+    };
+  });
   readonly problem = signal<SyncProblem | null>(null);
   /** What Google or the network answered when `problem` is 'failed'; shown so the cause is visible. */
   readonly problemDetail = signal<string | null>(null);
@@ -90,6 +115,11 @@ export class SyncService {
   async start(): Promise<void> {
     if (!this.config) return;
     this.settings.set(await this.config.load());
+    const local = this.doc.defaultView?.localStorage;
+    if (local) {
+      this.report.set(loadReport(local));
+      this.ownDeviceId.set(deviceId(local));
+    }
     this.doc.addEventListener('visibilitychange', () => {
       if (this.doc.visibilityState === 'visible') void this.autoSync();
     });
@@ -146,6 +176,17 @@ export class SyncService {
     }
   }
 
+  /** Empties the list of overwritten records after the user has seen it. */
+  clearOverwritten(): void {
+    this.updateReport({ ...this.report(), overwritten: [] });
+  }
+
+  private updateReport(report: SyncReport): void {
+    this.report.set(report);
+    const storage = this.doc.defaultView?.localStorage;
+    if (storage) saveReport(storage, report);
+  }
+
   /** Whether the shell opens the login page itself; otherwise the link's own `target` does. */
   readonly opensLoginPage = this.platform?.openLogin !== undefined;
 
@@ -189,7 +230,11 @@ export class SyncService {
     this.uploadTimer = null;
     this.changedWhileSyncing = false;
     const storage = this.doc.defaultView?.localStorage;
-    if (storage) clearLedger(storage);
+    if (storage) {
+      clearLedger(storage);
+      clearReport(storage);
+    }
+    this.report.set(EMPTY_REPORT);
     this.lastSyncAt.set(null);
     this.problem.set(null);
     this.settings.set(EMPTY_SYNC_SETTINGS);
@@ -211,7 +256,9 @@ export class SyncService {
         client: { clientId: s.clientId, clientSecret: s.clientSecret },
         refreshToken: s.refreshToken,
       });
-      await runSyncRound({
+      const id = deviceId(storage);
+      this.ownDeviceId.set(id);
+      const result = await runSyncRound({
         drive,
         passphrase: s.passphrase,
         minPassphraseLength: MIN_PASSPHRASE_LENGTH,
@@ -223,9 +270,16 @@ export class SyncService {
         loadLedger: () => loadLedger(storage),
         saveLedger: (ledger) => saveLedger(storage, ledger),
         now: () => Date.now(),
+        device: { id, name: deviceName(id, this.doc.defaultView?.navigator.userAgent ?? '') },
         receipts: this.receiptSync(storage),
       });
       this.lastSyncAt.set(Date.now());
+      const before = this.report();
+      this.updateReport({
+        devices: result.devices,
+        overwritten: [...before.overwritten, ...result.overwritten].slice(-MAX_OVERWRITTEN),
+        clockSkew: result.clockSkew ?? before.clockSkew,
+      });
     } catch (err) {
       const problem = problemOf(err);
       this.problemDetail.set(problem === 'failed' ? detailOf(err) : null);

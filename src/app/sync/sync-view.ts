@@ -15,6 +15,21 @@ const PROBLEM_KEYS: Record<SyncProblem, TextKey> = {
   failed: 'sync.problemFailed',
 };
 
+const KIND_KEYS: Record<string, TextKey> = {
+  categories: 'sync.kind.categories',
+  transactions: 'sync.kind.transactions',
+  recurring: 'sync.kind.recurring',
+  categoryRules: 'sync.kind.categoryRules',
+  savingsTransfers: 'sync.kind.savingsTransfers',
+  goals: 'sync.kind.goals',
+  deposits: 'sync.kind.deposits',
+  pocketMoney: 'sync.kind.pocketMoney',
+  pocketSpends: 'sync.kind.pocketSpends',
+  settings: 'sync.kind.settings',
+  game: 'sync.kind.game',
+  categoryKeywords: 'sync.kind.categoryKeywords',
+};
+
 /** Switches the device sync on and holds the data it needs: Google client, passphrase, login. */
 @Component({
   selector: 'app-sync-view',
@@ -30,6 +45,20 @@ export class SyncView {
     const problem = this.sync.problem();
     return problem ? PROBLEM_KEYS[problem] : null;
   });
+
+  protected readonly overwrittenRows = computed(() =>
+    this.sync
+      .report()
+      .overwritten.map((r) => ({
+        ...r,
+        kindKey: KIND_KEYS[r.kind] ?? 'sync.kind.settings',
+        changeKey: (r.change === 'removed'
+          ? 'sync.overwrittenRemoved'
+          : 'sync.overwrittenReplaced') satisfies TextKey,
+      }))
+      .reverse(),
+  );
+  protected readonly listOpen = signal(false);
 
   protected readonly copied = signal<boolean | null>(null);
 

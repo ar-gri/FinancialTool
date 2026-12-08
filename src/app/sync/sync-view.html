@@ -102,10 +102,74 @@
     <p data-testid="sync-status">
       {{ (connected() ? 'sync.connected' : 'sync.notConnected') | t }}
     </p>
-    @if (sync.lastSyncAt(); as at) {
+    @if (sync.report().devices.length > 0) {
+      <h3>{{ 'sync.devicesTitle' | t }}</h3>
+      <ul class="devices" data-testid="sync-devices">
+        @for (device of sync.report().devices; track device.id) {
+          <li>
+            {{
+              (device.id === sync.ownDeviceId() ? 'sync.deviceThis' : 'sync.deviceOther')
+                | t: { name: device.name, time: (device.at | date: 'short') ?? '' }
+            }}
+          </li>
+        }
+      </ul>
+      <p class="hint">{{ 'sync.deviceClockHint' | t }}</p>
+    } @else if (sync.lastSyncAt(); as at) {
       <p class="hint" data-testid="sync-last">
         {{ 'sync.lastSync' | t: { time: (at | date: 'short') ?? '' } }}
       </p>
+    }
+    @if (sync.clockWarning(); as warning) {
+      <p role="alert" class="error" data-testid="sync-clock-warning">
+        {{
+          (warning.ahead ? 'sync.clockWarningAhead' : 'sync.clockWarningBehind')
+            | t: { name: warning.name, minutes: warning.minutes }
+        }}
+      </p>
+    }
+    @if (overwrittenRows().length > 0) {
+      <div data-testid="sync-overwritten">
+        <p role="status" data-testid="sync-overwritten-count">
+          {{ 'sync.overwrittenSummary' | t: { count: overwrittenRows().length } }}
+        </p>
+        <p class="hint">{{ 'sync.overwrittenHint' | t }}</p>
+        <button
+          type="button"
+          class="action"
+          data-testid="sync-overwritten-toggle"
+          (click)="listOpen.set(!listOpen())"
+        >
+          {{ (listOpen() ? 'sync.overwrittenHide' : 'sync.overwrittenShow') | t }}
+        </button>
+        <button
+          type="button"
+          class="action"
+          data-testid="sync-overwritten-clear"
+          (click)="sync.clearOverwritten()"
+        >
+          {{ 'sync.overwrittenClear' | t }}
+        </button>
+        @if (listOpen()) {
+          <ul data-testid="sync-overwritten-list">
+            @for (row of overwrittenRows(); track $index) {
+              <li>
+                {{
+                  'sync.overwrittenRow'
+                    | t
+                      : {
+                          kind: (row.kindKey | t),
+                          label: row.label,
+                          change: (row.changeKey | t),
+                          local: (row.localAt | date: 'short') ?? '',
+                          remote: (row.remoteAt | date: 'short') ?? '',
+                        }
+                }}
+              </li>
+            }
+          </ul>
+        }
+      </div>
     }
     @if (problemKey(); as key) {
       <p role="alert" class="error" data-testid="sync-problem">{{ key | t }}</p>

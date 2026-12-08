@@ -40,6 +40,109 @@ function sync(d: ReturnType<typeof device>, remote: SyncFile | null, now: number
   return result.file;
 }
 
+function mergeOf(d: ReturnType<typeof device>, remote: SyncFile | null, now: number) {
+  const result = mergeSync({ data: d.data, ledger: d.ledger, remote, now });
+  d.data = result.data;
+  d.ledger = result.ledger;
+  return result;
+}
+
+/**
+ * A and B both know t1. B's clock runs ahead, so its change is stamped later than A's change,
+ * which A detects at its own, earlier `now`. A's unsynced change then loses.
+ */
+function knownByBoth() {
+  const a = device(data([tx('t1')]));
+  const b = device(data());
+  const file = sync(a, null, 1000);
+  sync(b, file, 2000);
+  return { a, b, file };
+}
+
+describe('mergeSync summary', () => {
+  it('lists a local edit that a newer edit from the other device replaced', () => {
+    const { a, b, file } = knownByBoth();
+    b.data = data([tx('t1', 222)]);
+    const newer = sync(b, file, 9000);
+    a.data = data([tx('t1', 111)]);
+    const result = mergeOf(a, newer, 3500);
+    expect(a.data.transactions[0].amountCents).toBe(222);
+    expect(result.overwritten).toEqual([
+      {
+        key: 'transactions:t1',
+        kind: 'transactions',
+        change: 'replaced',
+        localAt: 3500,
+        remoteAt: 9000,
+        label: '2026-12-01',
+      },
+    ]);
+  });
+
+  it('does not list a plain update without a local change', () => {
+    const { a, b, file } = knownByBoth();
+    b.data = data([tx('t1', 222)]);
+    const newer = sync(b, file, 9000);
+    expect(mergeOf(a, newer, 3500).overwritten).toEqual([]);
+    expect(a.data.transactions[0].amountCents).toBe(222);
+  });
+
+  it('lists a local edit that a newer deletion removed', () => {
+    const { a, b, file } = knownByBoth();
+    b.data = data();
+    const newer = sync(b, file, 9000);
+    a.data = data([tx('t1', 111)]);
+    const result = mergeOf(a, newer, 3500);
+    expect(a.data.transactions).toEqual([]);
+    expect(result.overwritten.map((o) => [o.key, o.change])).toEqual([
+      ['transactions:t1', 'removed'],
+    ]);
+  });
+
+  it('does not list the defaults of a fresh install that the file replaces', () => {
+    const a = device(data([tx('t1')]));
+    const file = sync(a, null, 1000);
+    const fresh = device(data());
+    fresh.data.settings = { monthlyBudgetCents: 5, theme: 'dark', language: 'de' };
+    expect(mergeOf(fresh, file, 2000).overwritten).toEqual([]);
+  });
+
+  it('does not list a local record that won', () => {
+    const { a, b, file } = knownByBoth();
+    b.data = data([tx('t1', 5)]);
+    const older = sync(b, file, 2500);
+    a.data = data([tx('t1', 7)]);
+    expect(mergeOf(a, older, 3500).overwritten).toEqual([]);
+    expect(a.data.transactions[0].amountCents).toBe(7);
+  });
+
+  it('writes this device into the device list and keeps the others', () => {
+    const a = device(data());
+    const first = mergeSync({
+      data: a.data,
+      ledger: a.ledger,
+      remote: null,
+      now: 1000,
+      device: { id: 'a', name: 'Android a1' },
+    });
+    const second = mergeSync({
+      data: data(),
+      ledger: {},
+      remote: first.file,
+      now: 2000,
+      device: { id: 'b', name: 'Windows b2' },
+    });
+    expect(second.file.devices).toEqual({
+      a: { name: 'Android a1', at: 1000 },
+      b: { name: 'Windows b2', at: 2000 },
+    });
+  });
+
+  it('leaves the file without a device list when no device is given', () => {
+    expect(sync(device(data()), null, 1000).devices).toBeUndefined();
+  });
+});
+
 describe('mergeSync', () => {
   it('uploads local records when no file exists', () => {
     const a = device(data([tx('t1')]));

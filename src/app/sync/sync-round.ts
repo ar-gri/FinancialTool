@@ -2,7 +2,8 @@ import { StoreData } from '../data/model';
 import { AppDataDrive, DriveFile } from './google-drive';
 import { Ledger } from './sync-ledger';
 import { deriveKey, newSalt, openSnapshot, sealSnapshot, SyncKey } from './sync-crypto';
-import { mergeSync, SyncFile } from './sync-merge';
+import { mergeSync, OverwrittenRecord, SyncFile } from './sync-merge';
+import { ClockSkew, DeviceSync, devicesOf, estimateClockSkew } from './sync-report';
 import { ReceiptSync } from './sync-receipts';
 
 export const SYNC_FILE_NAME = 'kakeibo-sync.json';
@@ -39,6 +40,8 @@ export interface RoundDeps {
   loadLedger(): Ledger;
   saveLedger(ledger: Ledger): void;
   now(): number;
+  /** This device in the device list of the file; without it no clock comparison is possible. */
+  device?: { id: string; name: string };
   /** Moves receipt files along with the transactions; absent where the shell has no receipt files. */
   receipts?: ReceiptSync;
 }
@@ -46,6 +49,12 @@ export interface RoundDeps {
 export interface RoundResult {
   /** Whether the merge changed the data of this device. */
   changedLocal: boolean;
+  /** Local records with unsynced changes that a newer version from another device replaced. */
+  overwritten: OverwrittenRecord[];
+  /** Every device that has synced, newest first. */
+  devices: DeviceSync[];
+  /** The clock of the device that wrote the file last compared to this one; `null` if unknown. */
+  clockSkew: ClockSkew | null;
 }
 
 function parseFile(json: string): SyncFile {
@@ -85,11 +94,12 @@ export async function runSyncRound(deps: RoundDeps): Promise<RoundResult> {
       ledger: deps.loadLedger(),
       remote,
       now: deps.now(),
+      device: deps.device,
     });
 
     if (file && (await deps.drive.modifiedTime(file.id)) !== file.modifiedTime) continue;
     await deps.receipts?.upload(deps.drive, key, merged.file);
-    await deps.drive.write(
+    const written = await deps.drive.write(
       SYNC_FILE_NAME,
       await sealSnapshot(key, JSON.stringify(merged.file)),
       file?.id,
@@ -103,7 +113,17 @@ export async function runSyncRound(deps: RoundDeps): Promise<RoundResult> {
     if (deps.getData() !== input) continue;
     if (merged.changedLocal) deps.setData(next);
     deps.saveLedger(merged.ledger);
-    return { changedLocal: merged.changedLocal };
+    const ownAt = deps.device ? merged.file.devices?.[deps.device.id]?.at : undefined;
+    const clockSkew =
+      file && deps.device && ownAt !== undefined
+        ? estimateClockSkew(remote, deps.device.id, file.modifiedTime, ownAt, written.modifiedTime)
+        : null;
+    return {
+      changedLocal: merged.changedLocal,
+      overwritten: merged.overwritten,
+      devices: devicesOf(merged.file),
+      clockSkew,
+    };
   }
   throw new SyncConflictError();
 }
