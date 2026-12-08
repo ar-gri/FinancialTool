@@ -269,6 +269,43 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
     }
   }
 
+  /**
+   * Starts a TAN login from the stored Zugangsnummer and PIN. The master password is asked
+   * again for every reconnect, so someone at an unlocked app cannot start a login with the PIN
+   * alone. Checking it unlocks a locked vault too. The attempt guards of `startLogin` apply. A
+   * rejected stored login stays stored: the PIN may have changed at the bank, and the user
+   * replaces it by signing in again with "remember" ticked.
+   */
+  async function reconnect(masterPassword) {
+    if (!(await secrets.hasVault())) {
+      throw new ComdirectError('NO_CREDENTIALS', 'Save your comdirect login first.');
+    }
+    try {
+      await secrets.unlock(typeof masterPassword === 'string' ? masterPassword : '');
+    } catch (err) {
+      const mapped = mapSecretsError(err);
+      if (mapped instanceof ComdirectError) throw mapped;
+      throw new ComdirectError('UNLOCK_FAILED', 'The secret store could not be unlocked.');
+    }
+    const stored = await readJson(LOGIN_KEY);
+    if (!validLogin(stored)) {
+      throw new ComdirectError('NO_STORED_LOGIN', 'No Zugangsnummer and PIN are stored.');
+    }
+    try {
+      return await startLogin({
+        username: stored.username,
+        password: stored.password,
+        remember: true,
+      });
+    } catch (err) {
+      if (err?.code !== 'LOGIN_FAILED') throw err;
+      throw new ComdirectError(
+        'STORED_LOGIN_REJECTED',
+        'comdirect rejected the stored login. Sign in with your Zugangsnummer and PIN again.',
+      );
+    }
+  }
+
   /** Deletes the stored Zugangsnummer and PIN; the session itself is not touched. */
   async function forgetLogin() {
     if (!secrets.isUnlocked()) throw LOCKED();
@@ -370,6 +407,7 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
     confirmTan,
     cancelLogin,
     forgetLogin,
+    reconnect,
     getAccessToken,
     expire,
   };

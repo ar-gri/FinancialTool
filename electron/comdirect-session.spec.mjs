@@ -662,5 +662,58 @@ describe('comdirect session', () => {
       await session.clear();
       expect(secrets.map.has(STORED_KEY)).toBe(false);
     });
+
+    describe('reconnect', () => {
+      beforeEach(async () => {
+        await session.startLogin({ ...LOGIN, remember: true });
+        session.cancelLogin();
+        time += 60_000;
+      });
+
+      it('starts the TAN login from the stored login after the master password', async () => {
+        const status = await session.reconnect(MASTER);
+        expect(client.startLogin).toHaveBeenLastCalledWith({ ...CREDENTIALS, ...LOGIN });
+        expect(status.state).toBe('awaiting-tan');
+      });
+
+      it('rejects a wrong master password without calling the bank', async () => {
+        client.startLogin.mockClear();
+        await expect(session.reconnect('not the master password')).rejects.toMatchObject({
+          code: 'WRONG_PASSWORD',
+        });
+        expect(client.startLogin).not.toHaveBeenCalled();
+      });
+
+      it('unlocks a locked vault with the same password', async () => {
+        secrets.lock();
+        const status = await session.reconnect(MASTER);
+        expect(status.state).toBe('awaiting-tan');
+      });
+
+      it('fails clearly without a stored login', async () => {
+        await session.forgetLogin();
+        await expect(session.reconnect(MASTER)).rejects.toMatchObject({ code: 'NO_STORED_LOGIN' });
+      });
+
+      it('counts a rejected stored login against the guard and keeps it stored', async () => {
+        client.startLogin.mockRejectedValue(new Error('rejected'));
+        await expect(session.reconnect(MASTER)).rejects.toMatchObject({
+          code: 'STORED_LOGIN_REJECTED',
+        });
+        time += 60_000;
+        await expect(session.reconnect(MASTER)).rejects.toMatchObject({
+          code: 'STORED_LOGIN_REJECTED',
+        });
+        time += 60_000;
+        await expect(session.reconnect(MASTER)).rejects.toMatchObject({ code: 'LOGIN_BLOCKED' });
+        expect(secrets.map.has('comdirect.login')).toBe(true);
+      });
+
+      it('never puts the PIN into an error message', async () => {
+        client.startLogin.mockRejectedValue(new Error('rejected'));
+        const err = await session.reconnect(MASTER).catch((e) => e);
+        expect(JSON.stringify([err.message, err.code])).not.toContain(LOGIN.password);
+      });
+    });
   });
 });
