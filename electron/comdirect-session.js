@@ -1,6 +1,11 @@
 const CREDENTIALS_KEY = 'comdirect.credentials';
 const TOKENS_KEY = 'comdirect.tokens';
-/** Zugangsnummer and PIN are deliberately not stored: they are typed at every sign-in. */
+/**
+ * Zugangsnummer and PIN as JSON. Written only when the user ticked "remember" at a sign-in and
+ * the bank accepted it; removed when they untick it, remove the login or reset the app.
+ */
+const LOGIN_KEY = 'comdirect.login';
+/** Client id and secret. Zugangsnummer and PIN are stored only on request, under `LOGIN_KEY`. */
 const CREDENTIAL_FIELDS = ['clientId', 'clientSecret'];
 /**
  * comdirect locks online banking after three wrong PIN or TAN entries and after five TAN
@@ -106,6 +111,12 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
   const validTokens = (tokens) =>
     typeof tokens?.accessToken === 'string' && Number.isFinite(tokens.expiresAt);
 
+  const validLogin = (login) =>
+    typeof login?.username === 'string' &&
+    login.username !== '' &&
+    typeof login?.password === 'string' &&
+    login.password !== '';
+
   const sessionOver = (tokens) =>
     typeof tokens.sessionExpiresAt === 'number' && now() >= tokens.sessionExpiresAt;
 
@@ -114,17 +125,19 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
     if (!(await secrets.hasVault())) return { state: 'no-credentials' };
     if (!secrets.isUnlocked()) return { state: 'locked' };
     if (!(await readJson(CREDENTIALS_KEY))) return { state: 'no-credentials' };
-    if (pending) return { state: 'awaiting-tan', challenge };
+    // A boolean only: the PIN never leaves this module.
+    const hasStoredLogin = validLogin(await readJson(LOGIN_KEY));
+    if (pending) return { state: 'awaiting-tan', challenge, hasStoredLogin };
     const tokens = await readJson(TOKENS_KEY);
     if (tokens && !sessionOver(tokens) && !expired) {
-      return { state: 'active', sessionExpiresAt: tokens.sessionExpiresAt ?? null };
+      return { state: 'active', sessionExpiresAt: tokens.sessionExpiresAt ?? null, hasStoredLogin };
     }
     if (tokens || expired) {
       await secrets.remove(TOKENS_KEY);
       expired = true;
-      return { state: 'expired' };
+      return { state: 'expired', hasStoredLogin };
     }
-    return { state: 'signed-out' };
+    return { state: 'signed-out', hasStoredLogin };
   }
 
   /**
@@ -239,6 +252,64 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
     if (startedIn !== generation) return status();
     pending = started.pending;
     challenge = started.challenge;
+    await rememberLogin(login?.remember === true, { username, password });
+    return status();
+  }
+
+  /**
+   * Keeps or drops the login after the bank accepted it, so a mistyped PIN is never stored. A
+   * failed write only means nothing is remembered; `status` shows the truth.
+   */
+  async function rememberLogin(remember, login) {
+    try {
+      if (remember) await secrets.set(LOGIN_KEY, JSON.stringify(login));
+      else await secrets.remove(LOGIN_KEY);
+    } catch {
+      // see above
+    }
+  }
+
+  /**
+   * Starts a TAN login from the stored Zugangsnummer and PIN. The master password is asked
+   * again for every reconnect, so someone at an unlocked app cannot start a login with the PIN
+   * alone. Checking it unlocks a locked vault too. The attempt guards of `startLogin` apply. A
+   * rejected stored login stays stored: the PIN may have changed at the bank, and the user
+   * replaces it by signing in again with "remember" ticked.
+   */
+  async function reconnect(masterPassword) {
+    if (!(await secrets.hasVault())) {
+      throw new ComdirectError('NO_CREDENTIALS', 'Save your comdirect login first.');
+    }
+    try {
+      await secrets.unlock(typeof masterPassword === 'string' ? masterPassword : '');
+    } catch (err) {
+      const mapped = mapSecretsError(err);
+      if (mapped instanceof ComdirectError) throw mapped;
+      throw new ComdirectError('UNLOCK_FAILED', 'The secret store could not be unlocked.');
+    }
+    const stored = await readJson(LOGIN_KEY);
+    if (!validLogin(stored)) {
+      throw new ComdirectError('NO_STORED_LOGIN', 'No Zugangsnummer and PIN are stored.');
+    }
+    try {
+      return await startLogin({
+        username: stored.username,
+        password: stored.password,
+        remember: true,
+      });
+    } catch (err) {
+      if (err?.code !== 'LOGIN_FAILED') throw err;
+      throw new ComdirectError(
+        'STORED_LOGIN_REJECTED',
+        'comdirect rejected the stored login. Sign in with your Zugangsnummer and PIN again.',
+      );
+    }
+  }
+
+  /** Deletes the stored Zugangsnummer and PIN; the session itself is not touched. */
+  async function forgetLogin() {
+    // Removing needs no key, so this works while the vault is locked too.
+    await secrets.remove(LOGIN_KEY);
     return status();
   }
 
@@ -335,6 +406,8 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
     startLogin,
     confirmTan,
     cancelLogin,
+    forgetLogin,
+    reconnect,
     getAccessToken,
     expire,
   };

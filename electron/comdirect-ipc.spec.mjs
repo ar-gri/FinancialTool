@@ -173,6 +173,8 @@ describe('comdirect ipc', () => {
       startLogin: vi.fn(),
       confirmTan: vi.fn(),
       cancelLogin: vi.fn(),
+      reconnect: vi.fn(),
+      forgetLogin: vi.fn(),
     };
     const sync = { fetchTransactions: vi.fn() };
     const call = setup(session, sync, () => false);
@@ -184,6 +186,8 @@ describe('comdirect ipc', () => {
       'comdirect:start-login',
       'comdirect:confirm-tan',
       'comdirect:cancel-login',
+      'comdirect:reconnect',
+      'comdirect:forget-login',
       'comdirect:fetch',
     ]) {
       expect(await call(channel, 'x')).toMatchObject({ ok: false, code: 'FORBIDDEN' });
@@ -191,6 +195,15 @@ describe('comdirect ipc', () => {
     for (const fn of [...Object.values(session), sync.fetchTransactions]) {
       expect(fn).not.toHaveBeenCalled();
     }
+  });
+
+  it('passes the master password to reconnect and keeps the stored PIN out of the reply', async () => {
+    const reconnect = vi.fn(async () => ({ state: 'awaiting-tan', hasStoredLogin: true }));
+    const call = setup({ reconnect, forgetLogin: async () => ({ state: 'signed-out' }) });
+    const result = await call('comdirect:reconnect', 'master');
+    expect(reconnect).toHaveBeenCalledWith('master');
+    expect(result).toEqual({ ok: true, status: { state: 'awaiting-tan', hasStoredLogin: true } });
+    expect(await call('comdirect:forget-login')).toMatchObject({ ok: true });
   });
 
   it('exposes no handler for tokens', () => {

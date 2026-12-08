@@ -112,6 +112,8 @@ export function createPhoneComdirect(deps: {
     startLogin: (login) => withStatus(() => session.startLogin(login)),
     confirmTan: (tan) => withStatus(() => session.confirmTan(tan)),
     cancelLogin: () => withStatus(async () => session.cancelLogin()),
+    reconnect: () => withStatus(() => session.reconnect()),
+    forgetLogin: () => withStatus(() => session.forgetLogin()),
     fetchTransactions(windowDays) {
       if (!Number.isInteger(windowDays) || windowDays < 1 || windowDays > MAX_WINDOW_DAYS) {
         return Promise.resolve({

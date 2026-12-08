@@ -8,9 +8,10 @@ export interface TanChallenge {
 }
 
 export type ComdirectStatus =
-  | { state: 'keychain-unavailable' | 'no-credentials' | 'locked' | 'signed-out' | 'expired' }
-  | { state: 'awaiting-tan'; challenge: TanChallenge }
-  | { state: 'active'; sessionExpiresAt: number | null };
+  | { state: 'keychain-unavailable' | 'no-credentials' | 'locked' }
+  | { state: 'signed-out' | 'expired'; hasStoredLogin?: boolean }
+  | { state: 'awaiting-tan'; challenge: TanChallenge; hasStoredLogin?: boolean }
+  | { state: 'active'; sessionExpiresAt: number | null; hasStoredLogin?: boolean };
 
 export type ComdirectResult =
   { ok: true; status: ComdirectStatus } | { ok: false; code: string; message: string };
@@ -35,10 +36,11 @@ export interface ComdirectCredentials {
   clientSecret: string;
 }
 
-/** Typed at every sign-in and never stored by the desktop app. */
+/** Typed at a sign-in; stored only when `remember` is true. The PIN never comes back. */
 export interface ComdirectLogin {
   username: string;
   password: string;
+  remember?: boolean;
 }
 
 /**
@@ -64,6 +66,13 @@ export interface ComdirectBridge extends SecretsApi {
   startLogin(login: ComdirectLogin): Promise<ComdirectResult>;
   confirmTan(tan: string): Promise<ComdirectResult>;
   cancelLogin(): Promise<ComdirectResult>;
+  /**
+   * Starts a TAN login from the stored Zugangsnummer and PIN. The platform checks the user again
+   * first: the desktop with the master password, the phone with its own prompt (`secret` unused).
+   */
+  reconnect?(secret?: string): Promise<ComdirectResult>;
+  /** Deletes the stored Zugangsnummer and PIN. */
+  forgetLogin?(): Promise<ComdirectResult>;
   /** Booked transactions of the last `windowDays` days. Fails with `SIGNED_OUT` or `SESSION_EXPIRED` without a session. */
   fetchTransactions(windowDays: number): Promise<ComdirectFetchResult>;
   /** Desktop only: lets the app keep running in the tray while a session is active. Off until set. */

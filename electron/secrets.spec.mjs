@@ -180,12 +180,95 @@ describe('master password', () => {
         salt: salt.toString('base64'),
         kdf: cheap,
         verifier: seal('kakeibo-vault-v2'),
+        version: 2,
         entries: { x: seal('legacy') },
       }),
     );
     const second = createSecretStore(file, fakeSafeStorage());
     await second.unlock(PASSWORD);
     expect(await second.get('x')).toBe('legacy');
+    expect(JSON.parse(await readFile(file, 'utf8')).version).toBe(3);
+  });
+
+  it('upgrades a version 2 vault once and reads it again after a restart', async () => {
+    const { deriveKey, encrypt } = createRequire(import.meta.url)('./vault.js');
+    const store = await unlockedStore();
+    await store.set('x', 'v');
+    const raw = JSON.parse(await readFile(file, 'utf8'));
+    const key = await deriveKey(PASSWORD, Buffer.from(raw.salt, 'base64'), raw.kdf);
+    const seal = (text) => fakeSafeStorage().encryptString(encrypt(key, text)).toString('base64');
+    await writeFile(
+      file,
+      JSON.stringify({
+        ...raw,
+        version: 2,
+        verifier: seal('kakeibo-vault-v2'),
+        entries: { x: seal('old') },
+      }),
+    );
+    const second = createSecretStore(file, fakeSafeStorage());
+    await second.unlock(PASSWORD);
+    const third = createSecretStore(file, fakeSafeStorage());
+    await third.unlock(PASSWORD);
+    expect(await third.get('x')).toBe('old');
+  });
+
+  it('leaves the old file untouched and stays locked when the upgrade cannot be written', async () => {
+    const { deriveKey, encrypt } = createRequire(import.meta.url)('./vault.js');
+    const store = await unlockedStore();
+    const raw = JSON.parse(await readFile(file, 'utf8'));
+    const key = await deriveKey(PASSWORD, Buffer.from(raw.salt, 'base64'), raw.kdf);
+    const seal = (text) => fakeSafeStorage().encryptString(encrypt(key, text)).toString('base64');
+    const legacy = JSON.stringify({
+      ...raw,
+      version: 2,
+      verifier: seal('kakeibo-vault-v2'),
+      entries: { x: seal('old') },
+    });
+    await writeFile(file, legacy);
+    // A directory in the place of the temp file makes the write fail.
+    const { mkdir } = await import('node:fs/promises');
+    await mkdir(`${file}.tmp`);
+    const second = createSecretStore(file, fakeSafeStorage());
+    await expect(second.unlock(PASSWORD)).rejects.toThrow();
+    expect(second.isUnlocked()).toBe(false);
+    expect(await readFile(file, 'utf8')).toBe(legacy);
+    expect(store.isUnlocked()).toBe(true);
+  });
+
+  it('keeps an entry that does not decrypt during the upgrade instead of dropping it', async () => {
+    const { deriveKey, encrypt } = createRequire(import.meta.url)('./vault.js');
+    const store = await unlockedStore();
+    const raw = JSON.parse(await readFile(file, 'utf8'));
+    const key = await deriveKey(PASSWORD, Buffer.from(raw.salt, 'base64'), raw.kdf);
+    const seal = (text) => fakeSafeStorage().encryptString(encrypt(key, text)).toString('base64');
+    const damaged = Buffer.from('enc:not-a-real-entry').toString('base64');
+    await writeFile(
+      file,
+      JSON.stringify({
+        ...raw,
+        version: 2,
+        verifier: seal('kakeibo-vault-v2'),
+        entries: { good: seal('ok'), bad: damaged },
+      }),
+    );
+    const second = createSecretStore(file, fakeSafeStorage());
+    await second.unlock(PASSWORD);
+    expect(await second.get('good')).toBe('ok');
+    expect(await second.get('bad')).toBeNull();
+    expect(JSON.parse(await readFile(file, 'utf8')).entries.bad).toBe(damaged);
+    expect(store.isUnlocked()).toBe(true);
+  });
+
+  it('does not decrypt an entry that was moved to another name in the file', async () => {
+    const store = await unlockedStore();
+    await store.set('a', 'secret-a');
+    await store.set('b', 'secret-b');
+    const raw = JSON.parse(await readFile(file, 'utf8'));
+    raw.entries.b = raw.entries.a;
+    await writeFile(file, JSON.stringify(raw));
+    expect(await store.get('a')).toBe('secret-a');
+    expect(await store.get('b')).toBeNull();
   });
 
   it('treats a file with invalid derivation parameters as no vault', async () => {

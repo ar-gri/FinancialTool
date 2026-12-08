@@ -85,6 +85,19 @@ describe('AppLock', () => {
     expect(lock.state()).toBe('unlocked');
   });
 
+  it('re-checks the password while unlocked and shares the attempt counter', async () => {
+    const { lock, clock } = setup({ vault: fakeVault('long-enough', SAVED) });
+    await lock.init();
+    expect(await lock.confirmPassword('long-enough')).toBe('wrong');
+    await lock.unlockWithPassword('long-enough');
+    expect(await lock.confirmPassword('long-enough')).toBe('ok');
+    for (let i = 0; i < MAX_FAILED_ATTEMPTS; i++) await lock.confirmPassword('wrong-one');
+    expect(await lock.confirmPassword('long-enough')).toBe('wait');
+    clock.t += LOCKOUT_MS;
+    expect(await lock.confirmPassword('long-enough')).toBe('ok');
+    expect(lock.state()).toBe('unlocked');
+  });
+
   it('stays closed when the saved lock cannot be read', async () => {
     const vault = fakeVault();
     vault.load = () => Promise.reject(new LockRecordError('bad'));

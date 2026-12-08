@@ -31,6 +31,12 @@
   letter-spacing: 0.1em;
 }
 
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
 .field {
   display: flex;
   flex-direction: column;

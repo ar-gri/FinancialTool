@@ -468,6 +468,19 @@ export const de: Record<keyof typeof en, string> = {
   'comdirect.error.LOCKED': 'Entsperre zuerst mit deinem Master-Passwort.',
   'comdirect.signInFieldsNote':
     'Zugangsnummer und PIN werden nicht gespeichert. Gib sie bei jeder Anmeldung ein.',
+  'comdirect.remember': 'Zugangsnummer und PIN merken',
+  'comdirect.rememberNote':
+    'Standardmäßig aus. Wenn an, werden beide verschlüsselt auf diesem Gerät gespeichert, und eine spätere Anmeldung braucht nur dein Master-Passwort und die TAN. Wer die App entsperren kann und das Master-Passwort kennt, kann dann eine Anmeldung starten.',
+  'comdirect.reconnect': 'Neu verbinden',
+  'comdirect.reconnectNote':
+    'Zugangsnummer und PIN sind gespeichert. Gib dein Master-Passwort ein, um eine neue TAN anzufordern.',
+  'comdirect.reconnectNotePhone':
+    'Zugangsnummer und PIN sind gespeichert. Bestätige mit deinem Fingerabdruck oder dem App-Passwort, um eine neue TAN anzufordern.',
+  'comdirect.reconnectReason': 'Mit comdirect neu verbinden',
+  'comdirect.forgetLogin': 'Gespeicherten Zugang vergessen',
+  'comdirect.error.NO_STORED_LOGIN': 'Es sind keine Zugangsnummer und PIN gespeichert.',
+  'comdirect.error.STORED_LOGIN_REJECTED':
+    'comdirect hat den gespeicherten Zugang abgelehnt. Melde dich erneut mit Zugangsnummer und PIN an.',
   'comdirect.unlock': 'Entsperren',
   'comdirect.lockedNote':
     'Der Zugang ist gesperrt. Gib dein Master-Passwort ein, um ihn zu entsperren. Bis dahin wird nichts abgeglichen.',

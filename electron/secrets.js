@@ -1,8 +1,14 @@
 const fs = require('node:fs/promises');
 const vault = require('./vault');
 
-const VERSION = 2;
-const VERIFIER_TEXT = 'kakeibo-vault-v2';
+const VERSION = 3;
+/** Version 2 sealed entries without additional data; `unlock` upgrades such a file once. */
+const LEGACY_VERSION = 2;
+const VERIFIER_TEXT = 'kakeibo-vault-v3';
+const LEGACY_VERIFIER_TEXT = 'kakeibo-vault-v2';
+/** Ties each ciphertext to its slot, so entries cannot be swapped inside the file. */
+const VERIFIER_AAD = 'kakeibo-vault-v3:verifier';
+const entryAad = (name) => `kakeibo-vault-v3:entry:${name}`;
 const MIN_PASSWORD_LENGTH = 12;
 
 /** The vault is locked: the master password has not been entered since the app started. */
@@ -67,7 +73,7 @@ function createSecretStore(filePath, safeStorage) {
     try {
       const data = JSON.parse(text);
       if (
-        data?.version === VERSION &&
+        (data?.version === VERSION || data?.version === LEGACY_VERSION) &&
         typeof data.salt === 'string' &&
         vault.isValidKdf(data.kdf) &&
         typeof data.verifier === 'string' &&
@@ -86,13 +92,21 @@ function createSecretStore(filePath, safeStorage) {
     const tmp = `${filePath}.tmp`;
     // A leftover temp file from a crash would keep its old permissions.
     await fs.rm(tmp, { force: true });
-    await fs.writeFile(tmp, JSON.stringify({ version: VERSION, ...data }), { mode: 0o600 });
+    // Flushed before the rename: a crash must leave the old file or the complete new one.
+    const handle = await fs.open(tmp, 'w', 0o600);
+    try {
+      await handle.writeFile(JSON.stringify({ version: VERSION, ...data }));
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
     await fs.rename(tmp, filePath);
   }
 
-  const seal = (plain) => safeStorage.encryptString(vault.encrypt(key, plain)).toString('base64');
-  const open = (encoded, withKey = key) =>
-    vault.decrypt(withKey, safeStorage.decryptString(Buffer.from(encoded, 'base64')));
+  const seal = (plain, aad, withKey = key) =>
+    safeStorage.encryptString(vault.encrypt(withKey, plain, aad)).toString('base64');
+  const open = (encoded, aad, withKey = key) =>
+    vault.decrypt(withKey, safeStorage.decryptString(Buffer.from(encoded, 'base64')), aad);
 
   function lockNow() {
     key?.fill(0);
@@ -133,7 +147,7 @@ function createSecretStore(filePath, safeStorage) {
         await writeFile({
           salt: salt.toString('base64'),
           kdf: vault.KDF,
-          verifier: seal(VERIFIER_TEXT),
+          verifier: seal(VERIFIER_TEXT, VERIFIER_AAD),
           entries: {},
         });
       } catch (err) {
@@ -142,6 +156,29 @@ function createSecretStore(filePath, safeStorage) {
         throw err;
       }
     });
+  }
+
+  /**
+   * The version 2 file re-sealed with additional data. An entry that does not decrypt (damaged,
+   * or the keychain failed for a moment) keeps its original ciphertext: the upgrade must never
+   * destroy data. `get` treats it as not stored, as it did before.
+   */
+  function upgraded(data, withKey) {
+    const entries = {};
+    for (const [name, encoded] of Object.entries(data.entries)) {
+      try {
+        entries[name] = seal(open(encoded, undefined, withKey), entryAad(name), withKey);
+      } catch {
+        entries[name] = encoded;
+      }
+    }
+    return {
+      version: VERSION,
+      salt: data.salt,
+      kdf: data.kdf,
+      verifier: seal(VERIFIER_TEXT, VERIFIER_AAD, withKey),
+      entries,
+    };
   }
 
   /** Derives the key and checks it against the stored verifier. Never writes. */
@@ -155,16 +192,26 @@ function createSecretStore(filePath, safeStorage) {
         Buffer.from(data.salt, 'base64'),
         data.kdf,
       );
+      const legacy = data.version === LEGACY_VERSION;
       let verified;
       try {
-        verified = open(data.verifier, derived);
+        verified = open(data.verifier, legacy ? undefined : VERIFIER_AAD, derived);
       } catch {
         derived.fill(0);
         throw new WrongPasswordError();
       }
-      if (verified !== VERIFIER_TEXT) {
+      if (verified !== (legacy ? LEGACY_VERIFIER_TEXT : VERIFIER_TEXT)) {
         derived.fill(0);
         throw new WrongPasswordError();
+      }
+      if (legacy) {
+        try {
+          await writeFile(upgraded(data, derived));
+        } catch (err) {
+          // The old file is untouched (temp file and rename), so the next unlock tries again.
+          derived.fill(0);
+          throw err;
+        }
       }
       lockNow();
       key = derived;
@@ -191,7 +238,7 @@ function createSecretStore(filePath, safeStorage) {
     if (typeof encoded !== 'string') return null;
     requireKeychain();
     try {
-      return open(encoded);
+      return open(encoded, entryAad(name));
     } catch {
       // The keychain key changed or the entry is damaged; treat it as not stored.
       return null;
@@ -206,7 +253,8 @@ function createSecretStore(filePath, safeStorage) {
       requireKeychain();
       const data = await readFile();
       if (!data) throw new Error('There is no vault to write to');
-      data.entries[name] = seal(value);
+      if (data.version !== VERSION) throw new Error('The vault must be unlocked to be upgraded');
+      data.entries[name] = seal(value, entryAad(name));
       await writeFile(data);
     });
   }

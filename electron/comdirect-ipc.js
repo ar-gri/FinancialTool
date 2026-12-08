@@ -50,6 +50,8 @@ function registerComdirectIpc(ipcMain, session, sync, isTrustedSender, hooks = {
   handle('comdirect:start-login', (login) => session.startLogin(login));
   handle('comdirect:confirm-tan', (tan) => session.confirmTan(tan));
   handle('comdirect:cancel-login', () => session.cancelLogin());
+  handle('comdirect:reconnect', (masterPassword) => session.reconnect(masterPassword));
+  handle('comdirect:forget-login', () => session.forgetLogin());
   // Transactions, not secrets: the rows carry no tokens. Errors keep their fixed messages.
   respond(
     'comdirect:fetch',

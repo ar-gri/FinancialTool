@@ -14,6 +14,8 @@ export interface SecureStoragePlugin {
 export const COMDIRECT_PREFIX = 'comdirect.';
 const CREDENTIALS_KEY = `${COMDIRECT_PREFIX}credentials`;
 const TOKEN_PREFIX = `${COMDIRECT_PREFIX}token.`;
+/** Zugangsnummer and PIN, written only when the user chose to remember them. */
+const LOGIN_KEY = `${COMDIRECT_PREFIX}login`;
 
 /** Every sync secret lives under this prefix, so `clear` removes them all and nothing else. */
 export const SYNC_PREFIX = 'sync.';
@@ -49,6 +51,10 @@ export interface KeystoreSecrets extends SecretsApi {
   saveToken(name: string, value: string): Promise<void>;
   readToken(name: string): Promise<string | null>;
   removeToken(name: string): Promise<void>;
+  /** The remembered Zugangsnummer and PIN, or null when the user did not ask for it. */
+  readLogin(): Promise<{ username: string; password: string } | null>;
+  saveLogin(login: { username: string; password: string }): Promise<void>;
+  removeLogin(): Promise<void>;
 }
 
 /**
@@ -100,6 +106,28 @@ export function createKeystoreSecrets(plugin: SecureStoragePlugin): KeystoreSecr
       await plugin.set({ key: TOKEN_PREFIX + name, value });
     },
     readToken: (name) => read(TOKEN_PREFIX + name),
+    async readLogin() {
+      const text = await read(LOGIN_KEY);
+      if (text === null) return null;
+      try {
+        const data = JSON.parse(text);
+        return typeof data?.username === 'string' &&
+          data.username !== '' &&
+          typeof data?.password === 'string' &&
+          data.password !== ''
+          ? { username: data.username, password: data.password }
+          : null;
+      } catch {
+        return null;
+      }
+    },
+    async saveLogin({ username, password }) {
+      await plugin.set({ key: LOGIN_KEY, value: JSON.stringify({ username, password }) });
+    },
+    async removeLogin() {
+      const { value: keys } = await plugin.keys();
+      if (keys.includes(LOGIN_KEY)) await plugin.remove({ key: LOGIN_KEY });
+    },
     async removeToken(name) {
       const { value: keys } = await plugin.keys();
       if (keys.includes(TOKEN_PREFIX + name)) await plugin.remove({ key: TOKEN_PREFIX + name });

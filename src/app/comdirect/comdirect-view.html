@@ -315,6 +315,47 @@
 <ng-template #signInCard let-testId="testId" let-note="note" let-button="button">
   <form class="card" [attr.data-testid]="testId" (submit)="$event.preventDefault(); startLogin()">
     <p class="note">{{ note | t }}</p>
+    @if (canReconnect() && storedLogin()) {
+      <section data-testid="reconnect">
+        <p class="note">
+          {{ (askMaster ? 'comdirect.reconnectNote' : 'comdirect.reconnectNotePhone') | t }}
+        </p>
+        @if (reconnectNeedsPassword()) {
+          <label class="field">
+            <span class="label">{{ reconnectLabel() | t }}</span>
+            <input
+              data-testid="field-reconnect-master"
+              type="password"
+              name="master"
+              autocomplete="current-password"
+              [value]="reconnectPassword()"
+              (input)="reconnectPassword.set($any($event.target).value)"
+              (keydown.enter)="$event.preventDefault(); reconnect()"
+            />
+          </label>
+        }
+        <div class="actions">
+          <button
+            type="button"
+            class="button"
+            data-testid="reconnect-button"
+            [disabled]="busy()"
+            (click)="reconnect()"
+          >
+            {{ 'comdirect.reconnect' | t }}
+          </button>
+          <button
+            type="button"
+            class="button ghost"
+            data-testid="forget-login"
+            [disabled]="busy()"
+            (click)="forgetLogin()"
+          >
+            {{ 'comdirect.forgetLogin' | t }}
+          </button>
+        </div>
+      </section>
+    }
     <p class="note">{{ 'comdirect.signInFieldsNote' | t }}</p>
     <label class="field">
       <span class="label">{{ 'comdirect.username' | t }}</span>
@@ -340,6 +381,19 @@
         (input)="patchLogin({ password: $any($event.target).value })"
       />
     </label>
+    @if (canReconnect()) {
+      <label class="check">
+        <input
+          data-testid="remember"
+          type="checkbox"
+          name="remember"
+          [checked]="remember()"
+          (change)="patchLogin({ remember: $any($event.target).checked })"
+        />
+        <span>{{ 'comdirect.remember' | t }}</span>
+      </label>
+      <p class="note">{{ 'comdirect.rememberNote' | t }}</p>
+    }
     <div class="actions">
       <button type="submit" class="button" data-testid="sign-in" [disabled]="busy()">
         {{ button | t }}

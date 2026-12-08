@@ -68,6 +68,10 @@ function wrapComdirect(api: ComdirectBridge): ComdirectBridge {
     startLogin: (login) => api.startLogin(login),
     confirmTan: (tan) => api.confirmTan(tan),
     cancelLogin: () => api.cancelLogin(),
+    ...(api.reconnect && {
+      reconnect: (masterPassword?: string) => api.reconnect!(masterPassword),
+    }),
+    ...(api.forgetLogin && { forgetLogin: () => api.forgetLogin!() }),
     fetchTransactions: (windowDays) => api.fetchTransactions(windowDays),
     ...(api.setBackground && { setBackground: (enabled: boolean) => api.setBackground!(enabled) }),
   };
