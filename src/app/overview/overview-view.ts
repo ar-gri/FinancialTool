@@ -102,20 +102,51 @@ export class OverviewView {
     const total = this.spentCents();
     const parts = this.spends().map((s) => ({
       id: s.category.id,
+      name: s.category.name,
       color: s.category.color,
       spentCents: s.spentCents,
     }));
-    parts.push({ id: POCKET_MONEY.id, color: POCKET_MONEY.color, spentCents: this.pocketCents() });
+    parts.push({
+      id: POCKET_MONEY.id,
+      name: this.i18n.t('pocket.category'),
+      color: POCKET_MONEY.color,
+      spentCents: this.pocketCents(),
+    });
     let offset = 0;
     return parts
       .filter((p) => p.spentCents > 0)
       .map((p) => {
         const share = (p.spentCents / total) * 100;
-        const segment = { id: p.id, color: p.color, share, offset };
+        const segment = {
+          id: p.id,
+          name: p.name,
+          color: p.color,
+          spentCents: p.spentCents,
+          share,
+          offset,
+        };
         offset += share;
         return segment;
       });
   });
+
+  private readonly hoveredId = signal<string | null>(null);
+  protected readonly selectedId = signal<string | null>(null);
+  /** The segment shown in the donut center: the one under the pointer or focus, else the clicked one. */
+  protected readonly activeSegment = computed(() => {
+    const id = this.hoveredId() ?? this.selectedId();
+    return this.segments().find((s) => s.id === id) ?? null;
+  });
+
+  protected hoverSegment(id: string | null): void {
+    this.hoveredId.set(id);
+  }
+
+  /** Clicking the selected segment again clears the selection. */
+  protected toggleSegment(id: string): void {
+    this.hoveredId.set(null);
+    this.selectedId.update((current) => (current === id ? null : id));
+  }
 
   /** This month's amounts spent from the pocket money, newest first. They are not transactions. */
   protected readonly pocketSpends = computed(() =>

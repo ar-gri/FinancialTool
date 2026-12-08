@@ -369,6 +369,38 @@ describe('OverviewView', () => {
     expect(shares.reduce((a, b) => a + b, 0)).toBeCloseTo(100, 5);
   });
 
+  it('shows name and amount of a hovered or clicked segment in the donut center', async () => {
+    const { root, store, fixture, text } = await render(seedData());
+    expect(root.querySelector('[data-testid=donut-center]')).toBeNull();
+    const segments = Array.from(root.querySelectorAll('[data-testid=donut-segment]'));
+    segments[0].dispatchEvent(new Event('mouseenter'));
+    fixture.detectChanges();
+    const names = store.categories().map((c) => c.name);
+    expect(names.some((n) => text('donut-center')!.includes(n))).toBe(true);
+    expect(text('donut-center')).toMatch(/€/);
+    segments[0].dispatchEvent(new Event('mouseleave'));
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid=donut-center]')).toBeNull();
+    segments[1].dispatchEvent(new Event('click'));
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid=donut-center]')).not.toBeNull();
+    segments[1].dispatchEvent(new Event('click'));
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid=donut-center]')).toBeNull();
+  });
+
+  it('clears the donut center when the hovered, selected segment is clicked again', async () => {
+    const { root, fixture } = await render(seedData());
+    const seg = root.querySelector('[data-testid=donut-segment]')!;
+    seg.dispatchEvent(new Event('mouseenter'));
+    seg.dispatchEvent(new Event('click'));
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid=donut-center]')).not.toBeNull();
+    seg.dispatchEvent(new Event('click'));
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid=donut-center]')).toBeNull();
+  });
+
   it('lists every category with icon, name, spent and percent of limit', async () => {
     const { root, store } = await render(
       withData((d) => {
