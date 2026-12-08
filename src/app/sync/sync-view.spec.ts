@@ -201,4 +201,45 @@ describe('SyncView', () => {
       service.cancelLogin();
     });
   });
+
+  it('lists the devices, the replaced records and the clock warning from the saved report', async () => {
+    localStorage.setItem(
+      'kakeibo.sync.report',
+      JSON.stringify({
+        devices: [{ id: 'b', name: 'Android b1', at: Date.UTC(2026, 11, 8, 10, 0) }],
+        overwritten: [
+          {
+            key: 'goals:g1',
+            kind: 'goals',
+            change: 'replaced',
+            localAt: 1000,
+            remoteAt: 2000,
+            label: 'Bike',
+          },
+        ],
+        clockSkew: { deviceName: 'Android b1', ms: 12 * 60_000 },
+      }),
+    );
+    const { q, fixture, service } = await render({ secrets: memorySecrets(), fetch: failingFetch });
+    expect(q('sync-devices')!.textContent).toContain('Android b1');
+    expect(q('sync-overwritten-count')!.textContent).toContain('1');
+    expect(q('sync-overwritten-list')).toBeNull();
+    q('sync-overwritten-toggle')!.click();
+    fixture.detectChanges();
+    expect(q('sync-overwritten-list')!.textContent).toContain('Bike');
+    expect(q('sync-clock-warning')!.textContent).toContain('12 minutes ahead');
+    q('sync-overwritten-clear')!.click();
+    fixture.detectChanges();
+    expect(q('sync-overwritten')).toBeNull();
+    expect(service.report().overwritten).toEqual([]);
+  });
+
+  it('shows no clock warning below the limit', async () => {
+    localStorage.setItem(
+      'kakeibo.sync.report',
+      JSON.stringify({ devices: [], overwritten: [], clockSkew: { deviceName: 'X', ms: 60_000 } }),
+    );
+    const { q } = await render({ secrets: memorySecrets(), fetch: failingFetch });
+    expect(q('sync-clock-warning')).toBeNull();
+  });
 });
