@@ -109,12 +109,12 @@ function withKeywordsMoved(
   return moved.length > 0 ? { ...rest, [to]: [...new Set([...(rest[to] ?? []), ...moved])] } : rest;
 }
 
-/** Day windows the user can choose for the comdirect sync. */
 /** Names, lowercase, of the category that takes synced purchases without a payee rule. */
 const FALLBACK_CATEGORY_NAMES = ['other', 'sonstiges'];
 
 /** The last entry stands for the whole history the bank still serves (no bank keeps ten years of data online). */
 export const COMDIRECT_ALL_WINDOW = 3650;
+/** Day windows the user can choose for the comdirect sync. */
 export const COMDIRECT_WINDOWS: readonly number[] = [30, 90, 365, COMDIRECT_ALL_WINDOW];
 export const DEFAULT_COMDIRECT_WINDOW = 90;
 
