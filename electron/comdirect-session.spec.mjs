@@ -186,8 +186,46 @@ describe('comdirect session', () => {
       code: 'WRONG_PASSWORD',
     });
     expect((await session.status()).state).toBe('locked');
+    time += 1_000;
     expect((await session.unlock(MASTER)).state).toBe('active');
     expect(await session.getAccessToken()).toBe('access-1');
+  });
+
+  it('adds a growing wait after each wrong master password', async () => {
+    await signIn();
+    secrets.lock();
+    await expect(session.unlock('wrong one')).rejects.toMatchObject({ code: 'WRONG_PASSWORD' });
+    // The correct password is refused too while the wait runs, so guessing gains nothing.
+    await expect(session.unlock(MASTER)).rejects.toMatchObject({ code: 'UNLOCK_TOO_SOON' });
+    time += 1_000;
+    await expect(session.unlock('wrong two')).rejects.toMatchObject({ code: 'WRONG_PASSWORD' });
+    time += 1_000;
+    await expect(session.unlock(MASTER)).rejects.toMatchObject({ code: 'UNLOCK_TOO_SOON' });
+    time += 1_000;
+    await expect(session.reconnect(MASTER)).rejects.toMatchObject({ code: 'NO_STORED_LOGIN' });
+  });
+
+  it('caps the wait at five minutes and resets after a correct password', async () => {
+    await signIn();
+    secrets.lock();
+    for (let i = 0; i < 12; i += 1) {
+      time += 600_000;
+      await expect(session.unlock('wrong')).rejects.toMatchObject({ code: 'WRONG_PASSWORD' });
+    }
+    time += 299_000;
+    await expect(session.unlock(MASTER)).rejects.toMatchObject({ code: 'UNLOCK_TOO_SOON' });
+    time += 1_000;
+    expect((await session.unlock(MASTER)).state).not.toBe('locked');
+    secrets.lock();
+    await expect(session.unlock('wrong')).rejects.toMatchObject({ code: 'WRONG_PASSWORD' });
+    time += 1_000;
+    expect((await session.unlock(MASTER)).state).not.toBe('locked');
+  });
+
+  it('throttles reconnect with the same counter', async () => {
+    await signIn();
+    await expect(session.reconnect('wrong')).rejects.toMatchObject({ code: 'WRONG_PASSWORD' });
+    await expect(session.unlock(MASTER)).rejects.toMatchObject({ code: 'UNLOCK_TOO_SOON' });
   });
 
   it('does not unlock when nothing is stored', async () => {

@@ -18,6 +18,13 @@ const CREDENTIAL_FIELDS = ['clientId', 'clientSecret'];
 const MAX_FAILED_ENTRIES = 2;
 const MAX_UNRESOLVED_CHALLENGES = 4;
 const MIN_START_GAP_MS = 30_000;
+/**
+ * Wrong master passwords add a growing wait: 1 s after the first, doubling up to 5 minutes. It
+ * applies to `unlock` and `reconnect` alike and is counted in memory, so a restart resets it.
+ * scrypt already slows every try; this caps what a faulty renderer can try per minute.
+ */
+const UNLOCK_BASE_DELAY_MS = 1_000;
+const UNLOCK_MAX_DELAY_MS = 5 * 60_000;
 /** Refresh slightly early so a token does not expire between the check and the request. */
 const EXPIRY_SKEW_MS = 30_000;
 /**
@@ -86,6 +93,8 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
   let failedEntries = 0;
   let unresolvedStarts = 0;
   let lastStartAt = null;
+  let wrongPasswords = 0;
+  let lastWrongPasswordAt = 0;
 
   function resetAttempts() {
     failedEntries = 0;
@@ -191,20 +200,41 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
     if (!(await secrets.hasVault())) {
       throw new ComdirectError('NO_CREDENTIALS', 'Save your comdirect login first.');
     }
+    await checkMasterPassword(password);
+    return status();
+  }
+
+  /** Verifies the master password and unlocks the vault, throttled after wrong entries. */
+  async function checkMasterPassword(password) {
+    if (wrongPasswords > 0) {
+      const delay = Math.min(UNLOCK_BASE_DELAY_MS * 2 ** (wrongPasswords - 1), UNLOCK_MAX_DELAY_MS);
+      const waitMs = lastWrongPasswordAt + delay - now();
+      if (waitMs > 0) {
+        throw new ComdirectError(
+          'UNLOCK_TOO_SOON',
+          `Too many wrong passwords. Try again in ${Math.ceil(waitMs / 1000)} seconds.`,
+        );
+      }
+    }
     try {
       await secrets.unlock(password);
     } catch (err) {
       const mapped = mapSecretsError(err);
+      if (mapped?.code === 'WRONG_PASSWORD') {
+        wrongPasswords += 1;
+        lastWrongPasswordAt = now();
+      }
       if (mapped instanceof ComdirectError) throw mapped;
       throw new ComdirectError('UNLOCK_FAILED', 'The secret store could not be unlocked.');
     }
-    return status();
+    wrongPasswords = 0;
   }
 
   /** Removes the vault with everything in it; a new login starts with a new master password. */
   async function clear() {
     generation += 1;
     resetAttempts();
+    wrongPasswords = 0;
     await revokeQuietly();
     await secrets.destroy();
     pending = null;
@@ -280,13 +310,7 @@ function createComdirectSession({ secrets, client, now = Date.now }) {
     if (!(await secrets.hasVault())) {
       throw new ComdirectError('NO_CREDENTIALS', 'Save your comdirect login first.');
     }
-    try {
-      await secrets.unlock(typeof masterPassword === 'string' ? masterPassword : '');
-    } catch (err) {
-      const mapped = mapSecretsError(err);
-      if (mapped instanceof ComdirectError) throw mapped;
-      throw new ComdirectError('UNLOCK_FAILED', 'The secret store could not be unlocked.');
-    }
+    await checkMasterPassword(typeof masterPassword === 'string' ? masterPassword : '');
     const stored = await readJson(LOGIN_KEY);
     if (!validLogin(stored)) {
       throw new ComdirectError('NO_STORED_LOGIN', 'No Zugangsnummer and PIN are stored.');
