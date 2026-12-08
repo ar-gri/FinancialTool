@@ -91,7 +91,6 @@ export const de: Record<keyof typeof en, string> = {
   'overview.donutLabel': 'Ausgaben nach Kategorie',
   'overview.noLimit': 'kein Limit',
   'overview.percentOfLimit': '{percent} % vom Limit',
-  'overview.recent': 'Letzte Buchungen',
   'overview.warningOver': '{name} liegt über dem Limit ({percent} %)',
   'overview.warningAt': '{name} hat {percent} % des Limits erreicht',
   'categories.nameTaken': 'Eine Kategorie mit diesem Namen gibt es schon.',

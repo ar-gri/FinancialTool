@@ -127,18 +127,6 @@ export function pocketMoneyTotal(entries: readonly PocketMoneyEntry[]): Cents {
   return entries.reduce((sum, e) => sum + e.amountCents, 0);
 }
 
-/** Newest first; same-day transactions keep their stored order reversed (latest added first). */
-export function recentTransactions(
-  transactions: readonly Transaction[],
-  count: number,
-): Transaction[] {
-  return transactions
-    .map((t, index) => ({ t, index }))
-    .sort((a, b) => b.t.date.localeCompare(a.t.date) || b.index - a.index)
-    .slice(0, count)
-    .map(({ t }) => t);
-}
-
 export function budgetLimits(categories: readonly Category[]): BudgetLimit[] {
   return categories.flatMap((c) =>
     c.monthlyLimitCents ? [{ categoryId: c.id, limitCents: c.monthlyLimitCents }] : [],

@@ -1,4 +1,4 @@
-import { monthTotal, categorySpend, recentTransactions } from './selectors';
+import { monthTotal, categorySpend } from './selectors';
 import { seedData } from './test-data';
 
 describe('seedData', () => {
@@ -21,15 +21,6 @@ describe('seedData', () => {
       Health: 11800,
     });
     expect(monthTotal(data.transactions, '2026-11')).toBe(179700);
-  });
-
-  it('lists the mockup transactions as the most recent ones', () => {
-    expect(recentTransactions(data.transactions, 4).map((t) => t.note)).toEqual([
-      'Bio-Laden',
-      'REWE Markt',
-      'Deutsche Bahn',
-      'Spotify',
-    ]);
   });
 
   it('references only existing categories', () => {
