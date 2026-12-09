@@ -84,3 +84,68 @@
     </ul>
   }
 </section>
+
+<section class="compare">
+  <h2 class="section-title">{{ 'annual.compare' | t }}</h2>
+  <div class="compare-controls">
+    <select
+      class="compare-month"
+      data-testid="compare-month"
+      [attr.aria-label]="'annual.compareMonth' | t"
+      (change)="setCompareMonth($event)"
+    >
+      @for (option of compareMonthOptions(); track option.value) {
+        <option
+          [value]="option.value"
+          [disabled]="option.disabled"
+          [selected]="option.value === compareMonth()"
+        >
+          {{ option.label }}
+        </option>
+      }
+    </select>
+    <div class="segmented" role="group" [attr.aria-label]="'annual.reference' | t">
+      <button
+        type="button"
+        data-testid="ref-previous"
+        [attr.aria-pressed]="reference() === 'previous'"
+        (click)="reference.set('previous')"
+      >
+        {{ 'annual.refPrevious' | t }}
+      </button>
+      <button
+        type="button"
+        data-testid="ref-average3"
+        [attr.aria-pressed]="reference() === 'average3'"
+        (click)="reference.set('average3')"
+      >
+        {{ 'annual.refAverage3' | t }}
+      </button>
+    </div>
+  </div>
+  @if (comparisonRows().length === 0) {
+    <p class="empty" data-testid="compare-empty">{{ 'annual.compareEmpty' | t }}</p>
+  } @else {
+    <ul class="rows">
+      @for (row of comparisonRows(); track row.key) {
+        <li class="compare-row" data-testid="compare-row">
+          <span class="tile" [style.background]="row.color"><app-icon [name]="row.icon" /></span>
+          <b class="row-name">{{ row.name }}</b>
+          <span class="row-spent">{{ row.spentCents | money }}</span>
+          @if (row.diffCents === null) {
+            <span class="diff none" data-testid="compare-diff">{{ 'annual.noReference' | t }}</span>
+          } @else {
+            <span class="diff" [class]="row.trend" data-testid="compare-diff">
+              {{ row.diffCents > 0 ? '+' : '' }}{{ row.diffCents | money }}
+              @if (row.percent !== null) {
+                ({{ row.percent > 0 ? '+' : '' }}{{ row.percent }}%)
+              } @else {
+                ({{ 'annual.newCategory' | t }})
+              }
+            </span>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

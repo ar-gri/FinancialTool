@@ -174,4 +174,47 @@ describe('AnnualView', () => {
     expect(label).toContain('(current month)');
     expect(label.split(', ')).toHaveLength(12);
   });
+
+  describe('comparison', () => {
+    const now = new Date();
+    const key = (offset: number) => {
+      const d = new Date(now.getFullYear(), now.getMonth() + offset, 15);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-15`;
+    };
+    const diffs = (root: HTMLElement) =>
+      [...root.querySelectorAll('[data-testid=compare-diff]')].map((e) =>
+        e.textContent!.replace(/\s+/g, ' ').trim(),
+      );
+    const stored = data(
+      [
+        tx('1', 'food', key(0), 15000),
+        tx('2', 'food', key(-1), 10000),
+        tx('3', 'food', key(-2), 4000),
+      ],
+      categories,
+    );
+
+    it('shows the difference to the previous month as amount and percent', async () => {
+      const { root } = await render(stored);
+      expect(root.querySelectorAll('[data-testid=compare-row]')).toHaveLength(1);
+      expect(diffs(root)[0]).toMatch(/^\+.*50.*\(\+50%\)$/);
+    });
+
+    it('switches the reference to the three-month average', async () => {
+      const { root, click } = await render(stored);
+      await click('ref-average3');
+      // Only two earlier months have data: (10000 + 4000) / 2 = 7000, so +8000 or +114%.
+      expect(diffs(root)[0]).toMatch(/\+.*80.*\(\+114%\)$/);
+      expect(root.querySelector('[data-testid=ref-average3]')!.getAttribute('aria-pressed')).toBe(
+        'true',
+      );
+      await click('ref-previous');
+      expect(diffs(root)[0]).toContain('+50%');
+    });
+
+    it('says so when the reference has no data', async () => {
+      const { root } = await render(data([tx('1', 'food', key(0), 5000)], categories));
+      expect(diffs(root)[0]).toBe('no earlier data');
+    });
+  });
 });

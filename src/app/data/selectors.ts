@@ -276,3 +276,62 @@ export function yearCategoryShares(
     { category: null, spentCents: otherCents, share: otherCents / total },
   ];
 }
+
+export type ComparisonReference = 'previous' | 'average3';
+
+export interface CategoryComparison {
+  category: Category;
+  spentCents: Cents;
+  /** Spend in the reference period; `null` when the reference has no data at all. */
+  referenceCents: Cents | null;
+  /** `spentCents - referenceCents`; `null` without a reference. Positive means more spend. */
+  diffCents: Cents | null;
+  /** `diffCents / referenceCents`; `null` without a reference or when the reference is 0. */
+  diffRatio: number | null;
+}
+
+/**
+ * Compares each category's spend in `month` with the previous month or with the average of the
+ * three months before it. Months without any transaction are skipped and do not count as zero
+ * spend, so one empty month does not drag the average down. A reference with no month that has
+ * data yields `null` figures. Categories with no spend in both periods are left out; the rest is
+ * ordered by spend, most first.
+ */
+export function categoryComparison(
+  categories: readonly Category[],
+  transactions: readonly Transaction[],
+  month: MonthKey,
+  reference: ComparisonReference,
+): CategoryComparison[] {
+  const count = reference === 'previous' ? 1 : 3;
+  const months = Array.from({ length: count }, (_, i) => addMonths(month, -(i + 1)));
+  const withData = months.filter((m) => transactions.some((t) => monthOf(t.date) === m));
+  const sums = (target: readonly MonthKey[]) => {
+    const spent = new Map<string, Cents>();
+    for (const t of transactions) {
+      if (!target.includes(monthOf(t.date))) continue;
+      for (const part of partsOf(t)) {
+        spent.set(part.categoryId, (spent.get(part.categoryId) ?? 0) + part.amountCents);
+      }
+    }
+    return spent;
+  };
+  const current = sums([month]);
+  const past = sums(withData);
+  return categories
+    .map((category) => {
+      const spentCents = current.get(category.id) ?? 0;
+      const referenceCents =
+        withData.length === 0 ? null : Math.round((past.get(category.id) ?? 0) / withData.length);
+      const diffCents = referenceCents === null ? null : spentCents - referenceCents;
+      return {
+        category,
+        spentCents,
+        referenceCents,
+        diffCents,
+        diffRatio: diffCents === null || !referenceCents ? null : diffCents / referenceCents,
+      };
+    })
+    .filter((c) => c.spentCents > 0 || (c.referenceCents ?? 0) > 0)
+    .sort((a, b) => b.spentCents - a.spentCents);
+}
