@@ -1,11 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MoneyPipe } from '../data/money.pipe';
 import {
+  categoryComparison,
+  ComparisonReference,
   monthlyAverage,
   totalBudget,
   yearCategoryShares,
   yearMonthTotals,
 } from '../data/selectors';
+import { formatMonthKey } from '../data/month';
 import { Store } from '../data/store';
 import { HeaderEvents } from '../header-events';
 import { I18n } from '../i18n/i18n';
@@ -102,7 +105,53 @@ export class AnnualView {
       .join(', '),
   );
 
+  /** Month (1 to 12) the comparison looks at: the current month this year, else December. */
+  protected readonly compareMonth = signal(this.defaultCompareMonth(this.year()));
+  protected readonly reference = signal<ComparisonReference>('previous');
+
+  protected readonly compareMonthOptions = computed(() => {
+    const locale = this.i18n.locale();
+    return Array.from({ length: 12 }, (_, i) => ({
+      value: i + 1,
+      label: new Date(2000, i, 1).toLocaleDateString(locale, { month: 'long' }),
+      disabled: this.isFuture(this.year(), i + 1),
+    }));
+  });
+
+  /** One row per category with the difference to the reference; `diff` is `null` without data. */
+  protected readonly comparisonRows = computed(() =>
+    categoryComparison(
+      this.store.categories(),
+      this.store.transactions(),
+      formatMonthKey(this.year(), this.compareMonth()),
+      this.reference(),
+    ).map((c) => ({
+      key: c.category.id,
+      name: c.category.name,
+      icon: c.category.icon,
+      color: c.category.color,
+      spentCents: c.spentCents,
+      diffCents: c.diffCents,
+      percent: c.diffRatio === null ? null : Math.round(c.diffRatio * 100),
+      trend: c.diffCents === null || c.diffCents === 0 ? 'flat' : c.diffCents > 0 ? 'up' : 'down',
+    })),
+  );
+
   protected changeYear(delta: number): void {
     this.year.update((y) => y + delta);
+    this.compareMonth.set(this.defaultCompareMonth(this.year()));
+  }
+
+  protected setCompareMonth(event: Event): void {
+    this.compareMonth.set(Number((event.target as HTMLSelectElement).value));
+  }
+
+  private defaultCompareMonth(year: number): number {
+    return year === this.today.getFullYear() ? this.today.getMonth() + 1 : 12;
+  }
+
+  private isFuture(year: number, month: number): boolean {
+    const currentYear = this.today.getFullYear();
+    return year > currentYear || (year === currentYear && month > this.today.getMonth() + 1);
   }
 }

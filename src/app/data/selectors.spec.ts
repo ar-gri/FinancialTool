@@ -6,6 +6,7 @@ import {
   fixedCostTransactions,
   isVariableCategory,
   categorySpend,
+  categoryComparison,
   monthOf,
   monthTotal,
   monthlyAverage,
@@ -432,5 +433,124 @@ describe('split transactions', () => {
     expect(row.amountCents).toBe(8000);
     expect(row.categoryId).toBe('rent');
     expect(row.splits).toBeUndefined();
+  });
+});
+
+describe('categoryComparison', () => {
+  const rent: Category = { ...food, id: 'rent', name: 'Rent' };
+  const cats = [food, rent];
+  const tx = (id: string, categoryId: string, date: string, amountCents: number): Transaction => ({
+    id,
+    categoryId,
+    date,
+    amountCents,
+    note: '',
+    source: 'manual',
+  });
+
+  it('compares with the previous month as amount and ratio', () => {
+    const rows = categoryComparison(
+      cats,
+      [tx('a', 'food', '2026-11-05', 10000), tx('b', 'food', '2026-12-05', 15000)],
+      '2026-12',
+      'previous',
+    );
+    expect(rows).toEqual([
+      { category: food, spentCents: 15000, referenceCents: 10000, diffCents: 5000, diffRatio: 0.5 },
+    ]);
+  });
+
+  it('averages the three months before, rolling over the year', () => {
+    const rows = categoryComparison(
+      cats,
+      [
+        tx('a', 'food', '2025-11-05', 3000),
+        tx('b', 'food', '2025-12-05', 6000),
+        tx('c', 'food', '2026-01-05', 9000),
+        tx('d', 'food', '2026-02-05', 4000),
+      ],
+      '2026-02',
+      'average3',
+    );
+    expect(rows[0].referenceCents).toBe(6000);
+    expect(rows[0].diffCents).toBe(-2000);
+  });
+
+  it('skips months without any transaction instead of counting them as zero', () => {
+    const rows = categoryComparison(
+      cats,
+      [tx('a', 'food', '2026-09-05', 9000), tx('b', 'food', '2026-12-05', 9000)],
+      '2026-12',
+      'average3',
+    );
+    expect(rows[0].referenceCents).toBe(9000);
+    expect(rows[0].diffCents).toBe(0);
+  });
+
+  it('counts a category without spend in a month that has data as zero', () => {
+    const rows = categoryComparison(
+      cats,
+      [
+        tx('a', 'food', '2026-10-05', 3000),
+        tx('b', 'rent', '2026-10-05', 5000),
+        tx('c', 'rent', '2026-11-05', 5000),
+        tx('d', 'food', '2026-12-05', 3000),
+      ],
+      '2026-12',
+      'average3',
+    );
+    expect(rows[0].referenceCents).toBe(1500);
+  });
+
+  it('returns null figures when the reference has no data', () => {
+    const rows = categoryComparison(
+      cats,
+      [tx('a', 'food', '2026-12-05', 3000)],
+      '2026-12',
+      'previous',
+    );
+    expect(rows).toEqual([
+      { category: food, spentCents: 3000, referenceCents: null, diffCents: null, diffRatio: null },
+    ]);
+  });
+
+  it('has no ratio for a category new against a reference of zero', () => {
+    const rows = categoryComparison(
+      cats,
+      [tx('a', 'rent', '2026-11-05', 100), tx('b', 'food', '2026-12-05', 3000)],
+      '2026-12',
+      'previous',
+    );
+    const f = rows.find((r) => r.category.id === 'food')!;
+    expect(f.diffCents).toBe(3000);
+    expect(f.diffRatio).toBeNull();
+  });
+
+  it('keeps a category that was spent before but not now, and orders by spend', () => {
+    const rows = categoryComparison(
+      cats,
+      [
+        tx('a', 'rent', '2026-11-05', 5000),
+        tx('b', 'food', '2026-11-05', 100),
+        tx('c', 'food', '2026-12-05', 200),
+      ],
+      '2026-12',
+      'previous',
+    );
+    expect(rows.map((r) => r.category.id)).toEqual(['food', 'rent']);
+    expect(rows[1].diffCents).toBe(-5000);
+    expect(rows[1].diffRatio).toBe(-1);
+  });
+
+  it('counts split parts toward their own categories', () => {
+    const split: Transaction = {
+      ...tx('s', 'food', '2026-11-05', 1000),
+      splits: [
+        { categoryId: 'food', amountCents: 400 },
+        { categoryId: 'rent', amountCents: 600 },
+      ],
+    };
+    const rows = categoryComparison(cats, [split], '2026-12', 'previous');
+    expect(rows.map((r) => r.referenceCents)).toEqual([400, 600]);
   });
 });
