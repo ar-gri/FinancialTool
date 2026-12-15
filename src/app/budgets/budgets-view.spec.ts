@@ -236,6 +236,41 @@ describe('BudgetsView', () => {
     fixture.detectChanges();
     expect(total()).toContain('2.110');
   });
+
+  it('keeps the limits a past month had when a limit changes later', async () => {
+    const { store, root, fixture } = await render(seedData());
+    const total = () => root.querySelector('[data-testid=budget-total]')!.textContent!;
+    const limit = () =>
+      card(root, 'Groceries').querySelector('[data-testid=limit-value]')!.textContent!;
+    store.setCategoryLimit('groceries', 60000);
+    fixture.detectChanges();
+    expect(limit()).toContain('600');
+    expect(total()).toContain('2.190');
+
+    store.selectMonth('2026-10');
+    fixture.detectChanges();
+    expect(limit()).toContain('500');
+    expect(total()).toContain('2.090');
+
+    store.selectMonth('2027-01');
+    fixture.detectChanges();
+    expect(limit()).toContain('600');
+  });
+
+  it('tells in the dialog of a past month that a new limit applies from now on', async () => {
+    const { store, root, fixture } = await render(seedData());
+    card(root, 'Groceries').querySelector<HTMLElement>('[data-testid=card-open]')!.click();
+    await fixture.whenStable();
+    expect(root.querySelector('[data-testid=limit-past-note]')).toBeNull();
+
+    store.selectMonth('2026-10');
+    await fixture.whenStable();
+    expect(
+      root.querySelector('[data-testid=limit-past-note]')!.textContent!.replace(/\s+/g, ' ').trim(),
+    ).toBe(
+      'A new limit applies from November 2026 on. October 2026 keeps the limit it had: 500 €.',
+    );
+  });
 });
 
 describe('BudgetsView pocket money', () => {

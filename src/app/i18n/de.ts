@@ -605,6 +605,8 @@ export const de: Record<keyof typeof en, string> = {
   'budgetOptions.tabBudget': 'Budget',
   'budgetOptions.tabCategory': 'Kategorie',
   'budgetOptions.done': 'Fertig',
+  'budgetOptions.limitFromNow':
+    'Ein neues Limit gilt ab {from}. {month} behält das Limit von damals: {amount}.',
   'budgetOptions.resetRollover': 'Übertragenen Betrag zurücksetzen',
   'budgetOptions.warningLabel': 'WARNEN AB (% DES LIMITS)',
   'budgetOptions.warningDefault': '80 (Standard)',

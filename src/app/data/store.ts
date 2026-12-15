@@ -20,6 +20,7 @@ import {
 import { toggleEquipped } from '../game/items';
 import { levelForXp, XP_PER_EXPENSE } from '../game/xp';
 import { addMonths, monthKeyOf } from './month';
+import { withLimitFrom } from './selectors';
 import {
   dueDates,
   firstDueFrom,
@@ -445,17 +446,20 @@ export class Store {
   }
 
   /**
-   * Sets or, with `null`, removes a category's monthly limit. Returns false, changing nothing,
-   * when the id is unknown or the limit is not a positive whole number of cents.
+   * Sets or, with `null`, removes a category's monthly limit for `from` (the current month by
+   * default) and the months after it; earlier months keep the limit they had. Returns false,
+   * changing nothing, when the id is unknown or the limit is not a positive whole number of cents.
    */
-  setCategoryLimit(id: string, limitCents: Cents | null): boolean {
+  setCategoryLimit(
+    id: string,
+    limitCents: Cents | null,
+    from: MonthKey = monthKeyOf(new Date()),
+  ): boolean {
     if (limitCents !== null && !(Number.isInteger(limitCents) && limitCents > 0)) return false;
     if (!this.state().categories.some((c) => c.id === id)) return false;
     this.update((d) => ({
       ...d,
-      categories: d.categories.map((c) =>
-        c.id === id ? { ...c, monthlyLimitCents: limitCents } : c,
-      ),
+      categories: d.categories.map((c) => (c.id === id ? withLimitFrom(c, limitCents, from) : c)),
     }));
     return true;
   }

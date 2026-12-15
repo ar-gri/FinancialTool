@@ -42,15 +42,48 @@ export class AnnualView {
       this.today.getMonth() + 1,
     ),
   );
-  /** Monthly budget: the sum of all category limits. */
-  protected readonly budgetCents = computed(() => totalBudget(this.store.categories()));
+  /**
+   * Budget of each month of the year, January first: the limits that applied back then, so a
+   * later change does not rewrite past months.
+   */
+  private readonly monthBudgets = computed(() =>
+    Array.from({ length: 12 }, (_, i) =>
+      totalBudget(this.store.categories(), formatMonthKey(this.year(), i + 1)),
+    ),
+  );
+  /** Months whose bars are drawn: up to the current month this year, all of a past year. */
+  private readonly shownMonths = computed(() =>
+    Array.from({ length: 12 }, (_, i) => i + 1).filter((m) => !this.isFuture(this.year(), m)),
+  );
+  /**
+   * Monthly budget: the one of the latest month shown (the current month this year, December of
+   * a past year); the current budget for a future year.
+   */
+  protected readonly budgetCents = computed(() => {
+    const shown = this.shownMonths();
+    return shown.length > 0
+      ? this.monthBudgets()[shown[shown.length - 1] - 1]
+      : totalBudget(this.store.categories());
+  });
+  /** Whether the budget changed during the months shown; the chart then marks it per month. */
+  protected readonly budgetVaries = computed(
+    () => new Set(this.shownMonths().map((m) => this.monthBudgets()[m - 1])).size > 1,
+  );
 
   /** Chart scale: the larger of the highest month and the budget, so the budget line fits. */
-  private readonly scaleCents = computed(() => Math.max(this.budgetCents(), ...this.monthTotals()));
+  private readonly scaleCents = computed(() =>
+    Math.max(
+      this.budgetCents(),
+      ...this.shownMonths().map((m) => this.monthBudgets()[m - 1]),
+      ...this.monthTotals(),
+    ),
+  );
 
-  /** Budget line height in percent of the chart; `null` without a budget. */
+  /** Budget line height in percent of the chart; `null` without a budget or when it varies. */
   protected readonly budgetLine = computed(() =>
-    this.budgetCents() > 0 ? (this.budgetCents() / this.scaleCents()) * 100 : null,
+    this.budgetCents() > 0 && !this.budgetVaries()
+      ? (this.budgetCents() / this.scaleCents()) * 100
+      : null,
   );
 
   /**
@@ -61,6 +94,7 @@ export class AnnualView {
     const currentYear = this.today.getFullYear();
     const currentMonth = this.today.getMonth() + 1;
     const scale = this.scaleCents();
+    const budgets = this.monthBudgets();
     return this.monthTotals().map((cents, i) => {
       const month = i + 1;
       const future =
@@ -72,6 +106,9 @@ export class AnnualView {
         current: this.year() === currentYear && month === currentMonth,
         empty: cents === 0,
         height: scale > 0 ? (cents / scale) * 100 : 0,
+        budgetCents: budgets[i],
+        /** Height of this month's budget mark in percent; `null` without a budget that month. */
+        budgetHeight: scale > 0 && budgets[i] > 0 ? (budgets[i] / scale) * 100 : null,
       };
     });
   });

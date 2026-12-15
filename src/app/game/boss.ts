@@ -45,7 +45,7 @@ export function damageEvents(
   from: IsoDate = `${month}-01`,
 ): DamageEvent[] {
   const events: DamageEvent[] = [];
-  const budget = totalBudget(data.categories);
+  const budget = totalBudget(data.categories, month);
   const days = daysInMonthOf(`${month}-01`);
   if (budget > 0) {
     const allowance = budget / days;

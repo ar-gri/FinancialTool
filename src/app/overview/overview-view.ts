@@ -58,7 +58,10 @@ export class OverviewView {
   protected readonly spentCents = computed(
     () => monthTotal(this.store.transactions(), this.month()) + this.pocketCents(),
   );
-  protected readonly budgetCents = computed(() => totalBudget(this.store.categories()));
+  /** The budget that applied in the month shown; a later change does not rewrite past months. */
+  protected readonly budgetCents = computed(() =>
+    totalBudget(this.store.categories(), this.month()),
+  );
   /** Negative when the month is over budget. */
   protected readonly remainingCents = computed(() => this.budgetCents() - this.spentCents());
   /** Bar fill in percent, capped at 100; 0 without a budget. */

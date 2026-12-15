@@ -79,9 +79,20 @@
 }
 
 .slot {
+  position: relative;
   flex: 1;
   display: flex;
   align-items: flex-end;
+}
+
+/* Budget of one month, drawn per bar when the budget changed during the year. */
+.budget-mark {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  border-top: 2px dashed var(--color-over);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .bar {

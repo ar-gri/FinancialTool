@@ -65,6 +65,11 @@
               #limitField
             />
           </label>
+          @if (pastLimitNote(); as note) {
+            <p class="hint" data-testid="limit-past-note">
+              {{ 'budgetOptions.limitFromNow' | t: note }}
+            </p>
+          }
           @if (limitInvalid()) {
             <p class="error" data-testid="limit-error" role="alert">
               {{ 'budgets.errorLimit' | t }}

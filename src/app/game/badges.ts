@@ -21,12 +21,14 @@ export function completedMonthSavings(
   data: StoreData,
   today: IsoDate,
 ): { month: MonthKey; savedCents: Cents; hasExpenses: boolean }[] {
-  const budget = totalBudget(data.categories);
   const dates = data.transactions.map((t) => t.date).sort();
-  if (budget <= 0 || dates.length === 0) return [];
+  if (dates.length === 0) return [];
   const result = [];
   const current = today.slice(0, 7);
   for (let month = dates[0].slice(0, 7); month < current; month = addMonths(month, 1)) {
+    // The budget that applied in that month; months without a budget have nothing to save against.
+    const budget = totalBudget(data.categories, month);
+    if (budget <= 0) continue;
     const spent = data.transactions
       .filter((t) => t.date.startsWith(month))
       .reduce((sum, t) => sum + t.amountCents, 0);

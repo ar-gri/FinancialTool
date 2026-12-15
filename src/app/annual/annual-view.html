@@ -42,6 +42,14 @@
     }
     @for (bar of bars(); track bar.label) {
       <div class="slot">
+        @if (budgetVaries() && !bar.future && bar.budgetHeight !== null) {
+          <div
+            class="budget-mark"
+            data-testid="budget-mark"
+            [style.bottom.%]="bar.budgetHeight"
+            [attr.title]="'annual.budgetLine' | t: { amount: (bar.budgetCents | money) }"
+          ></div>
+        }
         @if (!bar.future) {
           <div
             class="bar"

@@ -602,6 +602,17 @@ describe('OverviewView derived budget', () => {
     expect(text('budget')).toBe('2.110 €');
   });
 
+  it('shows a past month with the budget it had when a limit changes later', async () => {
+    const { store, fixture, text } = await render(seedData());
+    store.setCategoryLimit('rent', 80000);
+    store.selectMonth('2026-10');
+    fixture.detectChanges();
+    expect(text('budget')).toBe('2.090 €');
+    store.selectMonth('2026-12');
+    fixture.detectChanges();
+    expect(text('budget')).toBe('2.110 €');
+  });
+
   it('follows the month selected in the header and drops the forecast outside the current month', async () => {
     const { store, fixture, root } = await render(
       withData((d) => {
