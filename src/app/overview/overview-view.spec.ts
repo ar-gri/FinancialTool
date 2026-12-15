@@ -211,6 +211,37 @@ describe('OverviewView', () => {
       expect(store.pocketSpends().map((s) => s.id)).toEqual(['s2']);
     });
 
+    it('adds no carry-over in months before December 2026', async () => {
+      const { root, text } = await render(
+        withData((d) => {
+          d.pocketMoney = pocket;
+          d.pocketSpends = [];
+        }),
+      );
+      expect(text('pocket-left')).toBe('20 €');
+      expect(root.querySelector('[data-testid=pocket-carry]')).toBeNull();
+    });
+
+    it('adds the leftover from December 2026 on to January 2027', async () => {
+      vi.setSystemTime(new Date('2027-01-15T12:00:00'));
+      const { text } = await render(
+        withData((d) => {
+          setBudget(d, 200000);
+          d.transactions = [];
+          d.pocketMoney = pocket;
+          d.pocketSpends = [
+            { id: 's1', amountCents: 1500, date: '2026-12-05', pocketId: 'a', note: '' },
+            { id: 's2', amountCents: 300, date: '2027-01-05', pocketId: 'a', note: '' },
+          ];
+        }),
+      );
+      expect(text('pocket-left')).toBe('22 €');
+      expect(text('pocket-person-left')).toBe('22 €');
+      expect(text('pocket-summary')).toBe('3 € spent of 25 € this month.');
+      expect(text('pocket-carry')).toBe('Includes 5 € left over from last month.');
+      expect(text('spent')).toBe('20 €');
+    });
+
     it('shows how much it is over when more was spent than the month gives', async () => {
       const { root, text } = await render(
         withData((d) => {

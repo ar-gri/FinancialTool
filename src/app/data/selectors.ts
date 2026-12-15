@@ -146,6 +146,36 @@ export function pocketSpentTotal(spends: readonly PocketMoneySpend[], month: Mon
   return spends.filter((s) => monthOf(s.date) === month).reduce((sum, s) => sum + s.amountCents, 0);
 }
 
+/** First month whose leftover pocket money carries over; leftover from earlier months counts as zero. */
+export const POCKET_CARRY_START: MonthKey = '2026-12';
+
+/**
+ * Pocket money a person carries into `month`: what was left at the end of the previous month,
+ * including what that month itself carried in. Carrying starts with the leftover of
+ * {@link POCKET_CARRY_START}, so every month up to and including it gets 0. A month that ended
+ * over budget carries 0, never a negative amount. Entries have no history, so the current amount
+ * applies to every month.
+ */
+export function pocketCarryIn(
+  entry: PocketMoneyEntry,
+  spends: readonly PocketMoneySpend[],
+  month: MonthKey,
+): Cents {
+  if (month <= POCKET_CARRY_START) return 0;
+  const spentByMonth = new Map<MonthKey, Cents>();
+  for (const s of spends) {
+    if (s.pocketId !== entry.id) continue;
+    const m = monthOf(s.date);
+    if (m < POCKET_CARRY_START || m >= month) continue;
+    spentByMonth.set(m, (spentByMonth.get(m) ?? 0) + s.amountCents);
+  }
+  let carry = 0;
+  for (let m = POCKET_CARRY_START; m < month; m = addMonths(m, 1)) {
+    carry = Math.max(0, entry.amountCents + carry - (spentByMonth.get(m) ?? 0));
+  }
+  return carry;
+}
+
 /** Pocket money paid out per month: the sum over all persons. */
 export function pocketMoneyTotal(entries: readonly PocketMoneyEntry[]): Cents {
   return entries.reduce((sum, e) => sum + e.amountCents, 0);

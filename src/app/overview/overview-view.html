@@ -149,7 +149,7 @@
                 row.percent === null
                   ? ('overview.noLimit' | t)
                   : ('overview.percentOfLimit' | t: { percent: row.percent })
-                }}</span
+              }}</span
             >
           </a>
         </li>
@@ -183,9 +183,14 @@
       <p class="pocket-sub" data-testid="pocket-summary">
         {{
           'overview.pocketSummary'
-            | t: { spent: (pocketSpentCents() | money), total: (pocketCents() | money) }
+            | t: { spent: (pocketSpentCents() | money), total: (pocketAvailableCents() | money) }
         }}
       </p>
+      @if (pocketCarryCents() > 0) {
+        <p class="pocket-sub" data-testid="pocket-carry">
+          {{ 'overview.pocketCarry' | t: { amount: (pocketCarryCents() | money) } }}
+        </p>
+      }
 
       <ul class="pocket-list">
         @for (b of pocketBalances(); track b.id) {
