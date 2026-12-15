@@ -10,6 +10,7 @@ import {
   monthOf,
   monthTotal,
   monthlyAverage,
+  pocketCarryIn,
   pocketMoneyTotal,
   pocketSpentBy,
   pocketSpentTotal,
@@ -350,6 +351,46 @@ describe('pocketSpentBy', () => {
     ];
     expect(pocketSpentBy(spends, 'p1', '2026-11')).toBe(2500);
     expect(pocketSpentBy(spends, 'p2', '2026-11')).toBe(500);
+  });
+});
+
+describe('pocketCarryIn', () => {
+  const anna = { id: 'p1', name: 'Anna', amountCents: 2000 };
+  const spend = (id: string, date: string, amountCents: number, pocketId = 'p1') => ({
+    id,
+    amountCents,
+    date,
+    pocketId,
+    note: '',
+  });
+
+  it('carries nothing into December 2026 or any earlier month', () => {
+    const spends = [spend('a', '2026-11-03', 500)];
+    expect(pocketCarryIn(anna, spends, '2026-10')).toBe(0);
+    expect(pocketCarryIn(anna, spends, '2026-11')).toBe(0);
+    expect(pocketCarryIn(anna, spends, '2026-12')).toBe(0);
+  });
+
+  it('carries the December 2026 leftover into January 2027', () => {
+    const spends = [spend('a', '2026-11-03', 500), spend('b', '2026-12-10', 1200)];
+    expect(pocketCarryIn(anna, spends, '2027-01')).toBe(800);
+  });
+
+  it('keeps carrying month after month, including what was carried in', () => {
+    const spends = [
+      spend('a', '2026-12-10', 1500),
+      spend('b', '2027-01-05', 1000),
+      spend('c', '2027-02-05', 300, 'p2'),
+    ];
+    expect(pocketCarryIn(anna, spends, '2027-02')).toBe(500 + 1000);
+    expect(pocketCarryIn(anna, spends, '2027-03')).toBe(1500 + 2000);
+    expect(pocketCarryIn(anna, [], '2028-01')).toBe(13 * 2000);
+  });
+
+  it('carries 0, not a negative amount, after an overspent month', () => {
+    const spends = [spend('a', '2026-12-10', 3500)];
+    expect(pocketCarryIn(anna, spends, '2027-01')).toBe(0);
+    expect(pocketCarryIn(anna, spends, '2027-02')).toBe(2000);
   });
 });
 

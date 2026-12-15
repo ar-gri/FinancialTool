@@ -626,6 +626,7 @@ export const de: Record<keyof typeof en, string> = {
   'overview.pocketLeft': 'ÜBRIG',
   'overview.pocketOver': 'ZU VIEL',
   'overview.pocketSummary': '{spent} von {total} diesen Monat ausgegeben.',
+  'overview.pocketCarry': 'Davon {amount} aus dem Vormonat übrig.',
   'overview.pocketNoNote': 'Taschengeld ausgegeben',
   'overview.pocketRemoveAria': 'Taschengeld-Ausgabe {note} entfernen',
   'overview.pocketSpendAmountAria': 'Vom Taschengeld ausgegebener Betrag in Euro',
@@ -637,7 +638,7 @@ export const de: Record<keyof typeof en, string> = {
   'overview.pocketMonthly': 'monatlich',
   'pocket.title': 'TASCHENGELD',
   'pocket.note':
-    'Wird jeden Monat gezahlt. Die Summe zählt wie eine Kategorie als ausgegeben und verringert, was vom Budget übrig bleibt.',
+    'Wird jeden Monat gezahlt. Die Summe zählt wie eine Kategorie als ausgegeben und verringert, was vom Budget übrig bleibt. Was jemand nicht ausgibt, wird in den nächsten Monat übertragen.',
   'pocket.total': 'Summe pro Monat',
   'pocket.empty': 'Noch kein Taschengeld. Füge eine Person mit ihrem Monatsbetrag hinzu.',
   'pocket.nameLabel': 'Person',

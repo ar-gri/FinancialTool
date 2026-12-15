@@ -14,6 +14,7 @@ import {
   sortBySpent,
   monthOf,
   monthTotal,
+  pocketCarryIn,
   pocketMoneyTotal,
   pocketSpentBy,
   pocketSpentTotal,
@@ -178,15 +179,40 @@ export class OverviewView {
   protected readonly pocketSpentCents = computed(() =>
     pocketSpentTotal(this.store.pocketSpends(), this.month()),
   );
-  /** Negative when more was spent than the pocket money of the month. */
-  protected readonly pocketLeftCents = computed(() => this.pocketCents() - this.pocketSpentCents());
+  /**
+   * Leftover pocket money each person carries into the shown month. It was already counted as spent
+   * in the month it was paid, so it adds to what can be spent from the pocket money, not to the
+   * month's spent amount.
+   */
+  private readonly pocketCarries = computed(
+    () =>
+      new Map(
+        this.store
+          .pocketMoney()
+          .map((e) => [e.id, pocketCarryIn(e, this.store.pocketSpends(), this.month())]),
+      ),
+  );
+  protected readonly pocketCarryCents = computed(() =>
+    [...this.pocketCarries().values()].reduce((sum, c) => sum + c, 0),
+  );
+  /** This month's pocket money plus what was carried over. */
+  protected readonly pocketAvailableCents = computed(
+    () => this.pocketCents() + this.pocketCarryCents(),
+  );
+  /** Negative when more was spent than the pocket money available this month. */
+  protected readonly pocketLeftCents = computed(
+    () => this.pocketAvailableCents() - this.pocketSpentCents(),
+  );
   protected readonly pocketSpendInvalid = signal(false);
-  /** What each person has left this month; negative when they spent more than their pocket money. */
+  /** What each person has left this month, carry-over included; negative when they spent more. */
   protected readonly pocketBalances = computed(() =>
     this.store.pocketMoney().map((e) => ({
       id: e.id,
       name: e.name,
-      leftCents: e.amountCents - pocketSpentBy(this.store.pocketSpends(), e.id, this.month()),
+      leftCents:
+        e.amountCents +
+        (this.pocketCarries().get(e.id) ?? 0) -
+        pocketSpentBy(this.store.pocketSpends(), e.id, this.month()),
     })),
   );
   private readonly pocketNames = computed(

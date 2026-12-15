@@ -614,6 +614,7 @@ export const en = {
   'overview.pocketLeft': 'LEFT',
   'overview.pocketOver': 'OVER',
   'overview.pocketSummary': '{spent} spent of {total} this month.',
+  'overview.pocketCarry': 'Includes {amount} left over from last month.',
   'overview.pocketNoNote': 'Pocket money spent',
   'overview.pocketRemoveAria': 'Remove pocket money spend {note}',
   'overview.pocketSpendAmountAria': 'Amount spent from pocket money in euros',
@@ -625,7 +626,7 @@ export const en = {
   'overview.pocketMonthly': 'monthly',
   'pocket.title': 'POCKET MONEY',
   'pocket.note':
-    'Paid every month. The total counts as spent, like a category, and reduces what is left of the budget.',
+    'Paid every month. The total counts as spent, like a category, and reduces what is left of the budget. What a person does not spend carries over to the next month.',
   'pocket.total': 'Total per month',
   'pocket.empty': 'No pocket money yet. Add a person and their monthly amount.',
   'pocket.nameLabel': 'Person',
