@@ -1,17 +1,61 @@
 name: Release Android
 
+# A push to main publishes the next patch version (v0.2.9 -> v0.2.10); a pushed
+# v* tag publishes that version. Both run in this one workflow so that
+# github.run_number, used as versionCode, keeps rising across both kinds of build.
+# The workflow creates its tag and release with GITHUB_TOKEN, and GitHub does not
+# start workflows for events caused by that token, so the new tag does not run
+# this workflow again.
 on:
   push:
+    branches: [main]
     tags: ['v*']
 
 permissions:
   contents: write
 
+# Run one release at a time, so a second merge waits for the first tag and
+# computes the version after it.
+concurrency:
+  group: release-android
+  cancel-in-progress: false
+
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Determine version
+        id: version
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          release_tags() { grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; }
+          # A commit tagged by hand gets its release from the tag's own run.
+          if [ -n "$(git tag --points-at HEAD | release_tags)" ]; then
+            echo "Commit $GITHUB_SHA already has a release tag; nothing to publish."
+            exit 0
+          fi
+          latest=$(git tag -l 'v*' | release_tags | sort -V | tail -n 1)
+          version=${latest:-v0.0.0}
+          IFS=. read -r major minor patch <<< "${version#v}"
+          tag="v$major.$minor.$((patch + 1))"
+          echo "Latest release ${latest:-none}, publishing $tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
   release:
+    needs: version
+    if: needs.version.outputs.tag != ''
     runs-on: ubuntu-latest
     env:
-      TAG: ${{ github.ref_name }}
+      TAG: ${{ needs.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
 
@@ -64,4 +108,4 @@ jobs:
         run: |
           apk="FinancialTool-${TAG#v}.apk"
           cp mobile/android/app/build/outputs/apk/release/app-release.apk "$apk"
-          gh release create "$TAG" "$apk" --title "$TAG" --generate-notes
+          gh release create "$TAG" "$apk" --title "$TAG" --target "$GITHUB_SHA" --generate-notes
