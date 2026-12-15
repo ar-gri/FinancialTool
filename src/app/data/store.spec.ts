@@ -1,6 +1,7 @@
 import { monthKeyOf } from './month';
 import { TestBed } from '@angular/core/testing';
 import { StoreData } from './model';
+import { limitInMonth } from './selectors';
 import { defaultCategories } from './seed';
 import { seedData } from './test-data';
 import { createLocalStorageBridge, STORAGE, StorageBridge } from './storage';
@@ -239,6 +240,19 @@ describe('Store categories', () => {
     expect(limit()).toBe(12345);
     expect(store.setCategoryLimit('groceries', null)).toBe(true);
     expect(limit()).toBeNull();
+  });
+
+  it('applies a limit change from the given month on and keeps earlier months', async () => {
+    const store = await seeded();
+    const groceries = () => store.categories().find((c) => c.id === 'groceries')!;
+    const before = groceries().monthlyLimitCents;
+    expect(store.setCategoryLimit('groceries', 20000, '2026-10')).toBe(true);
+    expect(store.setCategoryLimit('groceries', 30000, '2026-12')).toBe(true);
+    expect(limitInMonth(groceries(), '2026-09')).toBe(before);
+    expect(limitInMonth(groceries(), '2026-10')).toBe(20000);
+    expect(limitInMonth(groceries(), '2026-11')).toBe(20000);
+    expect(limitInMonth(groceries(), '2026-12')).toBe(30000);
+    expect(limitInMonth(groceries(), '2027-03')).toBe(30000);
   });
 
   it('rejects an unknown id and limits that are not positive whole cents', async () => {

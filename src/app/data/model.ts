@@ -14,8 +14,17 @@ export interface Category {
   icon: string;
   /** CSS color, e.g. `#e3a63a`. */
   color: string;
-  /** Monthly spending limit; `null` when the category has no limit. */
+  /**
+   * Monthly spending limit of the current month and the months after it; `null` when the category
+   * has no limit. Earlier months use `limitHistory` where it covers them.
+   */
   monthlyLimitCents: Cents | null;
+  /**
+   * Limits that applied before the latest change, oldest first: each one applies to the months up
+   * to and including its `until` that no earlier entry covers. Months after the last entry use
+   * `monthlyLimitCents`. Missing means the limit never changed, or only before history was kept.
+   */
+  limitHistory?: LimitPeriod[];
   /** Carry the unspent part of last month's limit into this month; missing means off. */
   rollover?: boolean;
   /** Months up to and including this one get no carried-over amount; set by "reset carry-over". */
@@ -30,6 +39,12 @@ export interface Category {
    * Rent and Subscriptions; see `isVariableCategory`.
    */
   variable?: boolean;
+}
+
+/** A limit that applied to the months up to and including `until`; see `Category.limitHistory`. */
+export interface LimitPeriod {
+  until: MonthKey;
+  limitCents: Cents | null;
 }
 
 export type TransactionSource = 'manual' | 'import' | 'recurring';

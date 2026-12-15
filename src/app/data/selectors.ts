@@ -3,6 +3,7 @@ import {
   Category,
   Cents,
   IsoDate,
+  LimitPeriod,
   MonthKey,
   PocketMoneyEntry,
   PocketMoneySpend,
@@ -14,7 +15,7 @@ import { partsOf } from './split';
 export interface CategorySpend {
   category: Category;
   spentCents: Cents;
-  /** Base limit plus the rolled-over amount; `null` when the category has no limit. */
+  /** Base limit of the month plus the rolled-over amount; `null` when the category has no limit then. */
   limitCents: Cents | null;
   /** Unspent budget carried in from the previous month; 0 unless the category rolls over. */
   rolloverCents: Cents;
@@ -33,19 +34,64 @@ export function monthTotal(transactions: readonly Transaction[], month: MonthKey
 }
 
 /**
+ * The base limit of `category` in `month`: the one that applied back then for a month covered by
+ * `limitHistory`, else the current one. Without `month` the current limit.
+ */
+export function limitInMonth(category: Category, month?: MonthKey): Cents | null {
+  if (month !== undefined) {
+    for (const period of category.limitHistory ?? []) {
+      if (month <= period.until) return period.limitCents;
+    }
+  }
+  return category.monthlyLimitCents;
+}
+
+/**
+ * `category` with `limitCents` as its limit from `from` on. The months before `from` keep the
+ * limit they had, so a change never rewrites them. Returns the same object when nothing changes.
+ */
+export function withLimitFrom(
+  category: Category,
+  limitCents: Cents | null,
+  from: MonthKey,
+): Category {
+  const until = addMonths(from, -1);
+  const history: LimitPeriod[] = (category.limitHistory ?? []).filter((p) => p.until < until);
+  history.push({ until, limitCents: limitInMonth(category, until) });
+  // Merge neighbours with the same limit; trailing periods equal to the new limit are redundant.
+  const merged: LimitPeriod[] = [];
+  for (const period of history) {
+    const last = merged[merged.length - 1];
+    if (last && last.limitCents === period.limitCents) last.until = period.until;
+    else merged.push({ ...period });
+  }
+  while (merged.length > 0 && merged[merged.length - 1].limitCents === limitCents) merged.pop();
+
+  const { limitHistory: _old, ...rest } = category;
+  const next: Category = merged.length > 0 ? { ...rest, limitHistory: merged } : rest;
+  next.monthlyLimitCents = limitCents;
+  const same =
+    limitCents === category.monthlyLimitCents &&
+    JSON.stringify(category.limitHistory ?? []) === JSON.stringify(merged);
+  return same ? category : next;
+}
+
+/**
  * Budget carried into `month` for a category with rollover: what the previous month's base limit
- * left unspent, never negative. Only one month is carried, so a rolled-over amount does not
- * itself roll over again. 0 without rollover or without a limit.
+ * (the one that applied then) left unspent, never negative. Only one month is carried, so a
+ * rolled-over amount does not itself roll over again. 0 without rollover or without a limit in
+ * `month` or the month before.
  */
 export function rolloverCents(
   category: Category,
   transactions: readonly Transaction[],
   month: MonthKey,
 ): Cents {
-  const limit = category.monthlyLimitCents;
-  if (!category.rollover || !limit) return 0;
+  if (!category.rollover || !limitInMonth(category, month)) return 0;
   if (category.rolloverResetMonth && month <= category.rolloverResetMonth) return 0;
   const previous = addMonths(month, -1);
+  const limit = limitInMonth(category, previous);
+  if (!limit) return 0;
   let spent = 0;
   for (const t of transactions) {
     if (monthOf(t.date) !== previous) continue;
@@ -72,7 +118,7 @@ export function categorySpend(
   }
   return categories.map((category) => {
     const spentCents = spent.get(category.id) ?? 0;
-    const base = category.monthlyLimitCents;
+    const base = limitInMonth(category, month);
     const rollover = rolloverCents(category, transactions, month);
     const limitCents = base ? base + rollover : null;
     return {
@@ -192,9 +238,12 @@ export function spendStatus(spend: CategorySpend): BudgetStatus {
   return budgetStatus(spend.spentCents, spend.limitCents, warningRatioOf(spend.category));
 }
 
-/** Total monthly budget: the sum of all base category limits, without rollover. */
-export function totalBudget(categories: readonly Category[]): Cents {
-  return categories.reduce((sum, c) => sum + (c.monthlyLimitCents ?? 0), 0);
+/**
+ * Total monthly budget: the sum of all base category limits, without rollover. With `month` the
+ * limits that applied in that month, else the current ones.
+ */
+export function totalBudget(categories: readonly Category[], month?: MonthKey): Cents {
+  return categories.reduce((sum, c) => sum + (limitInMonth(c, month) ?? 0), 0);
 }
 
 /** The active limited category with the highest `usedRatio`, if that ratio reaches its warning share. */

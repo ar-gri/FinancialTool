@@ -594,6 +594,8 @@ export const en = {
   'budgetOptions.tabBudget': 'Budget',
   'budgetOptions.tabCategory': 'Category',
   'budgetOptions.done': 'Done',
+  'budgetOptions.limitFromNow':
+    'A new limit applies from {from} on. {month} keeps the limit it had: {amount}.',
   'budgetOptions.resetRollover': 'Reset carried-over amount',
   'budgetOptions.warningLabel': 'WARN FROM (% OF LIMIT)',
   'budgetOptions.warningDefault': '80 (default)',

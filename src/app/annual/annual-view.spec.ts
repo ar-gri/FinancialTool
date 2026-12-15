@@ -142,6 +142,31 @@ describe('AnnualView', () => {
     expect(without.root.querySelector('[data-testid=budget-line]')).toBeNull();
   });
 
+  it('shows a past year with the budget it had and marks a change per month', async () => {
+    // 300 € up to and including March of last year, 500 € from April on.
+    const changed: Category = {
+      ...cat('food', 50000),
+      limitHistory: [{ until: `${year - 1}-03`, limitCents: 30000 }],
+    };
+    const { root, text, click } = await render(data([], [changed]));
+    expect(text('budget')).toContain('500');
+    expect(root.querySelector('[data-testid=budget-line]')).not.toBeNull();
+    expect(root.querySelectorAll('[data-testid=budget-mark]')).toHaveLength(0);
+
+    await click('prev-year');
+    expect(text('budget')).toContain('500');
+    expect(root.querySelector('[data-testid=budget-line]')).toBeNull();
+    const marks = [...root.querySelectorAll<HTMLElement>('[data-testid=budget-mark]')];
+    expect(marks).toHaveLength(12);
+    expect(marks[2].title).toContain('300');
+    expect(marks[3].title).toContain('500');
+    expect(parseFloat(marks[2].style.bottom)).toBeLessThan(parseFloat(marks[3].style.bottom));
+
+    await click('prev-year');
+    expect(text('budget')).toContain('300');
+    expect(root.querySelector('[data-testid=budget-line]')).not.toBeNull();
+  });
+
   it('lists categories with share and amount and groups small ones as Other', async () => {
     const cats = ['big', 'a', 'b'].map((id) => cat(id, null));
     const { root } = await render(

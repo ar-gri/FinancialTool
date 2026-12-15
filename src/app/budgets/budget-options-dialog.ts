@@ -12,7 +12,10 @@ import {
 } from '@angular/core';
 import { seedIdOf } from '../data/category-dedupe';
 import { MonthKey } from '../data/model';
-import { isVariableCategory } from '../data/selectors';
+import { MoneyPipe } from '../data/money.pipe';
+import { monthKeyOf, parseMonthKey } from '../data/month';
+import { isVariableCategory, limitInMonth } from '../data/selectors';
+import { I18n } from '../i18n/i18n';
 import { Store } from '../data/store';
 import { TPipe } from '../i18n/t.pipe';
 import { CategoryTab } from './category-tab';
@@ -37,6 +40,7 @@ const WARNING_MAX = 99;
 })
 export class BudgetOptionsDialog {
   private readonly store = inject(Store);
+  private readonly i18n = inject(I18n);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** The category to edit; `null` creates a new one and shows only the category tab. */
@@ -57,6 +61,23 @@ export class BudgetOptionsDialog {
   protected readonly variable = computed(() => {
     const category = this.category();
     return category ? isVariableCategory(category) : true;
+  });
+  /**
+   * When a past month is shown: the field edits the current limit, which applies from the current
+   * month on, while the month shown keeps the limit it had. `null` for the current and later months.
+   */
+  protected readonly pastLimitNote = computed(() => {
+    const category = this.category();
+    const current = monthKeyOf(new Date());
+    if (!category || this.month() >= current) return null;
+    const shown = parseMonthKey(this.month());
+    const now = parseMonthKey(current);
+    const limit = limitInMonth(category, this.month());
+    return {
+      from: this.i18n.formatMonthYear(now.year, now.month),
+      month: this.i18n.formatMonthYear(shown.year, shown.month),
+      amount: limit ? new MoneyPipe().transform(limit) : this.i18n.t('budgets.statusNone'),
+    };
   });
   protected readonly limitInvalid = signal(false);
   protected readonly warningInvalid = signal(false);

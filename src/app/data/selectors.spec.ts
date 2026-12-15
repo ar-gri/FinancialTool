@@ -5,6 +5,7 @@ import {
   budgetWarning,
   fixedCostTransactions,
   isVariableCategory,
+  limitInMonth,
   categorySpend,
   categoryComparison,
   monthOf,
@@ -18,6 +19,7 @@ import {
   spendStatus,
   totalBudget,
   warningRatioOf,
+  withLimitFrom,
   yearCategoryShares,
   yearMonthTotals,
 } from './selectors';
@@ -552,5 +554,100 @@ describe('categoryComparison', () => {
     };
     const rows = categoryComparison(cats, [split], '2026-12', 'previous');
     expect(rows.map((r) => r.referenceCents)).toEqual([400, 600]);
+  });
+});
+
+describe('limits per month', () => {
+  // 250 € up to and including September 2026, 300 € in October, 400 € from November on.
+  const changed: Category = {
+    ...food,
+    monthlyLimitCents: 40000,
+    limitHistory: [
+      { until: '2026-09', limitCents: 25000 },
+      { until: '2026-10', limitCents: 30000 },
+    ],
+  };
+
+  it('uses the limit that applied in the month asked for', () => {
+    expect(limitInMonth(changed, '2025-01')).toBe(25000);
+    expect(limitInMonth(changed, '2026-09')).toBe(25000);
+    expect(limitInMonth(changed, '2026-10')).toBe(30000);
+    expect(limitInMonth(changed, '2026-11')).toBe(40000);
+    expect(limitInMonth(changed, '2027-05')).toBe(40000);
+    expect(limitInMonth(changed)).toBe(40000);
+    expect(limitInMonth(food, '2020-01')).toBe(25000);
+  });
+
+  it('keeps the earlier months when a limit changes', () => {
+    const next = withLimitFrom(food, 30000, '2026-12');
+    expect(next.monthlyLimitCents).toBe(30000);
+    expect(next.limitHistory).toEqual([{ until: '2026-11', limitCents: 25000 }]);
+    expect(limitInMonth(next, '2026-11')).toBe(25000);
+    expect(limitInMonth(next, '2026-12')).toBe(30000);
+    expect(food.limitHistory).toBeUndefined();
+  });
+
+  it('records a removed or a first limit for the earlier months too', () => {
+    const removed = withLimitFrom(food, null, '2026-12');
+    expect(limitInMonth(removed, '2026-11')).toBe(25000);
+    expect(limitInMonth(removed, '2026-12')).toBeNull();
+    const first = withLimitFrom(rent, 90000, '2026-12');
+    expect(limitInMonth(first, '2026-11')).toBeNull();
+    expect(limitInMonth(first, '2026-12')).toBe(90000);
+  });
+
+  it('adds no history for changes within the same month', () => {
+    const once = withLimitFrom(food, 30000, '2026-12');
+    const twice = withLimitFrom(once, 35000, '2026-12');
+    expect(twice.monthlyLimitCents).toBe(35000);
+    expect(twice.limitHistory).toEqual([{ until: '2026-11', limitCents: 25000 }]);
+    // Going back to the old limit leaves nothing to remember.
+    const back = withLimitFrom(twice, 25000, '2026-12');
+    expect(back.monthlyLimitCents).toBe(25000);
+    expect(back.limitHistory).toBeUndefined();
+  });
+
+  it('merges neighbouring periods with the same limit', () => {
+    const next = withLimitFrom(changed, 50000, '2027-01');
+    expect(next.limitHistory).toEqual([
+      { until: '2026-09', limitCents: 25000 },
+      { until: '2026-10', limitCents: 30000 },
+      { until: '2026-12', limitCents: 40000 },
+    ]);
+    const again = withLimitFrom(next, 60000, '2027-02');
+    expect(again.limitHistory!.at(-1)).toEqual({ until: '2027-01', limitCents: 50000 });
+    const sameAsBefore = withLimitFrom(withLimitFrom(food, 25000, '2026-12'), 25000, '2027-01');
+    expect(sameAsBefore.limitHistory).toBeUndefined();
+  });
+
+  it('returns the same object when nothing changes', () => {
+    expect(withLimitFrom(food, 25000, '2026-12')).toBe(food);
+    expect(withLimitFrom(changed, 40000, '2026-11')).toBe(changed);
+  });
+
+  it('sums the budget of the month asked for', () => {
+    expect(totalBudget([changed, rent], '2026-09')).toBe(25000);
+    expect(totalBudget([changed, rent], '2026-10')).toBe(30000);
+    expect(totalBudget([changed, rent], '2026-11')).toBe(40000);
+    expect(totalBudget([changed, rent])).toBe(40000);
+  });
+
+  it('gives each month its own limit in the category spend', () => {
+    const [oct] = categorySpend([changed], transactions, '2026-10');
+    expect(oct.limitCents).toBe(30000);
+    const [nov] = categorySpend([changed], transactions, '2026-11');
+    expect(nov.limitCents).toBe(40000);
+  });
+
+  it('carries over what the previous month left of the limit it had then', () => {
+    const rolling: Category = { ...changed, rollover: true };
+    // October had 300 € and 10 € spent.
+    expect(rolloverCents(rolling, transactions, '2026-11')).toBe(30000 - 1000);
+    // A month without a limit back then carries nothing, nor into one.
+    const fresh = withLimitFrom({ ...rent, rollover: true }, 10000, '2026-12');
+    expect(rolloverCents(fresh, transactions, '2026-12')).toBe(0);
+    expect(rolloverCents(fresh, transactions, '2027-01')).toBe(10000);
+    const dropped = withLimitFrom(rolling, null, '2026-12');
+    expect(rolloverCents(dropped, transactions, '2026-12')).toBe(0);
   });
 });

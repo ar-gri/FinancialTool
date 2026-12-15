@@ -42,7 +42,7 @@ export function mochiMessage(
 
   switch (path) {
     case 'overview': {
-      const budget = totalBudget(data.categories);
+      const budget = totalBudget(data.categories, monthKeyOf(today));
       if (budget <= 0) return { text: t('mochi.setLimits'), mood: 'neutral' };
       const remaining = budget - monthTotal(data.transactions, monthKeyOf(today));
       if (remaining < 0) {

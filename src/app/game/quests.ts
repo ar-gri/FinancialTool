@@ -1,6 +1,7 @@
 import { partsOf, touchesCategory } from '../data/split';
 import { IsoDate, StoreData, Transaction } from '../data/model';
 import { addMonths } from '../data/month';
+import { limitInMonth } from '../data/selectors';
 import { addDays, daysInMonthOf, weekdayIndex } from './days';
 import { loggedDays, longestStreak } from './streak';
 
@@ -30,14 +31,16 @@ const sumInMonth = (transactions: readonly Transaction[], categoryId: string, mo
 
 function diningProgress(data: StoreData, today: IsoDate): QuestProgress {
   const dining = data.categories.find((c) => c.name.trim().toLowerCase() === 'dining');
-  const limit = dining?.monthlyLimitCents;
+  const month = today.slice(0, 7);
+  const limit = dining ? limitInMonth(dining, month) : null;
   if (!dining || !limit) return { current: 0, target: 1 };
 
-  const month = today.slice(0, 7);
   const target = daysInMonthOf(today);
   const previous = addMonths(month, -1);
+  const previousLimit = limitInMonth(dining, previous);
   const keptLastMonth =
-    sumInMonth(data.transactions, dining.id, previous) <= limit &&
+    !!previousLimit &&
+    sumInMonth(data.transactions, dining.id, previous) <= previousLimit &&
     data.transactions.some((t) => touchesCategory(t, dining.id) && t.date.startsWith(previous));
   if (keptLastMonth) return { current: target, target };
 

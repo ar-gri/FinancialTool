@@ -54,7 +54,7 @@ function settleBoss(
   boss: BossProgress,
   today: IsoDate,
 ): { boss: BossProgress; events: GameEvent[] } {
-  const budget = totalBudget(data.categories);
+  const budget = totalBudget(data.categories, boss.month);
   const maxHp = boss.defeated || budget <= 0 ? boss.maxHp : bossMaxHp(budget);
   const hp = boss.defeated
     ? 0
@@ -103,7 +103,7 @@ function reconcileBoss(data: StoreData, today: IsoDate): { game: GameState; even
     if (!pastBosses.some((p) => p.month === past.month)) pastBosses = [...pastBosses, past];
     boss = null;
   }
-  const newMaxHp = bossMaxHp(totalBudget(data.categories));
+  const newMaxHp = bossMaxHp(totalBudget(data.categories, month));
   if (!boss && newMaxHp > 0) {
     boss = {
       month,

@@ -5,6 +5,7 @@ import { MoneyPipe } from '../data/money.pipe';
 import { TPipe } from '../i18n/t.pipe';
 import {
   categorySpend,
+  limitInMonth,
   pocketMoneyTotal,
   sortBySpent,
   spendStatus,
@@ -30,14 +31,14 @@ export class BudgetsView {
       categorySpend(this.store.categories(), this.store.transactions(), this.month()),
     ).map((c) => ({
       ...c,
-      /** The base limit; the rolled-over amount is shown on top of it. */
-      limitCents: c.category.monthlyLimitCents,
+      /** The base limit of the month; the rolled-over amount is shown on top of it. */
+      limitCents: limitInMonth(c.category, this.month()),
       status: spendStatus(c),
       /** Bar fill in percent, capped at 100. */
       fill: c.usedRatio === null ? 0 : Math.min(100, Math.floor(c.usedRatio * 100)),
     })),
   );
-  protected readonly total = computed(() => totalBudget(this.store.categories()));
+  protected readonly total = computed(() => totalBudget(this.store.categories(), this.month()));
 
   /** Id of the category whose options dialog is open. */
   protected readonly optionsId = signal<string | null>(null);
