@@ -5,6 +5,7 @@ import { MoneyPipe } from '../data/money.pipe';
 import { TPipe } from '../i18n/t.pipe';
 import {
   categorySpend,
+  isVariableCategory,
   limitInMonth,
   pocketMoneyTotal,
   sortBySpent,
@@ -34,6 +35,8 @@ export class BudgetsView {
       /** The base limit of the month; the rolled-over amount is shown on top of it. */
       limitCents: limitInMonth(c.category, this.month()),
       status: spendStatus(c),
+      /** Fixed or variable cost, read the same way as in the options dialog. */
+      variable: isVariableCategory(c.category),
       /** Bar fill in percent, capped at 100. */
       fill: c.usedRatio === null ? 0 : Math.min(100, Math.floor(c.usedRatio * 100)),
     })),

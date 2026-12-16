@@ -99,6 +99,38 @@ describe('BudgetsView', () => {
     expect(groceries().querySelector('[data-testid=limit-value]')!.textContent).toContain('1.000');
   });
 
+  it('shows on every card whether it is a fixed or variable cost', async () => {
+    const data = structuredClone(seedData());
+    data.categories.forEach((c) => delete c.variable);
+    const groceries = data.categories.find((c) => c.id === 'groceries')!;
+    groceries.paused = true;
+    groceries.monthlyLimitCents = null;
+    const { root } = await render(data);
+    const costType = (name: string) =>
+      card(root, name).querySelector('[data-testid=cost-type]')?.textContent?.trim();
+    const cards = root.querySelectorAll('[data-testid=budget-card]');
+    expect(root.querySelectorAll('[data-testid=cost-type]').length).toBe(cards.length);
+    expect(costType('Rent')).toBe('Fixed');
+    expect(costType('Subscriptions')).toBe('Fixed');
+    expect(costType('Groceries')).toBe('Variable');
+    expect(costType('Dining')).toBe('Variable');
+  });
+
+  it('updates the cost type on the card when it changes in the dialog', async () => {
+    const { root, fixture } = await render(seedData());
+    const costType = () =>
+      card(root, 'Groceries').querySelector('[data-testid=cost-type]')!.textContent!.trim();
+    expect(costType()).toBe('Variable');
+    card(root, 'Groceries').click();
+    fixture.detectChanges();
+    root.querySelector<HTMLElement>('[data-testid=cost-fixed]')!.click();
+    fixture.detectChanges();
+    expect(costType()).toBe('Fixed');
+    root.querySelector<HTMLElement>('[data-testid=cost-variable]')!.click();
+    fixture.detectChanges();
+    expect(costType()).toBe('Variable');
+  });
+
   it('has no inline editors on a card', async () => {
     const { root } = await render(seedData());
     const groceries = card(root, 'Groceries');
@@ -364,6 +396,12 @@ describe('BudgetsView in German', () => {
     TestBed.inject(I18n).setLanguage('de');
     fixture.detectChanges();
     expect(root.querySelector('.summary .label')?.textContent).toBe('GESAMTBUDGET PRO MONAT');
+    expect(card(root, 'Rent').querySelector('[data-testid=cost-type]')!.textContent!.trim()).toBe(
+      'Fix',
+    );
+    expect(
+      card(root, 'Groceries').querySelector('[data-testid=cost-type]')!.textContent!.trim(),
+    ).toBe('Variabel');
     card(root, 'Groceries').click();
     fixture.detectChanges();
     const input = root.querySelector<HTMLInputElement>('[data-testid=limit-input]')!;

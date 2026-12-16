@@ -127,9 +127,21 @@
 }
 
 .amounts {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
+  align-items: end;
   gap: 12px;
+}
+
+/* Fixed or variable cost: a quiet pill between Spent and Limit. */
+.cost-type {
+  padding: 2px 8px;
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-pill);
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .limit-box {
