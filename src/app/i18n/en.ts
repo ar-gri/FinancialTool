@@ -290,8 +290,6 @@ export const en = {
   'quest.no-spend-weekend.name': 'No-spend weekend',
   'quest.no-spend-weekend.description':
     'Spend nothing from the variable budgets on a whole Saturday and Sunday. Late bank bookings are waited for.',
-  'quest.categorize-imports.name': 'Tidy imports',
-  'quest.categorize-imports.description': 'Categorize 5 imported items yourself.',
   'badge.first-log.name': 'First log',
   'badge.first-log.description': 'Log your first expense.',
   'badge.streak-7.name': '7-day streak',

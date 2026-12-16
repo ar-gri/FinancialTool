@@ -296,8 +296,6 @@ export const de: Record<keyof typeof en, string> = {
   'quest.no-spend-weekend.name': 'Wochenende ohne Ausgaben',
   'quest.no-spend-weekend.description':
     'Gib an einem ganzen Samstag und Sonntag nichts aus den variablen Budgets aus. Verspätete Bankbuchungen werden abgewartet.',
-  'quest.categorize-imports.name': 'Import aufgeräumt',
-  'quest.categorize-imports.description': 'Kategorisiere 5 importierte Buchungen selbst.',
   'badge.first-log.name': 'Erster Eintrag',
   'badge.first-log.description': 'Erfasse deine erste Ausgabe.',
   'badge.streak-7.name': '7-Tage-Serie',

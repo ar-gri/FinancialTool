@@ -41,7 +41,7 @@ describe('QuestsView', () => {
     expect(q('streak-count').textContent).toContain('0 days');
     expect(root.querySelectorAll('.day').length).toBe(7);
     expect(root.querySelectorAll('.day.kept').length).toBe(0);
-    expect(root.querySelectorAll('[role=progressbar]').length).toBe(4);
+    expect(root.querySelectorAll('[role=progressbar]').length).toBe(3);
     expect(root.querySelectorAll('.badge.locked').length).toBe(6);
   });
 
