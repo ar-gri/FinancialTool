@@ -1,11 +1,5 @@
-import {
-  levelForXp,
-  levelProgress,
-  XP_MONTH_KEPT,
-  XP_MONTH_UNDER,
-  XP_PER_EXPENSE,
-  xpForLevel,
-} from './xp';
+import { levelForXp, levelProgress, XP_MONTH_KEPT, XP_PER_EXPENSE, xpForLevel } from './xp';
+import { BOSS_BONUS_XP } from './boss';
 
 describe('xp', () => {
   it('starts at level 1 and never goes below it', () => {
@@ -32,12 +26,11 @@ describe('xp', () => {
   it('keeps the per-expense XP small and makes the month the main source', () => {
     expect(XP_PER_EXPENSE).toBeLessThanOrEqual(10);
     expect(XP_MONTH_KEPT).toBeGreaterThan(5 * XP_PER_EXPENSE);
-    expect(XP_MONTH_UNDER).toBe(50);
   });
 
   it('reaches a sensible level in a year of kept months', () => {
-    // A kept month with the bonus every other month, plus about 5 cash expenses and a quest a month.
-    const year = 12 * (XP_MONTH_KEPT + 5 * XP_PER_EXPENSE) + 6 * XP_MONTH_UNDER + 4 * 70;
+    // A kept month with the boss bonus every other month, plus about 5 cash expenses and a quest a month.
+    const year = 12 * (XP_MONTH_KEPT + 5 * XP_PER_EXPENSE) + 6 * BOSS_BONUS_XP + 4 * 70;
     expect(levelForXp(year)).toBeGreaterThanOrEqual(10);
     expect(levelForXp(year)).toBeLessThanOrEqual(12);
   });

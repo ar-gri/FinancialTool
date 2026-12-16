@@ -27,11 +27,11 @@ export function describeEvent(event: GameEvent, t: Translate = englishTranslate)
     case 'badge':
       return t('game.badge', { name: t(`badge.${event.id}.name` as TextKey) });
     case 'month-kept':
-      return event.bonusXp > 0
-        ? t('game.monthKeptUnder', { xp: event.xp })
-        : t('game.monthKept', { xp: event.xp });
+      return t('game.monthKept', { xp: event.xp });
     case 'item-unlocked':
       return t('game.itemUnlocked', { item: t(`item.${event.id}.name` as TextKey) });
+    case 'boss-bonus':
+      return t('game.bossBonus', { xp: event.xp });
     case 'boss-defeated': {
       const known = WARDROBE_ITEMS.some((i) => i.id === event.rewardItem);
       return t('game.bossDefeated', {

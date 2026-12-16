@@ -1,7 +1,7 @@
 import { IsoDate, StoreData } from '../data/model';
 import { partsOf } from '../data/split';
 import { addDays, daysInMonthOf, weekdayIndex } from './days';
-import { variableLimits } from './variable-budget';
+import { countedCategories } from './boss';
 
 /**
  * The finished days (before `today`) on which the variable spending stayed within the daily pace,
@@ -40,11 +40,11 @@ function computeKeptDays(data: StoreData, today: IsoDate): Set<IsoDate> {
   const first = booked.reduce((min, t) => (t.date < min ? t.date : min), today);
   const last = booked.reduce((max, t) => (t.date > max ? t.date : max), first);
 
-  const limitsByMonth = new Map<string, ReturnType<typeof variableLimits>>();
+  const limitsByMonth = new Map<string, Map<string, number>>();
   const spentByDay = new Map<IsoDate, number>();
   const limitsOf = (month: string) => {
     let limits = limitsByMonth.get(month);
-    if (!limits) limitsByMonth.set(month, (limits = variableLimits(data.categories, month)));
+    if (!limits) limitsByMonth.set(month, (limits = countedCategories(data.categories, month)));
     return limits;
   };
   for (const t of booked) {

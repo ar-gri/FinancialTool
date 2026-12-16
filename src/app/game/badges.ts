@@ -1,7 +1,7 @@
 import { Cents, IsoDate, MonthKey, StoreData } from '../data/model';
 import { addMonths } from '../data/month';
 import { keptDays, longestStreak } from './streak';
-import { variableMonth } from './variable-budget';
+import { bossStanding } from './boss';
 import { levelForXp } from './xp';
 
 export interface BadgeDefinition {
@@ -31,8 +31,8 @@ export function completedMonthSavings(
   const current = today.slice(0, 7);
   for (let month = dates[0].slice(0, 7); month < current; month = addMonths(month, 1)) {
     // The limits that applied in that month; months without any have nothing to save against.
-    const outcome = variableMonth(data, month);
-    if (!outcome) continue;
+    const outcome = bossStanding(data, month);
+    if (outcome.limitCents <= 0) continue;
     result.push({
       month,
       savedCents: outcome.limitCents - outcome.spentCents,

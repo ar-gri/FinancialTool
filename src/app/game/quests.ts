@@ -4,7 +4,7 @@ import { addMonths } from '../data/month';
 import { limitInMonth } from '../data/selectors';
 import { addDays, daysInMonthOf, weekdayIndex } from './days';
 import { keptDays, longestStreak } from './streak';
-import { variableLimits } from './variable-budget';
+import { countedCategories } from './boss';
 
 export interface QuestProgress {
   current: number;
@@ -64,7 +64,9 @@ function noSpendWeekendProgress(data: StoreData, today: IsoDate): QuestProgress 
     (t) =>
       weekend.includes(t.date) &&
       t.source !== 'recurring' &&
-      partsOf(t).some((p) => variableLimits(data.categories, t.date.slice(0, 7)).has(p.categoryId)),
+      partsOf(t).some((p) =>
+        countedCategories(data.categories, t.date.slice(0, 7)).has(p.categoryId),
+      ),
   );
   const started = data.transactions.some((t) => t.date < saturday);
   if (spent || !started) return { current: 0, target: 2 };

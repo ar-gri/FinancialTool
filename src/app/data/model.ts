@@ -175,6 +175,8 @@ export interface PastBoss {
   defeated: boolean;
   /** Item id the boss dropped; only awarded when `defeated`. */
   rewardItem: string;
+  /** The bonus XP for finishing at or below 90 % of the variable limits was paid; missing means no bonus. */
+  bonusPaid?: boolean;
 }
 
 /** Money the user moved to savings. */
@@ -202,9 +204,9 @@ export interface BossProgress {
   hp: number;
   /** Item id awarded when the boss is defeated. */
   rewardItem: string;
-  /** First day that counts for damage; a boss that appears mid-month ignores earlier days. Missing: the 1st. */
+  /** @deprecated No longer used; only present in files saved before the boss followed the variable budgets. */
   startedOn?: IsoDate;
-  /** Set once the boss reached 0 HP; stays set for the rest of the month. */
+  /** @deprecated A running boss is never defeated; the result is settled when it moves to `pastBosses`. */
   defeated?: boolean;
 }
 

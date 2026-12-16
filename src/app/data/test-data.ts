@@ -143,7 +143,6 @@ export function seedData(): StoreData {
         maxHp: 600,
         hp: 260,
         rewardItem: 'bell',
-        startedOn: '2026-11-01',
       },
       pastBosses: [
         { month: '2026-09', name: 'Waste Oni', maxHp: 600, defeated: true, rewardItem: 'crown' },

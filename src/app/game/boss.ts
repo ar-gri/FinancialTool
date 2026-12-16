@@ -1,26 +1,60 @@
-import { Cents, IsoDate, MonthKey, StoreData } from '../data/model';
-import { totalBudget } from '../data/selectors';
-import { addDays, daysInMonthOf } from './days';
+import { Cents, Category, IsoDate, MonthKey, StoreData } from '../data/model';
+import { addMonths } from '../data/month';
+import { isVariableCategory, limitInMonth, monthOf } from '../data/selectors';
+import { partsOf } from '../data/split';
+import { daysInMonthOf } from './days';
 
 export const BOSS_NAME = 'Waste Oni';
-
-/** Share of the monthly budget (in euros) that becomes the boss's HP. */
-const HP_BUDGET_DIVISOR = 4;
 
 /** Reward items by calendar month, repeating every four months. */
 export const BOSS_REWARDS: readonly string[] = ['crown', 'mask', 'bell', 'lantern'];
 
-export interface DamageEvent {
-  date: IsoDate;
-  /** HP removed, a whole number of at least 1. */
-  hp: number;
-  /** `saved`: spent less than the day's share of the budget; `transfer`: moved to savings. */
-  source: 'saved' | 'transfer';
+/** Day of the next month on which a finished month's boss is settled; later bank bookings still count until then. */
+export const SETTLE_DAY = 4;
+
+/** Bonus XP for finishing at or below this share of the variable limits. */
+export const BONUS_SHARE = 0.9;
+export const BOSS_BONUS_XP = 50;
+
+export interface BossStanding {
+  /** Sum of the limits of the variable categories that count. */
+  limitCents: Cents;
+  /** Spend in those categories during the month. */
+  spentCents: Cents;
 }
 
-/** One HP per euro, a quarter of the budget; 0 without a budget. */
-export function bossMaxHp(budgetCents: Cents): number {
-  return budgetCents > 0 ? Math.round(budgetCents / HP_BUDGET_DIVISOR / 100) : 0;
+/** The categories the boss counts: variable, active and with a limit in `month`. */
+export function countedCategories(
+  categories: readonly Category[],
+  month: MonthKey,
+): Map<string, Cents> {
+  const counted = new Map<string, Cents>();
+  for (const c of categories) {
+    const limit = limitInMonth(c, month);
+    if (c.paused || !isVariableCategory(c) || !limit || limit <= 0) continue;
+    counted.set(c.id, limit);
+  }
+  return counted;
+}
+
+/** Variable limits and spend of `month`; fixed, paused and unlimited categories count for neither. */
+export function bossStanding(data: StoreData, month: MonthKey): BossStanding {
+  const counted = countedCategories(data.categories, month);
+  let limitCents = 0;
+  for (const limit of counted.values()) limitCents += limit;
+  let spentCents = 0;
+  for (const t of data.transactions) {
+    if (monthOf(t.date) !== month) continue;
+    for (const part of partsOf(t)) {
+      if (counted.has(part.categoryId)) spentCents += part.amountCents;
+    }
+  }
+  return { limitCents, spentCents };
+}
+
+/** One HP per euro of the variable limits; 0 without limits. */
+export function bossMaxHp(limitCents: Cents): number {
+  return limitCents > 0 ? Math.round(limitCents / 100) : 0;
 }
 
 export function rewardForMonth(month: MonthKey): string {
@@ -33,41 +67,50 @@ export function daysLeftInMonth(today: IsoDate): number {
   return daysInMonthOf(today) - Number(today.slice(8, 10));
 }
 
-/**
- * Damage dealt to the boss of `month`, oldest first. Every finished day of the month (before
- * `today`, and on or after `from`) deals the part of its budget share (budget / days in month) that was not spent, and
- * every savings transfer deals its amount. Fractions of a euro are dropped.
- */
-export function damageEvents(
-  data: StoreData,
-  month: MonthKey,
-  today: IsoDate,
-  from: IsoDate = `${month}-01`,
-): DamageEvent[] {
-  const events: DamageEvent[] = [];
-  const budget = totalBudget(data.categories, month);
+/** The limits spread evenly over the month: the share that should be spent by the end of yesterday. */
+export function paceCents(limitCents: Cents, month: MonthKey, today: IsoDate): Cents {
+  const current = monthOf(today);
+  if (current < month) return 0;
+  if (current > month) return limitCents;
   const days = daysInMonthOf(`${month}-01`);
-  if (budget > 0) {
-    const allowance = budget / days;
-    for (let day = 1; day <= days; day++) {
-      const date = addDays(`${month}-01`, day - 1);
-      if (date >= today) break;
-      if (date < from) continue;
-      const spent = data.transactions
-        .filter((t) => t.date === date)
-        .reduce((sum, t) => sum + t.amountCents, 0);
-      const hp = Math.floor(Math.max(0, allowance - spent) / 100);
-      if (hp > 0) events.push({ date, hp, source: 'saved' });
-    }
-  }
-  for (const t of data.savingsTransfers ?? []) {
-    const hp = Math.floor(t.amountCents / 100);
-    if (t.date.startsWith(month) && hp > 0) events.push({ date: t.date, hp, source: 'transfer' });
-  }
-  return events.sort((a, b) => a.date.localeCompare(b.date));
+  const finished = Number(today.slice(8, 10)) - 1;
+  return (limitCents * finished) / days;
 }
 
-/** HP left after `events`; never below 0. */
-export function remainingHp(maxHp: number, events: readonly DamageEvent[]): number {
-  return Math.max(0, maxHp - events.reduce((sum, e) => sum + e.hp, 0));
+/** Pace minus spend: positive when ahead of the plan, negative when behind it. */
+export function leadCents(standing: BossStanding, month: MonthKey, today: IsoDate): Cents {
+  return Math.round(paceCents(standing.limitCents, month, today) - standing.spentCents);
+}
+
+/**
+ * Boss HP: `limits - 2 * pace + spent` in euros, kept between 1 and the maximum while the month
+ * runs, so the boss never dies before the month is over. After the month only the overspend is
+ * left, which is 0 when the budget was kept.
+ */
+export function bossHp(standing: BossStanding, month: MonthKey, today: IsoDate): number {
+  const maxHp = bossMaxHp(standing.limitCents);
+  if (monthOf(today) > month) {
+    return Math.min(
+      maxHp,
+      Math.max(0, Math.round((standing.spentCents - standing.limitCents) / 100)),
+    );
+  }
+  const pace = paceCents(standing.limitCents, month, today);
+  const cents = standing.limitCents - 2 * pace + standing.spentCents;
+  return Math.min(maxHp, Math.max(1, Math.round(cents / 100)));
+}
+
+/** First day on which the boss of `month` is settled for good. */
+export function settleDate(month: MonthKey): IsoDate {
+  return `${addMonths(month, 1)}-${String(SETTLE_DAY).padStart(2, '0')}`;
+}
+
+/** The variable budget was kept: spend does not exceed the limits. */
+export function budgetKept(standing: BossStanding): boolean {
+  return standing.limitCents > 0 && standing.spentCents <= standing.limitCents;
+}
+
+/** Spend is at or below 90 % of the limits. */
+export function earnsBonus(standing: BossStanding): boolean {
+  return standing.limitCents > 0 && standing.spentCents <= standing.limitCents * BONUS_SHARE;
 }
