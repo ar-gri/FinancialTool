@@ -1,0 +1,110 @@
+app-boss-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ba-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Thick ink outline with round joins, like Mochi. */
+.ba-svg .o {
+  stroke: var(--color-ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ba-svg .o2 {
+  stroke: var(--color-ink);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ba-svg .line {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ba-svg .line-thin {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.ba-svg .f-ink {
+  fill: var(--color-ink);
+}
+.ba-svg .f-soft {
+  fill: var(--color-ink);
+  opacity: 0.25;
+}
+.ba-svg .f-shadow {
+  fill: var(--color-ink);
+  opacity: 0.15;
+}
+.ba-svg .f-surface {
+  fill: var(--color-surface);
+}
+.ba-svg .f-deep {
+  fill: var(--color-surface-deep);
+}
+.ba-svg .f-over {
+  fill: var(--color-over);
+}
+.ba-svg .f-warning {
+  fill: var(--color-warning);
+}
+.ba-svg .f-positive {
+  fill: var(--color-positive);
+}
+.ba-svg .f-accent {
+  fill: var(--color-accent);
+}
+.ba-svg .f-muted {
+  fill: var(--color-muted);
+}
+.ba-svg .f-cherry {
+  fill: var(--cat-cherry);
+}
+.ba-svg .f-apricot {
+  fill: var(--cat-apricot);
+}
+.ba-svg .f-matcha {
+  fill: var(--cat-matcha);
+}
+.ba-svg .f-sakura {
+  fill: var(--cat-sakura);
+}
+.ba-svg .f-wisteria {
+  fill: var(--cat-wisteria);
+}
+.ba-svg .f-sky {
+  fill: var(--cat-sky);
+}
+.ba-svg .f-lemon {
+  fill: var(--cat-lemon);
+}
+.ba-svg .f-mint {
+  fill: var(--cat-mint);
+}
+.ba-svg .f-season {
+  fill: var(--season-accent);
+}
+.ba-svg .s-season {
+  fill: none;
+  stroke: var(--season-accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.ba-svg .cheek {
+  fill: var(--cat-cherry);
+  opacity: 0.7;
+}

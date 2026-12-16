@@ -8,6 +8,7 @@ import { de } from '../i18n/de';
 import { TextKey } from '../i18n/en';
 import { interpolate } from '../i18n/translate';
 import { describeEvent, Game, NOW } from './game';
+import { bossForMonth } from './boss';
 import { QUESTS } from './quests';
 import { reconcileGame } from './reconcile';
 
@@ -200,7 +201,7 @@ describe('reconcileGame boss', () => {
     const { game } = reconcileGame(data, '2026-11-01');
     expect(game.boss).toEqual({
       month: '2026-11',
-      name: 'Waste Oni',
+      name: bossForMonth('2026-11'),
       maxHp: 600,
       hp: 600,
       rewardItem: 'bell',
@@ -470,6 +471,12 @@ describe('describeEvent', () => {
     expect(
       describeEvent({ kind: 'boss-defeated', name: 'Waste Oni', rewardItem: 'crown' }, t),
     ).toBe('Waste Oni besiegt! Freigeschaltet: Goldkrone');
+    expect(describeEvent({ kind: 'boss-defeated', name: 'kappa', rewardItem: 'bell' }, t)).toBe(
+      'Kappa der Lieferdienste besiegt! Freigeschaltet: Goldglöckchen',
+    );
+    expect(
+      describeEvent({ kind: 'boss-defeated', name: 'My own boss', rewardItem: 'bell' }, t),
+    ).toContain('My own boss besiegt!');
     expect(describeEvent({ kind: 'boss-bonus', xp: 50 }, t)).toContain('+50 XP');
     expect(describeEvent({ kind: 'item-unlocked', id: 'xmas-hoodie' }, t)).toBe(
       'Neues Kleidungsstück freigeschaltet: Weihnachts-Dackel-Hoodie',

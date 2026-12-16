@@ -125,6 +125,27 @@ describe('BossView', () => {
     expect(q('hp-text')!.textContent).toBe('1 / 600 HP');
   });
 
+  it('draws the boss of the month with its season and shows description and taunt', async () => {
+    const data = budgeted();
+    data.game.boss = { ...data.game.boss!, name: 'kitsune' };
+    const { q, root } = await render(data);
+    const art = root.querySelector('[data-testid="boss-card"] app-boss-art')!;
+    expect(art.getAttribute('data-boss')).toBe('kitsune');
+    expect(art.getAttribute('data-season')).toBe('autumn');
+    expect(q('boss-name')!.textContent).toBe('Kitsune of Subscriptions');
+    expect(q('boss-desc')!.textContent).toContain('many tails');
+    expect(q('boss-taunt')!.textContent).toContain('cancelled');
+  });
+
+  it('draws the Waste Oni and no description for an unknown boss name', async () => {
+    const data = budgeted();
+    data.game.boss = { ...data.game.boss!, name: 'Custom' };
+    const { q, root } = await render(data);
+    expect(q('boss-name')!.textContent).toBe('Custom');
+    expect(root.querySelector('app-boss-art')!.getAttribute('data-boss')).toBe('Waste Oni');
+    expect(q('boss-desc')).toBeNull();
+  });
+
   it('shows 1 day left in singular and 0 on the last day', async () => {
     const one = await render(budgeted(), '2026-11-29T12:00:00');
     expect(one.q('days-left')!.textContent).toContain('1 day left');
@@ -145,6 +166,25 @@ describe('BossView', () => {
       expect(cards[0].textContent).toContain('2026-10');
       expect(cards[0].textContent).toContain('Escaped');
       expect(q('past-2026-09')!.textContent).toContain('Defeated · Paper lantern');
+    });
+
+    it('shows the art and the translated name of every past boss, also the old Waste Oni', async () => {
+      const data = budgeted();
+      data.game.pastBosses = [
+        { month: '2026-08', name: 'Waste Oni', maxHp: 600, defeated: true, rewardItem: 'lantern' },
+        { month: '2026-09', name: 'tanuki', maxHp: 600, defeated: true, rewardItem: 'crown' },
+        { month: '2026-10', name: 'Custom', maxHp: 600, defeated: false, rewardItem: 'mask' },
+      ];
+      const { q } = await render(data);
+      const art = (month: string) => q(`past-${month}`)!.querySelector('app-boss-art')!;
+      expect(art('2026-08').getAttribute('data-boss')).toBe('Waste Oni');
+      expect(art('2026-08').getAttribute('data-season')).toBe('summer');
+      expect(q('past-2026-08')!.textContent).toContain('Waste Oni');
+      expect(art('2026-09').getAttribute('data-boss')).toBe('tanuki');
+      expect(art('2026-09').getAttribute('data-season')).toBe('autumn');
+      expect(q('past-2026-09')!.textContent).toContain('Tanuki of Impulse Buys');
+      expect(q('past-2026-10')!.textContent).toContain('Custom');
+      expect(art('2026-10').getAttribute('data-boss')).toBe('Waste Oni');
     });
 
     it('says so when there are none', async () => {

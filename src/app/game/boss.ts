@@ -2,9 +2,10 @@ import { Cents, Category, IsoDate, MonthKey, StoreData } from '../data/model';
 import { addMonths } from '../data/month';
 import { isVariableCategory, limitInMonth, monthOf } from '../data/selectors';
 import { partsOf } from '../data/split';
+import { bossesOfGroup } from './bosses';
 import { daysInMonthOf } from './days';
 
-export const BOSS_NAME = 'Waste Oni';
+export { BOSS_NAME } from './bosses';
 
 /** Reward items by calendar month, repeating every four months. */
 export const BOSS_REWARDS: readonly string[] = ['crown', 'mask', 'bell', 'lantern'];
@@ -60,6 +61,24 @@ export function bossMaxHp(limitCents: Cents): number {
 export function rewardForMonth(month: MonthKey): string {
   const index = Number(month.slice(5, 7)) - 1;
   return BOSS_REWARDS[index % BOSS_REWARDS.length];
+}
+
+/** FNV-1a hash of a text, a stable number on every device. */
+function hash(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  return h >>> 0;
+}
+
+/**
+ * The boss of `month`: picked from the bosses of the month's reward group by a hash of the month
+ * key, so it is the same on every device and after a reload. Consecutive months always have
+ * different reward groups, so the boss never repeats in a row; if the rotation ever changes,
+ * the spec that scans the years 2020 to 2100 fails.
+ */
+export function bossForMonth(month: MonthKey): string {
+  const pool = bossesOfGroup(rewardForMonth(month));
+  return pool[hash(month) % pool.length].id;
 }
 
 /** Days from `today` to the last day of its month; 0 on the last day. */

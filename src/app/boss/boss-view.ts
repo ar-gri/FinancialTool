@@ -4,22 +4,16 @@ import { TPipe } from '../i18n/t.pipe';
 import { I18n } from '../i18n/i18n';
 import { TextKey } from '../i18n/en';
 import { Store } from '../data/store';
-import {
-  BOSS_NAME,
-  bossStanding,
-  budgetKept,
-  daysLeftInMonth,
-  leadCents,
-  settleDate,
-} from '../game/boss';
+import { bossStanding, budgetKept, daysLeftInMonth, leadCents, settleDate } from '../game/boss';
+import { bossLabel, bossTextKey } from '../game/bosses';
 import { Game } from '../game/game';
 import { WARDROBE_ITEMS } from '../game/items';
 import { EmptyState } from '../ui/empty-state';
-import { Icon } from '../ui/icon';
+import { BossArt } from './boss-art';
 
 @Component({
   selector: 'app-boss-view',
-  imports: [Icon, EmptyState, TPipe],
+  imports: [BossArt, EmptyState, TPipe],
   styleUrl: './boss-view.css',
   templateUrl: './boss-view.html',
 })
@@ -79,9 +73,24 @@ export class BossView {
     return this.moneyPipe.transform(cents);
   }
 
-  /** The default boss is translated; a stored custom name is shown as it is. */
+  /** A known boss is translated; a stored custom name is shown as it is. */
   protected bossName(name: string): string {
-    return name === BOSS_NAME ? this.i18n.t('boss.name') : name;
+    return bossLabel(name, (key, params) => this.i18n.t(key, params));
+  }
+
+  /** Description of a known boss; empty for a custom name. */
+  protected bossDesc(name: string): string {
+    return this.bossText(name, 'desc');
+  }
+
+  /** Taunt of a known boss; empty for a custom name. */
+  protected bossTaunt(name: string): string {
+    return this.bossText(name, 'taunt');
+  }
+
+  private bossText(name: string, part: 'desc' | 'taunt'): string {
+    const key = bossTextKey(name);
+    return key ? this.i18n.t(`${key}.${part}` as TextKey) : '';
   }
 
   /** The translated item name; an unknown id is shown as it is. */
