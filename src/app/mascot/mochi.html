@@ -20,6 +20,12 @@
       <div class="part shade shade-r"></div>
       <div class="part bridge"></div>
     }
+    @case ('mask') {
+      <div class="part mask-fill"></div>
+      <div class="part mask-stripe mask-stripe-l"></div>
+      <div class="part mask-stripe mask-stripe-r"></div>
+      <div class="part mask-snout"></div>
+    }
     @case ('glasses') {
       <div class="part lens lens-l"></div>
       <div class="part lens lens-r"></div>
@@ -28,6 +34,12 @@
   }
 
   @switch (body()) {
+    @case ('lantern') {
+      <div class="part lantern-string"></div>
+      <div class="part lantern-cap lantern-cap-top"></div>
+      <div class="part lantern-body"></div>
+      <div class="part lantern-cap lantern-cap-bottom"></div>
+    }
     @case ('xmas-hoodie') {
       <div class="part hoodie"></div>
       <div class="part hoodie-hood"></div>
@@ -53,6 +65,11 @@
       <div class="part medal-ribbon-l"></div>
       <div class="part medal-ribbon-r"></div>
       <div class="part medal-disc"></div>
+    }
+    @case ('bell') {
+      <div class="part bell-cord"></div>
+      <div class="part bell-body"></div>
+      <div class="part bell-slot"></div>
     }
     @case ('scarf') {
       <div class="part scarf-band"></div>

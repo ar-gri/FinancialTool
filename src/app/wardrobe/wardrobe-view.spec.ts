@@ -41,11 +41,11 @@ async function render(
 }
 
 describe('WardrobeView', () => {
-  it('shows all ten items with name and Locked tag when nothing is owned', async () => {
+  it('shows all thirteen items with name and Locked tag when nothing is owned', async () => {
     const { root, item, tag, summary } = await render([]);
-    expect(root.querySelectorAll('.item').length).toBe(10);
+    expect(root.querySelectorAll('.item').length).toBe(13);
     expect(item('crown').textContent).toContain('Gold crown');
-    expect(item('crown').textContent).toContain('Defeat a monthly boss');
+    expect(item('crown').textContent).toContain('Defeat the boss of January, May or September');
     expect(tag('crown')).toBe('Locked');
     expect(summary()).toBe('Wearing nothing');
     expect(root.querySelector('[data-testid=wardrobe-empty]')).not.toBeNull();
@@ -155,7 +155,7 @@ describe('WardrobeView in German', () => {
     expect(tag('hachimaki')).toBe('Getragen');
     expect(tag('crown')).toBe('Gesperrt');
     expect(item('crown').textContent).toContain('Goldkrone');
-    expect(item('crown').textContent).toContain('Besiege einen Monatsboss');
+    expect(item('crown').textContent).toContain('Besiege den Boss im Januar, Mai oder September');
     expect(summary()).toBe('Trägt Hachimaki, Runde Brille');
   });
 
