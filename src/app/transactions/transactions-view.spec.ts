@@ -546,6 +546,81 @@ describe('TransactionsView', () => {
     expect(q('page-info')!.textContent).toMatch(/Page\s+1\s*▾\s+of 1/);
   });
 
+  describe('scrolling on page change', () => {
+    let scrolled: { target: Element; options: ScrollIntoViewOptions | undefined }[];
+    const original = Element.prototype.scrollIntoView;
+    const originalMatchMedia = window.matchMedia;
+
+    beforeEach(() => {
+      scrolled = [];
+      Element.prototype.scrollIntoView = function (this: Element, options?: unknown) {
+        scrolled.push({ target: this, options: options as ScrollIntoViewOptions | undefined });
+      };
+    });
+
+    afterEach(() => {
+      Element.prototype.scrollIntoView = original;
+      window.matchMedia = originalMatchMedia;
+    });
+
+    const settle = async (fixture: { whenStable(): Promise<unknown> }) => {
+      await new Promise((resolve) => setTimeout(resolve));
+      await fixture.whenStable();
+    };
+
+    it('scrolls smoothly to the start of the table on next and previous', async () => {
+      const { q, click, fixture } = await render(false, 42);
+      await click(q('page-next'));
+      await settle(fixture);
+      expect(scrolled).toHaveLength(1);
+      expect(scrolled[0].target).toBe(q('tx-table'));
+      expect(scrolled[0].options).toEqual({ behavior: 'smooth', block: 'start' });
+      await click(q('page-prev'));
+      await settle(fixture);
+      expect(scrolled).toHaveLength(2);
+      expect(scrolled[1].target).toBe(q('tx-table'));
+    });
+
+    it('scrolls to the start of the table when a page is picked from the list', async () => {
+      const { q, click, fixture } = await render(false, 42);
+      await click(q('page-current'));
+      await click(q('page-option-3'));
+      await settle(fixture);
+      expect(scrolled.map((s) => s.target)).toEqual([q('tx-table')]);
+    });
+
+    it('does not scroll when the page stays the same', async () => {
+      const { q, click, fixture } = await render(false, 42);
+      await click(q('page-current'));
+      await click(q('page-option-1'));
+      await settle(fixture);
+      expect(scrolled).toHaveLength(0);
+    });
+
+    it('does not scroll when a filter resets the page', async () => {
+      const { q, click, type, fixture } = await render(false, 42);
+      await click(q('page-next'));
+      await settle(fixture);
+      scrolled = [];
+      await type('filter-text', 'Bulk');
+      await settle(fixture);
+      expect(q('page-info')!.textContent).toMatch(/Page\s+1/);
+      expect(scrolled).toHaveLength(0);
+    });
+
+    it('jumps instead of scrolling smoothly when reduced motion is on', async () => {
+      window.matchMedia = ((query: string) =>
+        ({
+          matches: query.includes('reduce'),
+          media: query,
+        }) as MediaQueryList) as typeof window.matchMedia;
+      const { q, click, fixture } = await render(false, 42);
+      await click(q('page-next'));
+      await settle(fixture);
+      expect(scrolled[0].options).toEqual({ behavior: 'auto', block: 'start' });
+    });
+  });
+
   it('shows "Page 1 of 1" with disabled buttons for a single page', async () => {
     const { q } = await render();
     expect(q('page-info')!.textContent).toMatch(/Page\s+1\s*▾\s+of 1/);

@@ -238,6 +238,8 @@
   gap: 0;
   padding: 0;
   overflow: hidden;
+  /* Leaves a little space above the table when a page change scrolls to it. */
+  scroll-margin-top: 12px;
 }
 
 .tx {
