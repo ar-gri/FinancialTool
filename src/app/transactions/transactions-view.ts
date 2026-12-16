@@ -1,4 +1,13 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
 import { parseEuros } from '../budgets/parse-euros';
 import { MoneyPipe } from '../data/money.pipe';
@@ -74,6 +83,8 @@ export class TransactionsView {
   private readonly i18n = inject(I18n);
   private readonly undo = inject(Undo);
   private readonly storage = inject(STORAGE);
+  private readonly injector = inject(Injector);
+  private readonly table = viewChild<ElementRef<HTMLElement>>('table');
 
   /** Whether this platform can display stored receipts; the button is hidden when it cannot. */
   protected readonly canShowReceipts = !!this.storage.receiptUrl;
@@ -175,8 +186,20 @@ export class TransactionsView {
     this.pickerOpen.set(false);
   }
 
+  /** Changes the page from the pager below the table and brings the start of the new page into view. */
   protected goTo(page: number): void {
-    this.requestedPage.set(Math.min(Math.max(1, page), this.pageCount()));
+    const target = Math.min(Math.max(1, page), this.pageCount());
+    if (target === this.page()) return;
+    this.requestedPage.set(target);
+    afterNextRender(() => this.scrollToTable(), { injector: this.injector });
+  }
+
+  private scrollToTable(): void {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+    this.table()?.nativeElement.scrollIntoView?.({
+      behavior: reduce ? 'auto' : 'smooth',
+      block: 'start',
+    });
   }
 
   protected categoryOf(id: string | null) {
