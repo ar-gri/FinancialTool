@@ -99,6 +99,9 @@
           <span class="label">{{ 'budgets.spent' | t }}</span>
           <b data-testid="budget-spent">{{ card.spentCents | money }}</b>
         </span>
+        <span class="cost-type" data-testid="cost-type" [attr.data-variable]="card.variable">{{
+          (card.variable ? 'categories.variable' : 'categories.fixed') | t
+        }}</span>
         <span class="limit-box">
           <span class="label">{{ 'budgets.limit' | t }}</span>
           <b data-testid="limit-value">{{
