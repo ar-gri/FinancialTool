@@ -1,7 +1,7 @@
 @if (boss(); as boss) {
   <section class="card boss" data-testid="boss-card">
-    <div class="oni" aria-hidden="true">
-      <span class="face"><app-icon name="skull" /></span>
+    <div class="portrait" aria-hidden="true">
+      <app-boss-art [boss]="boss.name" [month]="boss.month" />
     </div>
     <div class="info">
       <div class="row">
@@ -14,6 +14,10 @@
           }}</span>
         }
       </div>
+      @if (bossDesc(boss.name); as desc) {
+        <p class="note" data-testid="boss-desc">{{ desc }}</p>
+        <p class="note taunt" data-testid="boss-taunt">“{{ bossTaunt(boss.name) }}”</p>
+      }
       <div
         class="bar"
         role="progressbar"
@@ -61,8 +65,11 @@
       [class.lost]="!p.defeated"
       [attr.data-testid]="'past-' + p.month"
     >
+      <div class="mini" aria-hidden="true">
+        <app-boss-art [boss]="p.name" [month]="p.month" />
+      </div>
       <strong>{{ p.month }}</strong>
-      <span class="muted">{{ bossName(p.name) }}</span>
+      <span class="muted" data-testid="past-name">{{ bossName(p.name) }}</span>
       <span>{{
         p.defeated ? ('boss.defeated' | t) + ' · ' + itemName(p.rewardItem) : ('boss.escaped' | t)
       }}</span>

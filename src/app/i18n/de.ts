@@ -312,6 +312,53 @@ export const de: Record<keyof typeof en, string> = {
   'badge.level-10.name': 'Level 10',
   'badge.level-10.description': 'Erreiche Level 10.',
   'boss.name': 'Waste Oni',
+  'boss.oni.desc':
+    'Der König der Verschwendung. Er grinst über jeden kleinen Kauf, über den du nie nachgedacht hast.',
+  'boss.oni.taunt': 'Jeder Kaffee, jeder Snack, jeder Kleinkram. Davon werde ich satt!',
+  'boss.tanuki.name': 'Tanuki der Spontankäufe',
+  'boss.tanuki.desc':
+    'Ein Marderhund, der Blätter in glänzendes Gold verwandelt. Es sieht nach einem Schnäppchen aus, ist aber nichts wert.',
+  'boss.tanuki.taunt': 'Nur heute, nur für dich! Sieh nur, wie es glänzt!',
+  'boss.kitsune.name': 'Kitsune der Abos',
+  'boss.kitsune.desc':
+    'Ein Fuchs mit vielen Schwänzen. Jeder Schwanz ist ein Abo, das du vergessen hast.',
+  'boss.kitsune.taunt': 'Dachtest du wirklich, du hättest alle gekündigt?',
+  'boss.kappa.name': 'Kappa der Lieferdienste',
+  'boss.kappa.desc':
+    'Ein Wassergeist, der dich mit Gurken und Pizza anlockt. Die Schale auf seinem Kopf ist immer voll.',
+  'boss.kappa.taunt': 'Zu müde zum Kochen? Ein Tipp und das Essen ist unterwegs!',
+  'boss.nurikabe.name': 'Nurikabe, die Fixkosten-Mauer',
+  'boss.nurikabe.desc':
+    'Eine unverrückbare Mauer aus Miete und Versicherung, die dir den Weg versperrt.',
+  'boss.nurikabe.taunt': 'Ich gehe nirgendwo hin. Plane um mich herum!',
+  'boss.tsukumogami.name': 'Tsukumogami, der Ramsch',
+  'boss.tsukumogami.desc':
+    'Ein alter Regenschirm, der nach Jahren in der Schublade zum Leben erwacht ist. Du hast ihn nie gebraucht.',
+  'boss.tsukumogami.taunt': 'Du hast mich gekauft, jetzt musst du mich behalten!',
+  'boss.kuchisake.name': 'Kuchisake-Kreditkarte',
+  'boss.kuchisake.desc':
+    'Eine Karte mit einem riesigen Mund voller Zähne, die alles verschluckt, was du damit bezahlst.',
+  'boss.kuchisake.taunt': 'Später zahlen? Ich warte gern. Mit Zinsen.',
+  'boss.jorogumo.name': 'Jorōgumo',
+  'boss.jorogumo.desc':
+    'Eine Spinne, die Kunden mit Gratisproben und Rabatten in ihrem Netz festhält.',
+  'boss.jorogumo.taunt': 'Kauf zwei, nimm drei! Bleib noch ein bisschen in meinem Netz.',
+  'boss.baku.name': 'Baku',
+  'boss.baku.desc':
+    'Ein Traumfresser, der dir deine Wünsche zuflüstert, bis du glaubst, du brauchst sie.',
+  'boss.baku.taunt': 'Alle anderen haben schon eins. Willst du etwas verpassen?',
+  'boss.moldy-mochi.name': 'Schimmel-Mochi',
+  'boss.moldy-mochi.desc':
+    'Ein verschimmelter Zwilling von Mochi. Er taucht auf, wenn Geld zu lange ungenutzt herumliegt.',
+  'boss.moldy-mochi.taunt': 'Lass es ruhig liegen. Es wird ganz von allein grün.',
+  'boss.hungry-mochi.name': 'Hunger-Mochi',
+  'boss.hungry-mochi.desc':
+    'Eine riesige, gierige Version von Mochi, die wächst, sobald zu viel ausgegeben wird.',
+  'boss.hungry-mochi.taunt': 'Mehr! Ich habe immer noch Hunger!',
+  'boss.daifuku-thief.name': 'Daifuku-Dieb',
+  'boss.daifuku-thief.desc':
+    'Ein frecher Rabe, der Mochis Reisschatz stiehlt, wenn niemand hinsieht.',
+  'boss.daifuku-thief.taunt': 'Kraah! Was für ein leckerer Schatz. Jetzt gehört er mir!',
   'boss.dayLeft': 'noch {count} Tag',
   'boss.daysLeft': 'noch {count} Tage',
   'boss.hpAria': 'Boss-LP',

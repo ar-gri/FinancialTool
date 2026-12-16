@@ -4,7 +4,7 @@ import { badgeStatuses } from './badges';
 import { WARDROBE_ITEMS } from './items';
 import {
   BOSS_BONUS_XP,
-  BOSS_NAME,
+  bossForMonth,
   bossHp,
   bossMaxHp,
   bossStanding,
@@ -147,7 +147,7 @@ function reconcileBoss(data: StoreData, today: IsoDate): { game: GameState; even
   if (!boss && newMaxHp > 0) {
     boss = {
       month,
-      name: BOSS_NAME,
+      name: bossForMonth(month),
       maxHp: newMaxHp,
       hp: newMaxHp,
       rewardItem: rewardForMonth(month),

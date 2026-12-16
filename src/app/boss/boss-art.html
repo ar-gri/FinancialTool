@@ -1,0 +1,269 @@
+<svg class="ba-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+  <g app-season-decor [season]="season()" />
+  <ellipse class="f-shadow" cx="60" cy="111" rx="32" ry="4" />
+  @switch (art()) {
+    @case ('tanuki') {
+      <!-- tail with stripes -->
+      <path class="o f-apricot" d="M92 92Q116 88 112 64Q104 70 96 78Z" />
+      <path class="line-thin" d="M105 72L110 76M101 78L106 82" />
+      <ellipse class="o f-deep" cx="44" cy="104" rx="11" ry="6" />
+      <ellipse class="o f-deep" cx="76" cy="104" rx="11" ry="6" />
+      <ellipse class="o f-apricot" cx="24" cy="72" rx="7" ry="11" transform="rotate(14 24 72)" />
+      <ellipse class="o f-apricot" cx="96" cy="72" rx="7" ry="11" transform="rotate(-14 96 72)" />
+      <circle class="o f-apricot" cx="30" cy="34" r="10" />
+      <circle class="o f-apricot" cx="90" cy="34" r="10" />
+      <circle class="f-deep" cx="30" cy="35" r="4.5" />
+      <circle class="f-deep" cx="90" cy="35" r="4.5" />
+      <ellipse class="o f-apricot" cx="60" cy="66" rx="40" ry="38" />
+      <ellipse class="f-deep" cx="60" cy="84" rx="24" ry="17" />
+      <ellipse class="f-soft" cx="46" cy="62" rx="9" ry="7.5" />
+      <ellipse class="f-soft" cx="74" cy="62" rx="9" ry="7.5" />
+      <!-- the leaf that is disguised as a gold coin -->
+      <path class="o f-matcha" d="M60 30Q70 18 80 24Q74 38 60 30Z" />
+      <g transform="rotate(-18 17 84)">
+        <circle class="o f-lemon" cx="17" cy="84" r="9" />
+        <path class="line-thin" d="M17 79V89M13 83L17 86L21 83" />
+      </g>
+      <g app-boss-face [cx]="60" [cy]="62" [spread]="14" mouth="none" />
+      <ellipse class="f-ink" cx="60" cy="70" rx="4" ry="3" />
+      <path class="line" d="M54 77Q60 82 66 77" />
+    }
+    @case ('kitsune') {
+      <!-- many tails, each one a forgotten subscription -->
+      <g class="tails">
+        <path class="o f-warning" d="M60 94Q10 96 12 54Q34 66 52 82Z" />
+        <path class="o f-warning" d="M60 94Q18 84 30 36Q46 56 56 80Z" />
+        <path class="o f-warning" d="M60 94Q50 60 66 22Q74 54 66 86Z" />
+        <path class="o f-warning" d="M60 94Q92 78 90 36Q70 54 64 80Z" />
+        <path class="o f-warning" d="M60 94Q110 96 108 54Q86 66 68 82Z" />
+        <path class="f-surface o2" d="M12 54Q22 58 28 62Q18 70 12 54Z" />
+        <path class="f-surface o2" d="M108 54Q98 58 92 62Q102 70 108 54Z" />
+        <path class="f-surface o2" d="M66 22Q71 34 69 42Q61 36 66 22Z" />
+      </g>
+      <ellipse class="o f-surface" cx="44" cy="105" rx="11" ry="6" />
+      <ellipse class="o f-surface" cx="76" cy="105" rx="11" ry="6" />
+      <path class="o f-warning" d="M26 46L24 16L50 34Z" />
+      <path class="o f-warning" d="M94 46L96 16L70 34Z" />
+      <path class="f-sakura" d="M29 40L28 24L42 34Z" />
+      <path class="f-sakura" d="M91 40L92 24L78 34Z" />
+      <ellipse class="o f-warning" cx="60" cy="68" rx="38" ry="34" />
+      <path class="f-surface" d="M24 76Q40 70 60 80Q80 70 96 76Q92 96 60 100Q28 96 24 76Z" />
+      <path class="line-thin" d="M20 70L28 68M20 76L28 74M100 70L92 68M100 76L92 74" />
+      <ellipse class="o f-surface" cx="60" cy="76" rx="9" ry="6" />
+      <g app-boss-face [cx]="60" [cy]="62" [spread]="15" mouth="none" />
+      <ellipse class="f-ink" cx="60" cy="74" rx="3" ry="2.2" />
+      <path class="line" d="M55 80Q60 84 65 80" />
+    }
+    @case ('kappa') {
+      <ellipse class="o f-matcha" cx="44" cy="104" rx="11" ry="6" />
+      <ellipse class="o f-matcha" cx="76" cy="104" rx="11" ry="6" />
+      <ellipse class="o f-matcha" cx="23" cy="72" rx="7" ry="11" transform="rotate(14 23 72)" />
+      <!-- shell on the back -->
+      <ellipse class="o f-apricot" cx="60" cy="68" rx="46" ry="38" />
+      <ellipse class="o f-matcha" cx="60" cy="68" rx="38" ry="34" />
+      <path class="line-thin" d="M36 98Q60 108 84 98" />
+      <!-- dish on the head with water -->
+      <path class="f-matcha o" d="M34 42Q36 26 60 26Q84 26 86 42Q60 48 34 42Z" />
+      <ellipse class="o f-deep" cx="60" cy="27" rx="22" ry="7" />
+      <ellipse class="f-sky" cx="60" cy="27" rx="14" ry="3.6" />
+      <path class="line-thin" d="M50 26Q55 24 60 26" />
+      <g app-boss-face [cx]="60" [cy]="60" [spread]="15" mouth="none" />
+      <ellipse class="o f-lemon" cx="60" cy="75" rx="12" ry="7" />
+      <path class="line-thin" d="M48 75H72M57 70L57 71M63 70L63 71" />
+      <!-- the cucumber -->
+      <g transform="rotate(25 98 74)">
+        <rect class="o f-positive" x="92" y="52" width="13" height="42" rx="6.5" />
+        <path class="line-thin" d="M96 60V62M101 70V72M96 80V82M101 88V89" />
+      </g>
+      <ellipse class="o f-matcha" cx="97" cy="76" rx="7" ry="6" />
+    }
+    @case ('nurikabe') {
+      <rect class="o f-wisteria" x="20" y="14" width="80" height="92" rx="18" />
+      <path
+        class="line-thin"
+        d="M21 38H99M21 86H99M44 38V14M76 38V14M60 106V86M34 106V86M86 106V86"
+      />
+      <path class="line-thin" d="M30 106H46M74 106H90" />
+      <rect class="o f-deep" x="30" y="104" width="22" height="9" rx="4.5" />
+      <rect class="o f-deep" x="68" y="104" width="22" height="9" rx="4.5" />
+      <path class="line-thin" d="M82 14L78 22L84 28" />
+      <g app-boss-face [cx]="60" [cy]="60" [spread]="15" />
+      <rect class="o f-wisteria" x="8" y="62" width="14" height="22" rx="7" />
+      <rect class="o f-wisteria" x="98" y="62" width="14" height="22" rx="7" />
+    }
+    @case ('tsukumogami') {
+      <!-- one-legged old umbrella -->
+      <path class="line" d="M60 70V96Q60 104 52 104" />
+      <rect class="o f-apricot" x="42" y="104" width="26" height="8" rx="4" />
+      <path
+        class="o f-sky"
+        d="M16 72Q16 14 60 14Q104 14 104 72Q94 62 82 72Q71 62 60 72Q49 62 38 72Q28 62 16 72Z"
+      />
+      <path class="line-thin" d="M60 14L38 70M60 14L82 70M60 14L16 70M60 14L104 70" />
+      <path class="o f-lemon" d="M30 46L38 44L36 54Z" />
+      <path class="line" d="M60 8V14" />
+      <!-- one big eye -->
+      <ellipse class="o f-surface" cx="60" cy="42" rx="14" ry="15" />
+      <ellipse class="f-ink" cx="60" cy="44" rx="7" ry="8.5" />
+      <circle class="f-surface" cx="62.5" cy="40.5" r="2.4" />
+      <path class="line" d="M44 24L56 29M76 24L64 29" />
+      <ellipse class="cheek" cx="36" cy="58" rx="6" ry="4" />
+      <ellipse class="cheek" cx="84" cy="58" rx="6" ry="4" />
+      <path class="o f-cherry" d="M54 64Q54 80 60 80Q66 80 66 64Z" />
+      <path class="line" d="M48 62Q60 68 72 62" />
+    }
+    @case ('kuchisake') {
+      <ellipse class="o f-sakura" cx="40" cy="104" rx="10" ry="6" />
+      <ellipse class="o f-sakura" cx="80" cy="104" rx="10" ry="6" />
+      <rect class="o f-sakura" x="4" y="62" width="14" height="22" rx="7" />
+      <rect class="o f-sakura" x="102" y="62" width="14" height="22" rx="7" />
+      <rect class="o f-mint" x="14" y="22" width="92" height="82" rx="14" />
+      <rect class="f-ink" x="15.5" y="30" width="89" height="9" />
+      <rect class="o2 f-lemon" x="22" y="46" width="15" height="11" rx="3" />
+      <path class="line-thin" d="M22 51.5H37M29.5 46V57" />
+      <g app-boss-face [cx]="66" [cy]="52" [spread]="12" mouth="none" />
+      <!-- the big mouth with teeth -->
+      <path class="o f-ink" d="M24 72Q60 66 96 72Q94 96 60 96Q26 96 24 72Z" />
+      <path
+        class="f-surface"
+        d="M28 71Q60 66 92 71L87 80L81 72L75 81L68 72L60 81L52 72L45 81L39 72L33 80Z"
+      />
+      <path class="f-surface" d="M42 94L47 88L53 95L60 88L67 95L73 88L78 94Q60 99 42 94Z" />
+      <ellipse class="f-cherry" cx="60" cy="90" rx="9" ry="3" />
+    }
+    @case ('jorogumo') {
+      <path class="line" d="M60 0V22" />
+      <!-- eight legs -->
+      <path
+        class="line"
+        d="M30 54Q10 44 12 22M28 64Q6 60 4 40M28 74Q6 76 4 96M32 84Q14 92 16 112"
+      />
+      <path
+        class="line"
+        d="M90 54Q110 44 108 22M92 64Q114 60 116 40M92 74Q114 76 116 96M88 84Q106 92 104 112"
+      />
+      <ellipse class="o f-wisteria" cx="60" cy="66" rx="38" ry="36" />
+      <path class="f-lemon o2" d="M60 84L48 92L60 100L72 92Z" />
+      <circle class="f-lemon o2" cx="38" cy="86" r="3" />
+      <circle class="f-lemon o2" cx="82" cy="86" r="3" />
+      <!-- hair ornament -->
+      <circle class="o f-cherry" cx="84" cy="34" r="6" />
+      <circle class="f-lemon" cx="84" cy="34" r="2.2" />
+      <path class="o f-cherry" d="M84 34L98 26L98 42Z" />
+      <circle class="f-ink" cx="46" cy="40" r="1.6" />
+      <circle class="f-ink" cx="74" cy="40" r="1.6" />
+      <g app-boss-face [cx]="60" [cy]="60" [spread]="14" />
+      <path class="line-thin" d="M56 74L54 80M64 74L66 80" />
+    }
+    @case ('baku') {
+      <ellipse class="o f-sky" cx="44" cy="104" rx="11" ry="6" />
+      <ellipse class="o f-sky" cx="76" cy="104" rx="11" ry="6" />
+      <ellipse class="o f-sky" cx="23" cy="74" rx="7" ry="11" transform="rotate(14 23 74)" />
+      <ellipse class="o f-sky" cx="97" cy="74" rx="7" ry="11" transform="rotate(-14 97 74)" />
+      <circle class="o f-sky" cx="28" cy="32" r="11" />
+      <circle class="o f-sky" cx="92" cy="32" r="11" />
+      <circle class="f-surface" cx="28" cy="33" r="5" />
+      <circle class="f-surface" cx="92" cy="33" r="5" />
+      <ellipse class="o f-sky" cx="60" cy="66" rx="40" ry="38" />
+      <path class="f-surface" d="M22 78Q60 96 98 78Q96 100 60 102Q24 100 22 78Z" />
+      <!-- crescent moon on the forehead -->
+      <path class="o2 f-lemon" d="M64 28Q50 28 50 40Q50 48 62 50Q54 44 56 36Q58 30 64 28Z" />
+      <g app-boss-face [cx]="60" [cy]="58" [spread]="17" mouth="none" />
+      <!-- the trunk that eats dreams -->
+      <path class="o f-sky" d="M50 66Q50 62 60 62Q70 62 70 66L72 86Q72 98 60 98Q48 98 48 86Z" />
+      <ellipse class="f-ink" cx="55.5" cy="92" rx="2" ry="2.8" />
+      <ellipse class="f-ink" cx="64.5" cy="92" rx="2" ry="2.8" />
+      <path class="line-thin" d="M54 74Q60 76 66 74" />
+    }
+    @case ('moldy-mochi') {
+      <ellipse class="o f-surface" cx="44" cy="104" rx="10" ry="6" />
+      <ellipse class="o f-surface" cx="76" cy="104" rx="10" ry="6" />
+      <ellipse class="o f-surface" cx="23" cy="76" rx="7" ry="11" transform="rotate(14 23 76)" />
+      <ellipse class="o f-surface" cx="97" cy="76" rx="7" ry="11" transform="rotate(-14 97 76)" />
+      <path
+        class="o f-surface"
+        d="M60 104Q18 106 18 66Q18 26 60 26Q102 26 102 66Q102 106 60 104Z"
+      />
+      <!-- withered leaf -->
+      <path class="o f-warning" d="M60 28Q62 14 76 14Q80 24 66 30Z" />
+      <!-- mold -->
+      <circle class="f-positive o2" cx="32" cy="52" r="7" />
+      <circle class="f-matcha" cx="30" cy="50" r="2.4" />
+      <circle class="f-positive o2" cx="86" cy="86" r="8" />
+      <circle class="f-matcha" cx="84" cy="84" r="2.6" />
+      <circle class="f-positive o2" cx="90" cy="46" r="5" />
+      <circle class="f-positive o2" cx="38" cy="90" r="4.5" />
+      <circle class="f-positive o2" cx="70" cy="95" r="3.5" />
+      <g app-boss-face [cx]="60" [cy]="62" [spread]="14" />
+      <path
+        class="s-season"
+        d="M16 22Q10 16 16 10M104 22Q110 16 104 10"
+        style="stroke: var(--color-positive)"
+      />
+    }
+    @case ('hungry-mochi') {
+      <ellipse class="o f-surface" cx="40" cy="108" rx="12" ry="6" />
+      <ellipse class="o f-surface" cx="80" cy="108" rx="12" ry="6" />
+      <ellipse class="o f-surface" cx="12" cy="76" rx="8" ry="12" transform="rotate(14 12 76)" />
+      <ellipse class="o f-surface" cx="108" cy="76" rx="8" ry="12" transform="rotate(-14 108 76)" />
+      <path
+        class="o f-surface"
+        d="M60 110Q10 112 10 66Q10 20 60 20Q110 20 110 66Q110 112 60 110Z"
+      />
+      <path class="o f-matcha" d="M60 22Q62 8 78 8Q80 20 66 24Z" />
+      <path class="line-thin" d="M30 96L34 100M86 100L90 96" />
+      <g app-boss-face [cx]="60" [cy]="50" [spread]="17" mouth="none" />
+      <!-- huge open mouth -->
+      <path class="o f-ink" d="M38 66Q60 60 82 66Q84 94 60 94Q36 94 38 66Z" />
+      <ellipse class="f-cherry" cx="60" cy="88" rx="13" ry="6" />
+      <path class="f-sky o2" d="M84 70Q90 80 86 86Q80 80 84 70Z" />
+      <path class="f-surface" d="M42 66Q50 64 58 66L56 72L48 72Z" />
+      <path class="f-surface" d="M62 66Q70 64 78 66L72 72L64 72Z" />
+    }
+    @case ('daifuku-thief') {
+      <path class="o f-muted" d="M18 54Q4 44 6 28Q26 32 32 50Z" />
+      <path class="o f-muted" d="M102 54Q116 44 114 28Q94 32 88 50Z" />
+      <ellipse class="o f-warning" cx="46" cy="106" rx="9" ry="4" />
+      <ellipse class="o f-warning" cx="74" cy="106" rx="9" ry="4" />
+      <path class="o f-muted" d="M46 30L54 8L62 28Z" />
+      <path class="o f-muted" d="M60 28L70 10L76 32Z" />
+      <ellipse class="o f-muted" cx="60" cy="66" rx="40" ry="38" />
+      <ellipse class="f-deep" cx="60" cy="86" rx="22" ry="14" />
+      <ellipse class="o2 f-surface" cx="47" cy="60" rx="8" ry="9" />
+      <ellipse class="o2 f-surface" cx="73" cy="60" rx="8" ry="9" />
+      <g app-boss-face [cx]="60" [cy]="62" [spread]="13" mouth="none" />
+      <path class="o f-warning" d="M50 72Q60 70 70 72Q66 88 60 90Q54 88 50 72Z" />
+      <path class="line-thin" d="M60 74V84" />
+      <!-- the stolen rice treasure -->
+      <ellipse class="o f-surface" cx="96" cy="94" rx="14" ry="12" />
+      <path class="f-sakura" d="M85 91Q96 98 107 91Q106 100 96 104Q86 100 85 91Z" />
+      <path class="o f-matcha" d="M95 83Q97 76 104 76Q105 82 99 85Z" />
+    }
+    @default {
+      <!-- Waste Oni, the king of waste -->
+      <ellipse class="o f-cherry" cx="44" cy="104" rx="11" ry="6" />
+      <ellipse class="o f-cherry" cx="76" cy="104" rx="11" ry="6" />
+      <ellipse class="o f-cherry" cx="22" cy="74" rx="7" ry="11" transform="rotate(14 22 74)" />
+      <!-- club -->
+      <g transform="rotate(18 100 56)">
+        <rect class="o f-warning" x="94" y="26" width="12" height="46" rx="6" />
+        <circle class="f-ink" cx="100" cy="34" r="1.8" />
+        <circle class="f-ink" cx="100" cy="46" r="1.8" />
+        <circle class="f-ink" cx="100" cy="58" r="1.8" />
+      </g>
+      <ellipse class="o f-cherry" cx="98" cy="76" rx="7" ry="10" transform="rotate(-14 98 76)" />
+      <!-- horns -->
+      <path class="o f-lemon" d="M36 40Q26 24 34 10Q48 18 52 34Z" />
+      <path class="o f-lemon" d="M84 40Q94 24 86 10Q72 18 68 34Z" />
+      <ellipse class="o f-cherry" cx="60" cy="68" rx="42" ry="38" />
+      <path class="f-lemon o" d="M30 90Q60 100 90 90L88 100Q60 110 32 100Z" />
+      <path class="line-thin" d="M45 96L43 103M60 98V105M75 96L77 103" />
+      <path class="f-sakura" d="M52 36Q60 32 68 36Q60 40 52 36Z" />
+      <g app-boss-face [cx]="60" [cy]="60" [spread]="15" mouth="none" />
+      <!-- grumpy mouth with two fangs -->
+      <path class="o f-ink" d="M48 74Q60 70 72 74Q70 86 60 86Q50 86 48 74Z" />
+      <path class="o2 f-surface" d="M51 74L54.5 74L52.5 80Z" />
+      <path class="o2 f-surface" d="M69 74L65.5 74L67.5 80Z" />
+    }
+  }
+</svg>

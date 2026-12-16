@@ -21,22 +21,25 @@
   gap: 20px;
 }
 
-.oni {
-  position: relative;
-  display: grid;
+.portrait {
+  box-sizing: border-box;
   flex: none;
   width: 120px;
   height: 120px;
-  place-items: center;
+  padding: 2px;
   border: var(--border-card);
   border-radius: var(--radius-xl);
   background: var(--color-surface-deep);
 }
 
-.face {
-  color: var(--color-over);
-  font-size: 64px;
-  font-weight: 900;
+.taunt {
+  color: var(--color-muted);
+  font-style: italic;
+}
+
+.mini {
+  width: 40px;
+  height: 40px;
 }
 
 .info {

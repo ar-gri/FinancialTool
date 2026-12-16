@@ -4,6 +4,7 @@ import { I18n } from '../i18n/i18n';
 import { TextKey } from '../i18n/en';
 import { GameEvents } from '../mascot/game-events';
 import { englishTranslate, Translate } from '../i18n/translate';
+import { bossLabel } from './bosses';
 import { isoDay } from './days';
 import { WARDROBE_ITEMS } from './items';
 import { GameEvent, reconcileGame } from './reconcile';
@@ -35,7 +36,7 @@ export function describeEvent(event: GameEvent, t: Translate = englishTranslate)
     case 'boss-defeated': {
       const known = WARDROBE_ITEMS.some((i) => i.id === event.rewardItem);
       return t('game.bossDefeated', {
-        name: t('boss.name'),
+        name: bossLabel(event.name, t),
         item: known ? t(`item.${event.rewardItem}.name` as TextKey) : event.rewardItem,
       });
     }
