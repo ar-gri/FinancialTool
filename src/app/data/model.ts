@@ -80,6 +80,8 @@ export interface Transaction {
   source: TransactionSource;
   /** Bank reference of a synced transaction; used to skip it when it comes again. */
   externalId?: string;
+  /** The user chose the category or the split by hand (not a rule or keyword); missing otherwise. */
+  categorizedByUser?: boolean;
 }
 
 /** Money received, synced from the bank or added by hand. Kept apart from expenses: budgets ignore it. */
@@ -148,7 +150,7 @@ export type EquipSlot = 'head' | 'face' | 'neck' | 'body';
 export interface GameState {
   xp: number;
   level: number;
-  /** Consecutive days with at least one logged expense. */
+  /** Consecutive finished days with the variable spending within the daily pace. */
   streakDays: number;
   /** Ids of quests that were completed; a completed quest stays completed. */
   completedQuests: string[];
@@ -161,6 +163,8 @@ export interface GameState {
   boss: BossProgress | null;
   /** Earlier monthly bosses, oldest first; missing in files saved before the boss battle. */
   pastBosses?: PastBoss[];
+  /** Months whose result XP was settled (paid or not earned); missing in older files. */
+  settledMonths?: MonthKey[];
 }
 
 /** A finished month's boss with its outcome. */

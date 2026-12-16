@@ -62,7 +62,7 @@
   font-weight: 700;
 }
 
-.day.logged {
+.day.kept {
   border-style: solid;
   border-color: var(--color-ink);
   background: var(--color-accent);

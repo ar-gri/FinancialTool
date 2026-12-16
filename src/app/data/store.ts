@@ -659,7 +659,7 @@ export class Store {
   }
 
   /**
-   * Appends a manual expense and returns its id. Returns `null`, adding nothing, when the amount
+   * Appends a manual (cash) expense, which earns XP, and returns its id. Returns `null`, adding nothing, when the amount
    * is not a positive whole number of cents or the category does not exist.
    */
   addTransaction(fields: ExpenseFields): string | null {
@@ -709,7 +709,9 @@ export class Store {
     this.update((d) => ({
       ...d,
       transactions: d.transactions.map((t) =>
-        t.id === id ? { ...t, categoryId: primaryCategoryOf(splits), splits } : t,
+        t.id === id
+          ? { ...t, categoryId: primaryCategoryOf(splits), splits, categorizedByUser: true }
+          : t,
       ),
     }));
     return true;
@@ -760,12 +762,17 @@ export class Store {
     ) => wanted.has(t.id) && t.categoryId !== categoryId && !hasSplit(t);
     const data = this.state();
     const before = new Map<string, string | null | undefined>();
+    const wasCategorized = new Set(
+      data.transactions.filter((t) => t.categorizedByUser).map((t) => t.id),
+    );
     for (const t of [...data.transactions, ...(data.deposits ?? [])])
       if (hit(t)) before.set(t.id, t.categoryId);
     if (before.size === 0) return null;
     this.update((d) => ({
       ...d,
-      transactions: d.transactions.map((t) => (hit(t) ? { ...t, categoryId } : t)),
+      transactions: d.transactions.map((t) =>
+        hit(t) ? { ...t, categoryId, categorizedByUser: true } : t,
+      ),
       ...(d.deposits
         ? { deposits: d.deposits.map((x) => (hit(x) ? { ...x, categoryId } : x)) }
         : {}),
@@ -774,7 +781,12 @@ export class Store {
       if (!before.has(t.id) || t.categoryId !== categoryId) return t;
       const { categoryId: _moved, ...rest } = t;
       const previous = before.get(t.id);
-      return (previous === undefined ? rest : { ...rest, categoryId: previous }) as T;
+      const restored = previous === undefined ? rest : { ...rest, categoryId: previous };
+      if (wasCategorized.has(t.id)) return restored as T;
+      const { categorizedByUser: _flag, ...unflagged } = restored as T & {
+        categorizedByUser?: boolean;
+      };
+      return unflagged as unknown as T;
     };
     return {
       count: before.size,

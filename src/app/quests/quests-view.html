@@ -22,13 +22,13 @@
     @for (day of week(); track day.date) {
       <div
         class="day"
-        [class.logged]="day.logged"
+        [class.kept]="day.kept"
         [class.today]="day.isToday"
         [class.future]="day.isFuture"
         [attr.data-testid]="'week-' + day.label"
       >
         <span>{{ 'weekday.' + day.label | t }}</span>
-        <span class="mark">{{ day.logged ? '✓' : '·' }}</span>
+        <span class="mark">{{ day.kept ? '✓' : '·' }}</span>
       </div>
     }
   </div>

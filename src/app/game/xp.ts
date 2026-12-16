@@ -1,5 +1,14 @@
-/** XP for every logged expense. */
+/**
+ * XP for every expense the user enters by hand (cash). Synced, imported and recurring bookings
+ * give none. Keep it at 10 or lower so splitting expenses cannot farm XP.
+ */
 export const XP_PER_EXPENSE = 10;
+
+/** XP for finishing a month within the variable budgets; the main source of XP. */
+export const XP_MONTH_KEPT = 100;
+
+/** Extra XP for finishing a month at or below 90 % of the variable budgets. */
+export const XP_MONTH_UNDER = 50;
 
 /** XP at which `level` starts: level 1 at 0, level 2 at 18, level 10 at 1458. */
 export function xpForLevel(level: number): number {
