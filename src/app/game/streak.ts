@@ -1,14 +1,74 @@
-import { IsoDate, Transaction } from '../data/model';
-import { addDays, weekdayIndex } from './days';
+import { IsoDate, StoreData } from '../data/model';
+import { partsOf } from '../data/split';
+import { addDays, daysInMonthOf, weekdayIndex } from './days';
+import { countedCategories } from './boss';
 
-/** The days on which at least one expense was logged. */
-export function loggedDays(transactions: readonly Transaction[]): Set<IsoDate> {
-  return new Set(transactions.map((t) => t.date));
+/**
+ * The finished days (before `today`) on which the variable spending stayed within the daily pace,
+ * the variable limits of the month divided by its days. A day without any booking counts, since
+ * nothing was spent. Recurring bookings are left out of the spend: they are not decided on the
+ * day. Days before the first booking, days after the last booking (so an idle app earns no
+ * streak) and days in a month without a variable limit do not count. Late bank bookings are
+ * simply spent money, so the days are always recomputed from the data.
+ */
+export function keptDays(data: StoreData, today: IsoDate): Set<IsoDate> {
+  const cached = cache;
+  if (
+    cached &&
+    cached.transactions === data.transactions &&
+    cached.categories === data.categories &&
+    cached.today === today
+  ) {
+    return cached.days;
+  }
+  const days = computeKeptDays(data, today);
+  cache = { transactions: data.transactions, categories: data.categories, today, days };
+  return days;
+}
+
+let cache: {
+  transactions: StoreData['transactions'];
+  categories: StoreData['categories'];
+  today: IsoDate;
+  days: Set<IsoDate>;
+} | null = null;
+
+function computeKeptDays(data: StoreData, today: IsoDate): Set<IsoDate> {
+  const kept = new Set<IsoDate>();
+  const booked = data.transactions.filter((t) => t.source !== 'recurring');
+  if (booked.length === 0) return kept;
+  const first = booked.reduce((min, t) => (t.date < min ? t.date : min), today);
+  const last = booked.reduce((max, t) => (t.date > max ? t.date : max), first);
+
+  const limitsByMonth = new Map<string, Map<string, number>>();
+  const spentByDay = new Map<IsoDate, number>();
+  const limitsOf = (month: string) => {
+    let limits = limitsByMonth.get(month);
+    if (!limits) limitsByMonth.set(month, (limits = countedCategories(data.categories, month)));
+    return limits;
+  };
+  for (const t of booked) {
+    if (t.date >= today) continue;
+    const limits = limitsOf(t.date.slice(0, 7));
+    for (const part of partsOf(t)) {
+      if (limits.has(part.categoryId)) {
+        spentByDay.set(t.date, (spentByDay.get(t.date) ?? 0) + part.amountCents);
+      }
+    }
+  }
+
+  for (let day = first; day < today && day <= last; day = addDays(day, 1)) {
+    let total = 0;
+    for (const limit of limitsOf(day.slice(0, 7)).values()) total += limit;
+    if (total <= 0) continue;
+    if ((spentByDay.get(day) ?? 0) * daysInMonthOf(day) <= total) kept.add(day);
+  }
+  return kept;
 }
 
 /**
- * Consecutive logged days ending today. A day without a log yet does not break the streak:
- * if only today is missing, the streak counts back from yesterday.
+ * Consecutive days in `days` ending today. A day that is missing today does not break the streak:
+ * the count then starts from yesterday. (`keptDays` only holds finished days, so today is never in it.)
  */
 export function currentStreak(days: ReadonlySet<IsoDate>, today: IsoDate): number {
   let day = days.has(today) ? today : addDays(today, -1);
@@ -20,7 +80,7 @@ export function currentStreak(days: ReadonlySet<IsoDate>, today: IsoDate): numbe
   return count;
 }
 
-/** The longest run of consecutive logged days in the whole history. */
+/** The longest run of consecutive days in `days`. */
 export function longestStreak(days: ReadonlySet<IsoDate>): number {
   let longest = 0;
   for (const day of days) {
@@ -35,7 +95,8 @@ export function longestStreak(days: ReadonlySet<IsoDate>): number {
 export interface WeekDay {
   date: IsoDate;
   label: string;
-  logged: boolean;
+  /** The day was kept: variable spending within the daily pace. */
+  kept: boolean;
   isToday: boolean;
   isFuture: boolean;
 }
@@ -47,6 +108,6 @@ export function weekIndicator(days: ReadonlySet<IsoDate>, today: IsoDate): WeekD
   const monday = addDays(today, -weekdayIndex(today));
   return LABELS.map((label, i) => {
     const date = addDays(monday, i);
-    return { date, label, logged: days.has(date), isToday: date === today, isFuture: date > today };
+    return { date, label, kept: days.has(date), isToday: date === today, isFuture: date > today };
   });
 }

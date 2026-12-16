@@ -24,7 +24,10 @@ export interface BossStanding {
 }
 
 /** The categories the boss counts: variable, active and with a limit in `month`. */
-function countedCategories(categories: readonly Category[], month: MonthKey): Map<string, Cents> {
+export function countedCategories(
+  categories: readonly Category[],
+  month: MonthKey,
+): Map<string, Cents> {
   const counted = new Map<string, Cents>();
   for (const c of categories) {
     const limit = limitInMonth(c, month);

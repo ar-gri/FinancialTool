@@ -1,7 +1,7 @@
 import { Cents, IsoDate, MonthKey, StoreData } from '../data/model';
 import { addMonths } from '../data/month';
-import { totalBudget } from '../data/selectors';
-import { loggedDays, longestStreak } from './streak';
+import { keptDays, longestStreak } from './streak';
+import { bossStanding } from './boss';
 import { levelForXp } from './xp';
 
 export interface BadgeDefinition {
@@ -16,7 +16,11 @@ export interface BadgeStatus extends BadgeDefinition {
   isUnlocked: boolean;
 }
 
-/** Budget minus spend for each month from the first expense up to the month before today. */
+/**
+ * Variable limits minus variable spend for each month from the first expense up to the month
+ * before today; the same definition of a kept month as the monthly result. Months without a
+ * variable limit are left out.
+ */
 export function completedMonthSavings(
   data: StoreData,
   today: IsoDate,
@@ -26,15 +30,12 @@ export function completedMonthSavings(
   const result = [];
   const current = today.slice(0, 7);
   for (let month = dates[0].slice(0, 7); month < current; month = addMonths(month, 1)) {
-    // The budget that applied in that month; months without a budget have nothing to save against.
-    const budget = totalBudget(data.categories, month);
-    if (budget <= 0) continue;
-    const spent = data.transactions
-      .filter((t) => t.date.startsWith(month))
-      .reduce((sum, t) => sum + t.amountCents, 0);
+    // The limits that applied in that month; months without any have nothing to save against.
+    const outcome = bossStanding(data, month);
+    if (outcome.limitCents <= 0) continue;
     result.push({
       month,
-      savedCents: budget - spent,
+      savedCents: outcome.limitCents - outcome.spentCents,
       hasExpenses: data.transactions.some((t) => t.date.startsWith(month)),
     });
   }
@@ -54,14 +55,14 @@ export const BADGES: readonly BadgeDefinition[] = [
   {
     id: 'streak-7',
     name: '7-day streak',
-    description: 'Log an expense on 7 days in a row.',
+    description: 'Stay within the daily pace on 7 days in a row.',
     icon: 'flame',
-    unlocked: (data) => longestStreak(loggedDays(data.transactions)) >= 7,
+    unlocked: (data, today) => longestStreak(keptDays(data, today)) >= 7,
   },
   {
     id: 'saved-100',
     name: '100 € saved',
-    description: 'Stay 100 € below your budget over finished months.',
+    description: 'Stay 100 € below your variable budgets over finished months.',
     icon: 'piggy',
     unlocked: (data, today) =>
       completedMonthSavings(data, today)
@@ -71,7 +72,7 @@ export const BADGES: readonly BadgeDefinition[] = [
   {
     id: 'budget-keeper',
     name: 'Budget keeper',
-    description: 'Finish a month within your total budget.',
+    description: 'Finish a month within your variable budgets.',
     icon: 'shield',
     unlocked: (data, today) =>
       completedMonthSavings(data, today).some((m) => m.hasExpenses && m.savedCents >= 0),

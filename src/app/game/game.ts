@@ -26,6 +26,8 @@ export function describeEvent(event: GameEvent, t: Translate = englishTranslate)
       });
     case 'badge':
       return t('game.badge', { name: t(`badge.${event.id}.name` as TextKey) });
+    case 'month-kept':
+      return t('game.monthKept', { xp: event.xp });
     case 'item-unlocked':
       return t('game.itemUnlocked', { item: t(`item.${event.id}.name` as TextKey) });
     case 'boss-bonus':

@@ -36,37 +36,41 @@ describe('quests', () => {
   });
 
   describe('log-5-days', () => {
+    // Variable limit 50 € in a 30-day month, so a day over 1 € is over the pace.
     const days = ['2026-11-21', '2026-11-22', '2026-11-23', '2026-11-24', '2026-11-25'];
-    it('shows progress and completes at 5 days in a row', () => {
-      expect(
-        quest(data(days.slice(0, 3).map((d) => tx(d))), '2026-11-26', 'log-5-days'),
-      ).toMatchObject({
+    const first = tx('2026-11-20', { amountCents: 100 });
+    const last = tx('2026-11-25', { amountCents: 100 });
+    it('counts days within the pace, with or without a booking, up to 5', () => {
+      expect(quest(data([first, last]), '2026-11-23', 'log-5-days')).toMatchObject({
         current: 3,
         done: false,
       });
-      expect(quest(data(days.map((d) => tx(d))), '2026-11-26', 'log-5-days')).toMatchObject({
+      expect(quest(data([first, last]), '2026-11-26', 'log-5-days')).toMatchObject({
         current: 5,
         done: true,
       });
+      expect(days).toHaveLength(5);
     });
-    it('does not count days with a gap', () => {
-      const gap = ['2026-11-20', '2026-11-21', '2026-11-23', '2026-11-24', '2026-11-25'];
-      expect(quest(data(gap.map((d) => tx(d))), '2026-11-26', 'log-5-days').done).toBe(false);
+    it('is broken by a day over the pace', () => {
+      const over = tx('2026-11-23', { amountCents: 5000 });
+      expect(quest(data([first, over, last]), '2026-11-26', 'log-5-days').done).toBe(false);
+    });
+    it('is not earned by many bookings alone', () => {
+      const lots = days.map((d) => tx(d, { amountCents: 5000, source: 'import' }));
+      expect(quest(data(lots), '2026-11-26', 'log-5-days').done).toBe(false);
     });
   });
 
   describe('categorize-imports', () => {
-    it('counts imported expenses up to the target', () => {
-      const imports = Array.from({ length: 4 }, () => tx('2026-11-10', { source: 'import' }));
-      const d = data([...imports, tx('2026-11-11')]);
+    const mine = (date: string) => tx(date, { source: 'import', categorizedByUser: true });
+    it('counts only imported items the user categorized, up to the target', () => {
+      const untouched = Array.from({ length: 6 }, () => tx('2026-11-10', { source: 'import' }));
+      const d = data([...untouched, ...Array.from({ length: 4 }, () => mine('2026-11-11'))]);
       expect(quest(d, '2026-11-26', 'categorize-imports')).toMatchObject({
         current: 4,
         done: false,
       });
-      d.transactions.push(
-        tx('2026-11-12', { source: 'import' }),
-        tx('2026-11-13', { source: 'import' }),
-      );
+      d.transactions.push(mine('2026-11-12'), mine('2026-11-13'));
       expect(quest(d, '2026-11-26', 'categorize-imports')).toMatchObject({
         current: 5,
         done: true,
@@ -128,23 +132,36 @@ describe('quests', () => {
 
   describe('no-spend-weekend', () => {
     const before = tx('2026-11-10');
-    it('counts finished weekend days without spending', () => {
-      expect(quest(data([before]), '2026-11-22', 'no-spend-weekend').current).toBe(1);
-      expect(quest(data([before]), '2026-11-23', 'no-spend-weekend')).toMatchObject({
+    it('counts weekend days without spending once late bookings could have arrived', () => {
+      expect(quest(data([before]), '2026-11-23', 'no-spend-weekend').current).toBe(0);
+      expect(quest(data([before]), '2026-11-24', 'no-spend-weekend').current).toBe(1);
+      expect(quest(data([before]), '2026-11-25', 'no-spend-weekend')).toMatchObject({
         current: 2,
         done: true,
       });
     });
     it('fails when anything was spent on the weekend', () => {
       expect(
-        quest(data([before, tx('2026-11-22')]), '2026-11-23', 'no-spend-weekend').current,
+        quest(data([before, tx('2026-11-22')]), '2026-11-26', 'no-spend-weekend').current,
       ).toBe(0);
     });
+    it('ignores recurring bookings and fixed costs on the weekend', () => {
+      const rent: Category = { ...dining(5000), id: 'rent', name: 'Rent', variable: false };
+      const d = data(
+        [
+          before,
+          tx('2026-11-22', { source: 'recurring' }),
+          tx('2026-11-21', { categoryId: 'rent' }),
+        ],
+        [dining(5000), rent],
+      );
+      expect(quest(d, '2026-11-26', 'no-spend-weekend').done).toBe(true);
+    });
     it('needs an earlier expense so a new install does not complete it', () => {
-      expect(quest(data([]), '2026-11-23', 'no-spend-weekend').done).toBe(false);
+      expect(quest(data([]), '2026-11-26', 'no-spend-weekend').done).toBe(false);
     });
     it('looks at the latest weekend on weekdays and on Saturday', () => {
-      expect(quest(data([before]), '2026-11-26', 'no-spend-weekend').done).toBe(true);
+      expect(quest(data([before]), '2026-11-27', 'no-spend-weekend').done).toBe(true);
       expect(quest(data([before]), '2026-11-28', 'no-spend-weekend').current).toBe(0);
     });
   });

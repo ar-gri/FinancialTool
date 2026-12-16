@@ -40,19 +40,20 @@ describe('QuestsView', () => {
     const { root, q } = await render(emptyData());
     expect(q('streak-count').textContent).toContain('0 days');
     expect(root.querySelectorAll('.day').length).toBe(7);
-    expect(root.querySelectorAll('.day.logged').length).toBe(0);
+    expect(root.querySelectorAll('.day.kept').length).toBe(0);
     expect(root.querySelectorAll('[role=progressbar]').length).toBe(4);
     expect(root.querySelectorAll('.badge.locked').length).toBe(6);
   });
 
-  it('marks logged days in the Mon–Sun week, shows quest progress and unlocked badges', async () => {
+  it('marks days within the daily pace in the Mon–Sun week, shows quest progress and unlocked badges', async () => {
     const stored = {
       ...emptyData(),
-      transactions: [tx('2026-11-24'), tx('2026-11-25'), tx('2026-11-26')],
+      categories: [{ id: 'x', name: 'Food', icon: 'x', color: '#fff', monthlyLimitCents: 300000 }],
+      transactions: [tx('2026-11-23'), tx('2026-11-24'), tx('2026-11-26')],
     };
     const { root, q } = await render(stored);
     expect(q('streak-count').textContent).toContain('3 days');
-    expect(q('week-Tue').classList).toContain('logged');
+    expect(q('week-Tue').classList).toContain('kept');
     expect(q('week-Thu').classList).toContain('today');
     expect(q('week-Fri').classList).toContain('future');
     const quest = q('quest-log-5-days');
@@ -83,7 +84,7 @@ describe('QuestsView in German', () => {
     TestBed.inject(I18n).setLanguage('de');
     fixture.detectChanges();
     expect(q('quests-empty').textContent).toContain(
-      'Erfasse eine Ausgabe, um deine Serie zu starten und Quests freizuschalten.',
+      'Füge eine Ausgabe hinzu oder synchronisiere deine Bank, um deine Serie zu starten und Quests freizuschalten.',
     );
     expect(q('empty-cta').textContent).toContain('Erste Ausgabe hinzufügen');
   });

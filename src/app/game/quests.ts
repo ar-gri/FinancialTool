@@ -3,7 +3,8 @@ import { IsoDate, StoreData, Transaction } from '../data/model';
 import { addMonths } from '../data/month';
 import { limitInMonth } from '../data/selectors';
 import { addDays, daysInMonthOf, weekdayIndex } from './days';
-import { loggedDays, longestStreak } from './streak';
+import { keptDays, longestStreak } from './streak';
+import { countedCategories } from './boss';
 
 export interface QuestProgress {
   current: number;
@@ -48,24 +49,41 @@ function diningProgress(data: StoreData, today: IsoDate): QuestProgress {
   return { current: under ? Number(today.slice(8)) : 0, target };
 }
 
+/** Bank bookings often arrive this many days late, so a weekend is judged only after that. */
+const BOOKING_DELAY_DAYS = 3;
+
+/**
+ * Nothing spent in the variable budgets on the latest Saturday and Sunday. A day counts once the
+ * late bank bookings could have arrived. Fixed costs and recurring bookings do not count as
+ * spending, since the user does not decide them on the day.
+ */
 function noSpendWeekendProgress(data: StoreData, today: IsoDate): QuestProgress {
   const saturday = addDays(today, -((weekdayIndex(today) + 2) % 7));
   const weekend = [saturday, addDays(saturday, 1)];
-  const days = loggedDays(data.transactions);
-  const spent = weekend.some((d) => days.has(d));
+  const spent = data.transactions.some(
+    (t) =>
+      weekend.includes(t.date) &&
+      t.source !== 'recurring' &&
+      partsOf(t).some((p) =>
+        countedCategories(data.categories, t.date.slice(0, 7)).has(p.categoryId),
+      ),
+  );
   const started = data.transactions.some((t) => t.date < saturday);
   if (spent || !started) return { current: 0, target: 2 };
-  return { current: weekend.filter((d) => d < today).length, target: 2 };
+  return {
+    current: weekend.filter((d) => d <= addDays(today, -BOOKING_DELAY_DAYS)).length,
+    target: 2,
+  };
 }
 
 export const QUESTS: readonly QuestDefinition[] = [
   {
     id: 'log-5-days',
     name: 'Five in a row',
-    description: 'Log an expense on 5 days in a row.',
+    description: 'Stay within the daily pace on 5 days in a row.',
     rewardXp: 50,
-    progress: (data) => ({
-      current: Math.min(5, longestStreak(loggedDays(data.transactions))),
+    progress: (data, today) => ({
+      current: Math.min(5, longestStreak(keptDays(data, today))),
       target: 5,
     }),
   },
@@ -86,10 +104,13 @@ export const QUESTS: readonly QuestDefinition[] = [
   {
     id: 'categorize-imports',
     name: 'Tidy imports',
-    description: 'Categorize 5 imported items.',
+    description: 'Categorize 5 imported items yourself.',
     rewardXp: 60,
     progress: (data) => ({
-      current: Math.min(5, data.transactions.filter((t) => t.source === 'import').length),
+      current: Math.min(
+        5,
+        data.transactions.filter((t) => t.source === 'import' && t.categorizedByUser).length,
+      ),
       target: 5,
     }),
   },

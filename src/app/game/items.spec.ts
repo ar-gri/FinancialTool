@@ -91,17 +91,30 @@ describe('WARDROBE_ITEMS', () => {
     expect(rule('xmas-hoodie')(withTx(['2025-12-24']), '2026-12-02')).toBe(true);
   });
 
-  it('unlocks the party hat at 50 expenses', () => {
-    const dates = (n: number) => Array.from({ length: n }, (_, i) => `2026-01-${i}`);
-    expect(rule('partyhat')(withTx(dates(49)), '2026-12-02')).toBe(false);
-    expect(rule('partyhat')(withTx(dates(50)), '2026-12-02')).toBe(true);
+  it('unlocks the party hat with 25 imported items the user categorized', () => {
+    const mine = (n: number, flag = true) =>
+      Array.from({ length: n }, (_, i) => ({
+        ...tx(`2026-01-${i}`),
+        source: 'import' as const,
+        categorizedByUser: flag,
+      }));
+    const data = (transactions: ReturnType<typeof mine>) => ({ ...withTx([]), transactions });
+    expect(rule('partyhat')(data(mine(24)), '2026-12-02')).toBe(false);
+    expect(rule('partyhat')(data(mine(50, false)), '2026-12-02')).toBe(false);
+    expect(rule('partyhat')(data(mine(25)), '2026-12-02')).toBe(true);
   });
 
-  it('unlocks the sunglasses with a 14-day streak', () => {
-    const days = (n: number) =>
-      Array.from({ length: n }, (_, i) => `2026-03-${String(i + 1).padStart(2, '0')}`);
-    expect(rule('sunglasses')(withTx(days(13)), '2026-12-02')).toBe(false);
-    expect(rule('sunglasses')(withTx(days(14)), '2026-12-02')).toBe(true);
+  it('unlocks the kasa and the sunglasses with a 7 and 14-day streak', () => {
+    const data = {
+      ...withTx(['2026-03-01', '2026-03-14']),
+      categories: [
+        { id: 'rent', name: 'Food', icon: 'x', color: '#fff', monthlyLimitCents: 300000 },
+      ],
+    };
+    expect(rule('kasa')(data, '2026-03-07')).toBe(false);
+    expect(rule('kasa')(data, '2026-03-08')).toBe(true);
+    expect(rule('sunglasses')(data, '2026-03-14')).toBe(false);
+    expect(rule('sunglasses')(data, '2026-03-15')).toBe(true);
   });
 
   it('unlocks the medal with the budget keeper badge', () => {

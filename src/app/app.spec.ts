@@ -497,7 +497,7 @@ describe('App', () => {
       const store = TestBed.inject(Store);
       const days = Array.from(
         { length: 12 },
-        (_, i) => `2026-11-${String(i + 15).padStart(2, '0')}`,
+        (_, i) => `2026-11-${String(i + 14).padStart(2, '0')}`,
       );
       store.update((d) => ({
         ...d,
@@ -518,7 +518,7 @@ describe('App', () => {
       const fixture = await render();
       TestBed.inject(Store).update((d) => ({
         ...d,
-        transactions: [{ ...tx, date: '2026-11-26' }],
+        transactions: [{ ...tx, date: '2026-11-25' }],
       }));
       await fixture.whenStable();
       expect(q(fixture, 'streak-chip').textContent).toContain('1 day');

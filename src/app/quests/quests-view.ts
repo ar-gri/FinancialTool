@@ -4,7 +4,7 @@ import { Store } from '../data/store';
 import { badgeStatuses } from '../game/badges';
 import { Game } from '../game/game';
 import { questStatuses } from '../game/quests';
-import { loggedDays, weekIndicator } from '../game/streak';
+import { keptDays, weekIndicator } from '../game/streak';
 import { levelProgress } from '../game/xp';
 import { EmptyState } from '../ui/empty-state';
 import { HeaderEvents } from '../header-events';
@@ -25,7 +25,7 @@ export class QuestsView {
   protected readonly game = this.store.game;
   protected readonly level = computed(() => levelProgress(this.game().xp));
   protected readonly week = computed(() =>
-    weekIndicator(loggedDays(this.store.transactions()), this.clock.today()),
+    weekIndicator(keptDays(this.store.data(), this.clock.today()), this.clock.today()),
   );
   protected readonly quests = computed(() =>
     questStatuses(this.store.data(), this.clock.today()).map((q) => ({

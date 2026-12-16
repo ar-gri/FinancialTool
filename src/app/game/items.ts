@@ -1,7 +1,7 @@
 import { EquipSlot, GameState, IsoDate, StoreData } from '../data/model';
 import { TextKey } from '../i18n/en';
 import { englishTranslate, Translate } from '../i18n/translate';
-import { loggedDays, longestStreak } from './streak';
+import { keptDays, longestStreak } from './streak';
 
 export interface WardrobeItem {
   /** Matches the id the `Mochi` component draws. */
@@ -19,7 +19,13 @@ export interface WardrobeItem {
 
 export const WARDROBE_ITEMS: readonly WardrobeItem[] = [
   { id: 'hachimaki', name: 'Hachimaki', slot: 'head', hint: 'Reach level 3' },
-  { id: 'kasa', name: 'Straw kasa', slot: 'head', hint: 'Log a 7-day streak' },
+  {
+    id: 'kasa',
+    name: 'Straw kasa',
+    slot: 'head',
+    hint: 'Reach a 7-day streak',
+    unlocked: (data, today) => longestStreak(keptDays(data, today)) >= 7,
+  },
   {
     id: 'crown',
     name: 'Gold crown',
@@ -58,21 +64,22 @@ export const WARDROBE_ITEMS: readonly WardrobeItem[] = [
     id: 'partyhat',
     name: 'Party hat',
     slot: 'head',
-    hint: 'Log 50 expenses',
-    unlocked: (data) => data.transactions.length >= 50,
+    hint: 'Categorize 25 imported items yourself',
+    unlocked: (data) =>
+      data.transactions.filter((t) => t.source === 'import' && t.categorizedByUser).length >= 25,
   },
   {
     id: 'sunglasses',
     name: 'Sunglasses',
     slot: 'face',
-    hint: 'Log a 14-day streak',
-    unlocked: (data) => longestStreak(loggedDays(data.transactions)) >= 14,
+    hint: 'Reach a 14-day streak',
+    unlocked: (data, today) => longestStreak(keptDays(data, today)) >= 14,
   },
   {
     id: 'medal',
     name: 'Gold medal',
     slot: 'neck',
-    hint: 'Finish a month within budget',
+    hint: 'Finish a month within the variable budgets',
     unlocked: (data) => data.game.badges.includes('budget-keeper'),
   },
 ];
