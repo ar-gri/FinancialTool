@@ -20,7 +20,30 @@ export interface WardrobeItem {
 export const WARDROBE_ITEMS: readonly WardrobeItem[] = [
   { id: 'hachimaki', name: 'Hachimaki', slot: 'head', hint: 'Reach level 3' },
   { id: 'kasa', name: 'Straw kasa', slot: 'head', hint: 'Log a 7-day streak' },
-  { id: 'crown', name: 'Gold crown', slot: 'head', hint: 'Defeat a monthly boss' },
+  {
+    id: 'crown',
+    name: 'Gold crown',
+    slot: 'head',
+    hint: 'Defeat the boss of January, May or September',
+  },
+  {
+    id: 'mask',
+    name: 'Fox mask',
+    slot: 'face',
+    hint: 'Defeat the boss of February, June or October',
+  },
+  {
+    id: 'bell',
+    name: 'Golden bell',
+    slot: 'neck',
+    hint: 'Defeat the boss of March, July or November',
+  },
+  {
+    id: 'lantern',
+    name: 'Paper lantern',
+    slot: 'body',
+    hint: 'Defeat the boss of April, August or December',
+  },
   { id: 'glasses', name: 'Round glasses', slot: 'face', hint: 'Complete 3 quests' },
   { id: 'scarf', name: 'Matcha scarf', slot: 'neck', hint: 'Unlock 3 badges' },
   { id: 'bowtie', name: 'Red bow tie', slot: 'neck', hint: 'Reach level 10' },

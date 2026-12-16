@@ -1,8 +1,17 @@
 import { BossProgress, GameState, IsoDate, PastBoss, StoreData } from '../data/model';
-import { totalBudget } from '../data/selectors';
 import { badgeStatuses } from './badges';
 import { WARDROBE_ITEMS } from './items';
-import { BOSS_NAME, bossMaxHp, damageEvents, remainingHp, rewardForMonth } from './boss';
+import {
+  BOSS_BONUS_XP,
+  BOSS_NAME,
+  bossHp,
+  bossMaxHp,
+  bossStanding,
+  budgetKept,
+  earnsBonus,
+  rewardForMonth,
+  settleDate,
+} from './boss';
 import { questStatuses } from './quests';
 import { currentStreak, loggedDays } from './streak';
 import { levelForXp } from './xp';
@@ -12,6 +21,7 @@ export type GameEvent =
   | { kind: 'quest'; id: string; name: string; rewardXp: number }
   | { kind: 'badge'; id: string; name: string }
   | { kind: 'boss-defeated'; name: string; rewardItem: string }
+  | { kind: 'boss-bonus'; xp: number }
   | { kind: 'item-unlocked'; id: string };
 
 /**
@@ -45,32 +55,59 @@ function reconcileItems(data: StoreData, today: IsoDate): { game: GameState; eve
 }
 
 /**
- * Settles the boss of its own month: HP follows the damage dealt, and the first time it reaches
- * 0 the boss counts as defeated and its reward item is owned. `maxHp` follows the budget until
- * the boss is defeated.
+ * Brings the boss of its own month in line with the variable budgets: `maxHp` follows the
+ * limits and HP the pace. A running boss is never defeated; that happens in `reconcileBoss`
+ * once the month is settled. Without limits the boss stays as it is.
  */
-function settleBoss(
-  data: StoreData,
-  boss: BossProgress,
-  today: IsoDate,
-): { boss: BossProgress; events: GameEvent[] } {
-  const budget = totalBudget(data.categories, boss.month);
-  const maxHp = boss.defeated || budget <= 0 ? boss.maxHp : bossMaxHp(budget);
-  const hp = boss.defeated
-    ? 0
-    : remainingHp(maxHp, damageEvents(data, boss.month, today, boss.startedOn));
-  const defeated = boss.defeated || hp === 0;
-  const events: GameEvent[] = [];
-  if (defeated && !boss.defeated) {
-    events.push({ kind: 'boss-defeated', name: boss.name, rewardItem: boss.rewardItem });
-  }
-  const unchanged = maxHp === boss.maxHp && hp === boss.hp && defeated === !!boss.defeated;
-  return { boss: unchanged ? boss : { ...boss, maxHp, hp, defeated }, events };
+function settleBoss(data: StoreData, boss: BossProgress, today: IsoDate): BossProgress {
+  const standing = bossStanding(data, boss.month);
+  if (standing.limitCents <= 0) return boss;
+  const maxHp = bossMaxHp(standing.limitCents);
+  const hp = bossHp(standing, boss.month, today);
+  const stale = boss.defeated !== undefined || boss.startedOn !== undefined;
+  if (maxHp === boss.maxHp && hp === boss.hp && !stale) return boss;
+  const { defeated: _defeated, startedOn: _startedOn, ...rest } = boss;
+  return { ...rest, maxHp, hp };
 }
 
 /**
- * Archives a boss of an earlier month into the history, starts the boss of the current month
- * once there is a budget, and settles the current one.
+ * Settles the boss of a finished month once the grace period is over: it is defeated when the
+ * variable budget was kept, pays its reward item and, at 90 % or less, a bonus once, and goes
+ * into the history.
+ */
+function archiveBoss(
+  data: StoreData,
+  boss: BossProgress,
+  today: IsoDate,
+): { past: PastBoss; events: GameEvent[]; bonusXp: number } {
+  const final = settleBoss(data, boss, today);
+  const standing = bossStanding(data, boss.month);
+  const defeated = budgetKept(standing);
+  const bonus = defeated && earnsBonus(standing);
+  const events: GameEvent[] = [];
+  if (defeated) {
+    events.push({ kind: 'boss-defeated', name: boss.name, rewardItem: boss.rewardItem });
+  }
+  if (bonus) events.push({ kind: 'boss-bonus', xp: BOSS_BONUS_XP });
+  return {
+    past: {
+      month: final.month,
+      name: final.name,
+      maxHp: final.maxHp,
+      defeated,
+      rewardItem: final.rewardItem,
+      ...(bonus ? { bonusPaid: true } : {}),
+    },
+    events,
+    bonusXp: bonus ? BOSS_BONUS_XP : 0,
+  };
+}
+
+/**
+ * Settles the boss of an earlier month once its grace period is over and archives it, starts the
+ * boss of the current month once there are variable limits, and updates the current one. During
+ * the grace period the old boss stays in place, still changing with late bookings and paying
+ * nothing.
  */
 function reconcileBoss(data: StoreData, today: IsoDate): { game: GameState; events: GameEvent[] } {
   const old = data.game;
@@ -80,30 +117,28 @@ function reconcileBoss(data: StoreData, today: IsoDate): { game: GameState; even
   const oldPast = old.pastBosses ?? [];
   let pastBosses = oldPast;
   let ownedItems = old.ownedItems;
-  const award = (e: GameEvent[]) => {
-    for (const event of e) {
-      if (event.kind === 'boss-defeated' && !ownedItems.includes(event.rewardItem)) {
-        ownedItems = [...ownedItems, event.rewardItem];
-      }
-    }
-    events.push(...e);
-  };
+  let xp = old.xp;
 
   if (boss && boss.month < month) {
-    // The old month is over, so settling it with today's date sees every day of that month.
-    const settled = settleBoss(data, boss, today);
-    award(settled.events);
-    const past: PastBoss = {
-      month: settled.boss.month,
-      name: settled.boss.name,
-      maxHp: settled.boss.maxHp,
-      defeated: !!settled.boss.defeated,
-      rewardItem: settled.boss.rewardItem,
-    };
-    if (!pastBosses.some((p) => p.month === past.month)) pastBosses = [...pastBosses, past];
+    if (today < settleDate(boss.month)) {
+      boss = settleBoss(data, boss, today);
+      return finish();
+    }
+    if (!pastBosses.some((p) => p.month === boss!.month)) {
+      const archived = archiveBoss(data, boss, today);
+      pastBosses = [...pastBosses, archived.past];
+      xp += archived.bonusXp;
+      for (const event of archived.events) {
+        if (event.kind === 'boss-defeated' && !ownedItems.includes(event.rewardItem)) {
+          ownedItems = [...ownedItems, event.rewardItem];
+        }
+      }
+      events.push(...archived.events);
+    }
     boss = null;
   }
-  const newMaxHp = bossMaxHp(totalBudget(data.categories, month));
+  const standing = bossStanding(data, month);
+  const newMaxHp = bossMaxHp(standing.limitCents);
   if (!boss && newMaxHp > 0) {
     boss = {
       month,
@@ -111,19 +146,26 @@ function reconcileBoss(data: StoreData, today: IsoDate): { game: GameState; even
       maxHp: newMaxHp,
       hp: newMaxHp,
       rewardItem: rewardForMonth(month),
-      startedOn: today,
     };
   }
-  if (boss && boss.month === month) {
-    const settled = settleBoss(data, boss, today);
-    award(settled.events);
-    boss = settled.boss;
-  }
+  if (boss && boss.month === month) boss = settleBoss(data, boss, today);
+  return finish();
 
-  if (boss === old.boss && pastBosses === oldPast && ownedItems === old.ownedItems) {
-    return { game: old, events };
+  function finish(): { game: GameState; events: GameEvent[] } {
+    if (
+      boss === old.boss &&
+      pastBosses === oldPast &&
+      ownedItems === old.ownedItems &&
+      xp === old.xp
+    ) {
+      return { game: old, events };
+    }
+    const level = levelForXp(xp);
+    return {
+      game: { ...old, boss, pastBosses, ownedItems, xp, level: Math.max(level, old.level) },
+      events,
+    };
   }
-  return { game: { ...old, boss, pastBosses, ownedItems }, events };
 }
 
 function reconcileProgress(

@@ -1,5 +1,6 @@
 import { GameState, StoreData } from '../data/model';
 import { emptyData, emptyGameState } from '../data/store';
+import { BOSS_REWARDS } from './boss';
 import { toggleEquipped, WARDROBE_ITEMS, wearingSummary } from './items';
 
 function game(owned: string[], equipped: Partial<GameState['equipped']> = {}): GameState {
@@ -59,8 +60,12 @@ describe('wearingSummary', () => {
 });
 
 describe('WARDROBE_ITEMS', () => {
-  it('has ten items with unique ids', () => {
-    expect(new Set(WARDROBE_ITEMS.map((i) => i.id)).size).toBe(10);
+  it('contains every boss reward', () => {
+    for (const id of BOSS_REWARDS) expect(WARDROBE_ITEMS.some((i) => i.id === id)).toBe(true);
+  });
+
+  it('has thirteen items with unique ids', () => {
+    expect(new Set(WARDROBE_ITEMS.map((i) => i.id)).size).toBe(13);
   });
 
   const rule = (id: string) => WARDROBE_ITEMS.find((i) => i.id === id)!.unlocked!;

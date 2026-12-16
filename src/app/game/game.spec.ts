@@ -63,18 +63,47 @@ describe('reconcileGame boss', () => {
   const withBudget = (budgetCents: number): StoreData => {
     const d = emptyData();
     d.categories = [
-      { id: 'rent', name: 'Rent', icon: 'x', color: '#000', monthlyLimitCents: budgetCents },
+      { id: 'food', name: 'Food', icon: 'x', color: '#000', monthlyLimitCents: budgetCents },
     ];
     return d;
   };
-
-  it('starts no boss without a budget', () => {
-    const data = emptyData();
-    expect(reconcileGame(data, '2026-11-10').game).toBe(data.game);
+  const spend = (data: StoreData, date: string, amountCents: number): void => {
+    data.transactions = [...data.transactions, tx(date, { categoryId: 'food', amountCents })];
+  };
+  const oldBoss = (month: string, over: Partial<NonNullable<StoreData['game']['boss']>> = {}) => ({
+    month,
+    name: 'Waste Oni',
+    maxHp: 600,
+    hp: 300,
+    rewardItem: 'mask',
+    ...over,
   });
 
-  it('starts the boss of the month with HP from the budget and settles it', () => {
-    const data = withBudget(240000);
+  /** XP a settled boss added, ignoring quests that the test transactions complete. */
+  const bossXp = (data: StoreData, today: string): number => {
+    const archived = {
+      month: '2026-10',
+      name: 'Waste Oni',
+      maxHp: 600,
+      defeated: false,
+      rewardItem: 'mask',
+    };
+    const without = { ...data, game: { ...data.game, pastBosses: [archived] } };
+    return reconcileGame(data, today).game.xp - reconcileGame(without, today).game.xp;
+  };
+
+  it('starts no boss without variable limits', () => {
+    const data = emptyData();
+    expect(reconcileGame(data, '2026-11-10').game).toBe(data.game);
+    const fixed = emptyData();
+    fixed.categories = [
+      { id: 'rent', name: 'Rent', icon: 'x', color: '#000', monthlyLimitCents: 90000 },
+    ];
+    expect(reconcileGame(fixed, '2026-11-10').game.boss).toBeNull();
+  });
+
+  it('starts the boss of the month with HP from the limits and follows the pace', () => {
+    const data = withBudget(60000);
     const { game } = reconcileGame(data, '2026-11-01');
     expect(game.boss).toEqual({
       month: '2026-11',
@@ -82,78 +111,172 @@ describe('reconcileGame boss', () => {
       maxHp: 600,
       hp: 600,
       rewardItem: 'bell',
-      startedOn: '2026-11-01',
     });
-    // 4 finished days at 80 € per day, nothing spent.
+    // 20 € pace per day, nothing spent: 4 finished days -> 600 - 160.
     const later = reconcileGame({ ...data, game }, '2026-11-05').game;
-    expect(later.boss?.hp).toBe(600 - 4 * 80);
+    expect(later.boss?.hp).toBe(440);
     expect(reconcileGame({ ...data, game: later }, '2026-11-05').game).toBe(later);
   });
 
-  it('starts a late boss without damage from days before it existed', () => {
-    const { game } = reconcileGame(withBudget(240000), '2026-11-20');
-    expect(game.boss).toMatchObject({ hp: 600, startedOn: '2026-11-20' });
-    expect(game.boss?.defeated).toBeFalsy();
+  it('heals the boss when spending more than the pace', () => {
+    const data = withBudget(60000);
+    spend(data, '2026-11-02', 10000);
+    // pace 80 €, spent 100 €: 600 - 2 * 80 + 100.
+    expect(reconcileGame(data, '2026-11-05').game.boss?.hp).toBe(540);
   });
 
-  it('defeats the boss once, owns the reward and keeps it defeated', () => {
-    const data = withBudget(40000);
-    data.savingsTransfers = [{ id: 's', amountCents: 50000, date: '2026-11-03' }];
-    const first = reconcileGame(data, '2026-11-04');
-    expect(first.game.boss).toMatchObject({ hp: 0, defeated: true });
-    expect(first.game.ownedItems).toEqual(['bell']);
-    expect(first.events).toContainEqual({
-      kind: 'boss-defeated',
-      name: 'Waste Oni',
+  it('ignores savings transfers', () => {
+    const data = withBudget(60000);
+    data.savingsTransfers = [{ id: 's', amountCents: 500000, date: '2026-11-03' }];
+    const boss = reconcileGame(data, '2026-11-05').game.boss;
+    expect(boss?.hp).toBe(440);
+    expect(boss?.defeated).toBeFalsy();
+  });
+
+  it('never defeats the boss in the middle of the month, even with a huge lead', () => {
+    const { game, events } = reconcileGame(withBudget(60000), '2026-11-30');
+    expect(game.boss).toMatchObject({ hp: 1 });
+    expect(game.boss?.defeated).toBeFalsy();
+    expect(events).toEqual([]);
+    expect(game.ownedItems).toEqual([]);
+  });
+
+  it('loads old running bosses with startedOn and a defeated flag, and recomputes them', () => {
+    const data = withBudget(60000);
+    data.game.boss = oldBoss('2026-11', {
+      hp: 0,
+      defeated: true,
+      startedOn: '2026-11-20',
       rewardItem: 'bell',
     });
-    const withoutTransfer = { ...data, game: first.game, savingsTransfers: [] };
-    const second = reconcileGame(withoutTransfer, '2026-11-05');
-    expect(second.game).toBe(first.game);
-    expect(second.events).toEqual([]);
+    const boss = reconcileGame(data, '2026-11-05').game.boss;
+    expect(boss).toMatchObject({ hp: 440 });
+    expect(boss?.defeated).toBeUndefined();
+    expect(boss?.startedOn).toBeUndefined();
   });
 
-  it('does not own the reward twice when the item is already owned', () => {
-    const data = withBudget(40000);
-    data.game.ownedItems = ['bell'];
-    data.savingsTransfers = [{ id: 's', amountCents: 50000, date: '2026-11-03' }];
-    expect(reconcileGame(data, '2026-11-04').game.ownedItems).toEqual(['bell']);
+  it('caps the HP of an overspent boss in evaluation at the maximum', () => {
+    const data = withBudget(60000);
+    data.game.boss = oldBoss('2026-10');
+    spend(data, '2026-10-20', 200000);
+    expect(reconcileGame(data, '2026-11-02').game.boss?.hp).toBe(600);
   });
 
-  it('archives an undefeated boss once at month rollover and starts the next', () => {
-    const data = withBudget(240000);
-    data.game.boss = {
-      month: '2026-10',
-      name: 'Waste Oni',
-      maxHp: 600,
-      hp: 300,
-      rewardItem: 'mask',
-    };
-    data.transactions = Array.from({ length: 31 }, (_, i) =>
-      tx(`2026-10-${String(i + 1).padStart(2, '0')}`, { amountCents: 100000000 }),
-    );
-    const { game } = reconcileGame(data, '2026-11-02');
+  it('keeps an old boss in evaluation during the grace period and pays nothing', () => {
+    const data = withBudget(60000);
+    data.game.boss = oldBoss('2026-10');
+    spend(data, '2026-10-20', 30000);
+    const { game, events } = reconcileGame(data, '2026-11-03');
+    expect(game.boss).toMatchObject({ month: '2026-10', hp: 0 });
+    expect(game.pastBosses ?? []).toEqual([]);
+    expect(game.ownedItems).not.toContain('mask');
+    expect(bossXp(data, '2026-11-03')).toBe(0);
+    expect(events.filter((e) => e.kind.startsWith('boss'))).toEqual([]);
+  });
+
+  it('lets a late booking change the result during the grace period', () => {
+    const data = withBudget(60000);
+    data.game.boss = oldBoss('2026-10');
+    spend(data, '2026-10-20', 50000);
+    const first = reconcileGame(data, '2026-11-02').game;
+    expect(first.boss?.hp).toBe(0);
+    spend(data, '2026-10-31', 20000);
+    const second = reconcileGame({ ...data, game: first }, '2026-11-03').game;
+    expect(second.boss?.hp).toBe(100);
+    expect(second.pastBosses ?? []).toEqual([]);
+  });
+
+  it('defeats the boss at settlement when the budget was kept, owns the reward and archives it', () => {
+    const data = withBudget(60000);
+    data.game.boss = oldBoss('2026-10');
+    spend(data, '2026-10-20', 57000);
+    const { game, events } = reconcileGame(data, '2026-11-04');
+    expect(game.pastBosses).toEqual([
+      { month: '2026-10', name: 'Waste Oni', maxHp: 600, defeated: true, rewardItem: 'mask' },
+    ]);
+    expect(game.ownedItems).toContain('mask');
+    expect(events).toContainEqual({ kind: 'boss-defeated', name: 'Waste Oni', rewardItem: 'mask' });
+    expect(game.boss?.month).toBe('2026-11');
+    const again = reconcileGame({ ...data, game }, '2026-11-04');
+    expect(again.game).toBe(game);
+    expect(again.events).toEqual([]);
+  });
+
+  it('lets the boss escape when the budget was exceeded', () => {
+    const data = withBudget(60000);
+    data.game.boss = oldBoss('2026-10');
+    spend(data, '2026-10-20', 60001);
+    const { game, events } = reconcileGame(data, '2026-11-05');
     expect(game.pastBosses).toEqual([
       { month: '2026-10', name: 'Waste Oni', maxHp: 600, defeated: false, rewardItem: 'mask' },
     ]);
-    expect(game.boss?.month).toBe('2026-11');
-    const again = reconcileGame({ ...data, game }, '2026-11-02').game;
-    expect(again.pastBosses).toHaveLength(1);
+    expect(game.ownedItems).not.toContain('mask');
+    expect(events.filter((e) => e.kind.startsWith('boss'))).toEqual([]);
   });
 
-  it('settles a boss defeated in its last days when the app opens next month', () => {
-    const data = withBudget(40000);
-    data.game.boss = {
-      month: '2026-10',
-      name: 'Waste Oni',
-      maxHp: 100,
-      hp: 20,
-      rewardItem: 'mask',
-    };
-    data.savingsTransfers = [{ id: 's', amountCents: 50000, date: '2026-10-31' }];
-    const { game } = reconcileGame(data, '2026-11-02');
-    expect(game.pastBosses?.[0]).toMatchObject({ month: '2026-10', defeated: true });
-    expect(game.ownedItems).toEqual(['mask']);
+  it('nets categories at settlement', () => {
+    const data = withBudget(10000);
+    data.categories.push({
+      id: 'fun',
+      name: 'Fun',
+      icon: 'x',
+      color: '#000',
+      monthlyLimitCents: 30000,
+    });
+    data.game.boss = oldBoss('2026-10', { maxHp: 400 });
+    spend(data, '2026-10-20', 20000);
+    data.transactions.push(tx('2026-10-21', { categoryId: 'fun', amountCents: 10000 }));
+    expect(reconcileGame(data, '2026-11-04').game.pastBosses?.[0].defeated).toBe(true);
+  });
+
+  it('pays the bonus XP once at 90 % or less and announces it', () => {
+    const data = withBudget(60000);
+    data.game.boss = oldBoss('2026-10');
+    spend(data, '2026-10-20', 54000);
+    const { game, events } = reconcileGame(data, '2026-11-04');
+    expect(bossXp(data, '2026-11-04')).toBe(50);
+    expect(game.pastBosses?.[0]).toMatchObject({ defeated: true, bonusPaid: true });
+    expect(events).toContainEqual({ kind: 'boss-bonus', xp: 50 });
+    expect(reconcileGame({ ...data, game }, '2026-11-10').game.xp).toBe(game.xp);
+  });
+
+  it('pays no bonus just above 90 % of the limits', () => {
+    const data = withBudget(60000);
+    data.game.boss = oldBoss('2026-10');
+    spend(data, '2026-10-20', 54001);
+    const { game, events } = reconcileGame(data, '2026-11-04');
+    expect(bossXp(data, '2026-11-04')).toBe(0);
+    expect(game.pastBosses?.[0].bonusPaid).toBeUndefined();
+    expect(events.some((e) => e.kind === 'boss-bonus')).toBe(false);
+  });
+
+  it('does not pay twice when the month is already archived', () => {
+    const data = withBudget(60000);
+    data.game.boss = oldBoss('2026-10');
+    data.game.pastBosses = [
+      { month: '2026-10', name: 'Waste Oni', maxHp: 600, defeated: true, rewardItem: 'mask' },
+    ];
+    spend(data, '2026-10-20', 1000);
+    const { game, events } = reconcileGame(data, '2026-11-04');
+    expect(bossXp(data, '2026-11-04')).toBe(0);
+    expect(game.pastBosses).toHaveLength(1);
+    expect(events.filter((e) => e.kind.startsWith('boss'))).toEqual([]);
+  });
+
+  it('does not own the reward twice when the item is already owned', () => {
+    const data = withBudget(60000);
+    data.game.boss = oldBoss('2026-10');
+    data.game.ownedItems = ['mask'];
+    expect(
+      reconcileGame(data, '2026-11-04').game.ownedItems.filter((i) => i === 'mask'),
+    ).toHaveLength(1);
+  });
+
+  it('loads a game state without pastBosses', () => {
+    const data = withBudget(60000);
+    data.game.boss = oldBoss('2026-10');
+    delete data.game.pastBosses;
+    expect(reconcileGame(data, '2026-11-04').game.pastBosses).toHaveLength(1);
   });
 });
 
@@ -248,6 +371,7 @@ describe('describeEvent', () => {
     expect(
       describeEvent({ kind: 'boss-defeated', name: 'Waste Oni', rewardItem: 'crown' }, t),
     ).toBe('Waste Oni besiegt! Freigeschaltet: Goldkrone');
+    expect(describeEvent({ kind: 'boss-bonus', xp: 50 }, t)).toContain('+50 XP');
     expect(describeEvent({ kind: 'item-unlocked', id: 'xmas-hoodie' }, t)).toBe(
       'Neues Kleidungsstück freigeschaltet: Weihnachts-Dackel-Hoodie',
     );

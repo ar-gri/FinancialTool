@@ -9,17 +9,30 @@ import { BossView } from './boss-view';
 
 function budgeted(): StoreData {
   const d = emptyData();
-  d.categories = [{ id: 'c', name: 'Rent', icon: 'x', color: '#000', monthlyLimitCents: 240000 }];
+  d.categories = [
+    { id: 'c', name: 'Food', icon: 'x', color: '#000', monthlyLimitCents: 60000 },
+    { id: 'rent', name: 'Rent', icon: 'x', color: '#000', monthlyLimitCents: 90000 },
+  ];
   d.game.boss = {
     month: '2026-11',
     name: 'Waste Oni',
     maxHp: 600,
     hp: 600,
-    rewardItem: 'bell',
-    startedOn: '2026-11-01',
+    rewardItem: 'lantern',
   };
   return d;
 }
+
+const spend = (d: StoreData, date: string, amountCents: number, categoryId = 'c'): void => {
+  d.transactions.push({
+    id: `t${d.transactions.length}`,
+    amountCents,
+    categoryId,
+    date,
+    note: '',
+    source: 'manual',
+  });
+};
 
 async function render(stored: StoreData, now = '2026-11-05T12:00:00') {
   const bridge: StorageBridge = {
@@ -50,31 +63,66 @@ describe('BossView', () => {
     expect(q('boss-card')).toBeNull();
   });
 
-  it('shows HP, days left, reward and the damage log', async () => {
-    const data = budgeted();
-    data.savingsTransfers = [{ id: 's', amountCents: 5000, date: '2026-11-03' }];
-    const { q, root } = await render(data);
+  it('shows HP by the pace, days left and the translated reward', async () => {
+    const { q, root } = await render(budgeted());
     expect(q('boss-name')!.textContent).toBe('Waste Oni');
-    // 4 finished days at 80 € plus the 50 € transfer.
-    expect(q('hp-text')!.textContent).toBe('230 / 600 HP');
+    // 4 finished days at 20 € of pace; fixed Rent does not count.
+    expect(q('hp-text')!.textContent).toBe('440 / 600 HP');
     expect(q('days-left')!.textContent).toContain('25 days left');
-    expect(q('reward')!.textContent).toContain('bell');
-    expect(root.querySelector('[role=progressbar]')!.getAttribute('aria-valuenow')).toBe('230');
-    const rows = root.querySelectorAll('.log-row');
-    expect(rows.length).toBe(5);
-    expect(rows[0].textContent).toContain('2026-11-04');
-    expect(q('damage-log')!.textContent).toContain('Moved to savings');
+    expect(q('reward')!.textContent).toContain('Paper lantern');
+    expect(q('reward')!.textContent).not.toContain('lantern)');
+    expect(root.querySelector('[role=progressbar]')!.getAttribute('aria-valuenow')).toBe('440');
+    expect(q('budget-line')!.textContent!.replace(/\u00a0/g, ' ')).toContain('0 € of 600 €');
+    expect(q('attack-card')).toBeNull();
+    expect(q('damage-log')).toBeNull();
     expect(q('stamp')).toBeNull();
   });
 
-  it('shows the grayscale boss with the Defeated stamp when defeated', async () => {
+  it('shows the lead in euros when ahead of the plan', async () => {
     const data = budgeted();
-    data.savingsTransfers = [{ id: 's', amountCents: 100000, date: '2026-11-03' }];
-    const { q, root } = await render(data);
-    expect(root.querySelector('.boss')!.classList).toContain('defeated');
-    expect(q('stamp')!.textContent).toBe('Defeated');
-    expect(q('hp-text')!.textContent).toBe('0 / 600 HP');
-    expect(q('reward')!.textContent).toContain('unlocked');
+    spend(data, '2026-11-02', 2000);
+    const { q } = await render(data);
+    expect(q('lead')!.textContent!.replace(/\u00a0/g, ' ')).toContain(
+      'You are 60 € ahead of the plan',
+    );
+    expect(q('outlook')!.textContent).toContain('Keep the variable budgets');
+  });
+
+  it('says how to catch up when behind but still able to win', async () => {
+    const data = budgeted();
+    spend(data, '2026-11-02', 16000);
+    const { q } = await render(data);
+    expect(q('lead')!.textContent!.replace(/\u00a0/g, ' ')).toContain(
+      'You are 80 € behind the plan',
+    );
+    expect(q('outlook')!.textContent!.replace(/\u00a0/g, ' ')).toContain(
+      'Spend 80 € less than planned to catch up, the boss can still be beaten',
+    );
+    expect(q('hp-text')!.textContent).toBe('600 / 600 HP');
+  });
+
+  it('says plainly that the boss escapes once the limits are exceeded', async () => {
+    const data = budgeted();
+    spend(data, '2026-11-02', 70000);
+    const { q } = await render(data);
+    expect(q('outlook')!.textContent).toContain('This boss will escape');
+    expect(q('outlook')!.textContent).not.toContain('can still be beaten');
+  });
+
+  it('shows a finished month as being evaluated during the grace period', async () => {
+    const data = budgeted();
+    data.game.boss!.month = '2026-10';
+    const { q } = await render(data, '2026-11-02T12:00:00');
+    expect(q('evaluating-tag')!.textContent).toContain('Being evaluated');
+    expect(q('evaluating')!.textContent).toContain('2026-11-04');
+    expect(q('days-left')).toBeNull();
+  });
+
+  it('does not show a defeated boss before the month is over', async () => {
+    const { q, root } = await render(budgeted(), '2026-11-30T12:00:00');
+    expect(root.querySelector('.boss')!.classList).not.toContain('defeated');
+    expect(q('stamp')).toBeNull();
+    expect(q('hp-text')!.textContent).toBe('1 / 600 HP');
   });
 
   it('shows 1 day left in singular and 0 on the last day', async () => {
@@ -83,48 +131,6 @@ describe('BossView', () => {
     TestBed.resetTestingModule();
     const zero = await render(budgeted(), '2026-11-30T12:00:00');
     expect(zero.q('days-left')!.textContent).toContain('0 days left');
-  });
-
-  describe('strike', () => {
-    const type = (root: HTMLElement, text: string) => {
-      const input = root.querySelector<HTMLInputElement>('[data-testid="strike-amount"]')!;
-      input.value = text;
-      root.querySelector<HTMLButtonElement>('[data-testid="strike"]')!.click();
-      return input;
-    };
-
-    it('moves the amount to savings and lowers HP', async () => {
-      const { root, q, store, fixture } = await render(budgeted());
-      // 4 finished days at 80 € leave 280 HP.
-      expect(q('hp-text')!.textContent).toBe('280 / 600 HP');
-      const input = type(root, '100,50');
-      await fixture.whenStable();
-      expect(store.savingsTransfers()).toEqual([
-        expect.objectContaining({ amountCents: 10050, date: '2026-11-05' }),
-      ]);
-      expect(q('hp-text')!.textContent).toBe('180 / 600 HP');
-      expect(q('damage-log')!.textContent).toContain('−100 HP');
-      expect(input.value).toBe('');
-    });
-
-    it.each(['', '0', '-5', 'abc', '0,50'])('rejects "%s" and keeps HP', async (text) => {
-      const { root, q, store, fixture } = await render(budgeted());
-      type(root, text);
-      await fixture.whenStable();
-      expect(store.savingsTransfers()).toEqual([]);
-      expect(q('strike-error')).not.toBeNull();
-      expect(q('hp-text')!.textContent).toBe('280 / 600 HP');
-    });
-
-    it('defeats the boss when the strike exceeds the remaining HP, and then disables striking', async () => {
-      const { root, q, store, fixture } = await render(budgeted());
-      type(root, '5000');
-      await fixture.whenStable();
-      expect(q('hp-text')!.textContent).toBe('0 / 600 HP');
-      expect(q('stamp')).not.toBeNull();
-      expect(store.game().ownedItems).toEqual(['bell']);
-      expect(q('strike')!.hasAttribute('disabled')).toBe(true);
-    });
   });
 
   describe('past bosses', () => {
@@ -138,7 +144,7 @@ describe('BossView', () => {
       const cards = root.querySelectorAll('[data-testid="past-bosses"] .past-boss');
       expect(cards[0].textContent).toContain('2026-10');
       expect(cards[0].textContent).toContain('Escaped');
-      expect(q('past-2026-09')!.textContent).toContain('Defeated · lantern');
+      expect(q('past-2026-09')!.textContent).toContain('Defeated · Paper lantern');
     });
 
     it('says so when there are none', async () => {
@@ -151,15 +157,13 @@ describe('BossView', () => {
 describe('BossView in German', () => {
   afterEach(() => TestBed.inject(I18n).setLanguage('en'));
 
-  it('shows German headings, days left and strike error', async () => {
-    const { root, q, fixture } = await render(budgeted());
+  it('shows German texts and item names', async () => {
+    const { q, fixture } = await render(budgeted());
     TestBed.inject(I18n).setLanguage('de');
     fixture.detectChanges();
-    expect(root.querySelector('h2.label')?.textContent).toBe('ANGRIFF');
     expect(q('days-left')!.textContent).toBe('noch 25 Tage');
     expect(q('hp-text')!.textContent).toMatch(/ \/ 600 LP$/);
-    q('strike')!.click();
-    fixture.detectChanges();
-    expect(q('strike-error')!.textContent).toContain('Gib mindestens 1 €');
+    expect(q('reward')!.textContent).toContain('Papierlaterne');
+    expect(q('lead')!.textContent).toContain('vor dem Plan');
   });
 });
