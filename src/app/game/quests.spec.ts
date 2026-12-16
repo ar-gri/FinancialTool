@@ -61,23 +61,6 @@ describe('quests', () => {
     });
   });
 
-  describe('categorize-imports', () => {
-    const mine = (date: string) => tx(date, { source: 'import', categorizedByUser: true });
-    it('counts only imported items the user categorized, up to the target', () => {
-      const untouched = Array.from({ length: 6 }, () => tx('2026-11-10', { source: 'import' }));
-      const d = data([...untouched, ...Array.from({ length: 4 }, () => mine('2026-11-11'))]);
-      expect(quest(d, '2026-11-26', 'categorize-imports')).toMatchObject({
-        current: 4,
-        done: false,
-      });
-      d.transactions.push(mine('2026-11-12'), mine('2026-11-13'));
-      expect(quest(d, '2026-11-26', 'categorize-imports')).toMatchObject({
-        current: 5,
-        done: true,
-      });
-    });
-  });
-
   describe('dining-limit', () => {
     it('is unavailable without a Dining limit', () => {
       expect(quest(data([], [dining(null)]), '2026-11-26', 'dining-limit')).toMatchObject({

@@ -101,19 +101,6 @@ export const QUESTS: readonly QuestDefinition[] = [
     rewardXp: 75,
     progress: noSpendWeekendProgress,
   },
-  {
-    id: 'categorize-imports',
-    name: 'Tidy imports',
-    description: 'Categorize 5 imported items yourself.',
-    rewardXp: 60,
-    progress: (data) => ({
-      current: Math.min(
-        5,
-        data.transactions.filter((t) => t.source === 'import' && t.categorizedByUser).length,
-      ),
-      target: 5,
-    }),
-  },
 ];
 
 /** Every quest with its progress; a quest completed earlier stays done at full progress. */
