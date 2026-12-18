@@ -8,8 +8,13 @@
           [class.negative]="(balanceCents() ?? 0) < 0"
           [class.pending]="balanceCents() === null"
           data-testid="balance"
-          >{{ balanceCents() === null ? '–' : (balanceCents()! | money: 'always') }}</b
         >
+          @if (balanceCents() === null) {
+            –
+          } @else {
+            <span appAnimatedMoney [cents]="balanceCents()!" fractions="always" better="up"></span>
+          }
+        </b>
       </div>
     </div>
   }
@@ -20,19 +25,25 @@
     data-testid="spent-link"
   >
     <span class="label">{{ 'overview.spent' | t }}</span>
-    <b class="value" data-testid="spent">{{ spentCents() | money }}</b>
+    <b class="value" data-testid="spent" appAnimatedMoney [cents]="spentCents()"></b>
   </a>
   <a class="stat stat-link" routerLink="/budgets" data-testid="budget-link">
     <span class="label">{{ 'overview.budget' | t }}</span>
-    <b class="value" data-testid="budget">{{ budgetCents() | money }}</b>
+    <b class="value" data-testid="budget" appAnimatedMoney [cents]="budgetCents()" better="up"></b>
   </a>
   <div class="stat">
     <span class="label">{{
       (remainingCents() < 0 ? 'overview.overBudget' : 'overview.remaining') | t
     }}</span>
-    <b class="value" [class.negative]="remainingCents() < 0" data-testid="remaining">{{
-      (remainingCents() < 0 ? -remainingCents() : remainingCents()) | money
-    }}</b>
+    <b
+      class="value"
+      [class.negative]="remainingCents() < 0"
+      data-testid="remaining"
+      appAnimatedMoney
+      [cents]="remainingCents() < 0 ? -remainingCents() : remainingCents()"
+      [signed]="remainingCents()"
+      better="up"
+    ></b>
   </div>
   <div class="bar" data-category="total" aria-hidden="true">
     <div class="bar-fill" [style.width.%]="budgetFill()"></div>

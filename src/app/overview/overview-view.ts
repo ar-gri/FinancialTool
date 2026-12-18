@@ -23,6 +23,7 @@ import { Store } from '../data/store';
 import { HeaderEvents } from '../header-events';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
+import { AnimatedMoney } from '../ui/animated-money';
 import { EmptyState } from '../ui/empty-state';
 import { Icon } from '../ui/icon';
 import { ComdirectSync } from '../comdirect/comdirect-sync';
@@ -32,7 +33,7 @@ const POCKET_MONEY = { id: 'pocket-money', icon: 'coin', color: '#c9b8e8' };
 
 @Component({
   selector: 'app-overview-view',
-  imports: [RouterLink, Icon, EmptyState, MoneyPipe, TPipe],
+  imports: [RouterLink, Icon, EmptyState, MoneyPipe, TPipe, AnimatedMoney],
   styleUrl: './overview-view.css',
   templateUrl: './overview-view.html',
 })
