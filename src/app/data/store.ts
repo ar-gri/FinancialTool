@@ -17,7 +17,7 @@ import {
   Transaction,
   TransactionSplit,
 } from './model';
-import { toggleEquipped } from '../game/items';
+import { toggleEquipped, WARDROBE_ITEMS } from '../game/items';
 import { levelForXp, XP_PER_EXPENSE } from '../game/xp';
 import { addMonths, monthKeyOf } from './month';
 import { withLimitFrom } from './selectors';
@@ -393,6 +393,21 @@ export class Store {
     this.update((d) => {
       const game = toggleEquipped(d.game, id);
       return game === d.game ? d : { ...d, game };
+    });
+  }
+
+  /** Wears an owned item; unlike `toggleItem` it never takes the item off. */
+  wearItem(id: string): void {
+    const slot = WARDROBE_ITEMS.find((i) => i.id === id)?.slot;
+    if (slot && this.state().game.equipped[slot] !== id) this.toggleItem(id);
+  }
+
+  /** Clears the "new" dot of `ids`, or of every item when none are given. */
+  markItemsSeen(ids?: readonly string[]): void {
+    this.update((d) => {
+      const fresh = d.game.newItems ?? [];
+      const rest = ids ? fresh.filter((id) => !ids.includes(id)) : [];
+      return rest.length === fresh.length ? d : { ...d, game: { ...d.game, newItems: rest } };
     });
   }
 

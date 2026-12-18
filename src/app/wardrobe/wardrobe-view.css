@@ -58,7 +58,7 @@
 
 .item.locked {
   opacity: 0.5;
-  cursor: not-allowed;
+  cursor: pointer;
 }
 
 .row {
@@ -98,4 +98,47 @@
   .item {
     min-height: 56px;
   }
+}
+
+.goal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  max-width: 320px;
+  text-align: center;
+}
+
+.goal .muted {
+  margin: 0;
+}
+
+.bar {
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border: var(--border-card);
+  border-radius: var(--radius-pill);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+}
+
+.item.locked.previewing {
+  opacity: 1;
+  outline: 2px solid var(--color-accent);
+}
+
+.new-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--cat-cherry);
+  vertical-align: middle;
 }

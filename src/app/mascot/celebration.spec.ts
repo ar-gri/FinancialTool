@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { STORAGE } from '../data/storage';
+import { Store } from '../data/store';
 import { CELEBRATION_DURATION_MS, CelebrationOverlay } from './celebration';
 import { GameEvents } from './game-events';
 
@@ -90,5 +91,32 @@ describe('CelebrationOverlay', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await fixture.whenStable();
     expect(shown()).toBeNull();
+  });
+
+  it('reveals a new item and puts it on with "Wear now"', async () => {
+    const { fixture, events, el, shown } = setup();
+    const store = TestBed.inject(Store);
+    await store.init();
+    store.update((d) => ({
+      ...d,
+      game: { ...d.game, ownedItems: ['scarf'], newItems: ['scarf'] },
+    }));
+    events.celebrate([{ kind: 'item', badge: '★', detail: 'Matcha scarf', rewardItem: 'scarf' }]);
+    await fixture.whenStable();
+    expect(el.querySelector('.card')?.classList).toContain('reveal');
+    el.querySelector<HTMLButtonElement>('[data-testid="celebration-wear"]')!.click();
+    await fixture.whenStable();
+    expect(store.game().equipped.neck).toBe('scarf');
+    expect(store.game().newItems).toEqual([]);
+    expect(shown()).toBeNull();
+  });
+
+  it('keeps an item reveal open past the usual duration', async () => {
+    vi.useFakeTimers();
+    const { fixture, events, shown } = setup();
+    events.celebrate([{ kind: 'item', badge: '★', rewardItem: 'scarf' }]);
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(shown()).toBeTruthy();
   });
 });

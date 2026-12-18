@@ -96,14 +96,48 @@ describe('WardrobeView', () => {
     expect(summary()).toBe('Wearing Round glasses');
   });
 
-  it('dims locked items, disables them and ignores clicks', async () => {
-    const { fixture, store, item, summary } = await render(['hachimaki']);
-    expect(item('crown').disabled).toBe(true);
+  it('dims locked items and previews them on Mochi instead of wearing them', async () => {
+    const { fixture, root, store, item } = await render(['hachimaki']);
     expect(item('crown').classList).toContain('locked');
     item('crown').click();
     await fixture.whenStable();
     expect(store.game().equipped.head).toBeNull();
-    expect(summary()).toBe('Wearing nothing');
+    expect(root.querySelector('app-mochi .crown-edge')).toBeTruthy();
+    expect(root.querySelector('[data-testid="item-preview"]')?.textContent).toContain(
+      'Defeat the boss of January, May or September',
+    );
+    item('crown').click();
+    await fixture.whenStable();
+    expect(root.querySelector('[data-testid="item-preview"]')).toBeNull();
+    expect(root.querySelector('app-mochi .crown-edge')).toBeNull();
+  });
+
+  it('shows the progress toward a locked item', async () => {
+    const { fixture, root, item } = await render([]);
+    item('glasses').click();
+    await fixture.whenStable();
+    expect(root.querySelector('[data-testid="item-progress"]')?.textContent).toContain(
+      '0 of 3 quests done',
+    );
+    expect(root.querySelector('[role="progressbar"]')).toBeTruthy();
+  });
+
+  it('marks new items with a dot and clears it once they are worn', async () => {
+    const { fixture, root, store, item } = await render(['scarf']);
+    store.update((d) => ({ ...d, game: { ...d.game, newItems: ['scarf'] } }));
+    await fixture.whenStable();
+    expect(item('scarf').querySelector('[data-testid="item-new"]')).toBeTruthy();
+    item('scarf').click();
+    await fixture.whenStable();
+    expect(store.game().newItems).toEqual([]);
+    expect(root.querySelector('[data-testid="item-new"]')).toBeNull();
+  });
+
+  it('clears every new dot when the view is left', async () => {
+    const { fixture, store } = await render(['scarf']);
+    store.update((d) => ({ ...d, game: { ...d.game, newItems: ['scarf'] } }));
+    fixture.destroy();
+    expect(store.game().newItems).toEqual([]);
   });
 
   it('draws the worn items on the large preview', async () => {
@@ -138,6 +172,30 @@ describe('wardrobe in the sidebar', () => {
     el.querySelector<HTMLButtonElement>('[data-testid="item-crown"]')!.click();
     await fixture.whenStable();
     expect(sidebar().querySelector('.crown-edge')).toBeTruthy();
+  });
+});
+
+describe('new dot in the shell', () => {
+  it('shows on the More tab and the wardrobe entry until the items are seen', async () => {
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: appConfig.providers,
+    }).compileComponents();
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="more-new"]')).toBeNull();
+    TestBed.inject(Store).update((d) => ({
+      ...d,
+      game: { ...d.game, ownedItems: ['crown'], newItems: ['crown'] },
+    }));
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="more-new"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="wardrobe-new"]')).toBeTruthy();
+    TestBed.inject(Store).markItemsSeen();
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="more-new"]')).toBeNull();
+    expect(el.querySelector('[data-testid="wardrobe-new"]')).toBeNull();
   });
 });
 

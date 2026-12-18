@@ -136,3 +136,44 @@
     animation: none;
   }
 }
+
+.wear {
+  margin: 12px 0 0;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+/* The reveal of a new item: the card glows once and the star pulses. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    animation:
+      pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1),
+      glow 1.6s ease-out 0.35s both;
+  }
+
+  .reveal .badge {
+    animation: spin-in 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) 0.2s both;
+  }
+}
+
+@keyframes glow {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 70%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 36px transparent;
+  }
+}
+
+@keyframes spin-in {
+  from {
+    transform: rotate(-180deg) scale(0);
+  }
+}

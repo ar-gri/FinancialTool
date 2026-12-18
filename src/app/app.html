@@ -30,6 +30,9 @@
       >
         <span class="nav-icon"><app-icon [name]="entry.icon" /></span>
         {{ entry.label | t }}
+        @if (entry.path === 'wardrobe' && hasNewItems()) {
+          <span class="new-dot" data-testid="wardrobe-new" [attr.title]="'wardrobe.new' | t"></span>
+        }
       </a>
     }
   </nav>
@@ -247,6 +250,9 @@
     (click)="toggleMore()"
   >
     <app-icon name="more" />{{ 'nav.more' | t }}
+    @if (hasNewItems()) {
+      <span class="new-dot tab-dot" data-testid="more-new" [attr.title]="'wardrobe.new' | t"></span>
+    }
   </button>
   <button
     type="button"
