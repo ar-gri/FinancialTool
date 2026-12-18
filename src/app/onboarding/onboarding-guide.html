@@ -40,6 +40,8 @@
       <form class="custom" (submit)="$event.preventDefault(); addCustom()">
         <input
           type="text"
+          inputmode="text"
+          autocomplete="off"
           maxlength="40"
           data-testid="guide-custom-name"
           [attr.aria-label]="'guide.customLabel' | t"
