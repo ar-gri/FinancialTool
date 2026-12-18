@@ -62,6 +62,7 @@
 } @else {
   <section class="card" data-testid="no-boss">
     <app-empty-state
+      mood="neutral"
       [message]="'boss.none' | t"
       [actionLabel]="'empty.setLimits' | t"
       link="/budgets"

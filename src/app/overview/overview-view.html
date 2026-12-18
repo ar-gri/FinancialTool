@@ -99,6 +99,7 @@
 
   @if (!hasSpend()) {
     <app-empty-state
+      mood="happy"
       data-testid="empty"
       [message]="'overview.empty' | t"
       [actionLabel]="'overview.emptyAction' | t"
