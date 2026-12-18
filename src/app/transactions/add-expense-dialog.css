@@ -305,3 +305,14 @@
     height: 44px;
   }
 }
+
+.repeat {
+  display: block;
+  margin: 0 auto 12px;
+  font-weight: 700;
+}
+
+.quick-dates {
+  display: flex;
+  gap: 12px;
+}
