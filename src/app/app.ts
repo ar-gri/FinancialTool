@@ -113,6 +113,8 @@ export class App {
   protected readonly moreActive = computed(
     () => this.moreOpen() || (!!this.entry() && !TAB_PATHS.includes(this.entry()!.path)),
   );
+  /** Whether an owned wardrobe item has not been looked at yet. */
+  protected readonly hasNewItems = computed(() => (this.store.game().newItems?.length ?? 0) > 0);
   protected readonly showMonthSwitcher = computed(() => this.entry()?.usesMonth ?? false);
 
   protected readonly store = inject(Store);

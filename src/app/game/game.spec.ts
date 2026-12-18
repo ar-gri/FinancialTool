@@ -438,6 +438,7 @@ describe('reconcileGame items', () => {
     const first = reconcileGame(data, '2026-12-02');
     expect(first.game.ownedItems).toContain('xmas-hoodie');
     expect(first.events).toContainEqual({ kind: 'item-unlocked', id: 'xmas-hoodie' });
+    expect(first.game.newItems).toEqual(['xmas-hoodie']);
 
     const second = reconcileGame({ ...data, game: first.game }, '2027-01-05');
     expect(second.game.ownedItems).toContain('xmas-hoodie');

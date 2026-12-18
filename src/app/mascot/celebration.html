@@ -22,7 +22,7 @@
         }
       </div>
     }
-    <div class="card">
+    <div class="card" [class.reveal]="c.kind === 'item'">
       <app-mochi
         [size]="140"
         [mood]="c.kind === 'boss-escaped' ? 'worried' : 'happy'"
@@ -44,6 +44,16 @@
         <p class="reward" data-testid="celebration-escaped-hint">
           {{ 'celebration.escapedHint' | t }}
         </p>
+      }
+      @if (c.rewardItem && canWear(c.rewardItem)) {
+        <button
+          type="button"
+          class="wear"
+          data-testid="celebration-wear"
+          (click)="$event.stopPropagation(); wearNow(c.rewardItem)"
+        >
+          {{ 'celebration.wearNow' | t }}
+        </button>
       }
       <button type="button" class="hint" #dismiss>
         {{ 'celebration.dismiss' | t }}

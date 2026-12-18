@@ -69,7 +69,12 @@ export function celebrationFor(
     case 'boss-escaped':
       return { kind: 'boss-escaped', badge: '逃', detail: bossLabel(event.name, t) };
     case 'item-unlocked':
-      return { kind: 'item', badge: '★', detail: t(`item.${event.id}.name` as TextKey) };
+      return {
+        kind: 'item',
+        badge: '★',
+        detail: t(`item.${event.id}.name` as TextKey),
+        rewardItem: event.id,
+      };
     default:
       return null;
   }

@@ -82,7 +82,9 @@ export class CelebrationOverlay {
         if (!current) return;
         momentHaptic(current.kind);
         setTimeout(() => this.dismissButton()?.nativeElement.focus());
-        this.timer = setTimeout(() => this.close(), this.durationMs);
+        // A reveal waits for the user: "Wear now" must not vanish while they look at the item.
+        if (!this.canWear(current.rewardItem))
+          this.timer = setTimeout(() => this.close(), this.durationMs);
       });
     });
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
@@ -101,6 +103,20 @@ export class CelebrationOverlay {
     const known = WARDROBE_ITEMS.some((i) => i.id === itemId);
     const item = known ? this.i18n.t(`item.${itemId}.name` as TextKey) : itemId;
     return this.i18n.t('celebration.rewardLabel', { item });
+  }
+
+  /** Puts the revealed item on Mochi, clears its "new" dot and closes the celebration. */
+  protected wearNow(itemId: string): void {
+    this.store.wearItem(itemId);
+    this.store.markItemsSeen([itemId]);
+    this.close();
+  }
+
+  /** Whether the reward is owned and not worn yet, so "Wear now" makes sense. */
+  protected canWear(itemId: string | undefined): boolean {
+    const item = WARDROBE_ITEMS.find((i) => i.id === itemId);
+    const game = this.game();
+    return !!item && game.ownedItems.includes(item.id) && game.equipped[item.slot] !== item.id;
   }
 
   protected close(): void {

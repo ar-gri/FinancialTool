@@ -686,3 +686,26 @@ app-mochi.hop {
   border-radius: var(--radius-xl);
   pointer-events: none;
 }
+
+.new-dot {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--cat-cherry);
+}
+
+@media (max-width: 1023.98px) {
+  .tab {
+    position: relative;
+  }
+
+  .tab-dot {
+    position: absolute;
+    top: 6px;
+    left: calc(50% + 10px);
+    margin: 0;
+  }
+}

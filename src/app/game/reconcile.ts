@@ -55,7 +55,11 @@ function reconcileItems(data: StoreData, today: IsoDate): { game: GameState; eve
   const added = WARDROBE_ITEMS.filter((i) => !owned.includes(i.id) && i.unlocked?.(data, today));
   if (added.length === 0) return { game: data.game, events: [] };
   return {
-    game: { ...data.game, ownedItems: [...owned, ...added.map((i) => i.id)] },
+    game: {
+      ...data.game,
+      ownedItems: [...owned, ...added.map((i) => i.id)],
+      newItems: [...(data.game.newItems ?? []), ...added.map((i) => i.id)],
+    },
     events: added.map((i) => ({ kind: 'item-unlocked', id: i.id })),
   };
 }
@@ -125,6 +129,7 @@ function reconcileBoss(data: StoreData, today: IsoDate): { game: GameState; even
   const oldPast = old.pastBosses ?? [];
   let pastBosses = oldPast;
   let ownedItems = old.ownedItems;
+  let newItems = old.newItems;
   let xp = old.xp;
 
   if (boss && boss.month < month) {
@@ -139,6 +144,7 @@ function reconcileBoss(data: StoreData, today: IsoDate): { game: GameState; even
       for (const event of archived.events) {
         if (event.kind === 'boss-defeated' && !ownedItems.includes(event.rewardItem)) {
           ownedItems = [...ownedItems, event.rewardItem];
+          newItems = [...(newItems ?? []), event.rewardItem];
         }
       }
       events.push(...archived.events);
@@ -170,7 +176,15 @@ function reconcileBoss(data: StoreData, today: IsoDate): { game: GameState; even
     }
     const level = levelForXp(xp);
     return {
-      game: { ...old, boss, pastBosses, ownedItems, xp, level: Math.max(level, old.level) },
+      game: {
+        ...old,
+        boss,
+        pastBosses,
+        ownedItems,
+        ...(newItems ? { newItems } : {}),
+        xp,
+        level: Math.max(level, old.level),
+      },
       events,
     };
   }
