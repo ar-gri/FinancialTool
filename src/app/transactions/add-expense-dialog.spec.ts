@@ -561,4 +561,82 @@ describe('AddExpenseDialog in German', () => {
     await fixture.whenStable();
     expect(store.deposits()[0].categoryId).toBe(store.categories()[1].id);
   });
+
+  describe('faster entry', () => {
+    it('focuses the amount field when the dialog opens', async () => {
+      const { q, open, fixture } = await render();
+      document.body.appendChild(fixture.nativeElement);
+      await open();
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(q('amount'));
+      expect(q('amount')!.getAttribute('inputmode')).toBe('decimal');
+      fixture.nativeElement.remove();
+    });
+
+    it('offers no repeat shortcut or frequent chips before any expense', async () => {
+      const { q, open } = await render();
+      await open();
+      expect(q('repeat-last')).toBeNull();
+      expect(q('frequent-chip')).toBeNull();
+    });
+
+    it('repeats the last expense and saves it in one more tap', async () => {
+      const { q, open, store, type, fixture } = await render();
+      const cat = store.categories()[2].id;
+      store.addTransaction({
+        amountCents: 1250,
+        categoryId: cat,
+        date: '2026-11-20',
+        note: 'Lunch',
+      });
+      await open();
+      q<HTMLButtonElement>('repeat-last')!.click();
+      await fixture.whenStable();
+      expect(q<HTMLInputElement>('amount')!.value).toBe('12,50');
+      expect(q<HTMLInputElement>('note')!.value).toBe('Lunch');
+      q<HTMLButtonElement>('save')!.click();
+      await fixture.whenStable();
+      const added = store.transactions().at(-1)!;
+      expect([added.amountCents, added.categoryId, added.date]).toEqual([1250, cat, '2026-11-26']);
+      void type;
+    });
+
+    it('shows the last used category first in the frequent chips', async () => {
+      const { q, root, open, store, fixture } = await render();
+      const [a, b] = [store.categories()[1], store.categories()[3]];
+      for (const c of [a, a, b]) {
+        store.addTransaction({ amountCents: 100, categoryId: c.id, date: '2026-11-20', note: '' });
+      }
+      await open();
+      const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-testid=frequent-chip]')];
+      expect(chips.map((c) => c.textContent!.trim())).toEqual([b.name, a.name]);
+      chips[0].click();
+      await fixture.whenStable();
+      expect(chips[0].getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('preselects the category of the last expense', async () => {
+      const { q, open, store } = await render();
+      const cat = store.categories()[3];
+      store.addTransaction({ amountCents: 100, categoryId: cat.id, date: '2026-11-20', note: '' });
+      await open();
+      const chosen = q('expense-dialog')!.querySelector('[data-testid=chip][aria-checked=true]');
+      expect(chosen?.textContent?.trim()).toBe(cat.name);
+    });
+
+    it('sets yesterday and back to today', async () => {
+      const { q, open, fixture } = await render();
+      await open();
+      q<HTMLButtonElement>('date-yesterday')!.click();
+      await fixture.whenStable();
+      expect(
+        fixture.debugElement.query(By.css('[data-testid=date]')).componentInstance.value(),
+      ).toBe('2026-11-25');
+      q<HTMLButtonElement>('date-today')!.click();
+      await fixture.whenStable();
+      expect(
+        fixture.debugElement.query(By.css('[data-testid=date]')).componentInstance.value(),
+      ).toBe('2026-11-26');
+    });
+  });
 });

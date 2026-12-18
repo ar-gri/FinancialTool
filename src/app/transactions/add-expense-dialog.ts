@@ -1,4 +1,14 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  untracked,
+} from '@angular/core';
 import { RECEIPT_TYPES, STORAGE } from '../data/storage';
 import { Store } from '../data/store';
 import { HeaderEvents } from '../header-events';
@@ -21,6 +31,9 @@ const RECEIPT_ACCEPT = RECEIPT_TYPES.join(',');
 const NOTE_MAX_LENGTH = 120;
 const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
 /** The form as it was when the camera opened; Android may kill the app meanwhile. */
+const FREQUENT_COUNT = 4;
+/** With fewer categories the full list is short enough; a second row would only repeat it. */
+const FREQUENT_MIN_CATEGORIES = 4;
 const DRAFT_KEY = 'kakeibo.expenseDraft';
 
 interface Draft {
@@ -45,6 +58,8 @@ export class AddExpenseDialog {
   private readonly headerEvents = inject(HeaderEvents);
   private readonly gameEvents = inject(GameEvents);
   private readonly i18n = inject(I18n);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   protected readonly receiptAccept = RECEIPT_ACCEPT;
   protected readonly canAttachReceipt = !!this.storage.saveReceipt;
@@ -67,7 +82,7 @@ export class AddExpenseDialog {
     () => this.suggested().note !== undefined && this.note() === this.suggested().note,
   );
   /** The date the form opened with; a different date means the user chose one. */
-  private openedDate = '';
+  protected openedDate = '';
   /** Bumped on every opening and capture, so a slow recognition cannot fill a newer form. */
   private recognitionRun = 0;
   /** A form saved before the app was killed; the next opening uses it instead of a blank form. */
@@ -93,6 +108,42 @@ export class AddExpenseDialog {
       this.date() !== '' &&
       !this.saving(),
   );
+
+  /** The newest transaction, for the "same as last" shortcut. */
+  protected readonly lastTransaction = computed(() => this.store.transactions().at(-1) ?? null);
+  /** Categories to offer as one-tap chips: the last used first, then the most used. */
+  protected readonly frequentCategories = computed(() => {
+    const categories = this.store.categories();
+    if (categories.length <= FREQUENT_MIN_CATEGORIES) return [];
+    const counts = new Map<string, number>();
+    for (const t of this.store.transactions()) {
+      counts.set(t.categoryId, (counts.get(t.categoryId) ?? 0) + 1);
+    }
+    const last = this.lastTransaction()?.categoryId;
+    const ranked = categories
+      .filter((c) => counts.has(c.id))
+      .sort((a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0));
+    const lastCategory = ranked.find((c) => c.id === last);
+    const ordered = lastCategory
+      ? [lastCategory, ...ranked.filter((c) => c !== lastCategory)]
+      : ranked;
+    return ordered.slice(0, FREQUENT_COUNT);
+  });
+  protected readonly yesterday = computed(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    return isoDateOf(d);
+  });
+
+  /** Fills the form with the amount, category and note of the newest expense. */
+  protected repeatLast(): void {
+    const last = this.lastTransaction();
+    if (!last || !this.store.categories().some((c) => c.id === last.categoryId)) return;
+    this.kind.set('expense');
+    this.amount.set((last.amountCents / 100).toFixed(2).replace('.', ','));
+    this.categoryId.set(last.categoryId);
+    this.note.set(last.note.slice(0, NOTE_MAX_LENGTH));
+  }
 
   /** Switching back to an expense needs a category again; income may have none. */
   protected setKind(kind: 'expense' | 'income'): void {
@@ -126,10 +177,22 @@ export class AddExpenseDialog {
         this.capturing.set(false);
         this.saving.set(false);
         const draftCategory = this.store.categories().find((c) => c.id === draft?.categoryId);
-        this.categoryId.set(draftCategory?.id ?? this.store.categories()[0]?.id ?? null);
+        const lastId = this.lastTransaction()?.categoryId;
+        const lastCategory = this.store.categories().find((c) => c.id === lastId);
+        this.categoryId.set(
+          draftCategory?.id ?? lastCategory?.id ?? this.store.categories()[0]?.id ?? null,
+        );
         const capture = this.restoredCapture;
         this.restoredCapture = null;
         if (capture) void this.finishCapture(capture, 'camera');
+        // The number pad opens right away, so the amount is the first thing the user types.
+        afterNextRender(
+          () =>
+            this.host.nativeElement
+              .querySelector<HTMLInputElement>('[data-testid=amount]')
+              ?.focus(),
+          { injector: this.injector },
+        );
       });
     });
     this.camera?.onRestored?.((result) => this.resumeAfterRestart(result));
