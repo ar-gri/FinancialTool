@@ -32,6 +32,88 @@
   background: var(--color-surface-deep);
 }
 
+.wounded-tag {
+  padding: 1px 8px;
+  border: var(--border-card);
+  border-radius: var(--radius-pill);
+  color: var(--color-over);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Shown with and without motion: a plain red flash on the bar and a number that fades out. */
+.bar.hit .fill {
+  background: var(--color-warning);
+}
+
+.damage {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: var(--color-over);
+  font-size: 20px;
+  font-weight: 900;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait.hit,
+  .bar.hit {
+    animation: shake 0.45s ease-in-out;
+  }
+
+  .portrait.hit {
+    animation-name: shake, flash;
+    animation-duration: 0.45s, 0.6s;
+  }
+
+  .damage {
+    animation: float-up 0.9s ease-out forwards;
+  }
+
+  .fill {
+    transition: width 0.5s ease-out;
+  }
+}
+
+@keyframes shake {
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes flash {
+  30% {
+    filter: brightness(1.8);
+  }
+}
+
+@keyframes float-up {
+  to {
+    transform: translateY(-28px);
+    opacity: 0;
+  }
+}
+
 .taunt {
   color: var(--color-muted);
   font-style: italic;
@@ -43,6 +125,7 @@
 }
 
 .info {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;

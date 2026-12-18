@@ -1,15 +1,32 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { MoneyPipe } from '../data/money.pipe';
 import { TPipe } from '../i18n/t.pipe';
 import { I18n } from '../i18n/i18n';
 import { TextKey } from '../i18n/en';
 import { Store } from '../data/store';
-import { bossStanding, budgetKept, daysLeftInMonth, leadCents, settleDate } from '../game/boss';
+import {
+  bossStanding,
+  budgetKept,
+  daysLeftInMonth,
+  isWounded,
+  leadCents,
+  settleDate,
+} from '../game/boss';
 import { bossLabel, bossTextKey } from '../game/bosses';
 import { Game } from '../game/game';
 import { WARDROBE_ITEMS } from '../game/items';
 import { EmptyState } from '../ui/empty-state';
+import { tapHaptic } from '../ui/haptics';
 import { BossArt } from './boss-art';
+
+/** How long the hit animation and the damage number stay. */
+export const HIT_DURATION_MS = 900;
+
+/** A drop of boss HP that is shown right now; `seq` restarts the animation on back-to-back hits. */
+interface Hit {
+  damage: number;
+  seq: number;
+}
 
 @Component({
   selector: 'app-boss-view',
@@ -31,6 +48,38 @@ export class BossView {
   protected readonly daysLeft = computed(() => daysLeftInMonth(this.clock.today()));
   /** Earlier bosses, newest first. */
   protected readonly past = computed(() => [...(this.store.game().pastBosses ?? [])].reverse());
+
+  protected readonly wounded = computed(() => {
+    const boss = this.boss();
+    return !!boss && isWounded(boss.hp, boss.maxHp);
+  });
+
+  /** The HP drop that plays now; `null` when idle. */
+  protected readonly hit = signal<Hit | null>(null);
+  private hitSeq = 0;
+  private hitTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Month and HP of the last run; `null` before the first run, which must not play a hit. */
+  private previous: { month: string; hp: number } | null = null;
+
+  constructor() {
+    effect(() => {
+      const boss = this.boss();
+      untracked(() => {
+        const before = this.previous;
+        this.previous = boss ? { month: boss.month, hp: boss.hp } : null;
+        if (!boss || !before || before.month !== boss.month || boss.hp >= before.hp) return;
+        this.showHit(before.hp - boss.hp);
+      });
+    });
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.hitTimer));
+  }
+
+  private showHit(damage: number): void {
+    clearTimeout(this.hitTimer);
+    this.hit.set({ damage, seq: ++this.hitSeq });
+    tapHaptic();
+    this.hitTimer = setTimeout(() => this.hit.set(null), HIT_DURATION_MS);
+  }
 
   /** The boss of a finished month that waits for late bank bookings. */
   protected readonly evaluating = computed(() => {

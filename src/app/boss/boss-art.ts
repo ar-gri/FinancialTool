@@ -24,6 +24,7 @@ import { BossFace, SeasonDecor } from './boss-art-parts';
   host: {
     '[attr.data-boss]': 'art()',
     '[attr.data-season]': 'season()',
+    '[attr.data-wounded]': 'wounded() ? "true" : null',
     '[style.--season-accent]': 'accent()',
   },
 })
@@ -32,6 +33,8 @@ export class BossArt {
   readonly boss = input.required<string>();
   /** The month key, for example `2026-12`, that decides the season. */
   readonly month = input.required<string>();
+  /** Shows cracks and faded colors; only for the large portrait of the boss in the fight. */
+  readonly wounded = input(false);
 
   protected readonly art = computed<BossId>(() => bossDef(this.boss())?.id ?? BOSS_NAME);
   protected readonly season = computed(() => seasonOf(this.month()));

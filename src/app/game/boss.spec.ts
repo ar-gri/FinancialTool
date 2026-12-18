@@ -7,6 +7,7 @@ import {
   budgetKept,
   daysLeftInMonth,
   earnsBonus,
+  isWounded,
   leadCents,
   paceCents,
   rewardForMonth,
@@ -35,6 +36,15 @@ function dataWith(categories: Category[], spend: [string, number, string?][] = [
   }));
   return d;
 }
+
+describe('isWounded', () => {
+  it('is true only below a quarter of the HP', () => {
+    expect(isWounded(149, 600)).toBe(true);
+    expect(isWounded(150, 600)).toBe(false);
+    expect(isWounded(600, 600)).toBe(false);
+    expect(isWounded(0, 0)).toBe(false);
+  });
+});
 
 describe('boss', () => {
   it('sets max HP to the variable limits in euros', () => {

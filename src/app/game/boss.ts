@@ -17,6 +17,14 @@ export const SETTLE_DAY = 4;
 export const BONUS_SHARE = 0.9;
 export const BOSS_BONUS_XP = 50;
 
+/** The boss looks wounded once its HP is below this share of its maximum. */
+export const WOUNDED_BELOW = 0.25;
+
+/** Whether a boss with `hp` of `maxHp` is badly hurt. */
+export function isWounded(hp: number, maxHp: number): boolean {
+  return maxHp > 0 && hp / maxHp < WOUNDED_BELOW;
+}
+
 export interface BossStanding {
   /** Sum of the limits of the variable categories that count. */
   limitCents: Cents;
