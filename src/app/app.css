@@ -639,7 +639,6 @@ app-mochi.hop {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     gap: 2px;
     flex: 1;
     min-width: 0;
@@ -651,11 +650,14 @@ app-mochi.hop {
     background: transparent;
     color: inherit;
     font: inherit;
-    overflow: hidden;
+    /* Long labels (German, large system fonts) wrap instead of being cut off; the icon stays pinned to the top so all tabs line up. */
+    justify-content: flex-start;
     font-size: 12px;
     font-weight: 700;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.15;
+    text-align: center;
+    overflow-wrap: anywhere;
+    hyphens: auto;
     text-decoration: none;
     cursor: pointer;
   }
