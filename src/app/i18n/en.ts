@@ -636,7 +636,7 @@ export const en = {
   'comdirect.syncNow': 'Sync now',
   'comdirect.syncing': 'Syncing with comdirect …',
   'comdirect.lastSync': 'Last synced at {time}.',
-  'pull.pull': 'Pull to sync',
+  'pull.pull': 'Sync?',
   'pull.release': 'Let go to sync',
   'pull.syncing': 'Syncing …',
   'pull.newOne': '{count} new booking',

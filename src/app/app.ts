@@ -177,6 +177,8 @@ export class App {
   );
   private swipeStart: { x: number; y: number } | null = null;
   private pullStart: { x: number; y: number } | null = null;
+  /** The scroll container of the current pull candidate, to notice that it scrolled meanwhile. */
+  private pullScroller: Element | null = null;
   private pullTimer: ReturnType<typeof setTimeout> | undefined;
 
   private readonly bank = inject(ComdirectSync);
@@ -232,6 +234,7 @@ export class App {
       main.scrollTop <= 0 &&
       canStartPull(event.target, main);
     this.pullStart = canPull && touch ? { x: touch.clientX, y: touch.clientY } : null;
+    this.pullScroller = this.pullStart ? main : null;
   }
 
   /**
@@ -244,6 +247,12 @@ export class App {
     const dx = touch.clientX - start.x;
     const dy = touch.clientY - start.y;
     if (!this.pulling()) {
+      // The view moved since the touch began (momentum scroll, or it scrolled back up to the
+      // top under the finger): that is a scroll, never a pull.
+      if ((this.pullScroller?.scrollTop ?? 0) > 0) {
+        this.pullStart = null;
+        return false;
+      }
       if (!isPull(dx, dy)) {
         // A horizontal or upward drag is not a pull; leave it to the swipe and the scroll.
         if (Math.abs(dx) >= 10 || dy < -10) this.pullStart = null;

@@ -753,7 +753,7 @@ describe('App pull-to-refresh', () => {
     touch(main, 'touchstart', 100, 0);
     touch(main, 'touchmove', 100, 60);
     fixture.detectChanges();
-    expect(el.querySelector('[data-testid="pull-label"]')?.textContent).toContain('Pull to sync');
+    expect(el.querySelector('[data-testid="pull-label"]')?.textContent).toContain('Sync?');
     touch(main, 'touchmove', 100, 200);
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="pull-label"]')?.textContent).toContain('Let go');
@@ -786,6 +786,30 @@ describe('App pull-to-refresh', () => {
     touch(short.main, 'touchend', 100, 200);
     await short.fixture.whenStable();
     expect(short.fetchTransactions).not.toHaveBeenCalled();
+  });
+
+  it('never syncs when the view scrolls back to the top during the drag', async () => {
+    const { fixture, main, fetchTransactions } = await setup('/overview');
+    let top = 0;
+    Object.defineProperty(main, 'scrollTop', { get: () => top, configurable: true });
+    touch(main, 'touchstart', 100, 0);
+    top = 30; // momentum scroll still moving the view
+    touch(main, 'touchmove', 100, 20);
+    top = 0; // ...and it arrives at the top while the finger keeps going down
+    touch(main, 'touchmove', 100, 200);
+    touch(main, 'touchend', 100, 200);
+    await fixture.whenStable();
+    expect(fetchTransactions).not.toHaveBeenCalled();
+  });
+
+  it('cancels with no sync when the finger moves back up before letting go', async () => {
+    const { fixture, main, fetchTransactions } = await setup('/overview');
+    touch(main, 'touchstart', 100, 0);
+    touch(main, 'touchmove', 100, 200);
+    touch(main, 'touchmove', 100, 60);
+    touch(main, 'touchend', 100, 60);
+    await fixture.whenStable();
+    expect(fetchTransactions).not.toHaveBeenCalled();
   });
 
   it('leaves horizontal drags to the view swipe', async () => {
