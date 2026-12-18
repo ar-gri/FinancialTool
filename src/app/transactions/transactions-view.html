@@ -1,657 +1,676 @@
-<section class="card" data-testid="filter-form">
-  <button
-    type="button"
-    class="filter-toggle"
-    data-testid="filter-toggle"
-    aria-controls="filter-body"
-    [attr.aria-expanded]="filterOpen()"
-    (click)="filterOpen.set(!filterOpen())"
-  >
-    <span class="label">{{ 'transactions.filter' | t }}</span>
-    @if (chips().length > 0) {
-      <span class="filter-count" data-testid="filter-count">{{ chips().length }}</span>
+@if (loading()) {
+  <app-skeleton kind="list" [label]="'loading.label' | t" />
+} @else {
+  <section class="card" data-testid="filter-form">
+    <button
+      type="button"
+      class="filter-toggle"
+      data-testid="filter-toggle"
+      aria-controls="filter-body"
+      [attr.aria-expanded]="filterOpen()"
+      (click)="filterOpen.set(!filterOpen())"
+    >
+      <span class="label">{{ 'transactions.filter' | t }}</span>
+      @if (chips().length > 0) {
+        <span class="filter-count" data-testid="filter-count">{{ chips().length }}</span>
+      }
+      <span class="filter-caret" aria-hidden="true">{{ filterOpen() ? '▴' : '▾' }}</span>
+    </button>
+    @if (filterOpen()) {
+      <div id="filter-body" class="filter-body">
+        <div class="row">
+          <input
+            class="field wide"
+            data-testid="filter-text"
+            type="search"
+            inputmode="search"
+            autocomplete="off"
+            [placeholder]="'transactions.search' | t"
+            [attr.aria-label]="'transactions.search' | t"
+            [value]="filter().text"
+            (input)="setText($any($event.target).value)"
+          />
+          <select
+            class="field"
+            data-testid="filter-category"
+            [attr.aria-label]="'transactions.category' | t"
+            [value]="filter().categoryId ?? ''"
+            (change)="setCategory($any($event.target).value)"
+          >
+            <option value="">{{ 'transactions.allCategories' | t }}</option>
+            @for (c of categories(); track c.id) {
+              <option [value]="c.id" [selected]="filter().categoryId === c.id">{{ c.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="row">
+          <input
+            class="field"
+            data-testid="filter-min"
+            type="text"
+            autocomplete="off"
+            inputmode="decimal"
+            [placeholder]="'transactions.minPlaceholder' | t"
+            [attr.aria-label]="'transactions.minAria' | t"
+            [value]="minText()"
+            [attr.aria-invalid]="invalidAmount() === 'min'"
+            (input)="setAmount('min', $any($event.target).value)"
+          />
+          <input
+            class="field"
+            data-testid="filter-max"
+            type="text"
+            autocomplete="off"
+            inputmode="decimal"
+            [placeholder]="'transactions.maxPlaceholder' | t"
+            [attr.aria-label]="'transactions.maxAria' | t"
+            [value]="maxText()"
+            [attr.aria-invalid]="invalidAmount() === 'max'"
+            (input)="setAmount('max', $any($event.target).value)"
+          />
+          <div class="date-field">
+            <span class="date-label">{{ 'transactions.fromLabel' | t }}</span>
+            <app-date-picker
+              class="field date"
+              data-testid="filter-from"
+              [clearable]="true"
+              [label]="'transactions.fromAria' | t"
+              [value]="filter().from ?? ''"
+              (valueChange)="setDay('from', $event)"
+            />
+          </div>
+          <div class="date-field">
+            <span class="date-label">{{ 'transactions.toLabel' | t }}</span>
+            <app-date-picker
+              class="field date"
+              data-testid="filter-to"
+              [clearable]="true"
+              [label]="'transactions.toAria' | t"
+              [value]="filter().to ?? ''"
+              (valueChange)="setDay('to', $event)"
+            />
+          </div>
+        </div>
+        @if (invalidAmount()) {
+          <p class="error" data-testid="filter-error">
+            {{ 'transactions.invalidAmount' | t }}
+          </p>
+        }
+      </div>
     }
-    <span class="filter-caret" aria-hidden="true">{{ filterOpen() ? '▴' : '▾' }}</span>
-  </button>
-  @if (filterOpen()) {
-    <div id="filter-body" class="filter-body">
-      <div class="row">
+    @if (chips().length > 0) {
+      <div class="row chips" data-testid="filter-chips">
+        @for (chip of chips(); track chip.key) {
+          <span class="chip" data-testid="filter-chip">
+            {{ chip.label }}
+            <button
+              type="button"
+              class="chip-x"
+              data-testid="chip-clear"
+              [attr.aria-label]="'transactions.clearChip' | t: { label: chip.label }"
+              (click)="clear(chip.key)"
+            >
+              <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+                <path
+                  d="M2 2l8 8M10 2l-8 8"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+          </span>
+        }
+        <button type="button" class="clear-all" data-testid="clear-all" (click)="clearAll()">
+          {{ 'transactions.clearAll' | t }}
+        </button>
+      </div>
+    }
+  </section>
+
+  @if (saved(); as s) {
+    <app-rule-apply [count]="s.count" (apply)="applyToStored()" (dismissed)="saved.set(null)" />
+  }
+  @if (offer(); as o) {
+    <app-rule-offer
+      [offer]="o"
+      [categoryName]="offerCategory()"
+      (accepted)="acceptOffer($event)"
+      (dismissed)="offer.set(null)"
+    />
+  }
+  <section class="card" data-testid="bulk-bar">
+    <div class="row">
+      <label class="row">
         <input
-          class="field wide"
-          data-testid="filter-text"
-          type="search"
-          inputmode="search"
-          autocomplete="off"
-          [placeholder]="'transactions.search' | t"
-          [attr.aria-label]="'transactions.search' | t"
-          [value]="filter().text"
-          (input)="setText($any($event.target).value)"
+          type="checkbox"
+          data-testid="select-all"
+          [checked]="allSelected()"
+          [disabled]="rows().length === 0"
+          (change)="toggleAll()"
         />
-        <select
-          class="field"
-          data-testid="filter-category"
-          [attr.aria-label]="'transactions.category' | t"
-          [value]="filter().categoryId ?? ''"
-          (change)="setCategory($any($event.target).value)"
+        {{ 'transactions.selectAll' | t }}
+      </label>
+      <span class="muted" data-testid="result-count">
+        {{ 'transactions.count' | t: { found: rows().length, selected: selectedIds().length } }}
+      </span>
+    </div>
+  </section>
+
+  @if (selectedIds().length > 0) {
+    <div
+      class="action-bar"
+      role="toolbar"
+      data-testid="action-bar"
+      [attr.aria-label]="'transactions.actionsAria' | t"
+    >
+      <span class="action-count" data-testid="action-count">
+        {{ 'transactions.selectedCount' | t: { count: selectedIds().length } }}
+      </span>
+      <select
+        #target
+        class="field"
+        data-testid="bulk-category"
+        [attr.aria-label]="'transactions.bulkCategoryAria' | t"
+        (change)="recategorize(target.value, target)"
+      >
+        <option value="">{{ 'transactions.bulkCategory' | t }}</option>
+        @for (c of categories(); track c.id) {
+          <option [value]="c.id">{{ c.name }}</option>
+        }
+      </select>
+      @if (confirming()) {
+        <button
+          type="button"
+          class="danger"
+          data-testid="bulk-delete-confirm"
+          (click)="deleteSelected()"
         >
-          <option value="">{{ 'transactions.allCategories' | t }}</option>
-          @for (c of categories(); track c.id) {
-            <option [value]="c.id" [selected]="filter().categoryId === c.id">{{ c.name }}</option>
-          }
-        </select>
-      </div>
-      <div class="row">
-        <input
-          class="field"
-          data-testid="filter-min"
-          type="text"
-          autocomplete="off"
-          inputmode="decimal"
-          [placeholder]="'transactions.minPlaceholder' | t"
-          [attr.aria-label]="'transactions.minAria' | t"
-          [value]="minText()"
-          [attr.aria-invalid]="invalidAmount() === 'min'"
-          (input)="setAmount('min', $any($event.target).value)"
-        />
-        <input
-          class="field"
-          data-testid="filter-max"
-          type="text"
-          autocomplete="off"
-          inputmode="decimal"
-          [placeholder]="'transactions.maxPlaceholder' | t"
-          [attr.aria-label]="'transactions.maxAria' | t"
-          [value]="maxText()"
-          [attr.aria-invalid]="invalidAmount() === 'max'"
-          (input)="setAmount('max', $any($event.target).value)"
-        />
-        <div class="date-field">
-          <span class="date-label">{{ 'transactions.fromLabel' | t }}</span>
-          <app-date-picker
-            class="field date"
-            data-testid="filter-from"
-            [clearable]="true"
-            [label]="'transactions.fromAria' | t"
-            [value]="filter().from ?? ''"
-            (valueChange)="setDay('from', $event)"
-          />
-        </div>
-        <div class="date-field">
-          <span class="date-label">{{ 'transactions.toLabel' | t }}</span>
-          <app-date-picker
-            class="field date"
-            data-testid="filter-to"
-            [clearable]="true"
-            [label]="'transactions.toAria' | t"
-            [value]="filter().to ?? ''"
-            (valueChange)="setDay('to', $event)"
-          />
-        </div>
-      </div>
-      @if (invalidAmount()) {
-        <p class="error" data-testid="filter-error">
-          {{ 'transactions.invalidAmount' | t }}
+          {{ 'transactions.deleteConfirm' | t: { count: deletableIds().length } }}
+        </button>
+        <button type="button" class="ghost" data-testid="bulk-delete-cancel" (click)="cancel()">
+          {{ 'transactions.cancel' | t }}
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="danger"
+          data-testid="bulk-delete"
+          [disabled]="deletableIds().length === 0"
+          (click)="arm()"
+        >
+          {{ 'transactions.delete' | t }}
+        </button>
+      }
+      @if (deletableIds().length < selectedIds().length) {
+        <p class="action-note" data-testid="bank-kept">
+          {{ 'transactions.bankKept' | t: { count: selectedIds().length - deletableIds().length } }}
         </p>
       }
     </div>
   }
-  @if (chips().length > 0) {
-    <div class="row chips" data-testid="filter-chips">
-      @for (chip of chips(); track chip.key) {
-        <span class="chip" data-testid="filter-chip">
-          {{ chip.label }}
-          <button
-            type="button"
-            class="chip-x"
-            data-testid="chip-clear"
-            [attr.aria-label]="'transactions.clearChip' | t: { label: chip.label }"
-            (click)="clear(chip.key)"
+
+  <section
+    #table
+    class="card table"
+    data-testid="tx-table"
+    role="table"
+    [attr.aria-label]="'transactions.title' | t"
+  >
+    <div class="tx tx-head" role="row">
+      <span role="presentation"></span>
+      <span role="columnheader">{{ 'transactions.colDate' | t }}</span>
+      <span role="columnheader">{{ 'transactions.colNote' | t }}</span>
+      <span role="columnheader">{{ 'transactions.colCategory' | t }}</span>
+      <span class="num" role="columnheader">{{ 'transactions.colAmount' | t }}</span>
+    </div>
+    @for (t of pageRows(); track t.id) {
+      <div class="swipe-item" role="presentation">
+        @if (drag(); as d) {
+          @if (d.id === t.id && d.action) {
+            <div
+              class="swipe-bg"
+              data-testid="swipe-bg"
+              aria-hidden="true"
+              [class.bg-delete]="d.action === 'delete'"
+              [class.bg-category]="d.action === 'category'"
+              [class.armed]="d.armed"
+              [class.at-right]="d.x > 0"
+            >
+              {{
+                (d.action === 'delete' ? 'transactions.swipeDelete' : 'transactions.swipeCategory')
+                  | t
+              }}
+            </div>
+          }
+        }
+        <div
+          class="tx tx-row"
+          role="row"
+          data-testid="tx-row"
+          [attr.data-row-swipe]="phone() ? '' : null"
+          [class.selected]="selection().has(t.id)"
+          [class.dragging]="drag()?.id === t.id"
+          [style.transform]="drag()?.id === t.id ? 'translateX(' + drag()!.x + 'px)' : null"
+          (touchstart)="onRowTouchStart($event, t.id, t.deletable)"
+          (touchmove)="onRowTouchMove($event)"
+          (touchend)="onRowTouchEnd()"
+          (touchcancel)="endTouch()"
+          (contextmenu)="onRowContextMenu($event)"
+        >
+          <input
+            type="checkbox"
+            role="cell"
+            data-testid="tx-select"
+            [attr.aria-label]="'transactions.selectRow' | t: { note: t.note }"
+            [checked]="selection().has(t.id)"
+            (change)="toggle(t.id)"
+          />
+          <span class="muted" role="cell">{{ t.date }}</span>
+          <span class="note" role="cell" [class.expanded]="expanded().has(t.id)">
+            <button
+              type="button"
+              class="note-text"
+              data-testid="tx-note-toggle"
+              [attr.aria-expanded]="expanded().has(t.id)"
+              (click)="toggleExpanded(t.id)"
+            >
+              @if (t.note || !t.purpose) {
+                <span class="note-name" data-testid="tx-note">{{
+                  t.note || ('transactions.noNote' | t)
+                }}</span>
+              }
+              @if (t.purpose) {
+                <span class="note-purpose" data-testid="tx-purpose">{{ t.purpose }}</span>
+              }
+            </button>
+            @if (t.receipt && canShowReceipts) {
+              <button
+                type="button"
+                class="receipt-btn"
+                data-testid="tx-receipt"
+                (click)="openReceipt(t.receipt)"
+              >
+                {{ 'transactions.receipt' | t }}
+              </button>
+            }
+          </span>
+          <span class="category-cell" role="cell" data-testid="tx-category">
+            @if (t.splits; as parts) {
+              <button
+                type="button"
+                class="split-parts"
+                data-testid="tx-split-edit"
+                [attr.aria-label]="'transactions.splitEditAria' | t: { note: t.note }"
+                (click)="startSplit(t.id)"
+              >
+                @for (p of parts; track $index) {
+                  <span class="split-part" data-testid="tx-split-part">
+                    {{ categoryOf(p.categoryId)?.name ?? ('transactions.unknown' | t) }}
+                    {{ p.amountCents | money }}
+                  </span>
+                }
+              </button>
+            } @else {
+              <select
+                class="field row-category"
+                data-testid="tx-category-select"
+                [attr.aria-label]="'transactions.rowCategoryAria' | t: { note: t.note }"
+                (change)="setRowCategory(t.id, $any($event.target).value)"
+              >
+                @if (categoryOf(t.categoryId) === undefined) {
+                  <option value="" selected>
+                    {{
+                      (t.categoryId !== null ? 'transactions.unknown' : 'transactions.noCategory')
+                        | t
+                    }}
+                  </option>
+                }
+                @for (c of categories(); track c.id) {
+                  <option [value]="c.id" [selected]="t.categoryId === c.id">
+                    {{ c.name }}
+                  </option>
+                }
+              </select>
+              @if (t.kind === 'expense') {
+                <button
+                  type="button"
+                  class="split-link"
+                  data-testid="tx-split"
+                  [attr.aria-label]="'transactions.splitAria' | t: { note: t.note }"
+                  (click)="startSplit(t.id)"
+                >
+                  {{ 'transactions.split' | t }}
+                </button>
+              }
+            }
+          </span>
+          <strong
+            class="num"
+            role="cell"
+            data-testid="tx-amount"
+            [class.income]="t.kind === 'income'"
+            >{{ t.kind === 'income' ? '+' : '' }}{{ t.amountCents | money }}</strong
           >
-            <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
-              <path
-                d="M2 2l8 8M10 2l-8 8"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-              />
-            </svg>
+          @if (t.deletable) {
+            <button
+              type="button"
+              class="tx-delete"
+              data-testid="tx-delete"
+              [attr.aria-label]="'transactions.deleteRowAria' | t: { note: t.note }"
+              (click)="askDelete(t.id)"
+            >
+              <app-icon name="trash" />
+            </button>
+          }
+        </div>
+      </div>
+    } @empty {
+      <div data-testid="no-transactions">
+        <p class="muted empty">{{ 'transactions.noMatch' | t }}</p>
+      </div>
+    }
+  </section>
+
+  <nav class="pager" data-testid="pager" [attr.aria-label]="'transactions.pagerAria' | t">
+    <button
+      type="button"
+      class="page-step"
+      data-testid="page-prev"
+      [disabled]="page() === 1"
+      (click)="goTo(page() - 1)"
+    >
+      <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+        <path
+          d="M7.5 2L3.5 6l4 4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      {{ 'transactions.prev' | t }}
+    </button>
+    <span class="muted page-info" data-testid="page-info">
+      {{ 'transactions.pageLabel' | t }}
+      <span class="page-picker">
+        <button
+          type="button"
+          class="page-current"
+          data-testid="page-current"
+          [attr.aria-label]="'transactions.pagePick' | t"
+          [attr.aria-expanded]="pickerOpen()"
+          (click)="pickerOpen.set(!pickerOpen())"
+        >
+          {{ page() }} <span aria-hidden="true">▾</span>
+        </button>
+        @if (pickerOpen()) {
+          <ul class="page-list" data-testid="page-list">
+            @for (n of pageNumbers(); track n) {
+              <li [class.current]="n === page()">
+                <button
+                  type="button"
+                  [attr.data-testid]="'page-option-' + n"
+                  [attr.aria-current]="n === page() ? 'page' : null"
+                  (click)="pick(n)"
+                >
+                  {{ n }}
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </span>
+      {{ 'transactions.pageOf' | t: { pages: pageCount() } }}
+    </span>
+    <button
+      type="button"
+      class="page-step"
+      data-testid="page-next"
+      [disabled]="page() === pageCount()"
+      (click)="goTo(page() + 1)"
+    >
+      {{ 'transactions.next' | t }}
+      <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+        <path
+          d="M4.5 2l4 4-4 4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+  </nav>
+
+  @if (pendingDelete(); as p) {
+    <div class="confirm-backdrop" data-testid="delete-backdrop" (click)="onDeleteBackdrop($event)">
+      <div
+        class="confirm"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="delete-title"
+        data-testid="delete-dialog"
+      >
+        <p id="delete-title" class="confirm-text">
+          {{ 'transactions.deleteRowTitle' | t: { note: p.note || ('transactions.noNote' | t) } }}
+        </p>
+        <button
+          type="button"
+          class="confirm-yes"
+          data-testid="delete-confirm"
+          (click)="confirmDelete()"
+        >
+          {{ 'transactions.deleteRowConfirm' | t }}
+        </button>
+        <button
+          type="button"
+          class="confirm-no"
+          data-testid="delete-cancel"
+          (click)="cancelDelete()"
+        >
+          {{ 'transactions.cancel' | t }}
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (splitting(); as draft) {
+    <div class="confirm-backdrop" data-testid="split-backdrop" (click)="onSplitBackdrop($event)">
+      <form
+        class="confirm"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="split-title"
+        data-testid="split-dialog"
+        (submit)="$event.preventDefault(); saveSplit()"
+      >
+        <p id="split-title" class="confirm-text">
+          {{
+            'transactions.splitTitle'
+              | t
+                : {
+                    note: draft.note || ('transactions.noNote' | t),
+                    total: (draft.totalCents | money),
+                  }
+          }}
+        </p>
+        @for (part of draft.parts; track $index) {
+          <div class="split-line" data-testid="split-line">
+            <select
+              class="field"
+              data-testid="split-category"
+              [attr.aria-label]="'transactions.splitPartCategory' | t: { n: $index + 1 }"
+              (change)="setPartCategory($index, $any($event.target).value)"
+            >
+              @for (c of categories(); track c.id) {
+                <option [value]="c.id" [selected]="part.categoryId === c.id">{{ c.name }}</option>
+              }
+            </select>
+            <input
+              class="field split-amount"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              data-testid="split-amount"
+              [attr.aria-label]="'transactions.splitPartAmount' | t: { n: $index + 1 }"
+              [value]="part.amount"
+              (input)="setPartAmount($index, $any($event.target).value)"
+            />
+            <button
+              type="button"
+              class="ghost"
+              data-testid="split-remove"
+              [disabled]="draft.parts.length <= 2"
+              [attr.aria-label]="'transactions.splitRemoveAria' | t: { n: $index + 1 }"
+              (click)="removePart($index)"
+            >
+              ✕
+            </button>
+          </div>
+        }
+        <p class="split-left" data-testid="split-left" [class.split-off]="splitRemainder() !== 0">
+          @if (splitRemainder() > 0) {
+            {{ 'transactions.splitLeft' | t: { amount: (splitRemainder() | money) } }}
+          } @else if (splitRemainder() < 0) {
+            {{ 'transactions.splitOver' | t: { amount: (-splitRemainder() | money) } }}
+          } @else {
+            {{ 'transactions.splitBalanced' | t }}
+          }
+        </p>
+        <button
+          type="button"
+          class="ghost"
+          data-testid="split-add"
+          [disabled]="draft.parts.length >= maxParts"
+          (click)="addPart()"
+        >
+          {{ 'transactions.splitAdd' | t }}
+        </button>
+        <button
+          type="submit"
+          class="confirm-save"
+          data-testid="split-save"
+          [disabled]="!splitValid()"
+        >
+          {{ 'transactions.splitSave' | t }}
+        </button>
+        @if (hasStoredSplit()) {
+          <button type="button" class="confirm-no" data-testid="split-undo" (click)="unsplit()">
+            {{ 'transactions.splitRemove' | t }}
           </button>
-        </span>
-      }
-      <button type="button" class="clear-all" data-testid="clear-all" (click)="clearAll()">
-        {{ 'transactions.clearAll' | t }}
+        }
+        <button type="button" class="confirm-no" data-testid="split-cancel" (click)="cancelSplit()">
+          {{ 'transactions.cancel' | t }}
+        </button>
+      </form>
+    </div>
+  }
+
+  @if (receiptUrl(); as url) {
+    <div
+      class="viewer"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'transactions.receipt' | t"
+      data-testid="receipt-viewer"
+      (click)="closeReceipt()"
+    >
+      <img [src]="url" [alt]="'transactions.receipt' | t" />
+      <button type="button" class="viewer-close" data-testid="receipt-close">
+        {{ 'transactions.receiptClose' | t }}
       </button>
     </div>
   }
-</section>
 
-@if (saved(); as s) {
-  <app-rule-apply [count]="s.count" (apply)="applyToStored()" (dismissed)="saved.set(null)" />
-}
-@if (offer(); as o) {
-  <app-rule-offer
-    [offer]="o"
-    [categoryName]="offerCategory()"
-    (accepted)="acceptOffer($event)"
-    (dismissed)="offer.set(null)"
-  />
-}
-<section class="card" data-testid="bulk-bar">
-  <div class="row">
-    <label class="row">
-      <input
-        type="checkbox"
-        data-testid="select-all"
-        [checked]="allSelected()"
-        [disabled]="rows().length === 0"
-        (change)="toggleAll()"
-      />
-      {{ 'transactions.selectAll' | t }}
-    </label>
-    <span class="muted" data-testid="result-count">
-      {{ 'transactions.count' | t: { found: rows().length, selected: selectedIds().length } }}
-    </span>
-  </div>
-</section>
-
-@if (selectedIds().length > 0) {
-  <div
-    class="action-bar"
-    role="toolbar"
-    data-testid="action-bar"
-    [attr.aria-label]="'transactions.actionsAria' | t"
-  >
-    <span class="action-count" data-testid="action-count">
-      {{ 'transactions.selectedCount' | t: { count: selectedIds().length } }}
-    </span>
-    <select
-      #target
-      class="field"
-      data-testid="bulk-category"
-      [attr.aria-label]="'transactions.bulkCategoryAria' | t"
-      (change)="recategorize(target.value, target)"
-    >
-      <option value="">{{ 'transactions.bulkCategory' | t }}</option>
-      @for (c of categories(); track c.id) {
-        <option [value]="c.id">{{ c.name }}</option>
-      }
-    </select>
-    @if (confirming()) {
-      <button
-        type="button"
-        class="danger"
-        data-testid="bulk-delete-confirm"
-        (click)="deleteSelected()"
-      >
-        {{ 'transactions.deleteConfirm' | t: { count: deletableIds().length } }}
-      </button>
-      <button type="button" class="ghost" data-testid="bulk-delete-cancel" (click)="cancel()">
-        {{ 'transactions.cancel' | t }}
-      </button>
-    } @else {
-      <button
-        type="button"
-        class="danger"
-        data-testid="bulk-delete"
-        [disabled]="deletableIds().length === 0"
-        (click)="arm()"
-      >
-        {{ 'transactions.delete' | t }}
-      </button>
-    }
-    @if (deletableIds().length < selectedIds().length) {
-      <p class="action-note" data-testid="bank-kept">
-        {{ 'transactions.bankKept' | t: { count: selectedIds().length - deletableIds().length } }}
-      </p>
-    }
-  </div>
-}
-
-<section
-  #table
-  class="card table"
-  data-testid="tx-table"
-  role="table"
-  [attr.aria-label]="'transactions.title' | t"
->
-  <div class="tx tx-head" role="row">
-    <span role="presentation"></span>
-    <span role="columnheader">{{ 'transactions.colDate' | t }}</span>
-    <span role="columnheader">{{ 'transactions.colNote' | t }}</span>
-    <span role="columnheader">{{ 'transactions.colCategory' | t }}</span>
-    <span class="num" role="columnheader">{{ 'transactions.colAmount' | t }}</span>
-  </div>
-  @for (t of pageRows(); track t.id) {
-    <div class="swipe-item" role="presentation">
-      @if (drag(); as d) {
-        @if (d.id === t.id && d.action) {
-          <div
-            class="swipe-bg"
-            data-testid="swipe-bg"
-            aria-hidden="true"
-            [class.bg-delete]="d.action === 'delete'"
-            [class.bg-category]="d.action === 'category'"
-            [class.armed]="d.armed"
-            [class.at-right]="d.x > 0"
-          >
-            {{
-              (d.action === 'delete' ? 'transactions.swipeDelete' : 'transactions.swipeCategory')
-                | t
-            }}
-          </div>
-        }
-      }
-      <div
-        class="tx tx-row"
-        role="row"
-        data-testid="tx-row"
-        [attr.data-row-swipe]="phone() ? '' : null"
-        [class.selected]="selection().has(t.id)"
-        [class.dragging]="drag()?.id === t.id"
-        [style.transform]="drag()?.id === t.id ? 'translateX(' + drag()!.x + 'px)' : null"
-        (touchstart)="onRowTouchStart($event, t.id, t.deletable)"
-        (touchmove)="onRowTouchMove($event)"
-        (touchend)="onRowTouchEnd()"
-        (touchcancel)="endTouch()"
-        (contextmenu)="onRowContextMenu($event)"
-      >
-        <input
-          type="checkbox"
-          role="cell"
-          data-testid="tx-select"
-          [attr.aria-label]="'transactions.selectRow' | t: { note: t.note }"
-          [checked]="selection().has(t.id)"
-          (change)="toggle(t.id)"
-        />
-        <span class="muted" role="cell">{{ t.date }}</span>
-        <span class="note" role="cell" [class.expanded]="expanded().has(t.id)">
-          <button
-            type="button"
-            class="note-text"
-            data-testid="tx-note-toggle"
-            [attr.aria-expanded]="expanded().has(t.id)"
-            (click)="toggleExpanded(t.id)"
-          >
-            @if (t.note || !t.purpose) {
-              <span class="note-name" data-testid="tx-note">{{
-                t.note || ('transactions.noNote' | t)
-              }}</span>
-            }
-            @if (t.purpose) {
-              <span class="note-purpose" data-testid="tx-purpose">{{ t.purpose }}</span>
-            }
-          </button>
-          @if (t.receipt && canShowReceipts) {
+  @if (sheet(); as sh) {
+    @if (sheetRow(); as row) {
+      <div class="confirm-backdrop" data-testid="sheet-backdrop" (click)="onSheetBackdrop($event)">
+        <div class="confirm" role="dialog" aria-modal="true" data-testid="row-sheet">
+          @if (sh.mode === 'menu') {
+            <p class="confirm-text">
+              {{ 'transactions.menuTitle' | t: { note: row.note || ('transactions.noNote' | t) } }}
+            </p>
             <button
               type="button"
-              class="receipt-btn"
-              data-testid="tx-receipt"
-              (click)="openReceipt(t.receipt)"
+              class="sheet-item"
+              data-testid="sheet-category"
+              (click)="sheetCategory()"
             >
-              {{ 'transactions.receipt' | t }}
+              {{ 'transactions.menuCategory' | t }}
             </button>
-          }
-        </span>
-        <span class="category-cell" role="cell" data-testid="tx-category">
-          @if (t.splits; as parts) {
-            <button
-              type="button"
-              class="split-parts"
-              data-testid="tx-split-edit"
-              [attr.aria-label]="'transactions.splitEditAria' | t: { note: t.note }"
-              (click)="startSplit(t.id)"
-            >
-              @for (p of parts; track $index) {
-                <span class="split-part" data-testid="tx-split-part">
-                  {{ categoryOf(p.categoryId)?.name ?? ('transactions.unknown' | t) }}
-                  {{ p.amountCents | money }}
-                </span>
-              }
-            </button>
-          } @else {
-            <select
-              class="field row-category"
-              data-testid="tx-category-select"
-              [attr.aria-label]="'transactions.rowCategoryAria' | t: { note: t.note }"
-              (change)="setRowCategory(t.id, $any($event.target).value)"
-            >
-              @if (categoryOf(t.categoryId) === undefined) {
-                <option value="" selected>
-                  {{
-                    (t.categoryId !== null ? 'transactions.unknown' : 'transactions.noCategory') | t
-                  }}
-                </option>
-              }
-              @for (c of categories(); track c.id) {
-                <option [value]="c.id" [selected]="t.categoryId === c.id">
-                  {{ c.name }}
-                </option>
-              }
-            </select>
-            @if (t.kind === 'expense') {
+            @if (row.kind === 'expense') {
               <button
                 type="button"
-                class="split-link"
-                data-testid="tx-split"
-                [attr.aria-label]="'transactions.splitAria' | t: { note: t.note }"
-                (click)="startSplit(t.id)"
+                class="sheet-item"
+                data-testid="sheet-split"
+                (click)="sheetSplit()"
+              >
+                {{ 'transactions.split' | t }}
+              </button>
+            }
+            <button
+              type="button"
+              class="sheet-item"
+              data-testid="sheet-select"
+              (click)="sheetSelect()"
+            >
+              {{
+                (selection().has(row.id) ? 'transactions.menuDeselect' : 'transactions.menuSelect')
+                  | t
+              }}
+            </button>
+            @if (row.deletable) {
+              <button
+                type="button"
+                class="sheet-item danger-item"
+                data-testid="sheet-delete"
+                (click)="sheetDelete()"
+              >
+                {{ 'transactions.menuDelete' | t }}
+              </button>
+            }
+          } @else {
+            <p class="confirm-text">
+              {{ 'transactions.pickTitle' | t: { note: row.note || ('transactions.noNote' | t) } }}
+            </p>
+            <div class="sheet-list" role="group" data-testid="sheet-categories">
+              @for (c of categories(); track c.id) {
+                <button
+                  type="button"
+                  class="sheet-item"
+                  data-testid="sheet-pick"
+                  [attr.aria-pressed]="row.categoryId === c.id"
+                  [class.current]="row.categoryId === c.id"
+                  (click)="pickCategory(c.id)"
+                >
+                  {{ c.name }}
+                </button>
+              }
+            </div>
+            @if (row.kind === 'expense') {
+              <button
+                type="button"
+                class="sheet-item"
+                data-testid="sheet-split"
+                (click)="sheetSplit()"
               >
                 {{ 'transactions.split' | t }}
               </button>
             }
           }
-        </span>
-        <strong class="num" role="cell" data-testid="tx-amount" [class.income]="t.kind === 'income'"
-          >{{ t.kind === 'income' ? '+' : '' }}{{ t.amountCents | money }}</strong
-        >
-        @if (t.deletable) {
           <button
             type="button"
-            class="tx-delete"
-            data-testid="tx-delete"
-            [attr.aria-label]="'transactions.deleteRowAria' | t: { note: t.note }"
-            (click)="askDelete(t.id)"
+            class="confirm-no"
+            data-testid="sheet-cancel"
+            (click)="closeSheet()"
           >
-            <app-icon name="trash" />
-          </button>
-        }
-      </div>
-    </div>
-  } @empty {
-    <div data-testid="no-transactions">
-      <p class="muted empty">{{ 'transactions.noMatch' | t }}</p>
-    </div>
-  }
-</section>
-
-<nav class="pager" data-testid="pager" [attr.aria-label]="'transactions.pagerAria' | t">
-  <button
-    type="button"
-    class="page-step"
-    data-testid="page-prev"
-    [disabled]="page() === 1"
-    (click)="goTo(page() - 1)"
-  >
-    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-      <path
-        d="M7.5 2L3.5 6l4 4"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
-    {{ 'transactions.prev' | t }}
-  </button>
-  <span class="muted page-info" data-testid="page-info">
-    {{ 'transactions.pageLabel' | t }}
-    <span class="page-picker">
-      <button
-        type="button"
-        class="page-current"
-        data-testid="page-current"
-        [attr.aria-label]="'transactions.pagePick' | t"
-        [attr.aria-expanded]="pickerOpen()"
-        (click)="pickerOpen.set(!pickerOpen())"
-      >
-        {{ page() }} <span aria-hidden="true">▾</span>
-      </button>
-      @if (pickerOpen()) {
-        <ul class="page-list" data-testid="page-list">
-          @for (n of pageNumbers(); track n) {
-            <li [class.current]="n === page()">
-              <button
-                type="button"
-                [attr.data-testid]="'page-option-' + n"
-                [attr.aria-current]="n === page() ? 'page' : null"
-                (click)="pick(n)"
-              >
-                {{ n }}
-              </button>
-            </li>
-          }
-        </ul>
-      }
-    </span>
-    {{ 'transactions.pageOf' | t: { pages: pageCount() } }}
-  </span>
-  <button
-    type="button"
-    class="page-step"
-    data-testid="page-next"
-    [disabled]="page() === pageCount()"
-    (click)="goTo(page() + 1)"
-  >
-    {{ 'transactions.next' | t }}
-    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-      <path
-        d="M4.5 2l4 4-4 4"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
-  </button>
-</nav>
-
-@if (pendingDelete(); as p) {
-  <div class="confirm-backdrop" data-testid="delete-backdrop" (click)="onDeleteBackdrop($event)">
-    <div
-      class="confirm"
-      role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="delete-title"
-      data-testid="delete-dialog"
-    >
-      <p id="delete-title" class="confirm-text">
-        {{ 'transactions.deleteRowTitle' | t: { note: p.note || ('transactions.noNote' | t) } }}
-      </p>
-      <button
-        type="button"
-        class="confirm-yes"
-        data-testid="delete-confirm"
-        (click)="confirmDelete()"
-      >
-        {{ 'transactions.deleteRowConfirm' | t }}
-      </button>
-      <button type="button" class="confirm-no" data-testid="delete-cancel" (click)="cancelDelete()">
-        {{ 'transactions.cancel' | t }}
-      </button>
-    </div>
-  </div>
-}
-
-@if (splitting(); as draft) {
-  <div class="confirm-backdrop" data-testid="split-backdrop" (click)="onSplitBackdrop($event)">
-    <form
-      class="confirm"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="split-title"
-      data-testid="split-dialog"
-      (submit)="$event.preventDefault(); saveSplit()"
-    >
-      <p id="split-title" class="confirm-text">
-        {{
-          'transactions.splitTitle'
-            | t
-              : {
-                  note: draft.note || ('transactions.noNote' | t),
-                  total: (draft.totalCents | money),
-                }
-        }}
-      </p>
-      @for (part of draft.parts; track $index) {
-        <div class="split-line" data-testid="split-line">
-          <select
-            class="field"
-            data-testid="split-category"
-            [attr.aria-label]="'transactions.splitPartCategory' | t: { n: $index + 1 }"
-            (change)="setPartCategory($index, $any($event.target).value)"
-          >
-            @for (c of categories(); track c.id) {
-              <option [value]="c.id" [selected]="part.categoryId === c.id">{{ c.name }}</option>
-            }
-          </select>
-          <input
-            class="field split-amount"
-            type="text"
-            inputmode="decimal"
-            autocomplete="off"
-            data-testid="split-amount"
-            [attr.aria-label]="'transactions.splitPartAmount' | t: { n: $index + 1 }"
-            [value]="part.amount"
-            (input)="setPartAmount($index, $any($event.target).value)"
-          />
-          <button
-            type="button"
-            class="ghost"
-            data-testid="split-remove"
-            [disabled]="draft.parts.length <= 2"
-            [attr.aria-label]="'transactions.splitRemoveAria' | t: { n: $index + 1 }"
-            (click)="removePart($index)"
-          >
-            ✕
+            {{ 'transactions.cancel' | t }}
           </button>
         </div>
-      }
-      <p class="split-left" data-testid="split-left" [class.split-off]="splitRemainder() !== 0">
-        @if (splitRemainder() > 0) {
-          {{ 'transactions.splitLeft' | t: { amount: (splitRemainder() | money) } }}
-        } @else if (splitRemainder() < 0) {
-          {{ 'transactions.splitOver' | t: { amount: (-splitRemainder() | money) } }}
-        } @else {
-          {{ 'transactions.splitBalanced' | t }}
-        }
-      </p>
-      <button
-        type="button"
-        class="ghost"
-        data-testid="split-add"
-        [disabled]="draft.parts.length >= maxParts"
-        (click)="addPart()"
-      >
-        {{ 'transactions.splitAdd' | t }}
-      </button>
-      <button
-        type="submit"
-        class="confirm-save"
-        data-testid="split-save"
-        [disabled]="!splitValid()"
-      >
-        {{ 'transactions.splitSave' | t }}
-      </button>
-      @if (hasStoredSplit()) {
-        <button type="button" class="confirm-no" data-testid="split-undo" (click)="unsplit()">
-          {{ 'transactions.splitRemove' | t }}
-        </button>
-      }
-      <button type="button" class="confirm-no" data-testid="split-cancel" (click)="cancelSplit()">
-        {{ 'transactions.cancel' | t }}
-      </button>
-    </form>
-  </div>
-}
-
-@if (receiptUrl(); as url) {
-  <div
-    class="viewer"
-    role="dialog"
-    aria-modal="true"
-    [attr.aria-label]="'transactions.receipt' | t"
-    data-testid="receipt-viewer"
-    (click)="closeReceipt()"
-  >
-    <img [src]="url" [alt]="'transactions.receipt' | t" />
-    <button type="button" class="viewer-close" data-testid="receipt-close">
-      {{ 'transactions.receiptClose' | t }}
-    </button>
-  </div>
-}
-
-@if (sheet(); as sh) {
-  @if (sheetRow(); as row) {
-    <div class="confirm-backdrop" data-testid="sheet-backdrop" (click)="onSheetBackdrop($event)">
-      <div class="confirm" role="dialog" aria-modal="true" data-testid="row-sheet">
-        @if (sh.mode === 'menu') {
-          <p class="confirm-text">
-            {{ 'transactions.menuTitle' | t: { note: row.note || ('transactions.noNote' | t) } }}
-          </p>
-          <button
-            type="button"
-            class="sheet-item"
-            data-testid="sheet-category"
-            (click)="sheetCategory()"
-          >
-            {{ 'transactions.menuCategory' | t }}
-          </button>
-          @if (row.kind === 'expense') {
-            <button
-              type="button"
-              class="sheet-item"
-              data-testid="sheet-split"
-              (click)="sheetSplit()"
-            >
-              {{ 'transactions.split' | t }}
-            </button>
-          }
-          <button
-            type="button"
-            class="sheet-item"
-            data-testid="sheet-select"
-            (click)="sheetSelect()"
-          >
-            {{
-              (selection().has(row.id) ? 'transactions.menuDeselect' : 'transactions.menuSelect')
-                | t
-            }}
-          </button>
-          @if (row.deletable) {
-            <button
-              type="button"
-              class="sheet-item danger-item"
-              data-testid="sheet-delete"
-              (click)="sheetDelete()"
-            >
-              {{ 'transactions.menuDelete' | t }}
-            </button>
-          }
-        } @else {
-          <p class="confirm-text">
-            {{ 'transactions.pickTitle' | t: { note: row.note || ('transactions.noNote' | t) } }}
-          </p>
-          <div class="sheet-list" role="group" data-testid="sheet-categories">
-            @for (c of categories(); track c.id) {
-              <button
-                type="button"
-                class="sheet-item"
-                data-testid="sheet-pick"
-                [attr.aria-pressed]="row.categoryId === c.id"
-                [class.current]="row.categoryId === c.id"
-                (click)="pickCategory(c.id)"
-              >
-                {{ c.name }}
-              </button>
-            }
-          </div>
-          @if (row.kind === 'expense') {
-            <button
-              type="button"
-              class="sheet-item"
-              data-testid="sheet-split"
-              (click)="sheetSplit()"
-            >
-              {{ 'transactions.split' | t }}
-            </button>
-          }
-        }
-        <button type="button" class="confirm-no" data-testid="sheet-cancel" (click)="closeSheet()">
-          {{ 'transactions.cancel' | t }}
-        </button>
       </div>
-    </div>
+    }
   }
 }

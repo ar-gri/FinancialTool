@@ -273,6 +273,8 @@ export const en = {
   'import.summaryCredits': '{count} credits skipped',
   'import.errorExtension': 'Use a .csv, .sta or .mt940 file.',
   'import.errorRead': 'The file could not be read.',
+  'import.reading': 'Reading file …',
+  'loading.label': 'Loading',
   'import.errorCsvEmpty': 'The CSV file has no data rows.',
   'import.errorCsvColumns': 'Choose a column for date, payee and amount.',
   'import.errorMt940Line': 'Unreadable MT940 statement line: {line}',
@@ -954,6 +956,7 @@ export const en = {
   'sync.syncNow': 'Sync now',
   'sync.syncing': 'Syncing …',
   'sync.indicator': 'Syncing',
+  'sync.done': 'Synced',
   'sync.disconnect': 'Disconnect',
   'sync.disconnectHint':
     'Removes the login, client data and passphrase from this device. The file in Drive and your data stay.',
