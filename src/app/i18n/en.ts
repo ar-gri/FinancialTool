@@ -351,6 +351,8 @@ export const en = {
   'boss.daysLeft': '{count} days left',
   'boss.hpAria': 'Boss HP',
   'boss.wounded': 'Wounded',
+  'boss.unknown': '???',
+  'boss.unknownAria': 'Boss not met yet',
   'boss.hitLive': 'The boss lost {damage} HP.',
   'boss.hp': '{hp} / {max} HP',
   'boss.reward': 'Reward: {item}',

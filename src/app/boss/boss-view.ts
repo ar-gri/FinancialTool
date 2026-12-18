@@ -12,7 +12,7 @@ import {
   leadCents,
   settleDate,
 } from '../game/boss';
-import { bossLabel, bossTextKey } from '../game/bosses';
+import { BOSSES, bossDef, bossLabel, bossTextKey } from '../game/bosses';
 import { Game } from '../game/game';
 import { WARDROBE_ITEMS } from '../game/items';
 import { EmptyState } from '../ui/empty-state';
@@ -80,6 +80,20 @@ export class BossView {
     tapHaptic();
     this.hitTimer = setTimeout(() => this.hit.set(null), HIT_DURATION_MS);
   }
+
+  /**
+   * The known bosses the player has not met yet, shown as silhouettes. The boss of the fight
+   * counts as met; a custom stored name matches none of them.
+   */
+  protected readonly unmet = computed(() => {
+    const game = this.store.game();
+    const names = [
+      ...(game.pastBosses ?? []).map((p) => p.name),
+      ...(game.boss ? [game.boss.name] : []),
+    ];
+    const met = new Set(names.map((name) => bossDef(name)?.id));
+    return BOSSES.filter((b) => !met.has(b.id)).map((b) => b.id);
+  });
 
   /** The boss of a finished month that waits for late bank bookings. */
   protected readonly evaluating = computed(() => {

@@ -363,6 +363,8 @@ export const de: Record<keyof typeof en, string> = {
   'boss.daysLeft': 'noch {count} Tage',
   'boss.hpAria': 'Boss-LP',
   'boss.wounded': 'Verwundet',
+  'boss.unknown': '???',
+  'boss.unknownAria': 'Boss noch nicht getroffen',
   'boss.hitLive': 'Der Boss hat {damage} LP verloren.',
   'boss.hp': '{hp} / {max} LP',
   'boss.reward': 'Belohnung: {item}',

@@ -228,6 +228,30 @@ describe('BossView', () => {
       expect(q('past-2026-09')!.textContent).toContain('Defeated · Paper lantern');
     });
 
+    it('shows every boss that was not met as a silhouette without its name', async () => {
+      const data = budgeted();
+      data.game.pastBosses = [
+        { month: '2026-08', name: 'tanuki', maxHp: 500, defeated: true, rewardItem: 'mask' },
+        { month: '2026-09', name: 'Custom', maxHp: 500, defeated: false, rewardItem: 'bell' },
+      ];
+      const { root } = await render(data);
+      const silhouettes = root.querySelectorAll('[data-testid="unmet-boss"]');
+      // 12 bosses minus tanuki and the Waste Oni of the fight; a custom name hides nobody.
+      expect(silhouettes.length).toBe(10);
+      expect(silhouettes[0].textContent).toContain('???');
+      const html = [...silhouettes].map((s) => s.innerHTML).join('');
+      for (const name of ['Kappa', 'Kitsune', 'Baku', 'kappa', 'nurikabe']) {
+        expect(html).not.toContain(name);
+      }
+      expect(silhouettes[0].querySelector('app-boss-art')).toBeNull();
+    });
+
+    it('keeps the no-past message while no boss was met and still shows silhouettes', async () => {
+      const { q, root } = await render(budgeted());
+      expect(q('past-bosses')!.textContent).toContain('No earlier bosses yet.');
+      expect(root.querySelectorAll('[data-testid="unmet-boss"]').length).toBe(11);
+    });
+
     it('shows the art and the translated name of every past boss, also the old Waste Oni', async () => {
       const data = budgeted();
       data.game.pastBosses = [

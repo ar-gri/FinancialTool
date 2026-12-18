@@ -89,4 +89,20 @@
   } @empty {
     <p class="muted">{{ 'boss.noPast' | t }}</p>
   }
+  @for (id of unmet(); track id) {
+    <article
+      class="card past-boss unmet"
+      data-testid="unmet-boss"
+      role="img"
+      [attr.aria-label]="'boss.unknownAria' | t"
+    >
+      <svg class="mini silhouette" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <path
+          d="M60 14C32 14 16 38 16 70C16 98 34 108 60 108C86 108 104 98 104 70C104 38 88 14 60 14Z"
+        />
+        <path d="M26 30L18 8L42 22ZM94 30L102 8L78 22Z" />
+      </svg>
+      <strong aria-hidden="true">???</strong>
+    </article>
+  }
 </div>
