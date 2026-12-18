@@ -31,6 +31,7 @@ import { Icon } from './ui/icon';
 import { isHapticTarget, tapHaptic } from './ui/haptics';
 import { SaveErrorNotice } from './data/save-error-notice';
 import { SyncIndicator } from './ui/sync-indicator';
+import { CelebrationOverlay } from './mascot/celebration';
 import { UndoSnackbar } from './ui/undo-snackbar';
 import { QUICK_ADD } from './platform/quick-add';
 
@@ -54,6 +55,7 @@ const TAB_PATHS = ['overview', 'budgets', 'transactions'];
     SyncIndicator,
     TPipe,
     UndoSnackbar,
+    CelebrationOverlay,
     UpdateNotice,
     ComdirectNotice,
   ],

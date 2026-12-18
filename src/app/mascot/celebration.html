@@ -1,0 +1,46 @@
+@if (events.celebration(); as c) {
+  @let eq = game().equipped;
+  <div
+    class="overlay"
+    [attr.data-kind]="c.kind"
+    data-testid="celebration"
+    role="status"
+    aria-live="assertive"
+    (click)="close()"
+  >
+    <div class="confetti" aria-hidden="true">
+      @for (p of confetti; track $index) {
+        <span
+          class="piece"
+          [style.left.%]="p.left"
+          [style.animation-delay.s]="p.delay"
+          [style.animation-duration.s]="p.duration"
+          [style.--drift.vw]="p.drift"
+          [style.background]="p.color"
+        ></span>
+      }
+    </div>
+    <div class="card">
+      <app-mochi
+        [size]="140"
+        mood="happy"
+        arms="up"
+        [head]="eq.head"
+        [face]="eq.face"
+        [neck]="eq.neck"
+        [body]="eq.body ?? null"
+      />
+      <p class="headline" data-testid="celebration-headline">{{ headline(c.kind) | t }}</p>
+      <p class="badge" data-testid="celebration-badge">{{ c.badge }}</p>
+      @if (c.detail) {
+        <p class="detail" data-testid="celebration-detail">{{ c.detail }}</p>
+      }
+      <p class="hint">
+        {{ 'celebration.dismiss' | t }}
+        @if (events.waiting() > 0) {
+          · {{ 'celebration.more' | t: { count: events.waiting() } }}
+        }
+      </p>
+    </div>
+  </div>
+}

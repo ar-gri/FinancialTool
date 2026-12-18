@@ -7,7 +7,7 @@ import { GameEvents } from '../mascot/game-events';
 import { de } from '../i18n/de';
 import { TextKey } from '../i18n/en';
 import { interpolate } from '../i18n/translate';
-import { describeEvent, Game, NOW } from './game';
+import { celebrationFor, describeEvent, Game, NOW } from './game';
 import { bossForMonth } from './boss';
 import { QUESTS } from './quests';
 import { reconcileGame } from './reconcile';
@@ -438,6 +438,30 @@ describe('reconcileGame items', () => {
     const second = reconcileGame({ ...data, game: first.game }, '2027-01-05');
     expect(second.game.ownedItems).toContain('xmas-hoodie');
     expect(second.events.filter((e) => e.kind === 'item-unlocked')).toEqual([]);
+  });
+});
+
+describe('celebrationFor', () => {
+  it('celebrates level-up, quest, boss and item with a badge and a name', () => {
+    expect(celebrationFor({ kind: 'level-up', level: 4 })).toEqual({
+      kind: 'level-up',
+      badge: '4',
+    });
+    expect(
+      celebrationFor({ kind: 'quest', id: 'log-5-days', name: 'Five in a row', rewardXp: 50 }),
+    ).toMatchObject({ kind: 'quest', badge: '+50 XP', detail: 'Five in a row' });
+    expect(
+      celebrationFor({ kind: 'boss-defeated', name: 'Waste Oni', rewardItem: 'crown' }),
+    ).toMatchObject({ kind: 'boss-defeated' });
+    expect(celebrationFor({ kind: 'item-unlocked', id: 'xmas-hoodie' })).toMatchObject({
+      kind: 'item',
+    });
+  });
+
+  it('leaves small events as a bubble line', () => {
+    expect(celebrationFor({ kind: 'badge', id: 'first-log', name: 'First log' })).toBeNull();
+    expect(celebrationFor({ kind: 'month-kept', month: '2026-12', xp: 100 })).toBeNull();
+    expect(celebrationFor({ kind: 'boss-bonus', xp: 50 })).toBeNull();
   });
 });
 
