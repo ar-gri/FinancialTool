@@ -188,7 +188,18 @@
   }
 }
 
+app-mochi.hop {
+  animation: mochi-hop 0.5s ease-out;
+}
+
+@keyframes mochi-hop {
+  40% {
+    transform: translateY(-10px) scale(1.06);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  app-mochi.hop,
   .view-slide,
   .view-slide.slide-from-right,
   .view-slide.slide-from-left {

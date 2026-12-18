@@ -13,6 +13,7 @@ import { Game } from './game/game';
 import { HeaderEvents } from './header-events';
 import { ThemeService } from './theme';
 import { CHEER_DURATION_MS, GameEvents } from './mascot/game-events';
+import { ExpenseMoment, MOMENT_MS } from './mascot/expense-moment';
 import { Mochi } from './mascot/mochi';
 import { cheerMessage, mochiMessage, MochiMessage } from './mascot/mochi-message';
 import { LockScreen } from './lock/lock-screen';
@@ -41,6 +42,7 @@ const TAB_PATHS = ['overview', 'budgets', 'transactions'];
   imports: [
     Icon,
     AddExpenseDialog,
+    ExpenseMoment,
     LockScreen,
     LockSettings,
     Mochi,
@@ -123,6 +125,9 @@ export class App {
   private readonly cheerMs = inject(CHEER_DURATION_MS);
   private readonly cheer = signal<MochiMessage | null>(null);
   private cheerTimer: ReturnType<typeof setTimeout> | undefined;
+  /** True for a moment after an expense was saved; Mochi hops while it lasts. */
+  protected readonly hopping = signal(false);
+  private hopTimer: ReturnType<typeof setTimeout> | undefined;
 
   /** The cheer after a game event while it lasts, otherwise the message of the current view. */
   protected readonly bubble = computed<MochiMessage>(
@@ -240,7 +245,15 @@ export class App {
       clearTimeout(this.cheerTimer);
       this.cheer.set(cheerMessage(event, (key, params) => this.i18n.t(key, params)));
       this.cheerTimer = setTimeout(() => this.cheer.set(null), this.cheerMs);
+      if (event.kind === 'expense-added') {
+        clearTimeout(this.hopTimer);
+        this.hopping.set(true);
+        this.hopTimer = setTimeout(() => this.hopping.set(false), MOMENT_MS);
+      }
     });
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.cheerTimer));
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.cheerTimer);
+      clearTimeout(this.hopTimer);
+    });
   }
 }

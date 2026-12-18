@@ -34,7 +34,7 @@
       (remainingCents() < 0 ? -remainingCents() : remainingCents()) | money
     }}</b>
   </div>
-  <div class="bar" aria-hidden="true">
+  <div class="bar" data-category="total" aria-hidden="true">
     <div class="bar-fill" [style.width.%]="budgetFill()"></div>
   </div>
   @if (forecast(); as f) {
