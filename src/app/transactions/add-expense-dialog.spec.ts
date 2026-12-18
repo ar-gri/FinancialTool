@@ -78,6 +78,15 @@ describe('AddExpenseDialog', () => {
     expect(chips[0].getAttribute('aria-checked')).toBe('true');
   });
 
+  it('asks for the decimal keypad on the amount and a text keyboard on the note', async () => {
+    const { q, open } = await render();
+    await open();
+    expect(q<HTMLInputElement>('amount')!.inputMode).toBe('decimal');
+    expect(q<HTMLInputElement>('amount')!.autocomplete).toBe('off');
+    expect(q<HTMLInputElement>('note')!.inputMode).toBe('text');
+    expect(q<HTMLInputElement>('note')!.autocomplete).toBe('off');
+  });
+
   it('tells the user to add a category first when there is none, and cannot save', async () => {
     const { q, open, store, type } = await render();
     store.update((d) => ({ ...d, categories: [] }));

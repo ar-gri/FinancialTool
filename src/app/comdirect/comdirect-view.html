@@ -27,6 +27,7 @@
           <input
             data-testid="field-client-id"
             type="text"
+            inputmode="text"
             autocomplete="off"
             [value]="form().clientId"
             (input)="patch({ clientId: $any($event.target).value })"
@@ -365,6 +366,7 @@
       <input
         data-testid="field-username"
         type="text"
+        inputmode="text"
         name="username"
         autocomplete="username"
         autocapitalize="none"

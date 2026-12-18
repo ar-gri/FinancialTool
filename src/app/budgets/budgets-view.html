@@ -164,6 +164,7 @@
             class="limit-input"
             data-testid="pocket-amount-input"
             type="text"
+            autocomplete="off"
             inputmode="decimal"
             autofocus
             [attr.aria-label]="'pocket.amountInputAria' | t: { name: entry.name }"
@@ -208,6 +209,8 @@
       class="pocket-input"
       data-testid="pocket-name-input"
       type="text"
+      inputmode="text"
+      autocomplete="off"
       [attr.aria-label]="'pocket.nameLabel' | t"
       [placeholder]="'pocket.namePlaceholder' | t"
       #pocketName
@@ -216,6 +219,7 @@
       class="pocket-input pocket-amount"
       data-testid="pocket-new-amount"
       type="text"
+      autocomplete="off"
       inputmode="decimal"
       [attr.aria-label]="'pocket.amountLabel' | t"
       [placeholder]="'pocket.amountPlaceholder' | t"
