@@ -234,11 +234,6 @@ export interface Settings {
   comdirectBackground?: boolean;
   /** Vibration for taps and game moments; missing means on. */
   haptics?: boolean;
-  /**
-   * Swaps the swipe directions on a transaction row: by default left deletes and right changes
-   * the category; swapped, left changes the category and right deletes. Missing means not swapped.
-   */
-  swipeSwap?: boolean;
 }
 
 /** Legacy: rules look at the payee and the purpose whatever this says. New rules use `any`. */
