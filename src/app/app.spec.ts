@@ -12,6 +12,7 @@ import { AppLock } from './lock/app-lock';
 import { QUICK_ADD } from './platform/quick-add';
 import { APP_UPDATE } from './update/updater';
 import { CHEER_DURATION_MS, GameEvents } from './mascot/game-events';
+import { COMDIRECT } from './comdirect/comdirect-bridge';
 
 const tx: Transaction = {
   id: 't',
@@ -698,6 +699,104 @@ describe('App', () => {
       expect(await swipe('/transactions', 300, 100)).toBe('/transactions');
       expect(await swipe('/rules', 300, 100)).toBe('/rules');
     });
+  });
+});
+
+describe('App pull-to-refresh', () => {
+  const touch = (main: Element, type: string, x: number, y: number): void => {
+    const point = [{ clientX: x, clientY: y }];
+    const event = new Event(type, { bubbles: true });
+    Object.assign(event, { touches: type === 'touchend' ? [] : point, changedTouches: point });
+    main.dispatchEvent(event);
+  };
+
+  async function setup(path: string, rows = 0) {
+    const fetchTransactions = vi.fn(async () => ({
+      ok: true as const,
+      rows: Array.from({ length: rows }, (_, i) => ({
+        reference: `r${i}`,
+        bookingDate: '2026-11-30',
+        amountCents: -500,
+        payee: 'REWE',
+        purpose: '',
+      })),
+      balanceCents: null,
+    }));
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [
+        ...appConfig.providers,
+        { provide: STORAGE, useValue: { load: async () => null, save: async () => {} } },
+        {
+          provide: COMDIRECT,
+          useValue: { status: async () => ({ ok: false }), fetchTransactions },
+        },
+      ],
+    }).compileComponents();
+    const store = TestBed.inject(Store);
+    await store.init();
+    store.addCategory({ name: 'Other', icon: '他', color: '#888888' });
+    store.setComdirectWindowDays(30);
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl(path);
+    await fixture.whenStable();
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const el = fixture.nativeElement as HTMLElement;
+    return { fixture, el, main: el.querySelector('main')!, router, fetchTransactions };
+  }
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('syncs when pulled past the threshold on the Overview and reports new bookings', async () => {
+    const { fixture, el, main, fetchTransactions } = await setup('/overview', 2);
+    touch(main, 'touchstart', 100, 0);
+    touch(main, 'touchmove', 100, 60);
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="pull-label"]')?.textContent).toContain('Pull to sync');
+    touch(main, 'touchmove', 100, 200);
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="pull-label"]')?.textContent).toContain('Let go');
+    touch(main, 'touchend', 100, 200);
+    await fixture.whenStable();
+    expect(fetchTransactions).toHaveBeenCalledTimes(1);
+    expect(el.querySelector('[data-testid="pull-label"]')?.textContent).toContain('2 new bookings');
+  });
+
+  it('says "Up to date" when nothing new arrived, also on Transactions', async () => {
+    const { fixture, el, main } = await setup('/transactions');
+    touch(main, 'touchstart', 100, 0);
+    touch(main, 'touchmove', 100, 200);
+    touch(main, 'touchend', 100, 200);
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="pull-label"]')?.textContent).toContain('Up to date');
+  });
+
+  it('does not sync on a short pull, on other views, or when the view is scrolled', async () => {
+    const short = await setup('/overview');
+    touch(short.main, 'touchstart', 100, 0);
+    touch(short.main, 'touchmove', 100, 60);
+    touch(short.main, 'touchend', 100, 60);
+    await short.fixture.whenStable();
+    expect(short.fetchTransactions).not.toHaveBeenCalled();
+    short.main.scrollTop = 40;
+    Object.defineProperty(short.main, 'scrollTop', { value: 40, configurable: true });
+    touch(short.main, 'touchstart', 100, 0);
+    touch(short.main, 'touchmove', 100, 200);
+    touch(short.main, 'touchend', 100, 200);
+    await short.fixture.whenStable();
+    expect(short.fetchTransactions).not.toHaveBeenCalled();
+  });
+
+  it('leaves horizontal drags to the view swipe', async () => {
+    const { fixture, el, main, router, fetchTransactions } = await setup('/overview');
+    touch(main, 'touchstart', 300, 0);
+    touch(main, 'touchmove', 220, 10);
+    touch(main, 'touchend', 100, 10);
+    await fixture.whenStable();
+    expect(fetchTransactions).not.toHaveBeenCalled();
+    expect(router.url).toBe('/budgets');
+    expect(el.querySelector('[data-testid="pull-label"]')).toBeNull();
   });
 });
 
