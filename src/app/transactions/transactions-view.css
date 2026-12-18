@@ -207,6 +207,17 @@
   cursor: pointer;
 }
 
+.chip-x {
+  position: relative;
+}
+
+/* Keeps the chip compact while the tap area reaches 44 x 44 px. */
+.chip-x::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+
 .chip-x:hover {
   background: var(--color-accent);
   color: var(--color-on-accent);

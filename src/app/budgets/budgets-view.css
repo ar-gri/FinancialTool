@@ -323,7 +323,8 @@
   }
 
   .pocket-remove,
-  .pocket-add {
+  .pocket-add,
+  .orphan-button {
     min-height: 44px;
   }
 }
