@@ -51,6 +51,7 @@
   font-size: 72px;
 }
 
+[data-kind='boss-escaped'] .badge,
 [data-kind='item'] .badge,
 [data-kind='quest'] .badge {
   font-size: 40px;
@@ -71,6 +72,12 @@
   margin: 12px 0 0;
   font-size: 13px;
   color: var(--color-muted);
+}
+
+.reward {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .confetti {

@@ -46,6 +46,25 @@ describe('CelebrationOverlay', () => {
     expect(shown()).toBeNull();
   });
 
+  it('reveals the reward item of a defeated boss and drops confetti on an escape', async () => {
+    const { fixture, events, el } = setup();
+    events.celebrate([{ kind: 'boss-defeated', badge: '勝', rewardItem: 'crown' }]);
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="celebration-reward"]')?.textContent).toContain(
+      'Gold crown',
+    );
+    expect(el.querySelector('.confetti')).toBeTruthy();
+    events.dismissCelebration();
+    events.celebrate([{ kind: 'boss-escaped', badge: '逃', detail: 'Waste Oni' }]);
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="celebration-headline"]')?.textContent).toContain(
+      'got away',
+    );
+    expect(el.querySelector('.confetti')).toBeNull();
+    expect(el.querySelector('[data-testid="celebration-reward"]')).toBeNull();
+    expect(el.querySelector('[data-testid="celebration-escaped-hint"]')).toBeTruthy();
+  });
+
   it('plays several one after another and closes each on its own', async () => {
     vi.useFakeTimers();
     const { fixture, events, el, shown } = setup();

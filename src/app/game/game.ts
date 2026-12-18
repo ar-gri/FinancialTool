@@ -33,6 +33,8 @@ export function describeEvent(event: GameEvent, t: Translate = englishTranslate)
       return t('game.itemUnlocked', { item: t(`item.${event.id}.name` as TextKey) });
     case 'boss-bonus':
       return t('game.bossBonus', { xp: event.xp });
+    case 'boss-escaped':
+      return t('game.bossEscaped', { name: bossLabel(event.name, t) });
     case 'boss-defeated': {
       const known = WARDROBE_ITEMS.some((i) => i.id === event.rewardItem);
       return t('game.bossDefeated', {
@@ -58,7 +60,14 @@ export function celebrationFor(
         detail: t(`quest.${event.id}.name` as TextKey),
       };
     case 'boss-defeated':
-      return { kind: 'boss-defeated', badge: '勝', detail: bossLabel(event.name, t) };
+      return {
+        kind: 'boss-defeated',
+        badge: '勝',
+        detail: bossLabel(event.name, t),
+        rewardItem: event.rewardItem,
+      };
+    case 'boss-escaped':
+      return { kind: 'boss-escaped', badge: '逃', detail: bossLabel(event.name, t) };
     case 'item-unlocked':
       return { kind: 'item', badge: '★', detail: t(`item.${event.id}.name` as TextKey) };
     default:
