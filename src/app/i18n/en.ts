@@ -60,6 +60,8 @@ export const en = {
   'shell.tagline': 'expense book',
   'shell.themeLabel': 'Theme: {label}',
   'shell.themeAria': 'Theme: {label}. Click to change.',
+  'shell.hapticsOn': 'Vibration: on',
+  'shell.hapticsOff': 'Vibration: off',
   'shell.prevMonth': 'Previous month',
   'shell.nextMonth': 'Next month',
   'shell.currentMonth': 'Current month',

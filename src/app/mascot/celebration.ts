@@ -12,7 +12,7 @@ import {
 import { Store } from '../data/store';
 import { TextKey } from '../i18n/en';
 import { TPipe } from '../i18n/t.pipe';
-import { celebrateHaptic } from '../ui/haptics';
+import { momentHaptic } from '../ui/haptics';
 import { CelebrationKind, GameEvents } from './game-events';
 import { Mochi } from './mochi';
 
@@ -75,7 +75,7 @@ export class CelebrationOverlay {
       untracked(() => {
         clearTimeout(this.timer);
         if (!current) return;
-        celebrateHaptic();
+        momentHaptic(current.kind);
         setTimeout(() => this.dismissButton()?.nativeElement.focus());
         this.timer = setTimeout(() => this.close(), this.durationMs);
       });

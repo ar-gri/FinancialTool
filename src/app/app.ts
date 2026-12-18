@@ -28,7 +28,7 @@ import { ComdirectNotice } from './comdirect/comdirect-notice';
 import { canStartSwipe, swipeDirection } from './swipe';
 import { MonthPicker } from './ui/month-picker';
 import { Icon } from './ui/icon';
-import { isHapticTarget, tapHaptic } from './ui/haptics';
+import { isHapticTarget, setHapticsEnabled, tapHaptic } from './ui/haptics';
 import { SaveErrorNotice } from './data/save-error-notice';
 import { SyncIndicator } from './ui/sync-indicator';
 import { CelebrationOverlay } from './mascot/celebration';
@@ -110,6 +110,8 @@ export class App {
   protected readonly showMonthSwitcher = computed(() => this.entry()?.usesMonth ?? false);
 
   protected readonly store = inject(Store);
+  protected readonly hapticsOn = computed(() => this.store.settings().haptics !== false);
+  private readonly hapticsSync = effect(() => setHapticsEnabled(this.hapticsOn()));
   /** Injected so its effect keeps streak, quests and badges current. */
   protected readonly game = inject(Game);
   protected readonly headerEvents = inject(HeaderEvents);
@@ -206,6 +208,11 @@ export class App {
   /** A short tick on every tap of an enabled control; a no-op on devices that cannot vibrate. */
   protected onDocumentClick(event: Event): void {
     if (isHapticTarget(event.target)) tapHaptic();
+  }
+
+  protected toggleHaptics(): void {
+    const haptics = !this.hapticsOn();
+    this.store.update((data) => ({ ...data, settings: { ...data.settings, haptics } }));
   }
 
   protected toggleMore(): void {
