@@ -33,6 +33,7 @@ import { SaveErrorNotice } from './data/save-error-notice';
 import { SyncIndicator } from './ui/sync-indicator';
 import { UndoSnackbar } from './ui/undo-snackbar';
 import { QUICK_ADD } from './platform/quick-add';
+import { BackNavigation } from './platform/back-navigation';
 
 /** Entries with their own phone tab; every other entry sits behind More. */
 const TAB_PATHS = ['overview', 'budgets', 'transactions'];
@@ -223,7 +224,13 @@ export class App {
   /** The launcher shortcut asked for the add-expense dialog; it waits here while the app is locked. */
   private readonly quickAddPending = signal(false);
 
+  protected readonly back = inject(BackNavigation);
+
   constructor() {
+    this.back.registerSheet(
+      () => this.moreOpen(),
+      () => this.closeMore(),
+    );
     inject(QUICK_ADD)?.onRequested(() => this.quickAddPending.set(true));
     effect(() => {
       if (!this.quickAddPending() || this.lock.blocked()) return;

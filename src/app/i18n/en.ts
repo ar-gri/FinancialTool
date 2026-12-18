@@ -959,6 +959,7 @@ export const en = {
   'lock.wrongCurrent': 'The current password is wrong.',
   'lock.close': 'Close',
   'undo.action': 'Undo',
+  'back.exitHint': 'Press back again to exit',
   'undo.deletedOne': '{count} transaction deleted.',
   'undo.deletedMany': '{count} transactions deleted.',
   'undo.recategorizedOne': '{count} transaction moved to the new category.',
