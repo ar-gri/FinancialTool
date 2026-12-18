@@ -765,64 +765,61 @@
   }
 }
 
-/* Row swipe: the row slides over a colored label that tells what the release does. */
-.swipe-item {
-  position: relative;
+/* Phone cards show the category as a read-only chip; the select lives in the detail view. */
+.category-chip {
+  display: none;
 }
 
-.swipe-bg {
-  position: absolute;
-  inset: 0;
+.detail-note {
+  overflow-wrap: anywhere;
+}
+
+.detail-purpose {
+  margin: 0;
+  color: var(--color-muted, inherit);
+  overflow-wrap: anywhere;
+}
+
+.detail-meta {
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 0 24px;
-  font-weight: 900;
-  opacity: 0.7;
-  color: var(--color-on-accent);
+  justify-content: space-between;
+  margin: 0;
 }
 
-.swipe-bg.at-right {
-  justify-content: flex-start;
-}
-
-.swipe-bg.armed {
-  opacity: 1;
-}
-
-.bg-delete {
-  background: var(--color-over);
-}
-
-.bg-category {
-  background: var(--color-accent);
+.detail-category {
+  width: 100%;
 }
 
 @media (max-width: 1023.98px) {
-  .swipe-item {
-    overflow: hidden;
-  }
-
   .tx-row {
-    /* Lets the row handle horizontal drags itself while the page still scrolls vertically. */
-    touch-action: pan-y;
-    transition: transform 0.18s ease-out;
+    cursor: pointer;
   }
 
   .tx-row:not(.selected) {
     background: var(--color-surface);
   }
 
-  .tx-row.dragging {
-    transition: none;
+  /* One fixed size, so every category chip looks the same whatever its name. */
+  .category-chip {
+    display: block;
+    box-sizing: border-box;
+    width: 180px;
+    padding: 4px 12px;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .sheet-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-height: 50vh;
-    overflow-y: auto;
+  .tx .row-category,
+  .tx .split-link {
+    display: none;
   }
 
   .sheet-item {
@@ -835,11 +832,6 @@
     font-size: 16px;
     font-weight: 700;
     cursor: pointer;
-  }
-
-  .sheet-item.current {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
   }
 
   .danger-item {

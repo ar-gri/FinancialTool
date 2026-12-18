@@ -7,7 +7,6 @@ import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
 import { Undo } from '../ui/undo';
-import { LONG_PRESS_MS } from './row-swipe';
 import { TransactionsView } from './transactions-view';
 
 function stored(withIncome = false, extra = 0): StoreData {
@@ -913,34 +912,15 @@ describe('TransactionsView splitting', () => {
   });
 });
 
-describe('TransactionsView row swipe', () => {
-  const touch = (row: HTMLElement, type: string, x: number, y = 0) => {
-    const event = new Event(type, { bubbles: true, cancelable: true });
-    const point = { clientX: x, clientY: y };
-    Object.defineProperty(event, 'touches', { value: type === 'touchend' ? [] : [point] });
-    Object.defineProperty(event, 'changedTouches', { value: [point] });
-    row.dispatchEvent(event);
-  };
-  const swipe = async (
-    r: Awaited<ReturnType<typeof render>>,
-    note: string,
-    dx: number,
-  ): Promise<void> => {
-    const row = r.all('tx-row')[r.notes().indexOf(note)];
-    touch(row, 'touchstart', 200);
-    touch(row, 'touchmove', 200 + dx / 2);
-    touch(row, 'touchmove', 200 + dx);
-    touch(row, 'touchend', 200 + dx);
-    await r.fixture.whenStable();
-  };
+describe('TransactionsView row detail', () => {
   const original = window.matchMedia;
-  const phone = () => {
+  const phone = (on: boolean) => {
     window.matchMedia = ((q: string) =>
-      ({ matches: q.includes('max-width'), media: q }) as MediaQueryList) as typeof original;
+      ({ matches: on && q.includes('max-width'), media: q }) as MediaQueryList) as typeof original;
   };
 
   beforeEach(() => {
-    phone();
+    phone(true);
     tweak = (d) => {
       d.transactions[1] = { ...d.transactions[1], source: 'import', externalId: 'ref-1' };
     };
@@ -950,64 +930,45 @@ describe('TransactionsView row swipe', () => {
     window.matchMedia = original;
   });
 
-  it('deletes a manual entry on a left swipe and offers undo', async () => {
+  it('shows a read-only category chip on every card and opens nothing on its own', async () => {
     const r = await render();
-    await swipe(r, 'REWE Markt', -120);
-    expect(r.store.transactions().map((t) => t.id)).toEqual(['t2', 't3']);
-    const undo = TestBed.inject(Undo);
-    expect(undo.current()).not.toBeNull();
-    undo.run();
-    expect(r.store.transactions().map((t) => t.id)).toContain('t1');
+    expect(r.all('tx-category-chip')).toHaveLength(3);
+    expect(r.q('row-detail')).toBeNull();
   });
 
-  it('does not delete on a swipe that is too short', async () => {
+  it('opens the detail with the full message when a card is tapped', async () => {
     const r = await render();
-    await swipe(r, 'REWE Markt', -40);
-    expect(r.store.transactions()).toHaveLength(3);
+    await r.click(r.all('tx-row')[r.notes().indexOf('REWE Markt')]);
+    expect(r.q('row-detail')).not.toBeNull();
+    expect(r.q('detail-note')!.textContent).toContain('REWE Markt');
   });
 
-  it('never deletes a bank entry by swipe, in either setting', async () => {
+  it('changes the category from the detail view', async () => {
     const r = await render();
-    await swipe(r, 'Deutsche Bahn', -120);
-    r.store.update((d) => ({ ...d, settings: { ...d.settings, swipeSwap: true } }));
-    await swipe(r, 'Deutsche Bahn', 120);
-    expect(r.store.transactions().map((t) => t.id)).toContain('t2');
-  });
-
-  it('opens the category picker on a right swipe, also for bank entries', async () => {
-    const r = await render();
-    await swipe(r, 'Deutsche Bahn', 120);
-    expect(r.q('row-sheet')).not.toBeNull();
-    await r.click(r.all('sheet-pick')[1]);
-    expect(r.q('row-sheet')).toBeNull();
+    await r.click(r.all('tx-row')[r.notes().indexOf('Deutsche Bahn')]);
+    const select = r.q('detail-category-select') as HTMLSelectElement;
+    select.value = r.b;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await r.fixture.whenStable();
     expect(r.store.transactions().find((t) => t.id === 't2')!.categoryId).toBe(r.b);
   });
 
-  it('swaps the directions with the setting', async () => {
+  it('offers delete in the detail only for manual entries, after a confirmation', async () => {
     const r = await render();
-    r.store.update((d) => ({ ...d, settings: { ...d.settings, swipeSwap: true } }));
-    await swipe(r, 'REWE Markt', -120);
-    expect(r.q('row-sheet')).not.toBeNull();
+    await r.click(r.all('tx-row')[r.notes().indexOf('Deutsche Bahn')]);
+    expect(r.q('detail-delete')).toBeNull();
+    await r.click(r.q('detail-close'));
+    expect(r.q('row-detail')).toBeNull();
+    await r.click(r.all('tx-row')[r.notes().indexOf('REWE Markt')]);
+    await r.click(r.q('detail-delete'));
+    expect(r.q('row-detail')).toBeNull();
     expect(r.store.transactions()).toHaveLength(3);
-    await r.click(r.q('sheet-cancel'));
-    await swipe(r, 'REWE Markt', 120);
-    expect(r.store.transactions().map((t) => t.id)).toEqual(['t2', 't3']);
   });
 
-  it('opens the action menu on a long press and offers delete only for manual entries', async () => {
+  it('does not open the detail on wide screens', async () => {
+    phone(false);
     const r = await render();
-    const press = async (note: string) => {
-      const row = r.all('tx-row')[r.notes().indexOf(note)];
-      touch(row, 'touchstart', 200);
-      await new Promise((done) => setTimeout(done, LONG_PRESS_MS + 50));
-      touch(row, 'touchend', 200);
-      await r.fixture.whenStable();
-    };
-    await press('Deutsche Bahn');
-    expect(r.q('row-sheet')).not.toBeNull();
-    expect(r.q('sheet-delete')).toBeNull();
-    await r.click(r.q('sheet-cancel'));
-    await press('REWE Markt');
-    expect(r.q('sheet-delete')).not.toBeNull();
+    await r.click(r.all('tx-row')[0]);
+    expect(r.q('row-detail')).toBeNull();
   });
 });

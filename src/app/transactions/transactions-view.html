@@ -222,140 +222,119 @@
     <span class="num" role="columnheader">{{ 'transactions.colAmount' | t }}</span>
   </div>
   @for (t of pageRows(); track t.id) {
-    <div class="swipe-item" role="presentation">
-      @if (drag(); as d) {
-        @if (d.id === t.id && d.action) {
-          <div
-            class="swipe-bg"
-            data-testid="swipe-bg"
-            aria-hidden="true"
-            [class.bg-delete]="d.action === 'delete'"
-            [class.bg-category]="d.action === 'category'"
-            [class.armed]="d.armed"
-            [class.at-right]="d.x > 0"
-          >
-            {{
-              (d.action === 'delete' ? 'transactions.swipeDelete' : 'transactions.swipeCategory')
-                | t
-            }}
-          </div>
-        }
-      }
-      <div
-        class="tx tx-row"
-        role="row"
-        data-testid="tx-row"
-        [attr.data-row-swipe]="phone() ? '' : null"
-        [class.selected]="selection().has(t.id)"
-        [class.dragging]="drag()?.id === t.id"
-        [style.transform]="drag()?.id === t.id ? 'translateX(' + drag()!.x + 'px)' : null"
-        (touchstart)="onRowTouchStart($event, t.id, t.deletable)"
-        (touchmove)="onRowTouchMove($event)"
-        (touchend)="onRowTouchEnd()"
-        (touchcancel)="endTouch()"
-        (contextmenu)="onRowContextMenu($event)"
-      >
-        <input
-          type="checkbox"
-          role="cell"
-          data-testid="tx-select"
-          [attr.aria-label]="'transactions.selectRow' | t: { note: t.note }"
-          [checked]="selection().has(t.id)"
-          (change)="toggle(t.id)"
-        />
-        <span class="muted" role="cell">{{ t.date }}</span>
-        <span class="note" role="cell" [class.expanded]="expanded().has(t.id)">
+    <div
+      class="tx tx-row"
+      role="row"
+      data-testid="tx-row"
+      [class.selected]="selection().has(t.id)"
+      (click)="onRowClick($event, t.id)"
+    >
+      <input
+        type="checkbox"
+        role="cell"
+        data-testid="tx-select"
+        [attr.aria-label]="'transactions.selectRow' | t: { note: t.note }"
+        [checked]="selection().has(t.id)"
+        (change)="toggle(t.id)"
+      />
+      <span class="muted" role="cell">{{ t.date }}</span>
+      <span class="note" role="cell" [class.expanded]="expanded().has(t.id)">
+        <button
+          type="button"
+          class="note-text"
+          data-testid="tx-note-toggle"
+          [attr.aria-expanded]="expanded().has(t.id)"
+          (click)="toggleExpanded(t.id)"
+        >
+          @if (t.note || !t.purpose) {
+            <span class="note-name" data-testid="tx-note">{{
+              t.note || ('transactions.noNote' | t)
+            }}</span>
+          }
+          @if (t.purpose) {
+            <span class="note-purpose" data-testid="tx-purpose">{{ t.purpose }}</span>
+          }
+        </button>
+        @if (t.receipt && canShowReceipts) {
           <button
             type="button"
-            class="note-text"
-            data-testid="tx-note-toggle"
-            [attr.aria-expanded]="expanded().has(t.id)"
-            (click)="toggleExpanded(t.id)"
+            class="receipt-btn"
+            data-testid="tx-receipt"
+            (click)="openReceipt(t.receipt)"
           >
-            @if (t.note || !t.purpose) {
-              <span class="note-name" data-testid="tx-note">{{
-                t.note || ('transactions.noNote' | t)
-              }}</span>
-            }
-            @if (t.purpose) {
-              <span class="note-purpose" data-testid="tx-purpose">{{ t.purpose }}</span>
+            {{ 'transactions.receipt' | t }}
+          </button>
+        }
+      </span>
+      <span class="category-cell" role="cell" data-testid="tx-category">
+        @if (t.splits; as parts) {
+          <button
+            type="button"
+            class="split-parts"
+            data-testid="tx-split-edit"
+            [attr.aria-label]="'transactions.splitEditAria' | t: { note: t.note }"
+            (click)="startSplit(t.id)"
+          >
+            @for (p of parts; track $index) {
+              <span class="split-part" data-testid="tx-split-part">
+                {{ categoryOf(p.categoryId)?.name ?? ('transactions.unknown' | t) }}
+                {{ p.amountCents | money }}
+              </span>
             }
           </button>
-          @if (t.receipt && canShowReceipts) {
+        } @else {
+          <span class="category-chip" data-testid="tx-category-chip">{{
+            categoryOf(t.categoryId)?.name ??
+              (t.categoryId !== null
+                ? ('transactions.unknown' | t)
+                : ('transactions.noCategory' | t))
+          }}</span>
+          <select
+            class="field row-category"
+            data-testid="tx-category-select"
+            [attr.aria-label]="'transactions.rowCategoryAria' | t: { note: t.note }"
+            (change)="setRowCategory(t.id, $any($event.target).value)"
+          >
+            @if (categoryOf(t.categoryId) === undefined) {
+              <option value="" selected>
+                {{
+                  (t.categoryId !== null ? 'transactions.unknown' : 'transactions.noCategory') | t
+                }}
+              </option>
+            }
+            @for (c of categories(); track c.id) {
+              <option [value]="c.id" [selected]="t.categoryId === c.id">
+                {{ c.name }}
+              </option>
+            }
+          </select>
+          @if (t.kind === 'expense') {
             <button
               type="button"
-              class="receipt-btn"
-              data-testid="tx-receipt"
-              (click)="openReceipt(t.receipt)"
-            >
-              {{ 'transactions.receipt' | t }}
-            </button>
-          }
-        </span>
-        <span class="category-cell" role="cell" data-testid="tx-category">
-          @if (t.splits; as parts) {
-            <button
-              type="button"
-              class="split-parts"
-              data-testid="tx-split-edit"
-              [attr.aria-label]="'transactions.splitEditAria' | t: { note: t.note }"
+              class="split-link"
+              data-testid="tx-split"
+              [attr.aria-label]="'transactions.splitAria' | t: { note: t.note }"
               (click)="startSplit(t.id)"
             >
-              @for (p of parts; track $index) {
-                <span class="split-part" data-testid="tx-split-part">
-                  {{ categoryOf(p.categoryId)?.name ?? ('transactions.unknown' | t) }}
-                  {{ p.amountCents | money }}
-                </span>
-              }
+              {{ 'transactions.split' | t }}
             </button>
-          } @else {
-            <select
-              class="field row-category"
-              data-testid="tx-category-select"
-              [attr.aria-label]="'transactions.rowCategoryAria' | t: { note: t.note }"
-              (change)="setRowCategory(t.id, $any($event.target).value)"
-            >
-              @if (categoryOf(t.categoryId) === undefined) {
-                <option value="" selected>
-                  {{
-                    (t.categoryId !== null ? 'transactions.unknown' : 'transactions.noCategory') | t
-                  }}
-                </option>
-              }
-              @for (c of categories(); track c.id) {
-                <option [value]="c.id" [selected]="t.categoryId === c.id">
-                  {{ c.name }}
-                </option>
-              }
-            </select>
-            @if (t.kind === 'expense') {
-              <button
-                type="button"
-                class="split-link"
-                data-testid="tx-split"
-                [attr.aria-label]="'transactions.splitAria' | t: { note: t.note }"
-                (click)="startSplit(t.id)"
-              >
-                {{ 'transactions.split' | t }}
-              </button>
-            }
           }
-        </span>
-        <strong class="num" role="cell" data-testid="tx-amount" [class.income]="t.kind === 'income'"
-          >{{ t.kind === 'income' ? '+' : '' }}{{ t.amountCents | money }}</strong
-        >
-        @if (t.deletable) {
-          <button
-            type="button"
-            class="tx-delete"
-            data-testid="tx-delete"
-            [attr.aria-label]="'transactions.deleteRowAria' | t: { note: t.note }"
-            (click)="askDelete(t.id)"
-          >
-            <app-icon name="trash" />
-          </button>
         }
-      </div>
+      </span>
+      <strong class="num" role="cell" data-testid="tx-amount" [class.income]="t.kind === 'income'"
+        >{{ t.kind === 'income' ? '+' : '' }}{{ t.amountCents | money }}</strong
+      >
+      @if (t.deletable) {
+        <button
+          type="button"
+          class="tx-delete"
+          data-testid="tx-delete"
+          [attr.aria-label]="'transactions.deleteRowAria' | t: { note: t.note }"
+          (click)="askDelete(t.id)"
+        >
+          <app-icon name="trash" />
+        </button>
+      }
     </div>
   } @empty {
     <div data-testid="no-transactions">
@@ -572,86 +551,78 @@
   </div>
 }
 
-@if (sheet(); as sh) {
-  @if (sheetRow(); as row) {
-    <div class="confirm-backdrop" data-testid="sheet-backdrop" (click)="onSheetBackdrop($event)">
-      <div class="confirm" role="dialog" aria-modal="true" data-testid="row-sheet">
-        @if (sh.mode === 'menu') {
-          <p class="confirm-text">
-            {{ 'transactions.menuTitle' | t: { note: row.note || ('transactions.noNote' | t) } }}
-          </p>
-          <button
-            type="button"
-            class="sheet-item"
-            data-testid="sheet-category"
-            (click)="sheetCategory()"
-          >
-            {{ 'transactions.menuCategory' | t }}
-          </button>
-          @if (row.kind === 'expense') {
-            <button
-              type="button"
-              class="sheet-item"
-              data-testid="sheet-split"
-              (click)="sheetSplit()"
-            >
-              {{ 'transactions.split' | t }}
-            </button>
+@if (detailRow(); as row) {
+  <div class="confirm-backdrop" data-testid="detail-backdrop" (click)="onDetailBackdrop($event)">
+    <div class="confirm" role="dialog" aria-modal="true" data-testid="row-detail">
+      <p class="confirm-text detail-note" data-testid="detail-note">
+        {{ row.note || ('transactions.noNote' | t) }}
+      </p>
+      @if (row.purpose) {
+        <p class="detail-purpose" data-testid="detail-purpose">{{ row.purpose }}</p>
+      }
+      <p class="detail-meta">
+        <span class="muted">{{ row.date }}</span>
+        <strong data-testid="detail-amount" [class.income]="row.kind === 'income'">
+          {{ row.kind === 'income' ? '+' : '' }}{{ row.amountCents | money }}
+        </strong>
+      </p>
+      @if (row.splits; as parts) {
+        <button
+          type="button"
+          class="split-parts"
+          data-testid="detail-split-edit"
+          [attr.aria-label]="'transactions.splitEditAria' | t: { note: row.note }"
+          (click)="detailSplit()"
+        >
+          @for (p of parts; track $index) {
+            <span class="split-part">
+              {{ categoryOf(p.categoryId)?.name ?? ('transactions.unknown' | t) }}
+              {{ p.amountCents | money }}
+            </span>
           }
-          <button
-            type="button"
-            class="sheet-item"
-            data-testid="sheet-select"
-            (click)="sheetSelect()"
-          >
-            {{
-              (selection().has(row.id) ? 'transactions.menuDeselect' : 'transactions.menuSelect')
-                | t
-            }}
-          </button>
-          @if (row.deletable) {
-            <button
-              type="button"
-              class="sheet-item danger-item"
-              data-testid="sheet-delete"
-              (click)="sheetDelete()"
-            >
-              {{ 'transactions.menuDelete' | t }}
-            </button>
-          }
-        } @else {
-          <p class="confirm-text">
-            {{ 'transactions.pickTitle' | t: { note: row.note || ('transactions.noNote' | t) } }}
-          </p>
-          <div class="sheet-list" role="group" data-testid="sheet-categories">
-            @for (c of categories(); track c.id) {
-              <button
-                type="button"
-                class="sheet-item"
-                data-testid="sheet-pick"
-                [attr.aria-pressed]="row.categoryId === c.id"
-                [class.current]="row.categoryId === c.id"
-                (click)="pickCategory(c.id)"
-              >
-                {{ c.name }}
-              </button>
-            }
-          </div>
-          @if (row.kind === 'expense') {
-            <button
-              type="button"
-              class="sheet-item"
-              data-testid="sheet-split"
-              (click)="sheetSplit()"
-            >
-              {{ 'transactions.split' | t }}
-            </button>
-          }
-        }
-        <button type="button" class="confirm-no" data-testid="sheet-cancel" (click)="closeSheet()">
-          {{ 'transactions.cancel' | t }}
         </button>
-      </div>
+      } @else {
+        <select
+          class="field detail-category"
+          data-testid="detail-category-select"
+          [attr.aria-label]="'transactions.rowCategoryAria' | t: { note: row.note }"
+          (change)="setRowCategory(row.id, $any($event.target).value)"
+        >
+          @if (categoryOf(row.categoryId) === undefined) {
+            <option value="" selected>
+              {{
+                (row.categoryId !== null ? 'transactions.unknown' : 'transactions.noCategory') | t
+              }}
+            </option>
+          }
+          @for (c of categories(); track c.id) {
+            <option [value]="c.id" [selected]="row.categoryId === c.id">{{ c.name }}</option>
+          }
+        </select>
+        @if (row.kind === 'expense') {
+          <button
+            type="button"
+            class="sheet-item"
+            data-testid="detail-split"
+            (click)="detailSplit()"
+          >
+            {{ 'transactions.split' | t }}
+          </button>
+        }
+      }
+      @if (row.deletable) {
+        <button
+          type="button"
+          class="sheet-item danger-item"
+          data-testid="detail-delete"
+          (click)="detailDelete()"
+        >
+          {{ 'transactions.detailDelete' | t }}
+        </button>
+      }
+      <button type="button" class="confirm-no" data-testid="detail-close" (click)="closeDetail()">
+        {{ 'transactions.detailClose' | t }}
+      </button>
     </div>
-  }
+  </div>
 }

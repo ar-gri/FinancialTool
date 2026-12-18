@@ -31,16 +31,4 @@ describe('canStartSwipe', () => {
     expect(canStartSwipe(plain, main)).toBe(true);
     main.remove();
   });
-
-  it('refuses touches on a row that handles its own swipe', () => {
-    const main = document.createElement('main');
-    const row = document.createElement('div');
-    row.setAttribute('data-row-swipe', '');
-    const cell = document.createElement('span');
-    row.append(cell);
-    main.append(row);
-    document.body.append(main);
-    expect(canStartSwipe(cell, main)).toBe(false);
-    main.remove();
-  });
 });
