@@ -239,4 +239,8 @@
 <app-comdirect-notice [attr.inert]="shellInert() ? '' : null" />
 <app-lock-screen />
 
+@if (back.exitHint()) {
+  <div class="exit-hint" role="status" data-testid="exit-hint">{{ 'back.exitHint' | t }}</div>
+}
+
 <app-sync-indicator />

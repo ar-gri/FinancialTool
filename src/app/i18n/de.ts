@@ -988,6 +988,7 @@ export const de: Record<keyof typeof en, string> = {
   'lock.wrongCurrent': 'Das aktuelle Passwort ist falsch.',
   'lock.close': 'Schließen',
   'undo.action': 'Rückgängig',
+  'back.exitHint': 'Zum Beenden erneut „Zurück“ drücken',
   'undo.deletedOne': '{count} Transaktion gelöscht.',
   'undo.deletedMany': '{count} Transaktionen gelöscht.',
   'undo.recategorizedOne': '{count} Transaktion in die neue Kategorie verschoben.',
