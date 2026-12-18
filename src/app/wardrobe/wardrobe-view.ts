@@ -55,7 +55,9 @@ export class WardrobeView {
   });
 
   /** The locked item being previewed with its progress, or null. */
-  protected readonly preview = computed(() => this.items().find((i) => i.previewing) ?? null);
+  protected readonly preview = computed(
+    () => this.items().find((i) => i.previewing && !i.owned) ?? null,
+  );
 
   /** What Mochi wears in the preview card: the previewed item replaces its slot. */
   protected worn(slot: EquipSlot): string | null {

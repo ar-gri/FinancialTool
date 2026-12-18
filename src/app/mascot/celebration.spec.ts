@@ -119,4 +119,16 @@ describe('CelebrationOverlay', () => {
     await vi.advanceTimersByTimeAsync(5000);
     expect(shown()).toBeTruthy();
   });
+
+  it('keeps a boss reward open while "Wear now" is offered', async () => {
+    vi.useFakeTimers();
+    const { fixture, events, shown } = setup();
+    const store = TestBed.inject(Store);
+    await store.init();
+    store.update((d) => ({ ...d, game: { ...d.game, ownedItems: ['crown'] } }));
+    events.celebrate([{ kind: 'boss-defeated', badge: '勝', rewardItem: 'crown' }]);
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(shown()).toBeTruthy();
+  });
 });

@@ -83,7 +83,7 @@ export class CelebrationOverlay {
         momentHaptic(current.kind);
         setTimeout(() => this.dismissButton()?.nativeElement.focus());
         // A reveal waits for the user: "Wear now" must not vanish while they look at the item.
-        if (!(current.kind === 'item' && current.rewardItem))
+        if (!this.canWear(current.rewardItem))
           this.timer = setTimeout(() => this.close(), this.durationMs);
       });
     });
