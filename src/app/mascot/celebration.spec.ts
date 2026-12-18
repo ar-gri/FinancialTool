@@ -114,6 +114,9 @@ describe('CelebrationOverlay', () => {
   it('keeps an item reveal open past the usual duration', async () => {
     vi.useFakeTimers();
     const { fixture, events, shown } = setup();
+    const store = TestBed.inject(Store);
+    await store.init();
+    store.update((d) => ({ ...d, game: { ...d.game, ownedItems: ['scarf'] } }));
     events.celebrate([{ kind: 'item', badge: '★', rewardItem: 'scarf' }]);
     fixture.detectChanges();
     await vi.advanceTimersByTimeAsync(5000);
