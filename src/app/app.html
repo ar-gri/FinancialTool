@@ -160,11 +160,9 @@
         [neck]="equipped().neck"
         [body]="equipped().body ?? null"
       />
-      @for (text of [bubble().text]; track text) {
-        <p class="header-bubble" data-testid="header-mascot-bubble" aria-live="polite">
-          {{ text }}
-        </p>
-      }
+      <p class="header-bubble" data-testid="header-mascot-bubble" aria-live="polite">
+        {{ bubble().text }}
+      </p>
     </div>
     <div class="header-actions">
       @if (showMonthSwitcher()) {
