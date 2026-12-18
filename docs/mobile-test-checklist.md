@@ -49,6 +49,7 @@ Record device model, Android version, date and tester at the bottom.
 - [ ] Five wrong passwords make the sixth attempt wait 30 s; force-stopping the app does not clear the wait.
 - [ ] Sidebar, App lock: change interval, switch biometrics on and off, change password (the old one stops working).
 - [ ] Taking a receipt photo with interval "every time" returns to the lock screen; the expense dialog is still there after unlocking.
+- [ ] Launcher shortcut: long-press the icon, tap "Budgets". The Budgets screen opens, with the app closed and with the app in the background.
 - [ ] Launcher shortcut with the lock on: the lock screen shows first; the add-expense dialog opens only after unlocking (password and biometrics), with the app closed and in the background. With interval "1 minute" and a return within 30 s, the dialog opens at once.
 - [ ] Reset app keeps the lock.
 

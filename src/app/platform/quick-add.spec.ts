@@ -1,4 +1,4 @@
-import { nativeQuickAdd, QUICK_ADD_URL } from './quick-add';
+import { BUDGETS_URL, nativeQuickAdd, QUICK_ADD_URL } from './quick-add';
 
 describe('nativeQuickAdd', () => {
   it('is null outside Capacitor', () => {
@@ -18,7 +18,7 @@ describe('nativeQuickAdd', () => {
     const { handler, nativePromise } = setup({ url: QUICK_ADD_URL });
     await Promise.resolve();
     expect(nativePromise).toHaveBeenCalledWith('App', 'getLaunchUrl', {});
-    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler).toHaveBeenCalledWith('add-expense');
   });
 
   it('fires for a URL opened while the app runs', () => {
@@ -29,7 +29,15 @@ describe('nativeQuickAdd', () => {
       { eventName: 'appUrlOpen' },
     ]);
     fire({ url: QUICK_ADD_URL });
-    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler).toHaveBeenCalledWith('add-expense');
+  });
+
+  it('reports the budgets shortcut', async () => {
+    const { handler, fire } = setup({ url: BUDGETS_URL });
+    await Promise.resolve();
+    expect(handler).toHaveBeenCalledWith('budgets');
+    fire({ url: BUDGETS_URL });
+    expect(handler).toHaveBeenCalledTimes(2);
   });
 
   it('ignores other URLs and a failing launch URL call', async () => {

@@ -587,10 +587,13 @@ describe('App', () => {
   });
 
   describe('launcher shortcut', () => {
-    let fire: () => void;
+    let fire: (target?: 'add-expense' | 'budgets') => void;
     beforeEach(() => {
       TestBed.overrideProvider(QUICK_ADD, {
-        useValue: { onRequested: (handler: () => void) => (fire = handler) },
+        useValue: {
+          onRequested: (handler: (target: 'add-expense' | 'budgets') => void) =>
+            (fire = (target = 'add-expense') => handler(target)),
+        },
       });
     });
 
@@ -600,6 +603,15 @@ describe('App', () => {
       fire();
       await fixture.whenStable();
       expect(TestBed.inject(HeaderEvents).addExpenseRequested()).toBe(1);
+    });
+
+    it('opens Budgets', async () => {
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      fire('budgets');
+      await fixture.whenStable();
+      expect(TestBed.inject(Router).url).toBe('/budgets');
+      expect(TestBed.inject(HeaderEvents).addExpenseRequested()).toBe(0);
     });
 
     it('waits for the unlock while the app lock is shown', async () => {

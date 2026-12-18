@@ -45,7 +45,7 @@ import {
 import { ComdirectSync } from './comdirect/comdirect-sync';
 import { CelebrationOverlay } from './mascot/celebration';
 import { UndoSnackbar } from './ui/undo-snackbar';
-import { QUICK_ADD } from './platform/quick-add';
+import { QUICK_ADD, type ShortcutTarget } from './platform/quick-add';
 import { BackNavigation } from './platform/back-navigation';
 
 /** How long the +N XP badge stays visible. */
@@ -385,8 +385,8 @@ export class App {
   protected readonly cheering = computed(() => this.cheer() !== null);
   protected readonly equipped = computed(() => this.store.game().equipped);
 
-  /** The launcher shortcut asked for the add-expense dialog; it waits here while the app is locked. */
-  private readonly quickAddPending = signal(false);
+  /** The launcher shortcut that was tapped; it waits here while the app is locked. */
+  private readonly quickAddPending = signal<ShortcutTarget | null>(null);
 
   protected readonly back = inject(BackNavigation);
 
@@ -395,11 +395,13 @@ export class App {
       () => this.moreOpen(),
       () => this.closeMore(),
     );
-    inject(QUICK_ADD)?.onRequested(() => this.quickAddPending.set(true));
+    inject(QUICK_ADD)?.onRequested((target) => this.quickAddPending.set(target));
     effect(() => {
-      if (!this.quickAddPending() || this.lock.blocked()) return;
-      this.quickAddPending.set(false);
-      this.headerEvents.requestAddExpense();
+      const target = this.quickAddPending();
+      if (!target || this.lock.blocked()) return;
+      this.quickAddPending.set(null);
+      if (target === 'budgets') void this.router.navigateByUrl('/budgets');
+      else this.headerEvents.requestAddExpense();
     });
     effect(() => {
       this.url();

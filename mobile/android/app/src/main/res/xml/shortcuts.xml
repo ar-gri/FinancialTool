@@ -13,4 +13,16 @@
             android:targetPackage="app.financialtool"
             android:targetClass="app.financialtool.MainActivity" />
     </shortcut>
+    <shortcut
+        android:shortcutId="budgets"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_budgets_short"
+        android:shortcutLongLabel="@string/shortcut_budgets_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="app.financialtool://budgets"
+            android:targetPackage="app.financialtool"
+            android:targetClass="app.financialtool.MainActivity" />
+    </shortcut>
 </shortcuts>
