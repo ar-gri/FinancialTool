@@ -1,0 +1,131 @@
+:host {
+  display: contents;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-bg) 78%, transparent);
+  cursor: pointer;
+  animation: fade-in 0.2s ease-out;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 24px 28px 16px;
+  text-align: center;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border-card);
+  border-radius: var(--radius-xl);
+  animation: pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.headline {
+  margin: 8px 0 0;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.badge {
+  margin: 0;
+  font-size: 56px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--color-accent);
+}
+
+/* The boss and level-up are the biggest wins and get the biggest number. */
+[data-kind='boss-defeated'] .badge,
+[data-kind='level-up'] .badge {
+  font-size: 72px;
+}
+
+[data-kind='item'] .badge,
+[data-kind='quest'] .badge {
+  font-size: 40px;
+}
+
+.detail {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Static version first: pieces sit where they stop. Motion is added below. */
+.piece {
+  position: absolute;
+  top: calc(8% + (var(--drift, 0) * 1vh));
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0.85;
+  transform: rotate(calc(var(--drift, 0) * 17deg));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .piece {
+    top: -20px;
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+}
+
+@keyframes fall {
+  from {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(var(--drift) * 1vw), 110vh) rotate(720deg);
+    opacity: 0.9;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .card {
+    animation: none;
+  }
+}
