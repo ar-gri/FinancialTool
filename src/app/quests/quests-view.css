@@ -88,6 +88,60 @@
   gap: 14px;
 }
 
+h3.label {
+  margin: 18px 0 8px;
+}
+
+.next {
+  border-color: var(--color-ink);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.next .muted,
+.next .label {
+  margin: 0;
+  color: inherit;
+}
+
+.done-toggle {
+  margin: 10px 0;
+  padding: 10px 14px;
+  min-height: 44px;
+  border: var(--border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stamp .stamp-mark {
+  display: inline-block;
+  animation: stamp 0.5s ease-out both;
+}
+
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.4) rotate(-12deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.9) rotate(-4deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp .stamp-mark {
+    animation: none;
+  }
+}
+
 .bar {
   height: 12px;
   border: var(--border-card);

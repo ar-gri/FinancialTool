@@ -11,8 +11,12 @@ export interface QuestProgress {
   target: number;
 }
 
+/** How a quest renews; a quest without a period is a one-time, long-term quest. */
+export type QuestPeriod = 'once' | 'weekly' | 'monthly';
+
 export interface QuestDefinition {
   id: string;
+  period?: QuestPeriod;
   name: string;
   description: string;
   rewardXp: number;
@@ -116,4 +120,36 @@ export function questStatuses(data: StoreData, today: IsoDate): QuestStatus[] {
       done,
     };
   });
+}
+
+/** Display order of the period sections in the quests view. */
+export const QUEST_PERIODS: readonly QuestPeriod[] = ['weekly', 'monthly', 'once'];
+
+export interface QuestSection<T extends QuestStatus = QuestStatus> {
+  period: QuestPeriod;
+  /** Open quests, nearest to done first. */
+  open: T[];
+  /** Completed quests, shown collapsed. */
+  done: T[];
+}
+
+const fraction = (q: QuestProgress) => (q.target > 0 ? q.current / q.target : 0);
+
+/** Groups quests by period, open ones sorted by progress (highest first), done ones apart. */
+export function questSections<T extends QuestStatus>(quests: readonly T[]): QuestSection<T>[] {
+  return QUEST_PERIODS.map((period) => {
+    const inPeriod = quests.filter((q) => (q.period ?? 'once') === period);
+    return {
+      period,
+      open: inPeriod.filter((q) => !q.done).sort((a, b) => fraction(b) - fraction(a)),
+      done: inPeriod.filter((q) => q.done),
+    };
+  }).filter((s) => s.open.length + s.done.length > 0);
+}
+
+/** The open quest closest to done, if it has any progress at all. */
+export function closestToDone<T extends QuestStatus>(quests: readonly T[]): T | null {
+  const open = quests.filter((q) => !q.done);
+  const best = open.reduce<T | null>((a, b) => (a && fraction(a) >= fraction(b) ? a : b), null);
+  return best && best.current > 0 ? best : null;
 }

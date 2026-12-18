@@ -1,6 +1,6 @@
 import { Category, StoreData, Transaction } from '../data/model';
 import { emptyData } from '../data/store';
-import { questStatuses } from './quests';
+import { closestToDone, QuestPeriod, questSections, QuestStatus, questStatuses } from './quests';
 
 let n = 0;
 const tx = (date: string, over: Partial<Transaction> = {}): Transaction => ({
@@ -157,5 +157,27 @@ describe('quests', () => {
       target: 5,
       done: true,
     });
+  });
+});
+
+describe('questSections and closestToDone', () => {
+  const mk = (id: string, current: number, target: number, period?: QuestPeriod): QuestStatus =>
+    ({ id, period, current, target, done: current >= target }) as QuestStatus;
+
+  it('sorts open quests by progress, puts done apart and groups by period', () => {
+    const sections = questSections([
+      mk('a', 1, 5),
+      mk('b', 4, 5),
+      mk('c', 5, 5),
+      mk('w', 1, 2, 'weekly'),
+    ]);
+    expect(sections.map((s) => s.period)).toEqual(['weekly', 'once']);
+    expect(sections[1].open.map((q) => q.id)).toEqual(['b', 'a']);
+    expect(sections[1].done.map((q) => q.id)).toEqual(['c']);
+  });
+
+  it('picks the open quest closest to done, none without progress', () => {
+    expect(closestToDone([mk('a', 1, 5), mk('b', 4, 5), mk('c', 5, 5)])?.id).toBe('b');
+    expect(closestToDone([mk('a', 0, 5)])).toBeNull();
   });
 });
