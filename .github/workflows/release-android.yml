@@ -1,14 +1,16 @@
 name: Release Android
 
-# A push to main publishes the next patch version (v0.2.9 -> v0.2.10); a pushed
-# v* tag publishes that version. Both run in this one workflow so that
+# Releases are manual only. Run the workflow from the Actions tab (or
+# `gh workflow run release-android.yml --ref main`) to publish the next patch
+# version (v0.2.9 -> v0.2.10); a pushed v* tag publishes that version.
+# Both run in this one workflow so that
 # github.run_number, used as versionCode, keeps rising across both kinds of build.
 # The workflow creates its tag and release with GITHUB_TOKEN, and GitHub does not
 # start workflows for events caused by that token, so the new tag does not run
 # this workflow again.
 on:
+  workflow_dispatch:
   push:
-    branches: [main]
     tags: ['v*']
 
 permissions:
