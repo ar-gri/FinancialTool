@@ -234,6 +234,13 @@ export class App {
     this.store.update((data) => ({ ...data, settings: { ...data.settings, haptics } }));
   }
 
+  protected readonly swipeSwapped = computed(() => this.store.settings().swipeSwap === true);
+
+  protected toggleSwipeSwap(): void {
+    const swipeSwap = !this.swipeSwapped();
+    this.store.update((data) => ({ ...data, settings: { ...data.settings, swipeSwap } }));
+  }
+
   protected toggleMore(): void {
     this.moreOpen.update((open) => !open);
   }

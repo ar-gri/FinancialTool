@@ -81,6 +81,18 @@
     {{ (hapticsOn() ? 'shell.hapticsOn' : 'shell.hapticsOff') | t }}
   </button>
 
+  <button
+    type="button"
+    class="theme-toggle"
+    data-testid="swipe-swap-toggle"
+    role="switch"
+    [attr.aria-checked]="swipeSwapped()"
+    (click)="toggleSwipeSwap()"
+  >
+    <span class="nav-icon"><app-icon name="phone" /></span>
+    {{ (swipeSwapped() ? 'shell.swipeSwapped' : 'shell.swipeDefault') | t }}
+  </button>
+
   <select
     class="language-select"
     data-testid="language-select"

@@ -28,8 +28,17 @@ import { RuleApplyBanner } from '../rules/rule-apply';
 import { RuleOfferBanner } from '../rules/rule-offer';
 import { TPipe } from '../i18n/t.pipe';
 import { DatePicker } from '../ui/date-picker';
+import { tapHaptic } from '../ui/haptics';
 import { Icon } from '../ui/icon';
 import { Undo } from '../ui/undo';
+import {
+  isHorizontalDrag,
+  LONG_PRESS_MS,
+  PRESS_SLOP,
+  reachedThreshold,
+  rowSwipeAction,
+  rowSwipeOffset,
+} from './row-swipe';
 
 /** Rows per table page. */
 export const PAGE_SIZE = 20;
@@ -75,7 +84,7 @@ function filterFromQuery(
   host: {
     '(document:click)': 'closePicker($event)',
     '(document:keydown.escape)':
-      'closePickerOnEscape(); closeReceipt(); cancelDelete(); cancelSplit()',
+      'closePickerOnEscape(); closeReceipt(); cancelDelete(); cancelSplit(); closeSheet()',
   },
 })
 export class TransactionsView {
@@ -440,6 +449,170 @@ export class TransactionsView {
 
   protected onSplitBackdrop(event: Event): void {
     if (event.target === event.currentTarget) this.cancelSplit();
+  }
+
+  /** Whether the swipe directions are swapped in the settings. */
+  private readonly swapped = computed(() => this.store.settings().swipeSwap === true);
+
+  /** The row being dragged, how far, and whether the drag has reached the action threshold. */
+  protected readonly drag = signal<{
+    id: string;
+    x: number;
+    action: 'delete' | 'category' | null;
+    armed: boolean;
+  } | null>(null);
+  private touch: {
+    id: string;
+    x: number;
+    y: number;
+    deletable: boolean;
+    horizontal: boolean;
+    pressed: boolean;
+    timer: ReturnType<typeof setTimeout>;
+  } | null = null;
+
+  /** The actions sheet of a row: the long-press menu, or the category picker a swipe opens. */
+  protected readonly sheet = signal<{ id: string; mode: 'menu' | 'category' } | null>(null);
+  protected readonly sheetRow = computed(() => {
+    const sheet = this.sheet();
+    return sheet ? (this.rows().find((t) => t.id === sheet.id) ?? null) : null;
+  });
+
+  private isPhone(): boolean {
+    return window.matchMedia?.('(max-width: 1023.98px)')?.matches ?? false;
+  }
+
+  protected onRowTouchStart(event: TouchEvent, id: string, deletable: boolean): void {
+    this.endTouch();
+    const point = event.touches[0];
+    const target = event.target as Element | null;
+    if (
+      !point ||
+      event.touches.length !== 1 ||
+      !this.isPhone() ||
+      target?.closest('input, select, textarea')
+    )
+      return;
+    const timer = setTimeout(() => {
+      if (!this.touch || this.touch.horizontal) return;
+      this.touch.pressed = true;
+      tapHaptic();
+      this.openSheet(id, 'menu');
+    }, LONG_PRESS_MS);
+    this.touch = {
+      id,
+      x: point.clientX,
+      y: point.clientY,
+      deletable,
+      horizontal: false,
+      pressed: false,
+      timer,
+    };
+  }
+
+  protected onRowTouchMove(event: TouchEvent): void {
+    const touch = this.touch;
+    const point = event.touches[0];
+    if (!touch || !point || touch.pressed) return;
+    const dx = point.clientX - touch.x;
+    const dy = point.clientY - touch.y;
+    if (!touch.horizontal) {
+      if (Math.abs(dy) > PRESS_SLOP && !isHorizontalDrag(dx, dy)) return this.endTouch();
+      if (!isHorizontalDrag(dx, dy)) return;
+      touch.horizontal = true;
+      clearTimeout(touch.timer);
+    }
+    const armed = reachedThreshold(dx, this.swapped(), touch.deletable);
+    if (armed && !this.drag()?.armed) tapHaptic();
+    this.drag.set({
+      id: touch.id,
+      x: rowSwipeOffset(dx, this.swapped(), touch.deletable),
+      action: rowSwipeAction(dx, this.swapped(), touch.deletable),
+      armed,
+    });
+  }
+
+  protected onRowTouchEnd(): void {
+    const drag = this.drag();
+    const id = this.touch?.id;
+    this.endTouch();
+    if (!drag?.armed || !id || !drag.action) return;
+    if (drag.action === 'delete') this.deleteBySwipe(id);
+    else this.openCategory(id);
+  }
+
+  /** Stops the press timer and the drag; the row slides back. */
+  protected endTouch(): void {
+    if (this.touch) clearTimeout(this.touch.timer);
+    this.touch = null;
+    this.drag.set(null);
+  }
+
+  /** Stops the browser menu a long press would otherwise open while a touch is on a row. */
+  protected onRowContextMenu(event: Event): void {
+    if (this.touch) event.preventDefault();
+  }
+
+  private deleteBySwipe(id: string): void {
+    const row = this.rows().find((t) => t.id === id);
+    if (!row?.deletable) return;
+    this.saved.set(null);
+    this.undo.afterDelete(this.store.deleteReversibly([id]));
+    this.selection.update((set) => new Set([...set].filter((x) => x !== id)));
+  }
+
+  /** A split expense opens the split editor; any other row opens the category picker. */
+  private openCategory(id: string): void {
+    if (this.rows().find((t) => t.id === id)?.splits) this.startSplit(id);
+    else this.openSheet(id, 'category');
+  }
+
+  private sheetOpenedAt = 0;
+
+  private openSheet(id: string, mode: 'menu' | 'category'): void {
+    this.sheetOpenedAt = Date.now();
+    this.sheet.set({ id, mode });
+  }
+
+  protected closeSheet(): void {
+    this.sheet.set(null);
+  }
+
+  protected onSheetBackdrop(event: Event): void {
+    // The finger that opened the sheet may still lift over the backdrop; that is no tap to close.
+    if (event.target === event.currentTarget && Date.now() - this.sheetOpenedAt > 400) {
+      this.closeSheet();
+    }
+  }
+
+  protected sheetCategory(): void {
+    const sheet = this.sheet();
+    this.sheet.set(null);
+    if (sheet) this.openCategory(sheet.id);
+  }
+
+  protected sheetSplit(): void {
+    const sheet = this.sheet();
+    this.sheet.set(null);
+    if (sheet) this.startSplit(sheet.id);
+  }
+
+  protected sheetSelect(): void {
+    const sheet = this.sheet();
+    this.sheet.set(null);
+    if (sheet) this.toggle(sheet.id);
+  }
+
+  protected sheetDelete(): void {
+    const sheet = this.sheet();
+    this.sheet.set(null);
+    if (sheet) this.askDelete(sheet.id);
+  }
+
+  protected pickCategory(categoryId: string): void {
+    const sheet = this.sheet();
+    this.sheet.set(null);
+    if (sheet) this.setRowCategory(sheet.id, categoryId);
   }
 
   /** The row whose bin was tapped; the dialog asks before it is deleted. */
