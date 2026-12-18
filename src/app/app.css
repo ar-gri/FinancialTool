@@ -330,16 +330,20 @@ app-mochi.hop {
     padding-bottom: 28px;
   }
 
-  /* Title (row 1) and chips (row 2) keep their position on every view; the month switcher and "current month" button go to row 3. */
+  /* Two compact rows, sticky inside the scrolling .main: title + Mochi on top, month switcher + chips below. */
   .main-header {
+    position: sticky;
+    top: 0;
+    z-index: 3;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     column-gap: 8px;
-    row-gap: 8px;
+    row-gap: 4px;
     height: auto;
-    min-height: 56px;
-    padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 16px) 8px
+    min-height: 0;
+    background: var(--color-bg, Canvas);
+    padding: calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 16px) 6px
       calc(env(safe-area-inset-left) + 16px);
   }
 
@@ -347,7 +351,7 @@ app-mochi.hop {
     grid-row: 1;
     grid-column: 1;
     overflow: hidden;
-    font-size: 22px;
+    font-size: 20px;
     text-overflow: ellipsis;
   }
 
@@ -355,22 +359,21 @@ app-mochi.hop {
     display: contents;
   }
 
-  /* Mochi and its bubble sit in the top right corner next to the title and chips. */
+  /* Mochi stays small in row 1; its bubble floats over the content below the header, so it never adds height. */
   .header-mascot {
-    grid-row: 1 / span 2;
+    grid-row: 1;
     grid-column: 2;
-    align-self: start;
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 6px;
-    max-width: 120px;
+    justify-content: flex-end;
   }
 
   .header-bubble {
-    position: relative;
-    order: 1;
-    margin: 0;
+    position: absolute;
+    top: 100%;
+    right: calc(env(safe-area-inset-right) + 16px);
+    z-index: 1;
+    max-width: min(240px, 70vw);
+    margin: 4px 0 0;
     padding: 6px 10px;
     border: var(--border-card);
     border-radius: var(--radius-lg);
@@ -380,6 +383,7 @@ app-mochi.hop {
     font-weight: 700;
     line-height: 1.3;
     text-align: right;
+    pointer-events: none;
   }
 
   .header-bubble::before {
@@ -398,16 +402,15 @@ app-mochi.hop {
   .header-chips {
     display: flex;
     grid-row: 2;
-    grid-column: 1;
-    flex-wrap: wrap;
-    gap: 8px;
+    grid-column: 2;
+    gap: 6px;
   }
 
   .header-month {
     display: flex;
-    flex-wrap: wrap;
-    grid-row: 3;
-    grid-column: 1 / -1;
+    flex-wrap: nowrap;
+    grid-row: 2;
+    grid-column: 1;
     gap: 8px;
   }
 
