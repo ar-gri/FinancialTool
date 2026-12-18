@@ -233,6 +233,14 @@
       </button>
     </div>
   </header>
+  <app-pull-refresh
+    data-testid="pull-refresh"
+    [state]="pullState()"
+    [offset]="pullHeight()"
+    [dragging]="pulling()"
+    [label]="pullLabel()"
+    [detail]="pullDetail()"
+  />
   <div
     class="view-slide"
     [class.dragging]="dragging()"

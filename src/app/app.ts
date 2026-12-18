@@ -33,6 +33,16 @@ import { Icon } from './ui/icon';
 import { isHapticTarget, setHapticsEnabled, tapHaptic } from './ui/haptics';
 import { SaveErrorNotice } from './data/save-error-notice';
 import { SyncIndicator } from './ui/sync-indicator';
+import {
+  canStartPull,
+  isPull,
+  PULL_PATHS,
+  PULL_THRESHOLD,
+  pullOffset,
+  PullRefresh,
+  PullState,
+} from './ui/pull-refresh';
+import { ComdirectSync } from './comdirect/comdirect-sync';
 import { CelebrationOverlay } from './mascot/celebration';
 import { UndoSnackbar } from './ui/undo-snackbar';
 import { QUICK_ADD } from './platform/quick-add';
@@ -60,6 +70,7 @@ const TAB_PATHS = ['overview', 'budgets', 'transactions'];
     RouterOutlet,
     SaveErrorNotice,
     SyncIndicator,
+    PullRefresh,
     TPipe,
     UndoSnackbar,
     CelebrationOverlay,
@@ -165,6 +176,36 @@ export class App {
       ),
   );
   private swipeStart: { x: number; y: number } | null = null;
+  private pullStart: { x: number; y: number } | null = null;
+  private pullTimer: ReturnType<typeof setTimeout> | undefined;
+
+  private readonly bank = inject(ComdirectSync);
+  /** Height in px of the pull-to-refresh strip. */
+  protected readonly pullHeight = signal(0);
+  protected readonly pullState = signal<PullState>('idle');
+  protected readonly pulling = signal(false);
+  protected readonly pullResult = signal('');
+  protected readonly pullLabel = computed(() => {
+    switch (this.pullState()) {
+      case 'ready':
+        return this.i18n.t('pull.release');
+      case 'syncing':
+        return this.i18n.t('pull.syncing');
+      case 'done':
+        return this.pullResult();
+      default:
+        return this.i18n.t('pull.pull');
+    }
+  });
+  protected readonly pullDetail = computed(() => {
+    if (this.pullState() === 'syncing' || this.pullState() === 'done') return '';
+    const at = this.bank.lastSyncAt();
+    return at === null
+      ? this.i18n.t('pull.neverSynced')
+      : this.i18n.t('pull.lastSync', {
+          time: new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        });
+  });
 
   /** Horizontal offset in px of the view while a finger drags it. */
   protected readonly dragX = signal(0);
@@ -175,20 +216,89 @@ export class App {
   protected onTouchStart(event: TouchEvent): void {
     const touch = event.touches[0];
     const main = event.currentTarget as Element;
-    const eligible =
+    const phone =
       event.touches.length === 1 &&
       !this.moreOpen() &&
       !this.lock.blocked() &&
-      window.matchMedia?.('(max-width: 1023.98px)')?.matches &&
-      canStartSwipe(event.target, main);
+      !!window.matchMedia?.('(max-width: 1023.98px)')?.matches;
+    const eligible = phone && canStartSwipe(event.target, main);
     this.swipeStart = eligible && touch ? { x: touch.clientX, y: touch.clientY } : null;
     this.slideFrom.set(0);
+    const canPull =
+      phone &&
+      this.pullState() === 'idle' &&
+      this.bank.available() &&
+      PULL_PATHS.includes(this.entry()?.path ?? '') &&
+      main.scrollTop <= 0 &&
+      canStartPull(event.target, main);
+    this.pullStart = canPull && touch ? { x: touch.clientX, y: touch.clientY } : null;
+  }
+
+  /**
+   * Grows the strip while a downward drag starts at the top of the view. It only takes over a
+   * mostly vertical drag, so the horizontal view swipe never competes with it.
+   */
+  private onPullMove(touch: Touch): boolean {
+    const start = this.pullStart;
+    if (!start) return false;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (!this.pulling()) {
+      if (!isPull(dx, dy)) {
+        // A horizontal or upward drag is not a pull; leave it to the swipe and the scroll.
+        if (Math.abs(dx) >= 10 || dy < -10) this.pullStart = null;
+        return false;
+      }
+      this.pulling.set(true);
+      this.swipeStart = null;
+      this.pullState.set('pulling');
+    }
+    const offset = pullOffset(dy);
+    this.pullHeight.set(offset);
+    this.pullState.set(offset >= PULL_THRESHOLD ? 'ready' : 'pulling');
+    return true;
+  }
+
+  private endPull(): boolean {
+    this.pullStart = null;
+    if (!this.pulling()) return false;
+    this.pulling.set(false);
+    if (this.pullState() === 'ready') void this.refreshBank();
+    else this.resetPull();
+    return true;
+  }
+
+  private resetPull(): void {
+    clearTimeout(this.pullTimer);
+    this.pullState.set('idle');
+    this.pullHeight.set(0);
+    this.pullResult.set('');
+  }
+
+  /** Runs a bank sync for the pull gesture and shows its result for a moment. */
+  protected async refreshBank(): Promise<void> {
+    tapHaptic();
+    this.pullState.set('syncing');
+    this.pullHeight.set(PULL_THRESHOLD);
+    const before = this.bank.lastSyncAt();
+    await this.bank.sync();
+    const at = this.bank.lastSyncAt();
+    const result = at !== before ? this.bank.lastResult() : null;
+    const count = result ? result.purchases + result.deposits : 0;
+    if (this.bank.needsSignIn()) this.pullResult.set(this.i18n.t('pull.signIn'));
+    else if (this.bank.error()) this.pullResult.set(this.i18n.t('pull.failed'));
+    else if (count > 0) {
+      this.pullResult.set(this.i18n.t(count === 1 ? 'pull.newOne' : 'pull.newMany', { count }));
+    } else this.pullResult.set(this.i18n.t('pull.upToDate'));
+    this.pullState.set('done');
+    this.pullTimer = setTimeout(() => this.resetPull(), 2000);
   }
 
   /** Moves the view with the finger; it resists where no neighbouring tab exists. */
   protected onTouchMove(event: TouchEvent): void {
     const start = this.swipeStart;
     const touch = event.touches[0];
+    if (touch && this.onPullMove(touch)) return;
     if (!start || !touch) return;
     const dx = touch.clientX - start.x;
     const dy = touch.clientY - start.y;
@@ -200,6 +310,12 @@ export class App {
 
   /** Switches between the phone tabs; views behind More have no neighbour to swipe to. */
   protected onTouchEnd(event: TouchEvent): void {
+    if (this.endPull()) {
+      this.swipeStart = null;
+      this.dragging.set(false);
+      this.dragX.set(0);
+      return;
+    }
     const start = this.swipeStart;
     const touch = event.changedTouches[0];
     this.swipeStart = null;
@@ -218,6 +334,11 @@ export class App {
   }
 
   protected onTouchCancel(): void {
+    this.pullStart = null;
+    if (this.pulling()) {
+      this.pulling.set(false);
+      this.resetPull();
+    }
     this.swipeStart = null;
     this.dragging.set(false);
     this.dragX.set(0);
