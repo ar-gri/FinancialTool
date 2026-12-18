@@ -514,6 +514,17 @@ describe('App', () => {
       expect(q(fixture, 'level-chip').textContent).toContain(`Lv ${level} · ${xp} XP`);
     });
 
+    it('links the level chip to quests, shows a progress bar and a +N badge on XP gain', async () => {
+      const fixture = await render();
+      const chip = q(fixture, 'level-chip');
+      expect(chip.getAttribute('href')).toMatch(/\/quests$/);
+      expect(q(fixture, 'xp-fill')).toBeTruthy();
+      expect(fixture.nativeElement.querySelector('[data-testid="xp-gain"]')).toBeNull();
+      TestBed.inject(Store).update((d) => ({ ...d, game: { ...d.game, xp: d.game.xp + 10 } }));
+      await fixture.whenStable();
+      expect(q(fixture, 'xp-gain').textContent).toContain('+10');
+    });
+
     it('uses the singular for a one-day streak', async () => {
       const fixture = await render();
       TestBed.inject(Store).update((d) => ({

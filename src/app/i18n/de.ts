@@ -77,6 +77,7 @@ export const de: Record<keyof typeof en, string> = {
   'shell.day': 'Tag',
   'shell.days': 'Tage',
   'shell.level': 'Lv {level} · {xp} XP',
+  'shell.levelOpen': 'Level {level}, {xp} XP. Quests öffnen',
   'shell.addExpense': 'Ausgabe hinzufügen',
   'theme.system': 'System',
   'theme.light': 'Hell',
