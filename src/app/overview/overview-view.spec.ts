@@ -39,6 +39,16 @@ function withData(patch: (data: StoreData) => void): StoreData {
   return data;
 }
 
+// Numbers count up over 400 ms; these tests read the final value at once.
+beforeEach(() => {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: true,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+});
+afterEach(() => vi.unstubAllGlobals());
+
 describe('OverviewView', () => {
   describe('account balance', () => {
     it('is hidden until the bank delivered a balance', async () => {
