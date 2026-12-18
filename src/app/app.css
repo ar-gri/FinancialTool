@@ -425,8 +425,16 @@ app-mochi.hop {
     text-overflow: ellipsis;
   }
 
+  /* Row 2 wraps: when the month group and the chips do not fit side by side, the chips drop to their own line. */
   .header-actions {
-    display: contents;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    gap: 4px 8px;
+    margin-left: 0;
+    min-width: 0;
   }
 
   /* Mochi stays small in row 1; its bubble floats over the content below the header, so it never adds height. */
@@ -454,6 +462,20 @@ app-mochi.hop {
     line-height: 1.3;
     text-align: right;
     pointer-events: none;
+    /* Fades out on its own so it never keeps covering the content below. A new text re-shows it. */
+    animation: bubble-dismiss 5s ease-out forwards;
+  }
+
+  @keyframes bubble-dismiss {
+    0%,
+    80% {
+      opacity: 1;
+      visibility: visible;
+    }
+    100% {
+      opacity: 0;
+      visibility: hidden;
+    }
   }
 
   .header-bubble::before {
@@ -471,17 +493,16 @@ app-mochi.hop {
 
   .header-chips {
     display: flex;
-    grid-row: 2;
-    grid-column: 2;
+    margin-left: auto;
     gap: 6px;
   }
 
   .header-month {
     display: flex;
-    flex-wrap: nowrap;
-    grid-row: 2;
-    grid-column: 1;
-    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+    gap: 4px 8px;
   }
 
   .month-step {
