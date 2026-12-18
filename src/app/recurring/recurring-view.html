@@ -165,6 +165,7 @@
   } @empty {
     <li class="empty" data-testid="recurring-empty">
       <app-empty-state
+        mood="neutral"
         [message]="'recurring.empty' | t"
         [actionLabel]="'recurring.emptyAction' | t"
         (action)="startNew()"

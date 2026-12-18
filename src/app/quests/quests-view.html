@@ -1,5 +1,6 @@
 @if (!hasTransactions()) {
   <app-empty-state
+    mood="happy"
     data-testid="quests-empty"
     [message]="'quests.empty' | t"
     [actionLabel]="'overview.emptyAction' | t"

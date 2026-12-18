@@ -222,7 +222,7 @@ describe('WardrobeView in German', () => {
     TestBed.inject(I18n).setLanguage('de');
     fixture.detectChanges();
     const empty = root.querySelector('[data-testid=wardrobe-empty]')!;
-    expect(empty.textContent).toContain('Noch nichts zum Anziehen.');
+    expect(empty.textContent).toContain('Mein Schrank ist leer!');
     expect(empty.querySelector('a')!.textContent).toContain('Zum Bosskampf');
     expect(root.querySelector('h2.label')?.textContent).toBe('GEGENSTÄNDE');
   });

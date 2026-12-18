@@ -32,6 +32,7 @@
 
 @if (!hasItems()) {
   <app-empty-state
+    mood="neutral"
     data-testid="wardrobe-empty"
     [message]="'wardrobe.empty' | t"
     [actionLabel]="'wardrobe.emptyAction' | t"
