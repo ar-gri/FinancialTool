@@ -12,6 +12,20 @@ function render(boss: string, month: string): HTMLElement {
 }
 
 describe('BossArt', () => {
+  it('shows cracks and the wounded mark only when wounded', () => {
+    const plain = render('tanuki', '2026-12');
+    expect(plain.dataset['wounded']).toBeUndefined();
+    expect(plain.querySelector('.ba-cracks')).toBeNull();
+    const fixture = TestBed.createComponent(BossArt);
+    fixture.componentRef.setInput('boss', 'tanuki');
+    fixture.componentRef.setInput('month', '2026-12');
+    fixture.componentRef.setInput('wounded', true);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.dataset['wounded']).toBe('true');
+    expect(root.querySelector('.ba-cracks')).toBeTruthy();
+  });
+
   it('draws an SVG for every boss, with face parts, in the SVG namespace', () => {
     for (const b of BOSSES) {
       const root = render(b.id, '2026-12');

@@ -4,7 +4,7 @@ const TICK_MS = 8;
 const SUCCESS_PATTERN = [14, 40, 22];
 
 /** Patterns as `[vibrate, pause, vibrate, ...]` in ms, one per game moment so they feel different. */
-export type HapticMoment = 'level-up' | 'quest' | 'boss-defeated' | 'item';
+export type HapticMoment = 'level-up' | 'quest' | 'boss-defeated' | 'boss-escaped' | 'item';
 const MOMENT_PATTERNS: Record<HapticMoment, number[]> = {
   /** Three pulses that grow. */
   'level-up': [15, 60, 30, 60, 60],
@@ -12,6 +12,8 @@ const MOMENT_PATTERNS: Record<HapticMoment, number[]> = {
   quest: [40, 80, 15],
   /** A long fanfare with a heavy finish. */
   'boss-defeated': [30, 50, 30, 50, 30, 50, 120],
+  /** One long, low pulse: the boss got away. */
+  'boss-escaped': [80, 60, 40],
   /** A quick sparkle of tiny pulses. */
   item: [10, 40, 10, 40, 10, 40, 10],
 };

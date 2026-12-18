@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { StoreData } from '../data/model';
@@ -54,6 +55,65 @@ async function render(stored: StoreData, now = '2026-11-05T12:00:00') {
   const q = (id: string) => root.querySelector<HTMLElement>(`[data-testid="${id}"]`);
   return { root, q, store, fixture };
 }
+
+describe('BossView hit feedback', () => {
+  afterEach(() => vi.useRealTimers());
+
+  const removeSpend = (store: Store) => store.update((d) => ({ ...d, transactions: [] }));
+  const addSpend = (store: Store) =>
+    store.update((d) => {
+      const next = structuredClone(d);
+      spend(next, '2026-11-02', 16000);
+      return next;
+    });
+
+  it('shows no hit on the first render', async () => {
+    const data = budgeted();
+    spend(data, '2026-11-02', 16000);
+    const { q } = await render(data);
+    expect(q('damage-number')).toBeNull();
+  });
+
+  it('shows the damage when HP drops, then clears it, and ignores a rise', async () => {
+    const data = budgeted();
+    spend(data, '2026-11-02', 16000);
+    const { q, store, fixture, root } = await render(data);
+    expect(q('hp-text')!.textContent).toBe('600 / 600 HP');
+    vi.useFakeTimers();
+    removeSpend(store);
+    fixture.detectChanges();
+    await Promise.resolve();
+    fixture.detectChanges();
+    expect(q('hp-text')!.textContent).toBe('440 / 600 HP');
+    expect(q('damage-number')!.textContent).toContain('-160');
+    expect(q('hit-live')!.textContent).toContain('lost 160 HP');
+    expect(root.querySelector('.bar')!.classList).toContain('hit');
+    vi.advanceTimersByTime(1000);
+    fixture.detectChanges();
+    expect(q('damage-number')).toBeNull();
+    expect(root.querySelector('.bar')!.classList).not.toContain('hit');
+    addSpend(store);
+    fixture.detectChanges();
+    await Promise.resolve();
+    fixture.detectChanges();
+    expect(q('hp-text')!.textContent).toBe('600 / 600 HP');
+    expect(q('damage-number')).toBeNull();
+  });
+});
+
+describe('BossView wounded', () => {
+  it('shows neither the tag nor the mark with plenty of HP', async () => {
+    const { q, root } = await render(budgeted());
+    expect(q('wounded-tag')).toBeNull();
+    expect(root.querySelector('.portrait app-boss-art')!.getAttribute('data-wounded')).toBeNull();
+  });
+
+  it('shows the wounded tag and mark below 25 % HP', async () => {
+    const { q, root } = await render(budgeted(), '2026-11-28T12:00:00');
+    expect(q('wounded-tag')!.textContent).toContain('Wounded');
+    expect(root.querySelector('.portrait app-boss-art')!.getAttribute('data-wounded')).toBe('true');
+  });
+});
 
 describe('BossView', () => {
   it('asks for a budget when there is no boss', async () => {
@@ -166,6 +226,30 @@ describe('BossView', () => {
       expect(cards[0].textContent).toContain('2026-10');
       expect(cards[0].textContent).toContain('Escaped');
       expect(q('past-2026-09')!.textContent).toContain('Defeated · Paper lantern');
+    });
+
+    it('shows every boss that was not met as a silhouette without its name', async () => {
+      const data = budgeted();
+      data.game.pastBosses = [
+        { month: '2026-08', name: 'tanuki', maxHp: 500, defeated: true, rewardItem: 'mask' },
+        { month: '2026-09', name: 'Custom', maxHp: 500, defeated: false, rewardItem: 'bell' },
+      ];
+      const { root } = await render(data);
+      const silhouettes = root.querySelectorAll('[data-testid="unmet-boss"]');
+      // 12 bosses minus tanuki and the Waste Oni of the fight; a custom name hides nobody.
+      expect(silhouettes.length).toBe(10);
+      expect(silhouettes[0].textContent).toContain('???');
+      const html = [...silhouettes].map((s) => s.innerHTML).join('');
+      for (const name of ['Kappa', 'Kitsune', 'Baku', 'kappa', 'nurikabe']) {
+        expect(html).not.toContain(name);
+      }
+      expect(silhouettes[0].querySelector('app-boss-art')).toBeNull();
+    });
+
+    it('keeps the no-past message while no boss was met and still shows silhouettes', async () => {
+      const { q, root } = await render(budgeted());
+      expect(q('past-bosses')!.textContent).toContain('No earlier bosses yet.');
+      expect(root.querySelectorAll('[data-testid="unmet-boss"]').length).toBe(11);
     });
 
     it('shows the art and the translated name of every past boss, also the old Waste Oni', async () => {

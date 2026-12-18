@@ -26,6 +26,7 @@ export type GameEvent =
   | { kind: 'badge'; id: string; name: string }
   | { kind: 'month-kept'; month: string; xp: number }
   | { kind: 'boss-defeated'; name: string; rewardItem: string }
+  | { kind: 'boss-escaped'; name: string; rewardItem: string }
   | { kind: 'boss-bonus'; xp: number }
   | { kind: 'item-unlocked'; id: string };
 
@@ -92,6 +93,8 @@ function archiveBoss(
   const events: GameEvent[] = [];
   if (defeated) {
     events.push({ kind: 'boss-defeated', name: boss.name, rewardItem: boss.rewardItem });
+  } else {
+    events.push({ kind: 'boss-escaped', name: boss.name, rewardItem: boss.rewardItem });
   }
   if (bonus) events.push({ kind: 'boss-bonus', xp: BOSS_BONUS_XP });
   return {

@@ -23,12 +23,15 @@ describe('GameEvents celebrations', () => {
       { kind: 'item', badge: '★' },
       { kind: 'quest', badge: '+50 XP' },
       { kind: 'boss-defeated', badge: '勝' },
+      { kind: 'boss-escaped', badge: '逃' },
       { kind: 'level-up', badge: '5' },
     ]);
     expect(events.celebration()?.kind).toBe('boss-defeated');
-    expect(events.waiting()).toBe(3);
+    expect(events.waiting()).toBe(4);
     events.dismissCelebration();
     expect(events.celebration()?.kind).toBe('level-up');
+    events.dismissCelebration();
+    expect(events.celebration()?.kind).toBe('boss-escaped');
     events.dismissCelebration();
     events.dismissCelebration();
     expect(events.celebration()?.kind).toBe('item');

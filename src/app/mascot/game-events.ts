@@ -14,12 +14,13 @@ export interface GameEvent {
   seq: number;
 }
 
-export type CelebrationKind = 'boss-defeated' | 'level-up' | 'quest' | 'item';
+export type CelebrationKind = 'boss-defeated' | 'boss-escaped' | 'level-up' | 'quest' | 'item';
 
 /** Biggest first: when several play at once, the best news comes first. */
 const CELEBRATION_RANK: Record<CelebrationKind, number> = {
-  'boss-defeated': 3,
-  'level-up': 2,
+  'boss-defeated': 4,
+  'level-up': 3,
+  'boss-escaped': 2,
   quest: 1,
   item: 0,
 };
@@ -31,6 +32,8 @@ export interface Celebration {
   badge: string;
   /** Name of the quest, boss or item; empty for a level-up. */
   detail?: string;
+  /** Wardrobe item id the celebration reveals, worn by Mochi on the card. */
+  rewardItem?: string;
 }
 
 /** A queued celebration; `id` tells two equal ones apart. */

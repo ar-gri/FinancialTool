@@ -51,9 +51,11 @@ describe('haptics', () => {
   it('gives each game moment its own pattern', () => {
     const vibrate = vi.fn();
     vi.stubGlobal('navigator', { vibrate });
-    for (const m of ['level-up', 'quest', 'boss-defeated', 'item'] as const) momentHaptic(m);
+    for (const m of ['level-up', 'quest', 'boss-defeated', 'boss-escaped', 'item'] as const) {
+      momentHaptic(m);
+    }
     const patterns = vibrate.mock.calls.map((c) => JSON.stringify(c[0]));
-    expect(new Set(patterns).size).toBe(4);
+    expect(new Set(patterns).size).toBe(5);
   });
 
   it('is silent while the switch is off', () => {

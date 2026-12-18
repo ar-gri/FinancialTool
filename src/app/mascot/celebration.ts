@@ -9,7 +9,10 @@ import {
   viewChild,
   ElementRef,
 } from '@angular/core';
+import { EquipSlot } from '../data/model';
 import { Store } from '../data/store';
+import { I18n } from '../i18n/i18n';
+import { WARDROBE_ITEMS } from '../game/items';
 import { TextKey } from '../i18n/en';
 import { TPipe } from '../i18n/t.pipe';
 import { momentHaptic } from '../ui/haptics';
@@ -23,6 +26,7 @@ export const CELEBRATION_DURATION_MS = new InjectionToken<number>('CELEBRATION_D
 
 const HEADLINES: Record<CelebrationKind, TextKey> = {
   'boss-defeated': 'celebration.boss',
+  'boss-escaped': 'celebration.bossEscaped',
   'level-up': 'celebration.levelUp',
   quest: 'celebration.quest',
   item: 'celebration.item',
@@ -62,6 +66,7 @@ const CONFETTI = Array.from({ length: 28 }, (_, i) => ({
 export class CelebrationOverlay {
   protected readonly events = inject(GameEvents);
   private readonly store = inject(Store);
+  private readonly i18n = inject(I18n);
   private readonly durationMs = inject(CELEBRATION_DURATION_MS);
   private timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -85,6 +90,17 @@ export class CelebrationOverlay {
 
   protected headline(kind: CelebrationKind): TextKey {
     return HEADLINES[kind];
+  }
+
+  /** The reward item when it goes into `slot`, so Mochi shows it on; otherwise null. */
+  protected worn(itemId: string | undefined, slot: EquipSlot): string | null {
+    return WARDROBE_ITEMS.find((i) => i.id === itemId && i.slot === slot)?.id ?? null;
+  }
+
+  protected rewardLabel(itemId: string): string {
+    const known = WARDROBE_ITEMS.some((i) => i.id === itemId);
+    const item = known ? this.i18n.t(`item.${itemId}.name` as TextKey) : itemId;
+    return this.i18n.t('celebration.rewardLabel', { item });
   }
 
   protected close(): void {
