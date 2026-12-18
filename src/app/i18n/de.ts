@@ -654,7 +654,7 @@ export const de: Record<keyof typeof en, string> = {
   'comdirect.syncNow': 'Jetzt abgleichen',
   'comdirect.syncing': 'Abgleich mit comdirect läuft …',
   'comdirect.lastSync': 'Zuletzt abgeglichen um {time}.',
-  'pull.pull': 'Zum Synchronisieren ziehen',
+  'pull.pull': 'Synchronisieren?',
   'pull.release': 'Loslassen zum Synchronisieren',
   'pull.syncing': 'Synchronisiere …',
   'pull.newOne': '{count} neue Buchung',
