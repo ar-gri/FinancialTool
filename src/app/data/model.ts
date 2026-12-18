@@ -230,6 +230,8 @@ export interface Settings {
    * Missing until the user answers the question after the first sign-in.
    */
   comdirectBackground?: boolean;
+  /** Vibration for taps and game moments; missing means on. */
+  haptics?: boolean;
 }
 
 /** Legacy: rules look at the payee and the purpose whatever this says. New rules use `any`. */

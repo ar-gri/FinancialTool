@@ -69,6 +69,18 @@
     {{ 'shell.themeLabel' | t: { label: themeLabel() } }}
   </button>
 
+  <button
+    type="button"
+    class="theme-toggle"
+    data-testid="haptics-toggle"
+    role="switch"
+    [attr.aria-checked]="hapticsOn()"
+    (click)="toggleHaptics()"
+  >
+    <span class="nav-icon"><app-icon name="phone" /></span>
+    {{ (hapticsOn() ? 'shell.hapticsOn' : 'shell.hapticsOff') | t }}
+  </button>
+
   <select
     class="language-select"
     data-testid="language-select"
