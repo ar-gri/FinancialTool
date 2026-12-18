@@ -1,11 +1,19 @@
 import { InjectionToken } from '@angular/core';
 
-/** The URL the Android launcher shortcut opens; keep in sync with `res/xml/shortcuts.xml`. */
+/** The URLs the Android launcher shortcuts open; keep in sync with `res/xml/shortcuts.xml`. */
 export const QUICK_ADD_URL = 'app.financialtool://add-expense';
+export const BUDGETS_URL = 'app.financialtool://budgets';
 
-/** Calls the handler each time the launcher shortcut asks for the add-expense dialog. */
+export type ShortcutTarget = 'add-expense' | 'budgets';
+
+const TARGETS: Record<string, ShortcutTarget> = {
+  [QUICK_ADD_URL]: 'add-expense',
+  [BUDGETS_URL]: 'budgets',
+};
+
+/** Calls the handler each time a launcher shortcut asks for the add-expense dialog or Budgets. */
 export interface QuickAdd {
-  onRequested(handler: () => void): void;
+  onRequested(handler: (target: ShortcutTarget) => void): void;
 }
 
 interface CapacitorGlobal {
@@ -18,8 +26,10 @@ interface CapacitorGlobal {
   ) => unknown;
 }
 
-const isQuickAdd = (data: unknown): boolean =>
-  (data as { url?: unknown } | null)?.url === QUICK_ADD_URL;
+const targetOf = (data: unknown): ShortcutTarget | undefined => {
+  const url = (data as { url?: unknown } | null)?.url;
+  return typeof url === 'string' ? TARGETS[url] : undefined;
+};
 
 /**
  * Reads `@capacitor/app` URL events: `getLaunchUrl` for a cold start through the shortcut and
@@ -31,11 +41,13 @@ export function nativeQuickAdd(win: object): QuickAdd | null {
   return {
     onRequested(handler) {
       capacitor.nativeCallback!('App', 'addListener', { eventName: 'appUrlOpen' }, (data) => {
-        if (isQuickAdd(data)) handler();
+        const target = targetOf(data);
+        if (target) handler(target);
       });
       capacitor.nativePromise!('App', 'getLaunchUrl', {}).then(
         (data) => {
-          if (isQuickAdd(data)) handler();
+          const target = targetOf(data);
+          if (target) handler(target);
         },
         () => undefined,
       );
