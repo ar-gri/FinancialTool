@@ -678,6 +678,8 @@ export const de: Record<keyof typeof en, string> = {
   'overview.forecastWarning': 'Bei diesem Tempo liegst du am Monatsende {amount} über dem Budget.',
   'nav.transactions': 'Buchungen',
   'shell.help': 'Hilfe: Einstiegsguide',
+  'shell.settings': 'Einstellungen',
+  'shell.settingsBack': 'Zurück zur Navigation',
   'nav.home': 'Start',
   'nav.more': 'Mehr',
   'shell.tabBar': 'Hauptnavigation',

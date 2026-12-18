@@ -110,6 +110,8 @@ export class App {
   });
   /** The phone "More" sheet holds the entries that have no tab of their own. */
   protected readonly moreOpen = signal(false);
+  /** Phone sheet: false shows navigation, true shows settings (and Reset). */
+  protected readonly settingsOpen = signal(false);
   protected readonly moreActive = computed(
     () => this.moreOpen() || (!!this.entry() && !TAB_PATHS.includes(this.entry()!.path)),
   );
@@ -244,11 +246,13 @@ export class App {
   }
 
   protected toggleMore(): void {
+    this.settingsOpen.set(false);
     this.moreOpen.update((open) => !open);
   }
 
   protected closeMore(): void {
     this.moreOpen.set(false);
+    this.settingsOpen.set(false);
   }
 
   protected selectLanguage(event: Event): void {

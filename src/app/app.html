@@ -8,6 +8,7 @@
 <aside
   class="sidebar"
   [class.open]="moreOpen()"
+  [class.settings-open]="settingsOpen()"
   [attr.inert]="shellInert() ? '' : null"
   data-testid="more-sheet"
 >
@@ -37,6 +38,16 @@
     }
   </nav>
 
+  <button
+    type="button"
+    class="theme-toggle settings-open-btn"
+    data-testid="settings-open"
+    (click)="settingsOpen.set(true)"
+  >
+    <span class="nav-icon"><app-icon name="settings" /></span>
+    {{ 'shell.settings' | t }}
+  </button>
+
   <div class="mascot-slot" data-testid="mascot-slot">
     <p class="bubble" data-testid="mascot-bubble" aria-live="polite">{{ bubble().text }}</p>
     <app-mochi
@@ -51,67 +62,81 @@
     />
   </div>
 
-  <button
-    type="button"
-    class="theme-toggle"
-    data-testid="guide-reopen"
-    (click)="closeMore(); onboarding.open()"
-  >
-    <span class="nav-icon"><app-icon name="help" /></span>
-    {{ 'shell.help' | t }}
-  </button>
+  <div class="settings-group" data-testid="settings-group">
+    <button
+      type="button"
+      class="theme-toggle settings-back"
+      data-testid="settings-back"
+      (click)="settingsOpen.set(false)"
+    >
+      <span class="nav-icon">‹</span>
+      {{ 'shell.settingsBack' | t }}
+    </button>
 
-  <button
-    type="button"
-    class="theme-toggle"
-    data-testid="theme-toggle"
-    (click)="theme.cycle()"
-    [attr.aria-label]="'shell.themeAria' | t: { label: themeLabel() }"
-  >
-    <span class="nav-icon"><app-icon [name]="themeIcon()" /></span>
-    {{ 'shell.themeLabel' | t: { label: themeLabel() } }}
-  </button>
+    <button
+      type="button"
+      class="theme-toggle"
+      data-testid="guide-reopen"
+      (click)="closeMore(); onboarding.open()"
+    >
+      <span class="nav-icon"><app-icon name="help" /></span>
+      {{ 'shell.help' | t }}
+    </button>
 
-  <button
-    type="button"
-    class="theme-toggle"
-    data-testid="haptics-toggle"
-    role="switch"
-    [attr.aria-checked]="hapticsOn()"
-    (click)="toggleHaptics()"
-  >
-    <span class="nav-icon"><app-icon name="phone" /></span>
-    {{ (hapticsOn() ? 'shell.hapticsOn' : 'shell.hapticsOff') | t }}
-  </button>
+    <button
+      type="button"
+      class="theme-toggle"
+      data-testid="theme-toggle"
+      (click)="theme.cycle()"
+      [attr.aria-label]="'shell.themeAria' | t: { label: themeLabel() }"
+    >
+      <span class="nav-icon"><app-icon [name]="themeIcon()" /></span>
+      {{ 'shell.themeLabel' | t: { label: themeLabel() } }}
+    </button>
 
-  <button
-    type="button"
-    class="theme-toggle"
-    data-testid="swipe-swap-toggle"
-    role="switch"
-    [attr.aria-checked]="swipeSwapped()"
-    (click)="toggleSwipeSwap()"
-  >
-    <span class="nav-icon"><app-icon name="phone" /></span>
-    {{ (swipeSwapped() ? 'shell.swipeSwapped' : 'shell.swipeDefault') | t }}
-  </button>
+    <button
+      type="button"
+      class="theme-toggle"
+      data-testid="haptics-toggle"
+      role="switch"
+      [attr.aria-checked]="hapticsOn()"
+      (click)="toggleHaptics()"
+    >
+      <span class="nav-icon"><app-icon name="phone" /></span>
+      {{ (hapticsOn() ? 'shell.hapticsOn' : 'shell.hapticsOff') | t }}
+    </button>
 
-  <select
-    class="language-select"
-    data-testid="language-select"
-    [attr.aria-label]="'shell.language' | t"
-    (change)="selectLanguage($event)"
-  >
-    @for (language of languages; track language) {
-      <option [value]="language" [selected]="language === i18n.language()">
-        {{ 'language.' + language | t }}
-      </option>
-    }
-  </select>
+    <button
+      type="button"
+      class="theme-toggle"
+      data-testid="swipe-swap-toggle"
+      role="switch"
+      [attr.aria-checked]="swipeSwapped()"
+      (click)="toggleSwipeSwap()"
+    >
+      <span class="nav-icon"><app-icon name="phone" /></span>
+      {{ (swipeSwapped() ? 'shell.swipeSwapped' : 'shell.swipeDefault') | t }}
+    </button>
 
-  <app-lock-settings />
+    <select
+      class="language-select"
+      data-testid="language-select"
+      [attr.aria-label]="'shell.language' | t"
+      (change)="selectLanguage($event)"
+    >
+      @for (language of languages; track language) {
+        <option [value]="language" [selected]="language === i18n.language()">
+          {{ 'language.' + language | t }}
+        </option>
+      }
+    </select>
 
-  <app-reset-control />
+    <app-lock-settings />
+
+    <div class="danger-zone" data-testid="danger-zone">
+      <app-reset-control />
+    </div>
+  </div>
 </aside>
 
 <main

@@ -73,6 +73,37 @@ describe('App', () => {
     expect(more().classList).toContain('active');
   });
 
+  it('splits the More sheet into navigation and settings with Reset only inside settings', async () => {
+    const fixture = TestBed.createComponent(App);
+    const el = fixture.nativeElement as HTMLElement;
+    const q = (id: string) => el.querySelector(`[data-testid="${id}"]`) as HTMLElement;
+    const sheet = () => q('more-sheet');
+    await fixture.whenStable();
+
+    const group = q('settings-group');
+    expect(group.contains(q('theme-toggle'))).toBe(true);
+    expect(group.contains(q('language-select'))).toBe(true);
+    expect(el.querySelector('nav.nav')!.contains(q('reset-open'))).toBe(false);
+    expect(q('danger-zone').contains(q('reset-open'))).toBe(true);
+    expect(group.contains(q('danger-zone'))).toBe(true);
+
+    q('tab-more').click();
+    await fixture.whenStable();
+    expect(sheet().classList).not.toContain('settings-open');
+    q('settings-open').click();
+    await fixture.whenStable();
+    expect(sheet().classList).toContain('settings-open');
+    q('settings-back').click();
+    await fixture.whenStable();
+    expect(sheet().classList).not.toContain('settings-open');
+
+    q('settings-open').click();
+    q('tab-more').click(); // close
+    q('tab-more').click(); // reopen
+    await fixture.whenStable();
+    expect(sheet().classList).not.toContain('settings-open');
+  });
+
   it('flags the entries that already have a phone tab so the More sheet can hide them', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
