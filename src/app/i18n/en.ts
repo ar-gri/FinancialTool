@@ -74,6 +74,7 @@ export const en = {
   'shell.day': 'day',
   'shell.days': 'days',
   'shell.level': 'Lv {level} · {xp} XP',
+  'shell.levelOpen': 'Level {level}, {xp} XP. Open quests',
   'shell.addExpense': 'Add expense',
   'theme.system': 'System',
   'theme.light': 'Light',

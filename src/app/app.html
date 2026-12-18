@@ -165,9 +165,23 @@
           ><app-icon name="flame" /> {{ store.game().streakDays }}
           {{ (store.game().streakDays === 1 ? 'shell.day' : 'shell.days') | t }}</span
         >
-        <span class="chip" data-testid="level-chip">{{
-          'shell.level' | t: { level: store.game().level, xp: store.game().xp }
-        }}</span>
+        <a
+          class="chip level-chip"
+          [class.pulse]="xpGain() !== null"
+          routerLink="/quests"
+          data-testid="level-chip"
+          [attr.aria-label]="
+            'shell.levelOpen' | t: { level: store.game().level, xp: store.game().xp }
+          "
+        >
+          {{ 'shell.level' | t: { level: store.game().level, xp: store.game().xp } }}
+          <span class="xp-track" aria-hidden="true"
+            ><span class="xp-fill" data-testid="xp-fill" [style.width.%]="levelPercent()"></span
+          ></span>
+          @if (xpGain(); as gain) {
+            <span class="xp-gain" data-testid="xp-gain">+{{ gain }}</span>
+          }
+        </a>
       </div>
       <button
         type="button"
