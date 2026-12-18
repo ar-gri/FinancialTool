@@ -660,6 +660,8 @@ export const en = {
   'overview.forecastWarning': 'At this pace you will end the month {amount} over budget.',
   'nav.transactions': 'Transactions',
   'shell.help': 'Help: first-run guide',
+  'shell.settings': 'Settings',
+  'shell.settingsBack': 'Back to navigation',
   'nav.home': 'Home',
   'nav.more': 'More',
   'shell.tabBar': 'Main navigation',

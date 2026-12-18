@@ -141,6 +141,19 @@
   color: var(--color-ink);
 }
 
+.settings-open-btn,
+.settings-back {
+  display: none;
+}
+
+.settings-group {
+  display: contents;
+}
+
+.danger-zone {
+  display: contents;
+}
+
 .theme-toggle:hover,
 .language-select:hover {
   background: var(--color-active-bg);
@@ -589,6 +602,38 @@ app-mochi.hop {
 
   .nav-link.has-tab {
     display: none;
+  }
+
+  /* Navigation and settings are two views of the sheet; Reset lives only in settings. */
+  .settings-open-btn,
+  .settings-back {
+    display: flex;
+  }
+
+  .settings-open-btn {
+    margin-top: 6px;
+  }
+
+  .settings-group {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sidebar.settings-open .settings-group {
+    display: flex;
+  }
+
+  .sidebar.settings-open .nav,
+  .sidebar.settings-open .settings-open-btn {
+    display: none;
+  }
+
+  .danger-zone {
+    display: block;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 2px solid currentColor;
   }
 
   .nav-link,
