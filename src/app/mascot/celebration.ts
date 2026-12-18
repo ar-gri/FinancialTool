@@ -6,6 +6,8 @@ import {
   inject,
   InjectionToken,
   untracked,
+  viewChild,
+  ElementRef,
 } from '@angular/core';
 import { Store } from '../data/store';
 import { TextKey } from '../i18n/en';
@@ -63,6 +65,7 @@ export class CelebrationOverlay {
   private readonly durationMs = inject(CELEBRATION_DURATION_MS);
   private timer: ReturnType<typeof setTimeout> | undefined;
 
+  private readonly dismissButton = viewChild<ElementRef<HTMLElement>>('dismiss');
   protected readonly confetti = CONFETTI;
   protected readonly game = this.store.game;
 
@@ -73,6 +76,7 @@ export class CelebrationOverlay {
         clearTimeout(this.timer);
         if (!current) return;
         celebrateHaptic();
+        setTimeout(() => this.dismissButton()?.nativeElement.focus());
         this.timer = setTimeout(() => this.close(), this.durationMs);
       });
     });

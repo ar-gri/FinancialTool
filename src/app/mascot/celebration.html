@@ -4,8 +4,8 @@
     class="overlay"
     [attr.data-kind]="c.kind"
     data-testid="celebration"
-    role="status"
-    aria-live="assertive"
+    role="dialog"
+    [attr.aria-label]="headline(c.kind) | t"
     (click)="close()"
   >
     <div class="confetti" aria-hidden="true">
@@ -15,7 +15,7 @@
           [style.left.%]="p.left"
           [style.animation-delay.s]="p.delay"
           [style.animation-duration.s]="p.duration"
-          [style.--drift.vw]="p.drift"
+          [style.--drift]="p.drift"
           [style.background]="p.color"
         ></span>
       }
@@ -35,12 +35,12 @@
       @if (c.detail) {
         <p class="detail" data-testid="celebration-detail">{{ c.detail }}</p>
       }
-      <p class="hint">
+      <button type="button" class="hint" #dismiss>
         {{ 'celebration.dismiss' | t }}
         @if (events.waiting() > 0) {
           · {{ 'celebration.more' | t: { count: events.waiting() } }}
         }
-      </p>
+      </button>
     </div>
   </div>
 }

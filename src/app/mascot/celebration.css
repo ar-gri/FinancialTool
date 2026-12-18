@@ -64,6 +64,10 @@
 }
 
 .hint {
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
   margin: 12px 0 0;
   font-size: 12px;
   color: var(--color-muted);
