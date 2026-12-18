@@ -35,30 +35,76 @@
 </section>
 
 <h2 class="label">{{ 'quests.title' | t }}</h2>
-<div class="list">
-  @for (quest of quests(); track quest.id) {
-    <article class="card" [class.done]="quest.done" [attr.data-testid]="'quest-' + quest.id">
-      <div class="row">
-        <strong>{{ 'quest.' + quest.id + '.name' | t }}</strong>
-        <span class="muted">{{
-          quest.done ? ('quests.done' | t) : ('quests.reward' | t: { xp: quest.rewardXp })
-        }}</span>
-      </div>
-      <p class="muted">{{ 'quest.' + quest.id + '.description' | t }}</p>
-      <div
-        class="bar"
-        role="progressbar"
-        [attr.aria-valuenow]="quest.current"
-        aria-valuemin="0"
-        [attr.aria-valuemax]="quest.target"
-        [attr.aria-label]="'quest.' + quest.id + '.name' | t"
-      >
-        <div class="fill" [style.width.%]="quest.percent"></div>
-      </div>
-      <span class="muted small">{{ quest.current }} / {{ quest.target }}</span>
-    </article>
+@if (closest(); as next) {
+  <section class="card next" data-testid="quest-next">
+    <span class="label">{{ 'quests.next' | t }}</span>
+    <div class="row">
+      <strong>{{ 'quest.' + next.id + '.name' | t }}</strong>
+      <span class="muted">{{ 'quests.reward' | t: { xp: next.rewardXp } }}</span>
+    </div>
+    <span class="muted">{{ 'quests.remaining' | t: { n: next.target - next.current } }}</span>
+  </section>
+}
+@for (section of sections(); track section.period) {
+  @if (sections().length > 1 || section.period !== 'once') {
+    <h3 class="label" [attr.data-testid]="'section-' + section.period">
+      {{ 'quests.period.' + section.period | t }}
+    </h3>
   }
-</div>
+  <div class="list">
+    @for (quest of section.open; track quest.id) {
+      <article class="card" [attr.data-testid]="'quest-' + quest.id">
+        <div class="row">
+          <strong>{{ 'quest.' + quest.id + '.name' | t }}</strong>
+          <span class="muted">{{ 'quests.reward' | t: { xp: quest.rewardXp } }}</span>
+        </div>
+        <p class="muted">{{ 'quest.' + quest.id + '.description' | t }}</p>
+        <div
+          class="bar"
+          role="progressbar"
+          [attr.aria-valuenow]="quest.current"
+          aria-valuemin="0"
+          [attr.aria-valuemax]="quest.target"
+          [attr.aria-label]="'quest.' + quest.id + '.name' | t"
+        >
+          <div class="fill" [style.width.%]="quest.percent"></div>
+        </div>
+        <span class="muted small"
+          >{{ quest.current }} / {{ quest.target }} ·
+          {{ 'quests.remaining' | t: { n: quest.target - quest.current } }}</span
+        >
+      </article>
+    }
+  </div>
+  @if (section.done.length > 0) {
+    <button
+      type="button"
+      class="done-toggle"
+      [attr.aria-expanded]="expanded().has(section.period)"
+      [attr.data-testid]="'done-toggle-' + section.period"
+      (click)="toggle(section.period)"
+    >
+      ✓ {{ 'quests.doneCount' | t: { n: section.done.length } }}
+    </button>
+    @if (expanded().has(section.period)) {
+      <div class="list">
+        @for (quest of section.done; track quest.id) {
+          <article
+            class="card done"
+            [class.stamp]="stamped.has(quest.id)"
+            [attr.data-testid]="'quest-' + quest.id"
+          >
+            <div class="row">
+              <strong>✓ {{ 'quest.' + quest.id + '.name' | t }}</strong>
+              <span class="muted stamp-mark">{{ 'quests.done' | t }}</span>
+            </div>
+            <p class="muted">{{ 'quest.' + quest.id + '.description' | t }}</p>
+          </article>
+        }
+      </div>
+    }
+  }
+}
 
 <h2 class="label">{{ 'quests.badges' | t }}</h2>
 <div class="badges">
