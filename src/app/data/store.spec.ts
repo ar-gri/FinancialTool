@@ -64,6 +64,15 @@ describe('Store', () => {
     });
   });
 
+  it('reports loading from the start of init until the data is in', async () => {
+    const { store } = setup(emptyData());
+    expect(store.loading()).toBe(false);
+    const pending = store.init();
+    expect(store.loading()).toBe(true);
+    await pending;
+    expect(store.loading()).toBe(false);
+  });
+
   it('keeps the categories of stored data as they are', async () => {
     const stored = { ...emptyData(), categories: defaultCategories().slice(0, 2) };
     const { store } = setup(stored);

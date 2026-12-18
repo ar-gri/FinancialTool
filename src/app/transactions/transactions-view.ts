@@ -29,6 +29,7 @@ import { RuleOfferBanner } from '../rules/rule-offer';
 import { TPipe } from '../i18n/t.pipe';
 import { DatePicker } from '../ui/date-picker';
 import { Icon } from '../ui/icon';
+import { Skeleton } from '../ui/skeleton';
 import { Undo } from '../ui/undo';
 
 /** Rows per table page. */
@@ -69,7 +70,7 @@ function filterFromQuery(
 
 @Component({
   selector: 'app-transactions-view',
-  imports: [DatePicker, Icon, MoneyPipe, TPipe, RuleOfferBanner, RuleApplyBanner],
+  imports: [Skeleton, DatePicker, Icon, MoneyPipe, TPipe, RuleOfferBanner, RuleApplyBanner],
   styleUrl: './transactions-view.css',
   templateUrl: './transactions-view.html',
   host: {
@@ -80,6 +81,7 @@ function filterFromQuery(
 })
 export class TransactionsView {
   private readonly store = inject(Store);
+  protected readonly loading = this.store.loading;
   private readonly i18n = inject(I18n);
   private readonly undo = inject(Undo);
   private readonly storage = inject(STORAGE);

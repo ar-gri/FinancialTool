@@ -196,3 +196,21 @@ select {
     min-height: 44px;
   }
 }
+
+.reading {
+  margin: 0;
+  font-weight: 700;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reading {
+    animation: none;
+  }
+}

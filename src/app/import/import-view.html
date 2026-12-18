@@ -23,6 +23,10 @@
   }
 </div>
 
+@if (reading()) {
+  <p class="reading" data-testid="reading" role="status">{{ 'import.reading' | t }}</p>
+}
+
 @if (done() !== null) {
   <p class="done" data-testid="done" role="status">
     {{ (done() === 1 ? 'import.doneOne' : 'import.doneMany') | t: { count: done() ?? 0 } }}

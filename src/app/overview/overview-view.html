@@ -1,291 +1,308 @@
-<section class="summary" data-testid="summary">
-  @if (balanceCents() !== null || bankAvailable()) {
-    <div class="balance" data-testid="balance-card">
-      <div class="balance-main">
-        <span class="label">{{ 'overview.balance' | t }}</span>
-        <b
-          class="balance-value"
-          [class.negative]="(balanceCents() ?? 0) < 0"
-          [class.pending]="balanceCents() === null"
-          data-testid="balance"
-        >
-          @if (balanceCents() === null) {
-            –
-          } @else {
-            <span appAnimatedMoney [cents]="balanceCents()!" fractions="always" better="up"></span>
-          }
-        </b>
-      </div>
-    </div>
-  }
-  <a
-    class="stat stat-link"
-    routerLink="/transactions"
-    [queryParams]="spentQuery()"
-    data-testid="spent-link"
-  >
-    <span class="label">{{ 'overview.spent' | t }}</span>
-    <b class="value" data-testid="spent" appAnimatedMoney [cents]="spentCents()"></b>
-  </a>
-  <a class="stat stat-link" routerLink="/budgets" data-testid="budget-link">
-    <span class="label">{{ 'overview.budget' | t }}</span>
-    <b class="value" data-testid="budget" appAnimatedMoney [cents]="budgetCents()" better="up"></b>
-  </a>
-  <div class="stat">
-    <span class="label">{{
-      (remainingCents() < 0 ? 'overview.overBudget' : 'overview.remaining') | t
-    }}</span>
-    <b
-      class="value"
-      [class.negative]="remainingCents() < 0"
-      data-testid="remaining"
-      appAnimatedMoney
-      [cents]="remainingCents() < 0 ? -remainingCents() : remainingCents()"
-      [signed]="remainingCents()"
-      better="up"
-    ></b>
-  </div>
-  <div class="bar" data-category="total" aria-hidden="true">
-    <div class="bar-fill" [style.width.%]="budgetFill()"></div>
-  </div>
-  @if (forecast(); as f) {
-    <div class="forecast" data-testid="forecast">
-      <span class="label">{{
-        (f.negative ? 'overview.forecastOver' : 'overview.forecastLeft') | t
-      }}</span>
-      <b class="value" [class.negative]="f.negative" data-testid="forecast-value">{{
-        f.absCents | money
-      }}</b>
-      <p class="forecast-note" data-testid="forecast-note">
-        {{
-          'overview.forecastNote'
-            | t
-              : {
-                  daily: (f.dailyAverageCents | money),
-                  days: f.remainingDays,
-                  recurring: (f.upcomingRecurringCents | money),
-                }
-        }}
-      </p>
-    </div>
-  }
-  <div role="status">
-    @if (forecast(); as f) {
-      @if (f.negative) {
-        <p class="warning over" data-testid="forecast-warning">
-          {{ 'overview.forecastWarning' | t: { amount: (f.absCents | money) } }}
-        </p>
-      }
-    }
-    @if (warning(); as w) {
-      <p class="warning" [class.over]="w.over" data-testid="warning">{{ w.text }}</p>
-    }
-  </div>
-</section>
-
-@if (!hasSpend()) {
-  <app-empty-state
-    data-testid="empty"
-    [message]="'overview.empty' | t"
-    [actionLabel]="'overview.emptyAction' | t"
-    (action)="headerEvents.requestAddExpense()"
-  />
+@if (loading()) {
+  <app-skeleton kind="overview" [label]="'loading.label' | t" />
 } @else {
-  <section class="breakdown">
-    <div class="donut-wrap">
-      <svg
-        class="donut"
-        [class.has-active]="activeSegment() !== null"
-        viewBox="0 0 42 42"
-        role="group"
-        [attr.aria-label]="'overview.donutLabel' | t"
-        data-testid="donut"
-      >
-        <circle class="donut-track" cx="21" cy="21" r="15.9155" />
-        @for (seg of segments(); track seg.id) {
-          <circle
-            class="donut-segment"
-            [class.active]="activeSegment()?.id === seg.id"
-            data-testid="donut-segment"
-            role="button"
-            tabindex="0"
-            [attr.aria-pressed]="selectedId() === seg.id"
-            [attr.aria-label]="seg.name + ': ' + (seg.spentCents | money)"
-            (click)="toggleSegment(seg.id)"
-            (keydown.enter)="toggleSegment(seg.id)"
-            (keydown.space)="toggleSegment(seg.id); $event.preventDefault()"
-            (mouseenter)="hoverSegment(seg.id)"
-            (mouseleave)="hoverSegment(null)"
-            (focus)="hoverSegment(seg.id)"
-            (blur)="hoverSegment(null)"
-            cx="21"
-            cy="21"
-            r="15.9155"
-            [attr.stroke]="seg.color"
-            [attr.stroke-dasharray]="seg.share + ' ' + (100 - seg.share)"
-            [attr.stroke-dashoffset]="25 - seg.offset"
-          />
-        }
-      </svg>
-      <div class="donut-center" aria-live="polite">
-        @for (active of activeSegments(); track active.id) {
-          <div class="donut-center-content" data-testid="donut-center">
-            <span class="donut-center-name">{{ active.name }}</span>
-            <b class="donut-center-amount">{{ active.spentCents | money }}</b>
-          </div>
-        }
-      </div>
-    </div>
-
-    <ul class="rows">
-      @for (row of rows(); track row.category.id) {
-        <li>
-          <a
-            class="row"
-            routerLink="/transactions"
-            [queryParams]="categoryQuery(row.category.id)"
-            data-testid="category-row"
+  <section class="summary" data-testid="summary">
+    @if (balanceCents() !== null || bankAvailable()) {
+      <div class="balance" data-testid="balance-card">
+        <div class="balance-main">
+          <span class="label">{{ 'overview.balance' | t }}</span>
+          <b
+            class="balance-value"
+            [class.negative]="(balanceCents() ?? 0) < 0"
+            [class.pending]="balanceCents() === null"
+            data-testid="balance"
           >
-            <span class="tile" [style.background]="row.category.color"
-              ><app-icon [name]="row.category.icon"
-            /></span>
-            <b class="row-name">{{ row.category.name }}</b>
-            <span class="row-spent">{{ row.spentCents | money }}</span>
-            <span
-              class="row-percent"
-              [class.over]="row.over"
-              [class.warn]="row.warn"
-              data-testid="row-percent"
-              >{{
-                row.percent === null
-                  ? ('overview.noLimit' | t)
-                  : ('overview.percentOfLimit' | t: { percent: row.percent })
-              }}</span
-            >
-          </a>
-        </li>
+            @if (balanceCents() === null) {
+              –
+            } @else {
+              <span
+                appAnimatedMoney
+                [cents]="balanceCents()!"
+                fractions="always"
+                better="up"
+              ></span>
+            }
+          </b>
+        </div>
+      </div>
+    }
+    <a
+      class="stat stat-link"
+      routerLink="/transactions"
+      [queryParams]="spentQuery()"
+      data-testid="spent-link"
+    >
+      <span class="label">{{ 'overview.spent' | t }}</span>
+      <b class="value" data-testid="spent" appAnimatedMoney [cents]="spentCents()"></b>
+    </a>
+    <a class="stat stat-link" routerLink="/budgets" data-testid="budget-link">
+      <span class="label">{{ 'overview.budget' | t }}</span>
+      <b
+        class="value"
+        data-testid="budget"
+        appAnimatedMoney
+        [cents]="budgetCents()"
+        better="up"
+      ></b>
+    </a>
+    <div class="stat">
+      <span class="label">{{
+        (remainingCents() < 0 ? 'overview.overBudget' : 'overview.remaining') | t
+      }}</span>
+      <b
+        class="value"
+        [class.negative]="remainingCents() < 0"
+        data-testid="remaining"
+        appAnimatedMoney
+        [cents]="remainingCents() < 0 ? -remainingCents() : remainingCents()"
+        [signed]="remainingCents()"
+        better="up"
+      ></b>
+    </div>
+    <div class="bar" data-category="total" aria-hidden="true">
+      <div class="bar-fill" [style.width.%]="budgetFill()"></div>
+    </div>
+    @if (forecast(); as f) {
+      <div class="forecast" data-testid="forecast">
+        <span class="label">{{
+          (f.negative ? 'overview.forecastOver' : 'overview.forecastLeft') | t
+        }}</span>
+        <b class="value" [class.negative]="f.negative" data-testid="forecast-value">{{
+          f.absCents | money
+        }}</b>
+        <p class="forecast-note" data-testid="forecast-note">
+          {{
+            'overview.forecastNote'
+              | t
+                : {
+                    daily: (f.dailyAverageCents | money),
+                    days: f.remainingDays,
+                    recurring: (f.upcomingRecurringCents | money),
+                  }
+          }}
+        </p>
+      </div>
+    }
+    <div role="status">
+      @if (forecast(); as f) {
+        @if (f.negative) {
+          <p class="warning over" data-testid="forecast-warning">
+            {{ 'overview.forecastWarning' | t: { amount: (f.absCents | money) } }}
+          </p>
+        }
       }
-      @if (pocketRow(); as pocket) {
-        <li class="row" data-testid="pocket-row">
-          <span class="tile" [style.background]="pocket.color"
-            ><app-icon [name]="pocket.icon"
-          /></span>
-          <b class="row-name">{{ 'pocket.category' | t }}</b>
-          <span class="row-spent" data-testid="pocket-spent">{{ pocket.spentCents | money }}</span>
-          <span class="row-percent">{{ 'overview.pocketMonthly' | t }}</span>
-        </li>
+      @if (warning(); as w) {
+        <p class="warning" [class.over]="w.over" data-testid="warning">{{ w.text }}</p>
       }
-    </ul>
+    </div>
   </section>
 
-  @if (pocketCents() > 0) {
-    <section class="pocket" data-testid="pocket-card">
-      <header class="pocket-head">
-        <h2 class="pocket-title">{{ 'pocket.title' | t }}</h2>
-        <span class="pocket-left">
-          <span class="label">{{
-            (pocketLeftCents() < 0 ? 'overview.pocketOver' : 'overview.pocketLeft') | t
-          }}</span>
-          <b class="value" [class.negative]="pocketLeftCents() < 0" data-testid="pocket-left">{{
-            (pocketLeftCents() < 0 ? -pocketLeftCents() : pocketLeftCents()) | money
-          }}</b>
-        </span>
-      </header>
-      <p class="pocket-sub" data-testid="pocket-summary">
-        {{
-          'overview.pocketSummary'
-            | t: { spent: (pocketSpentCents() | money), total: (pocketAvailableCents() | money) }
-        }}
-      </p>
-      @if (pocketCarryCents() > 0) {
-        <p class="pocket-sub" data-testid="pocket-carry">
-          {{ 'overview.pocketCarry' | t: { amount: (pocketCarryCents() | money) } }}
-        </p>
-      }
-
-      <ul class="pocket-list">
-        @for (b of pocketBalances(); track b.id) {
-          <li class="pocket-row" data-testid="pocket-person">
-            <b class="pocket-note-text" data-testid="pocket-person-name">{{ b.name }}</b>
-            <span class="label">{{
-              (b.leftCents < 0 ? 'overview.pocketOver' : 'overview.pocketLeft') | t
-            }}</span>
-            <b [class.negative]="b.leftCents < 0" data-testid="pocket-person-left">{{
-              (b.leftCents < 0 ? -b.leftCents : b.leftCents) | money
-            }}</b>
-          </li>
-        }
-      </ul>
-
-      <ul class="pocket-list">
-        @for (s of pocketSpends(); track s.id) {
-          <li class="pocket-row" data-testid="pocket-spend">
-            <span class="pocket-note-text">
-              <b data-testid="pocket-spend-note">{{ s.note || ('overview.pocketNoNote' | t) }}</b>
-              <span class="tx-meta" data-testid="pocket-spend-meta"
-                >{{ pocketPerson(s.pocketId) ? pocketPerson(s.pocketId) + ' · ' : ''
-                }}{{ shortDate(s.date) }}</span
-              >
-            </span>
-            <b data-testid="pocket-spend-amount">{{ s.amountCents | money }}</b>
-            <button
-              type="button"
-              class="pocket-remove"
-              data-testid="pocket-spend-remove"
-              [attr.aria-label]="'overview.pocketRemoveAria' | t: { note: s.note }"
-              (click)="removePocketSpend(s.id)"
-            >
-              {{ 'pocket.remove' | t }}
-            </button>
-          </li>
-        }
-      </ul>
-
-      <form
-        class="pocket-form"
-        (submit)="$event.preventDefault(); addPocketSpend(spendPerson, spendAmount, spendNote)"
-      >
-        <select
-          class="pocket-input"
-          data-testid="pocket-spend-person-input"
-          [attr.aria-label]="'overview.pocketSpendPersonAria' | t"
-          #spendPerson
+  @if (!hasSpend()) {
+    <app-empty-state
+      data-testid="empty"
+      [message]="'overview.empty' | t"
+      [actionLabel]="'overview.emptyAction' | t"
+      (action)="headerEvents.requestAddExpense()"
+    />
+  } @else {
+    <section class="breakdown">
+      <div class="donut-wrap">
+        <svg
+          class="donut"
+          [class.has-active]="activeSegment() !== null"
+          viewBox="0 0 42 42"
+          role="group"
+          [attr.aria-label]="'overview.donutLabel' | t"
+          data-testid="donut"
         >
-          @for (b of pocketBalances(); track b.id) {
-            <option [value]="b.id">{{ b.name }}</option>
+          <circle class="donut-track" cx="21" cy="21" r="15.9155" />
+          @for (seg of segments(); track seg.id) {
+            <circle
+              class="donut-segment"
+              [class.active]="activeSegment()?.id === seg.id"
+              data-testid="donut-segment"
+              role="button"
+              tabindex="0"
+              [attr.aria-pressed]="selectedId() === seg.id"
+              [attr.aria-label]="seg.name + ': ' + (seg.spentCents | money)"
+              (click)="toggleSegment(seg.id)"
+              (keydown.enter)="toggleSegment(seg.id)"
+              (keydown.space)="toggleSegment(seg.id); $event.preventDefault()"
+              (mouseenter)="hoverSegment(seg.id)"
+              (mouseleave)="hoverSegment(null)"
+              (focus)="hoverSegment(seg.id)"
+              (blur)="hoverSegment(null)"
+              cx="21"
+              cy="21"
+              r="15.9155"
+              [attr.stroke]="seg.color"
+              [attr.stroke-dasharray]="seg.share + ' ' + (100 - seg.share)"
+              [attr.stroke-dashoffset]="25 - seg.offset"
+            />
           }
-        </select>
-        <input
-          class="pocket-input"
-          data-testid="pocket-spend-amount-input"
-          type="text"
-          autocomplete="off"
-          inputmode="decimal"
-          [attr.aria-label]="'overview.pocketSpendAmountAria' | t"
-          [placeholder]="'pocket.amountPlaceholder' | t"
-          [attr.aria-invalid]="pocketSpendInvalid()"
-          #spendAmount
-        />
-        <input
-          class="pocket-input"
-          data-testid="pocket-spend-note-input"
-          type="text"
-          inputmode="text"
-          autocomplete="off"
-          maxlength="80"
-          [attr.aria-label]="'overview.pocketSpendNoteAria' | t"
-          [placeholder]="'overview.pocketSpendNotePlaceholder' | t"
-          #spendNote
-        />
-        <button type="submit" class="pocket-add" data-testid="pocket-spend-add">
-          {{ 'overview.pocketSpendAdd' | t }}
-        </button>
-      </form>
-      @if (pocketSpendInvalid()) {
-        <p class="pocket-error" role="alert" data-testid="pocket-spend-error">
-          {{ 'pocket.errorAmount' | t }}
-        </p>
-      }
+        </svg>
+        <div class="donut-center" aria-live="polite">
+          @for (active of activeSegments(); track active.id) {
+            <div class="donut-center-content" data-testid="donut-center">
+              <span class="donut-center-name">{{ active.name }}</span>
+              <b class="donut-center-amount">{{ active.spentCents | money }}</b>
+            </div>
+          }
+        </div>
+      </div>
+
+      <ul class="rows">
+        @for (row of rows(); track row.category.id) {
+          <li>
+            <a
+              class="row"
+              routerLink="/transactions"
+              [queryParams]="categoryQuery(row.category.id)"
+              data-testid="category-row"
+            >
+              <span class="tile" [style.background]="row.category.color"
+                ><app-icon [name]="row.category.icon"
+              /></span>
+              <b class="row-name">{{ row.category.name }}</b>
+              <span class="row-spent">{{ row.spentCents | money }}</span>
+              <span
+                class="row-percent"
+                [class.over]="row.over"
+                [class.warn]="row.warn"
+                data-testid="row-percent"
+                >{{
+                  row.percent === null
+                    ? ('overview.noLimit' | t)
+                    : ('overview.percentOfLimit' | t: { percent: row.percent })
+                }}</span
+              >
+            </a>
+          </li>
+        }
+        @if (pocketRow(); as pocket) {
+          <li class="row" data-testid="pocket-row">
+            <span class="tile" [style.background]="pocket.color"
+              ><app-icon [name]="pocket.icon"
+            /></span>
+            <b class="row-name">{{ 'pocket.category' | t }}</b>
+            <span class="row-spent" data-testid="pocket-spent">{{
+              pocket.spentCents | money
+            }}</span>
+            <span class="row-percent">{{ 'overview.pocketMonthly' | t }}</span>
+          </li>
+        }
+      </ul>
     </section>
+
+    @if (pocketCents() > 0) {
+      <section class="pocket" data-testid="pocket-card">
+        <header class="pocket-head">
+          <h2 class="pocket-title">{{ 'pocket.title' | t }}</h2>
+          <span class="pocket-left">
+            <span class="label">{{
+              (pocketLeftCents() < 0 ? 'overview.pocketOver' : 'overview.pocketLeft') | t
+            }}</span>
+            <b class="value" [class.negative]="pocketLeftCents() < 0" data-testid="pocket-left">{{
+              (pocketLeftCents() < 0 ? -pocketLeftCents() : pocketLeftCents()) | money
+            }}</b>
+          </span>
+        </header>
+        <p class="pocket-sub" data-testid="pocket-summary">
+          {{
+            'overview.pocketSummary'
+              | t: { spent: (pocketSpentCents() | money), total: (pocketAvailableCents() | money) }
+          }}
+        </p>
+        @if (pocketCarryCents() > 0) {
+          <p class="pocket-sub" data-testid="pocket-carry">
+            {{ 'overview.pocketCarry' | t: { amount: (pocketCarryCents() | money) } }}
+          </p>
+        }
+
+        <ul class="pocket-list">
+          @for (b of pocketBalances(); track b.id) {
+            <li class="pocket-row" data-testid="pocket-person">
+              <b class="pocket-note-text" data-testid="pocket-person-name">{{ b.name }}</b>
+              <span class="label">{{
+                (b.leftCents < 0 ? 'overview.pocketOver' : 'overview.pocketLeft') | t
+              }}</span>
+              <b [class.negative]="b.leftCents < 0" data-testid="pocket-person-left">{{
+                (b.leftCents < 0 ? -b.leftCents : b.leftCents) | money
+              }}</b>
+            </li>
+          }
+        </ul>
+
+        <ul class="pocket-list">
+          @for (s of pocketSpends(); track s.id) {
+            <li class="pocket-row" data-testid="pocket-spend">
+              <span class="pocket-note-text">
+                <b data-testid="pocket-spend-note">{{ s.note || ('overview.pocketNoNote' | t) }}</b>
+                <span class="tx-meta" data-testid="pocket-spend-meta"
+                  >{{ pocketPerson(s.pocketId) ? pocketPerson(s.pocketId) + ' · ' : ''
+                  }}{{ shortDate(s.date) }}</span
+                >
+              </span>
+              <b data-testid="pocket-spend-amount">{{ s.amountCents | money }}</b>
+              <button
+                type="button"
+                class="pocket-remove"
+                data-testid="pocket-spend-remove"
+                [attr.aria-label]="'overview.pocketRemoveAria' | t: { note: s.note }"
+                (click)="removePocketSpend(s.id)"
+              >
+                {{ 'pocket.remove' | t }}
+              </button>
+            </li>
+          }
+        </ul>
+
+        <form
+          class="pocket-form"
+          (submit)="$event.preventDefault(); addPocketSpend(spendPerson, spendAmount, spendNote)"
+        >
+          <select
+            class="pocket-input"
+            data-testid="pocket-spend-person-input"
+            [attr.aria-label]="'overview.pocketSpendPersonAria' | t"
+            #spendPerson
+          >
+            @for (b of pocketBalances(); track b.id) {
+              <option [value]="b.id">{{ b.name }}</option>
+            }
+          </select>
+          <input
+            class="pocket-input"
+            data-testid="pocket-spend-amount-input"
+            type="text"
+            autocomplete="off"
+            inputmode="decimal"
+            [attr.aria-label]="'overview.pocketSpendAmountAria' | t"
+            [placeholder]="'pocket.amountPlaceholder' | t"
+            [attr.aria-invalid]="pocketSpendInvalid()"
+            #spendAmount
+          />
+          <input
+            class="pocket-input"
+            data-testid="pocket-spend-note-input"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            maxlength="80"
+            [attr.aria-label]="'overview.pocketSpendNoteAria' | t"
+            [placeholder]="'overview.pocketSpendNotePlaceholder' | t"
+            #spendNote
+          />
+          <button type="submit" class="pocket-add" data-testid="pocket-spend-add">
+            {{ 'overview.pocketSpendAdd' | t }}
+          </button>
+        </form>
+        @if (pocketSpendInvalid()) {
+          <p class="pocket-error" role="alert" data-testid="pocket-spend-error">
+            {{ 'pocket.errorAmount' | t }}
+          </p>
+        }
+      </section>
+    }
   }
 }

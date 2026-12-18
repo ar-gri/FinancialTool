@@ -35,6 +35,25 @@ describe('SyncIndicator', () => {
     expect(shown()).toBe(false);
   });
 
+  it('shows a short done state after the sync ends', () => {
+    vi.useFakeTimers();
+    try {
+      const { fixture, bank } = render();
+      const done = () =>
+        (fixture.nativeElement as HTMLElement).querySelector('[data-testid="sync-done"]') !== null;
+      bank.set(true);
+      fixture.detectChanges();
+      bank.set(false);
+      fixture.detectChanges();
+      expect(done()).toBe(true);
+      vi.advanceTimersByTime(2500);
+      fixture.detectChanges();
+      expect(done()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('shows while the Google Drive sync runs', () => {
     const { fixture, drive, shown } = render();
     drive.set(true);

@@ -16,15 +16,25 @@ import { Store } from '../data/store';
 import { parseEuros } from './parse-euros';
 import { EmptyState } from '../ui/empty-state';
 import { Icon } from '../ui/icon';
+import { Skeleton } from '../ui/skeleton';
 
 @Component({
   selector: 'app-budgets-view',
-  imports: [BudgetOptionsDialog, Icon, EmptyState, MoneyPipe, OrphanKeywordsDialog, TPipe],
+  imports: [
+    Skeleton,
+    BudgetOptionsDialog,
+    Icon,
+    EmptyState,
+    MoneyPipe,
+    OrphanKeywordsDialog,
+    TPipe,
+  ],
   styleUrl: './budgets-view.css',
   templateUrl: './budgets-view.html',
 })
 export class BudgetsView {
   private readonly store = inject(Store);
+  protected readonly loading = this.store.loading;
 
   protected readonly month = this.store.selectedMonth;
   protected readonly cards = computed(() =>

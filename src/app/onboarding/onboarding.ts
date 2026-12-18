@@ -8,7 +8,9 @@ export class Onboarding {
   private readonly reopened = signal(false);
 
   readonly visible = computed(
-    () => this.reopened() || !(this.store.settings().onboardingDismissed ?? false),
+    () =>
+      this.reopened() ||
+      (!this.store.loading() && !(this.store.settings().onboardingDismissed ?? false)),
   );
 
   open(): void {

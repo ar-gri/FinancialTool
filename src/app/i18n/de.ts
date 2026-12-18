@@ -277,6 +277,8 @@ export const de: Record<keyof typeof en, string> = {
   'import.summaryCredits': '{count} Gutschriften übersprungen',
   'import.errorExtension': 'Verwende eine .csv-, .sta- oder .mt940-Datei.',
   'import.errorRead': 'Die Datei konnte nicht gelesen werden.',
+  'import.reading': 'Datei wird gelesen …',
+  'loading.label': 'Lädt',
   'import.errorCsvEmpty': 'Die CSV-Datei enthält keine Datenzeilen.',
   'import.errorCsvColumns': 'Wähle eine Spalte für Datum, Empfänger und Betrag.',
   'import.errorMt940Line': 'Unlesbare MT940-Umsatzzeile: {line}',
@@ -982,6 +984,7 @@ export const de: Record<keyof typeof en, string> = {
   'sync.syncNow': 'Jetzt abgleichen',
   'sync.syncing': 'Gleiche ab …',
   'sync.indicator': 'Gleiche ab',
+  'sync.done': 'Abgeglichen',
   'sync.disconnect': 'Trennen',
   'sync.disconnectHint':
     'Entfernt Login, Client-Daten und Passphrase von diesem Gerät. Die Datei in Drive und deine Daten bleiben.',

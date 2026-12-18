@@ -242,6 +242,10 @@ export class Store {
   private paused = false;
   private saveCount = 0;
   private readonly failedSave = signal(false);
+  private readonly isLoading = signal(false);
+
+  /** True while `init` reads the stored data, so views show skeletons instead of empty content. */
+  readonly loading = this.isLoading.asReadonly();
 
   /** True after the latest save failed and until a save succeeds or the user dismisses it. */
   readonly saveFailed = this.failedSave.asReadonly();
@@ -323,11 +327,13 @@ export class Store {
    */
   async init(): Promise<void> {
     let stored: StoreData | null;
+    this.isLoading.set(true);
     try {
       stored = await this.storage.load();
     } catch (err) {
       // Start empty so the app still opens, but never save: that would overwrite the unreadable file.
       console.error('Loading failed, changes will not be saved', err);
+      this.isLoading.set(false);
       return;
     }
     const loaded = stored ?? emptyData();
@@ -339,6 +345,7 @@ export class Store {
     this.persisted = stored ? data : null;
     this.state.set(data);
     this.loaded = true;
+    this.isLoading.set(false);
   }
 
   /** Stops writing to storage, for example while the stored data is being deleted. */
