@@ -768,7 +768,6 @@
 /* Row swipe: the row slides over a colored label that tells what the release does. */
 .swipe-item {
   position: relative;
-  overflow: hidden;
 }
 
 .swipe-bg {
@@ -800,6 +799,10 @@
 }
 
 @media (max-width: 1023.98px) {
+  .swipe-item {
+    overflow: hidden;
+  }
+
   .tx-row {
     /* Lets the row handle horizontal drags itself while the page still scrolls vertically. */
     touch-action: pan-y;

@@ -2,6 +2,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  DestroyRef,
   ElementRef,
   inject,
   Injector,
@@ -482,6 +483,18 @@ export class TransactionsView {
     return window.matchMedia?.('(max-width: 1023.98px)')?.matches ?? false;
   }
 
+  /** Whether rows handle swipes; wider screens keep the tab swipe over the list. */
+  protected readonly phone = signal(this.isPhone());
+  private readonly phoneQuery = window.matchMedia?.('(max-width: 1023.98px)');
+  private readonly onPhoneChange = () => this.phone.set(this.isPhone());
+
+  constructor() {
+    this.phoneQuery?.addEventListener?.('change', this.onPhoneChange);
+    inject(DestroyRef).onDestroy(() =>
+      this.phoneQuery?.removeEventListener?.('change', this.onPhoneChange),
+    );
+  }
+
   protected onRowTouchStart(event: TouchEvent, id: string, deletable: boolean): void {
     this.endTouch();
     const point = event.touches[0];
@@ -557,6 +570,7 @@ export class TransactionsView {
     const row = this.rows().find((t) => t.id === id);
     if (!row?.deletable) return;
     this.saved.set(null);
+    this.sheet.set(null);
     this.undo.afterDelete(this.store.deleteReversibly([id]));
     this.selection.update((set) => new Set([...set].filter((x) => x !== id)));
   }
@@ -572,6 +586,10 @@ export class TransactionsView {
   private openSheet(id: string, mode: 'menu' | 'category'): void {
     this.sheetOpenedAt = Date.now();
     this.sheet.set({ id, mode });
+    afterNextRender(
+      () => document.querySelector<HTMLElement>('[data-testid="row-sheet"] button')?.focus(),
+      { injector: this.injector },
+    );
   }
 
   protected closeSheet(): void {

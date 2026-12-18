@@ -245,7 +245,7 @@
         class="tx tx-row"
         role="row"
         data-testid="tx-row"
-        data-row-swipe
+        [attr.data-row-swipe]="phone() ? '' : null"
         [class.selected]="selection().has(t.id)"
         [class.dragging]="drag()?.id === t.id"
         [style.transform]="drag()?.id === t.id ? 'translateX(' + drag()!.x + 'px)' : null"
