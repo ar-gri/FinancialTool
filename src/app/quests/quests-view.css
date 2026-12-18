@@ -25,7 +25,7 @@
 .label {
   margin: 22px 0 10px;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 900;
   letter-spacing: 0.1em;
 }
@@ -41,7 +41,7 @@
 }
 
 .small {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .week {
@@ -58,7 +58,7 @@
   padding: 8px 0;
   border: 2px dashed var(--color-muted);
   border-radius: var(--radius-md);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 

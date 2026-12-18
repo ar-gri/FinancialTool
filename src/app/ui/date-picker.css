@@ -33,7 +33,7 @@
 
 .caret {
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .popover {
@@ -81,7 +81,7 @@
 .weekday {
   padding-bottom: 4px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   text-align: center;
   text-transform: uppercase;
