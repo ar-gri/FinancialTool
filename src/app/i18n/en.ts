@@ -596,6 +596,7 @@ export const en = {
   'comdirect.remove': 'Remove login',
   'comdirect.notice': 'comdirect updates are paused. Sign in again with a TAN to continue.',
   'comdirect.noticeLocked': 'comdirect updates are paused. Enter your master password to continue.',
+  'comdirect.noticeDismiss': 'Later',
   'comdirect.noticeUnlockAction': 'Unlock',
   'comdirect.keepAliveTitle': 'comdirect sync is running',
   'comdirect.keepAliveText': 'The app keeps your comdirect session alive for up to 30 days.',
