@@ -1,3 +1,12 @@
+export type NavGroup = 'money' | 'bank' | 'play';
+
+/** Heading order of the More sheet, with the entry paths of each group in display order. */
+export const NAV_GROUPS: readonly { id: NavGroup; label: string; paths: readonly string[] }[] = [
+  { id: 'money', label: 'nav.group.money', paths: ['recurring', 'annual', 'transfer', 'goals'] },
+  { id: 'bank', label: 'nav.group.bank', paths: ['import', 'comdirect', 'sync', 'rules'] },
+  { id: 'play', label: 'nav.group.play', paths: ['quests', 'boss-battle', 'wardrobe'] },
+];
+
 export interface NavEntry {
   path: string;
   /** Text key, translated by the template. */
