@@ -772,6 +772,7 @@ export const de: Record<keyof typeof en, string> = {
   'overview.pocketSpendAmountAria': 'Vom Taschengeld ausgegebener Betrag in Euro',
   'overview.pocketSpendNoteAria': 'Wofür es ausgegeben wurde',
   'overview.pocketSpendNotePlaceholder': 'Wofür, zum Beispiel Spiel X',
+  'overview.pocketSpendTitle': 'Ausgabe hinzufügen',
   'overview.pocketSpendAdd': 'Ausgegeben',
   'overview.pocketSpendPersonAria': 'Von wessen Taschengeld es ausgegeben wurde',
   'pocket.category': 'Taschengeld',

@@ -407,8 +407,46 @@ a.row:focus-visible .row-name {
 
 .pocket-form {
   display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 2px solid var(--color-ink);
+}
+
+.pocket-form-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.pocket-chips,
+.pocket-amount-row {
+  display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.pocket-chip {
+  min-height: 44px;
+  padding: 4px 16px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pocket-chip[aria-checked='true'] {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+.pocket-amount {
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .pocket-input {
