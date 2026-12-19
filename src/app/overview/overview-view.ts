@@ -224,7 +224,9 @@ export class OverviewView {
     () => this.pocketAvailableCents() - this.pocketSpentCents(),
   );
   /** Person whose spend form last got an invalid amount. */
-  protected readonly pocketInvalidId = signal<string | null>(null);
+  protected readonly pocketInvalid = signal<{ id: string; note: boolean; amount: boolean } | null>(
+    null,
+  );
   /** Per person: what they have left this month (carry-over included, negative when over), spent amount and entries. */
   protected readonly pocketPeople = computed(() =>
     this.store.pocketMoney().map((e) => {
@@ -283,20 +285,26 @@ export class OverviewView {
   /** Records a pocket money spend of the given person dated today, or the 1st when a past month is shown. */
   protected addPocketSpend(
     pocketId: string,
-    amount: HTMLInputElement,
     note: HTMLInputElement,
+    amount: HTMLInputElement,
   ): void {
     const cents = parseEuros(amount.value);
+    const noteMissing = note.value.trim() === '';
     const now = new Date();
     const date =
       this.month() === monthKeyOf(now)
         ? `${this.month()}-${String(now.getDate()).padStart(2, '0')}`
         : `${this.month()}-01`;
-    if (cents === null || this.store.addPocketSpend(cents, note.value, date, pocketId) === null) {
-      this.pocketInvalidId.set(pocketId);
+    const saved =
+      !noteMissing &&
+      cents !== null &&
+      this.store.addPocketSpend(cents, note.value, date, pocketId) !== null;
+    if (!saved) {
+      this.pocketInvalid.set({ id: pocketId, note: noteMissing, amount: cents === null });
+      (noteMissing ? note : amount).focus();
       return;
     }
-    this.pocketInvalidId.set(null);
+    this.pocketInvalid.set(null);
     amount.value = '';
     note.value = '';
   }

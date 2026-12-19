@@ -775,6 +775,7 @@ export const de: Record<keyof typeof en, string> = {
   'overview.pocketSpendNotePlaceholder': 'Wofür, zum Beispiel Spiel X',
   'overview.pocketSpendTitle': 'Ausgabe hinzufügen',
   'overview.pocketSpendAdd': 'Ausgegeben',
+  'overview.pocketSpendErrorNote': 'Wofür wurde es ausgegeben? Trag einen Grund ein.',
   'pocket.category': 'Taschengeld',
   'overview.pocketMonthly': 'monatlich',
   'pocket.title': 'TASCHENGELD',

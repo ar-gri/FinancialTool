@@ -753,6 +753,7 @@ export const en = {
   'overview.pocketSpendNotePlaceholder': 'What for, for example Game X',
   'overview.pocketSpendTitle': 'Add spending',
   'overview.pocketSpendAdd': 'Spent',
+  'overview.pocketSpendErrorNote': 'What was it spent on? Enter a reason.',
   'pocket.category': 'Pocket money',
   'overview.pocketMonthly': 'monthly',
   'pocket.title': 'POCKET MONEY',
