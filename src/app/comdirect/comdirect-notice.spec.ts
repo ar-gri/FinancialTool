@@ -8,7 +8,7 @@ function render(needsSignIn: boolean, needsUnlock = false) {
   const flag = signal(needsSignIn);
   TestBed.configureTestingModule({
     providers: [
-      provideRouter([]),
+      provideRouter([{ path: 'comdirect', children: [] }]),
       { provide: ComdirectSync, useValue: { needsSignIn: flag, needsUnlock: signal(needsUnlock) } },
     ],
   });
@@ -41,6 +41,25 @@ describe('ComdirectNotice', () => {
   it('disappears after the sign-in', () => {
     const { fixture, flag, el } = render(true);
     flag.set(false);
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="comdirect-notice"]')).toBeNull();
+  });
+
+  it('can be dismissed and shows again after a reconnect and a new loss', () => {
+    const { fixture, flag, el } = render(true);
+    (el.querySelector('[data-testid="comdirect-notice-dismiss"]') as HTMLElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="comdirect-notice"]')).toBeNull();
+    flag.set(false);
+    fixture.detectChanges();
+    flag.set(true);
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="comdirect-notice"]')).not.toBeNull();
+  });
+
+  it('closes when following the link to the comdirect page', () => {
+    const { fixture, el } = render(true);
+    (el.querySelector('[data-testid="comdirect-notice-action"]') as HTMLElement).click();
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="comdirect-notice"]')).toBeNull();
   });

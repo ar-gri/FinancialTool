@@ -614,6 +614,7 @@ export const de: Record<keyof typeof en, string> = {
     'Die comdirect-Updates sind pausiert. Melde dich erneut mit einer TAN an, um fortzufahren.',
   'comdirect.noticeLocked':
     'Die comdirect-Updates sind pausiert. Gib dein Master-Passwort ein, um fortzufahren.',
+  'comdirect.noticeDismiss': 'Später',
   'comdirect.noticeUnlockAction': 'Entsperren',
   'comdirect.keepAliveTitle': 'comdirect-Abgleich läuft',
   'comdirect.keepAliveText': 'Die App hält deine comdirect-Sitzung bis zu 30 Tage offen.',
