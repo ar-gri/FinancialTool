@@ -42,10 +42,6 @@
 }
 
 /* Shown with and without motion: a plain red flash on the bar and a number that fades out. */
-.bar.hit .fill {
-  background: var(--color-warning);
-}
-
 .damage {
   position: absolute;
   top: 0;
@@ -69,10 +65,6 @@
 
   .damage {
     animation: float-up 0.9s ease-out forwards;
-  }
-
-  .fill {
-    transition: width 0.5s ease-out;
   }
 }
 
@@ -134,16 +126,7 @@
 }
 
 .bar {
-  height: 16px;
-  overflow: hidden;
-  border: var(--border-card);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-deep);
-}
-
-.fill {
-  height: 100%;
-  background: var(--color-over);
+  --progress-height: 16px;
 }
 
 .label {

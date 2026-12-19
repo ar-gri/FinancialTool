@@ -21,17 +21,15 @@
         <p class="note" data-testid="boss-desc">{{ desc }}</p>
         <p class="note taunt" data-testid="boss-taunt">“{{ bossTaunt(boss.name) }}”</p>
       }
-      <div
+      <app-progress-bar
         class="bar"
         [class.hit]="hit()"
-        role="progressbar"
-        aria-valuemin="0"
-        [attr.aria-valuemax]="boss.maxHp"
-        [attr.aria-valuenow]="boss.hp"
-        [attr.aria-label]="'boss.hpAria' | t"
-      >
-        <div class="fill" [style.width.%]="hpPercent()"></div>
-      </div>
+        bordered
+        [tone]="hit() ? 'warning' : 'over'"
+        [value]="boss.hp"
+        [max]="boss.maxHp"
+        [label]="'boss.hpAria' | t"
+      />
       @for (h of hit() ? [hit()!] : []; track h.seq) {
         <span class="damage" data-testid="damage-number" aria-hidden="true">-{{ h.damage }}</span>
       }

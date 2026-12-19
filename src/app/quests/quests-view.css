@@ -132,21 +132,8 @@ h3.label {
   }
 }
 
-.bar {
-  height: 12px;
-  border: var(--border-card);
-  border-radius: 999px;
-  background: var(--color-surface-deep);
-  overflow: hidden;
-}
-
-.fill {
-  height: 100%;
-  background: var(--color-positive);
-}
-
-.done .fill {
-  background: var(--color-accent);
+app-progress-bar {
+  --progress-height: 12px;
 }
 
 .badges {

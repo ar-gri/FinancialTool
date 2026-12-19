@@ -7,6 +7,7 @@ import { closestToDone, questSections, questStatuses } from '../game/quests';
 import { keptDays, weekIndicator } from '../game/streak';
 import { levelProgress } from '../game/xp';
 import { EmptyState } from '../ui/empty-state';
+import { ProgressBar } from '../ui/progress-bar';
 import { Card } from '../ui/card';
 import { HeaderEvents } from '../header-events';
 import { Icon } from '../ui/icon';
@@ -32,7 +33,7 @@ function writeSeen(ids: Set<string>): void {
 
 @Component({
   selector: 'app-quests-view',
-  imports: [Card, Button, Icon, EmptyState, TPipe],
+  imports: [Card, Button, Icon, EmptyState, ProgressBar, TPipe],
   styleUrl: './quests-view.css',
   templateUrl: './quests-view.html',
 })

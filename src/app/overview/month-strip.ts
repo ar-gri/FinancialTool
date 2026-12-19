@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Store } from '../data/store';
+import { ProgressBar } from '../ui/progress-bar';
 import { bossLabel } from '../game/bosses';
 import { Game } from '../game/game';
 import { isCompleted, progressPercent, savedCents } from '../game/goals';
@@ -15,7 +16,7 @@ import { TPipe } from '../i18n/t.pipe';
 @Component({
   selector: 'app-month-strip',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TPipe],
+  imports: [ProgressBar, RouterLink, TPipe],
   styleUrl: './month-strip.css',
   templateUrl: './month-strip.html',
 })

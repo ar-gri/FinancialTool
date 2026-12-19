@@ -90,17 +90,13 @@
           }
         </header>
 
-        <div
+        <app-progress-bar
           class="bar"
           [attr.data-category]="card.category.id"
-          role="progressbar"
-          [attr.aria-label]="'budgets.usedAria' | t: { name: card.category.name }"
-          [attr.aria-valuemin]="0"
-          [attr.aria-valuemax]="100"
-          [attr.aria-valuenow]="card.limitCents ? card.fill : null"
-        >
-          <div class="bar-fill" data-testid="bar-fill" [style.width.%]="card.fill"></div>
-        </div>
+          fillTestId="bar-fill"
+          [value]="card.limitCents ? card.fill : null"
+          [label]="'budgets.usedAria' | t: { name: card.category.name }"
+        />
 
         <div class="amounts">
           <span>

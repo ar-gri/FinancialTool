@@ -11,15 +11,13 @@
       <p class="summary">{{ 'wardrobe.preview' | t: { item: ('item.' + p.id + '.name' | t) } }}</p>
       <p class="muted">{{ 'item.' + p.id + '.hint' | t }}</p>
       @if (p.progress; as pr) {
-        <div
+        <app-progress-bar
           class="bar"
-          role="progressbar"
-          [attr.aria-valuemin]="0"
-          [attr.aria-valuemax]="pr.target"
-          [attr.aria-valuenow]="pr.current"
-        >
-          <span class="fill" [style.width.%]="progressPercent(pr)"></span>
-        </div>
+          bordered
+          [value]="pr.current"
+          [max]="pr.target"
+          [label]="'item.' + p.id + '.progress' | t: { current: pr.current, target: pr.target }"
+        />
         <p class="muted" data-testid="item-progress">
           {{ 'item.' + p.id + '.progress' | t: { current: pr.current, target: pr.target } }}
         </p>
