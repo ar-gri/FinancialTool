@@ -1,4 +1,4 @@
-<button type="button" class="reset-button" data-testid="reset-open" (click)="show()">
+<button appButton type="button" class="reset-button" data-testid="reset-open" (click)="show()">
   <span class="nav-icon"><app-icon name="trash" /></span>
   {{ 'reset.button' | t }}
 </button>
@@ -18,7 +18,7 @@
         <b id="reset-title" class="title">{{ 'reset.doneTitle' | t }}</b>
         <p id="reset-body" data-testid="reset-done">{{ 'reset.done' | t }}</p>
         <div class="actions">
-          <button type="button" class="danger" data-testid="reset-ok" (click)="cancel()">
+          <button appButton type="button" class="danger" data-testid="reset-ok" (click)="cancel()">
             {{ 'reset.ok' | t }}
           </button>
         </div>
@@ -32,13 +32,14 @@
           <p class="error" role="alert" data-testid="reset-error">{{ 'reset.failed' | t }}</p>
         }
         <div class="actions">
-          <button type="button" data-testid="reset-cancel" (click)="cancel()">
+          <button appButton type="button" data-testid="reset-cancel" (click)="cancel()">
             {{ 'reset.cancel' | t }}
           </button>
-          <button type="button" data-testid="reset-keep-budgets" (click)="confirm(true)">
+          <button appButton type="button" data-testid="reset-keep-budgets" (click)="confirm(true)">
             {{ 'reset.keepBudgets' | t }}
           </button>
           <button
+            appButton
             type="button"
             class="danger"
             data-testid="reset-delete-budgets"
@@ -54,10 +55,16 @@
           <p class="error" role="alert" data-testid="reset-error">{{ 'reset.failed' | t }}</p>
         }
         <div class="actions">
-          <button type="button" data-testid="reset-cancel" (click)="cancel()">
+          <button appButton type="button" data-testid="reset-cancel" (click)="cancel()">
             {{ 'reset.cancel' | t }}
           </button>
-          <button type="button" class="danger" data-testid="reset-confirm" (click)="askBudgets()">
+          <button
+            appButton
+            type="button"
+            class="danger"
+            data-testid="reset-confirm"
+            (click)="askBudgets()"
+          >
             {{ 'reset.confirm' | t }}
           </button>
         </div>

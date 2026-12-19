@@ -1,5 +1,11 @@
 @if (lock.state() !== 'off') {
-  <button type="button" class="settings-button" data-testid="lock-settings-open" (click)="show()">
+  <button
+    appButton
+    type="button"
+    class="settings-button"
+    data-testid="lock-settings-open"
+    (click)="show()"
+  >
     <span class="nav-icon"><app-icon name="lock" /></span>
     {{ 'lock.settings' | t }}
   </button>
@@ -67,7 +73,7 @@
             data-testid="lock-settings-next"
           />
         </label>
-        <button type="submit" data-testid="lock-settings-save" [disabled]="busy()">
+        <button appButton type="submit" data-testid="lock-settings-save" [disabled]="busy()">
           {{ 'lock.savePassword' | t }}
         </button>
       </form>
@@ -83,7 +89,7 @@
       }
 
       <div class="actions">
-        <button type="button" data-testid="lock-settings-close" (click)="close()">
+        <button appButton type="button" data-testid="lock-settings-close" (click)="close()">
           {{ 'lock.close' | t }}
         </button>
       </div>

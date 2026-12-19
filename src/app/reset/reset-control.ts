@@ -2,11 +2,12 @@ import { Component, inject, signal } from '@angular/core';
 import { AppReset } from '../data/app-reset';
 import { TPipe } from '../i18n/t.pipe';
 import { Icon } from '../ui/icon';
+import { Button } from '../ui/button';
 
 /** Sidebar button that, after a confirmation, deletes all data in place and reports when it is done. */
 @Component({
   selector: 'app-reset-control',
-  imports: [Icon, TPipe],
+  imports: [Button, Icon, TPipe],
   host: { '(document:keydown.escape)': 'cancel()' },
   styleUrl: './reset-control.css',
   templateUrl: './reset-control.html',

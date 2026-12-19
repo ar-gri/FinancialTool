@@ -1,0 +1,15 @@
+@if (undo.current(); as offer) {
+  <div class="snackbar" role="status" data-testid="undo-snackbar">
+    <span class="text" data-testid="undo-message">{{ offer.message }}</span>
+    <button
+      appButton
+      variant="link"
+      type="button"
+      class="action"
+      data-testid="undo-action"
+      (click)="undo.run()"
+    >
+      {{ 'undo.action' | t }}
+    </button>
+  </div>
+}

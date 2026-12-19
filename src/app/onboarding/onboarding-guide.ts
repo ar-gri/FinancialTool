@@ -18,12 +18,13 @@ import { TPipe } from '../i18n/t.pipe';
 import { Mochi } from '../mascot/mochi';
 import { Onboarding } from './onboarding';
 import { Icon } from '../ui/icon';
+import { Button } from '../ui/button';
 
 /** The first-run guide: Mochi offers categories, then points to the first expense, budget and import. */
 @Component({
   selector: 'app-onboarding-guide',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icon, Mochi, TPipe],
+  imports: [Button, Icon, Mochi, TPipe],
   styleUrl: './onboarding-guide.css',
   templateUrl: './onboarding-guide.html',
 })
