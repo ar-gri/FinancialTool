@@ -454,11 +454,17 @@
   @if (splitting(); as draft) {
     <div class="confirm-backdrop" data-testid="split-backdrop" (click)="onSplitBackdrop($event)">
       <form
-        class="confirm"
+        class="confirm split-sheet"
+        [class.dragging]="splitDragging()"
+        [style.--sheet-drag.px]="splitDrag()"
         role="dialog"
         aria-modal="true"
         aria-labelledby="split-title"
         data-testid="split-dialog"
+        (touchstart)="onSplitTouchStart($event)"
+        (touchmove)="onSplitTouchMove($event)"
+        (touchend)="onSplitTouchEnd()"
+        (touchcancel)="onSplitTouchEnd()"
         (submit)="$event.preventDefault(); saveSplit()"
       >
         <p id="split-title" class="confirm-text">

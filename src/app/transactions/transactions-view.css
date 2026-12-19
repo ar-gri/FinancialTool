@@ -463,6 +463,39 @@
   background: var(--color-surface);
 }
 
+/* Split sheet: drag handle, follows the finger, scrolls inside. */
+.split-sheet {
+  position: relative;
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translateY(var(--sheet-drag, 0px));
+  transition: transform 0.2s ease;
+}
+
+.split-sheet.dragging {
+  transition: none;
+}
+
+.split-sheet::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 40px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: currentcolor;
+  opacity: 0.3;
+  transform: translateX(-50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .split-sheet {
+    transition: none;
+  }
+}
+
 .confirm-text {
   margin: 0;
   font-size: 16px;

@@ -15,6 +15,7 @@ import { MAX_SPLIT_PARTS, isValidSplit, splitRemainder } from '../data/split';
 import { isVariableCategory } from '../data/selectors';
 import { STORAGE } from '../data/storage';
 import { Store } from '../data/store';
+import { sheetDragOffset, shouldCloseSheet } from '../swipe';
 import {
   activeCriteria,
   EMPTY_FILTER,
@@ -438,6 +439,44 @@ export class TransactionsView {
 
   protected cancelSplit(): void {
     this.splitting.set(null);
+    this.resetSplitDrag();
+  }
+
+  /** Pixels the split sheet is dragged down while a finger holds it. */
+  protected readonly splitDrag = signal(0);
+  protected readonly splitDragging = signal(false);
+  private splitStartY: number | null = null;
+
+  private resetSplitDrag(): void {
+    this.splitStartY = null;
+    this.splitDragging.set(false);
+    this.splitDrag.set(0);
+  }
+
+  protected onSplitTouchStart(event: TouchEvent): void {
+    const sheet = event.currentTarget as HTMLElement;
+    // A scrolled sheet keeps the gesture for scrolling.
+    const canDrag = event.touches.length === 1 && sheet.scrollTop <= 0;
+    this.splitStartY = canDrag ? event.touches[0].clientY : null;
+    this.splitDrag.set(0);
+  }
+
+  protected onSplitTouchMove(event: TouchEvent): void {
+    if (this.splitStartY === null) return;
+    const sheet = event.currentTarget as HTMLElement;
+    const dy = event.touches[0].clientY - this.splitStartY;
+    if (sheet.scrollTop > 0 || (dy < 0 && !this.splitDragging())) {
+      this.resetSplitDrag();
+      return;
+    }
+    this.splitDragging.set(true);
+    this.splitDrag.set(sheetDragOffset(dy));
+  }
+
+  protected onSplitTouchEnd(): void {
+    const close = this.splitDragging() && shouldCloseSheet(this.splitDrag());
+    this.resetSplitDrag();
+    if (close) this.cancelSplit();
   }
 
   protected onSplitBackdrop(event: Event): void {
