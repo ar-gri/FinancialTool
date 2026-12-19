@@ -1,5 +1,5 @@
 <app-dialog [modal]="false" testid="rule-offer" labelledBy="offer-lead">
-  <div class="offer">
+  <app-notice layout="sheet" (scrimClick)="dismissed.emit()">
     <label id="offer-lead" class="lead" for="offer-text">
       {{
         (offer().ruleId ? 'rules.offerChange' : 'rules.offerCreate')
@@ -18,9 +18,9 @@
       (keydown.enter)="accept()"
     />
     <button
+      noticeActions
       appButton
       variant="primary"
-      class="accept"
       type="button"
       data-testid="offer-accept"
       [disabled]="!text().trim()"
@@ -29,14 +29,14 @@
       {{ (offer().ruleId ? 'rules.offerChangeButton' : 'rules.offerCreateButton') | t }}
     </button>
     <button
+      noticeActions
       appButton
       variant="ghost"
-      class="ghost"
       type="button"
       data-testid="offer-dismiss"
       (click)="dismissed.emit()"
     >
       {{ 'rules.offerDismiss' | t }}
     </button>
-  </div>
+  </app-notice>
 </app-dialog>

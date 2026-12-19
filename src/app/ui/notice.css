@@ -1,0 +1,176 @@
+:host {
+  display: contents;
+}
+
+.notice {
+  --notice-border-color: var(--color-ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border: 2px solid var(--notice-border-color);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-deep);
+  color: var(--color-ink);
+}
+
+.notice[data-variant='warning'] {
+  --notice-border-color: var(--color-warning);
+}
+
+.notice[data-variant='error'] {
+  --notice-border-color: var(--color-over);
+}
+
+/* The body is a plain wrapper: its children (message, text field) flow in the bar next to the buttons. */
+.body,
+.actions {
+  display: contents;
+}
+
+.close {
+  margin-left: auto;
+}
+
+.spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-ink);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* A floating banner: it has to stay readable on top of whatever screen is open. */
+.notice[data-layout='toast'] {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + var(--notice-top, 12px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--notice-z, 30);
+  flex-wrap: nowrap;
+  max-width: min(440px, calc(100vw - 32px));
+  box-sizing: border-box;
+  background: var(--color-surface);
+}
+
+.notice[data-layout='toast'] .body {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+.notice[data-layout='toast'] .actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* Inside a dialog the dialog already draws the box; only the message colour tells the tone. */
+.notice[data-layout='plain'] {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.notice[data-layout='plain'] .body {
+  display: block;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.notice[data-layout='plain'] .actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.notice[data-layout='plain'][data-variant='error'] .body {
+  color: var(--color-over);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (max-width: 1023.98px) {
+  /* On the phone a sheet notice is a bottom sheet over the page, so the user keeps their scroll position. */
+  :host([data-layout='sheet']) {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: flex-end;
+    background: rgba(35, 32, 29, 0.45);
+    animation: fade-in 0.2s ease-out;
+  }
+
+  .notice[data-layout='sheet'] {
+    box-sizing: border-box;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    width: 100%;
+    max-height: calc(100dvh - 32px);
+    gap: 14px;
+    padding: 24px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 20px)
+      calc(env(safe-area-inset-left) + 20px);
+    overflow: auto;
+    border-width: 2px 0 0;
+    border-radius: 28px 28px 0 0;
+    background: var(--color-surface);
+    font-size: 16px;
+    overscroll-behavior: contain;
+    animation: sheet-up 0.35s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+
+  .notice[data-layout='sheet']::before {
+    content: '';
+    align-self: center;
+    width: 40px;
+    height: 4px;
+    margin-top: -12px;
+    border-radius: var(--radius-pill);
+    background: var(--color-ink);
+    opacity: 0.25;
+  }
+
+  .notice[data-layout='sheet'] .body ::ng-deep > :first-child {
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  /* Big touch targets for the fields and buttons the owner projects in; ng-deep reaches those nodes. */
+  .notice[data-layout='sheet'] ::ng-deep :is(input, .app-button) {
+    min-height: 48px;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 3s;
+  }
+
+  :host([data-layout='sheet']),
+  .notice[data-layout='sheet'] {
+    animation: none;
+  }
+}

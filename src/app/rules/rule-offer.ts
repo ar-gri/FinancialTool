@@ -4,6 +4,7 @@ import { TPipe } from '../i18n/t.pipe';
 import { Dialog } from '../ui/dialog';
 import { RuleOffer } from '../import/rules';
 import { Button } from '../ui/button';
+import { Notice } from '../ui/notice';
 
 /**
  * Asks whether to create a rule, or change the one that matched, after a category was picked.
@@ -11,10 +12,9 @@ import { Button } from '../ui/button';
  */
 @Component({
   selector: 'app-rule-offer',
-  imports: [Button, Dialog, TPipe],
+  imports: [Button, Dialog, Notice, TPipe],
   styleUrl: './rule-offer.css',
   host: {
-    '(click)': 'onBackdrop($event)',
     '(document:keydown.escape)': 'dismissed.emit()',
   },
   templateUrl: './rule-offer.html',
@@ -34,10 +34,5 @@ export class RuleOfferBanner {
   protected accept(): void {
     const text = this.text().trim();
     if (text) this.accepted.emit(text);
-  }
-
-  /** On the phone the host is the backdrop; a tap on it dismisses. Inline on desktop it has no box. */
-  protected onBackdrop(event: Event): void {
-    if (event.target === event.currentTarget) this.dismissed.emit();
   }
 }

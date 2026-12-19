@@ -11,51 +11,33 @@
       [dismissOnEscape]="false"
     >
       <b id="update-title" class="title">{{ 'update.title' | t }}</b>
-      <p
+      <app-notice
         id="update-body"
-        class="body"
-        [class.problem-text]="current.phase !== 'updating' && current.phase !== 'installing'"
+        layout="plain"
+        [variant]="
+          current.phase === 'updating' || current.phase === 'installing' ? 'info' : 'error'
+        "
+        [busy]="current.phase === 'updating'"
+        [dismissible]="dismissible()"
+        [dismissLabel]="'update.dismiss' | t"
+        dismissTestid="update-dismiss"
+        (dismissed)="dismiss()"
       >
-        @if (current.phase === 'updating') {
-          <span class="spinner" aria-hidden="true"></span>
-        }
-        <span>{{ text() }}</span>
-      </p>
-      @if (dismissible()) {
-        <button
-          appButton
-          type="button"
-          class="close-button"
-          data-testid="update-dismiss"
-          (click)="dismiss()"
-        >
-          {{ 'update.dismiss' | t }}
-        </button>
-      }
+        {{ text() }}
+      </app-notice>
     </app-dialog>
   } @else {
-    <div
-      class="notice"
-      [class.problem]="current.phase === 'checkFailed'"
-      role="status"
-      data-testid="update-notice"
+    <app-notice
+      layout="toast"
+      testid="update-notice"
+      dismissTestid="update-dismiss"
+      [variant]="current.phase === 'checkFailed' ? 'error' : 'info'"
+      [busy]="current.phase === 'checking'"
+      [dismissible]="dismissible()"
+      [dismissLabel]="'update.dismiss' | t"
+      (dismissed)="dismiss()"
     >
-      @if (current.phase === 'checking') {
-        <span class="spinner" aria-hidden="true"></span>
-      }
-      <span class="text">{{ text() }}</span>
-      @if (dismissible()) {
-        <button
-          appButton
-          variant="icon"
-          type="button"
-          data-testid="update-dismiss"
-          [attr.aria-label]="'update.dismiss' | t"
-          (click)="dismiss()"
-        >
-          ×
-        </button>
-      }
-    </div>
+      {{ text() }}
+    </app-notice>
   }
 }
