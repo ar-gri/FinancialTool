@@ -25,7 +25,7 @@
 .label {
   margin: 18px 0 8px;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 900;
   letter-spacing: 0.1em;
 }
@@ -141,8 +141,8 @@
   }
 
   .swatch {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
 
   .save {

@@ -1,11 +1,14 @@
 @if (boss(); as boss) {
   <section class="card boss" data-testid="boss-card">
-    <div class="portrait" aria-hidden="true">
-      <app-boss-art [boss]="boss.name" [month]="boss.month" />
+    <div class="portrait" [class.hit]="hit()" aria-hidden="true">
+      <app-boss-art [boss]="boss.name" [month]="boss.month" [wounded]="wounded()" />
     </div>
     <div class="info">
       <div class="row">
         <strong class="name" data-testid="boss-name">{{ bossName(boss.name) }}</strong>
+        @if (wounded()) {
+          <span class="wounded-tag" data-testid="wounded-tag">{{ 'boss.wounded' | t }}</span>
+        }
         @if (evaluating()) {
           <span class="muted" data-testid="evaluating-tag">{{ 'boss.evaluatingTag' | t }}</span>
         } @else {
@@ -20,6 +23,7 @@
       }
       <div
         class="bar"
+        [class.hit]="hit()"
         role="progressbar"
         aria-valuemin="0"
         [attr.aria-valuemax]="boss.maxHp"
@@ -28,6 +32,14 @@
       >
         <div class="fill" [style.width.%]="hpPercent()"></div>
       </div>
+      @for (h of hit() ? [hit()!] : []; track h.seq) {
+        <span class="damage" data-testid="damage-number" aria-hidden="true">-{{ h.damage }}</span>
+      }
+      <p class="sr-only" aria-live="polite" data-testid="hit-live">
+        @if (hit(); as h) {
+          {{ 'boss.hitLive' | t: { damage: h.damage } }}
+        }
+      </p>
       <div class="row">
         <span data-testid="hp-text">{{ 'boss.hp' | t: { hp: boss.hp, max: boss.maxHp } }}</span>
         <span class="muted" data-testid="reward">{{
@@ -50,6 +62,7 @@
 } @else {
   <section class="card" data-testid="no-boss">
     <app-empty-state
+      mood="neutral"
       [message]="'boss.none' | t"
       [actionLabel]="'empty.setLimits' | t"
       link="/budgets"
@@ -76,5 +89,21 @@
     </article>
   } @empty {
     <p class="muted">{{ 'boss.noPast' | t }}</p>
+  }
+  @for (id of unmet(); track id) {
+    <article
+      class="card past-boss unmet"
+      data-testid="unmet-boss"
+      role="img"
+      [attr.aria-label]="'boss.unknownAria' | t"
+    >
+      <svg class="mini silhouette" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <path
+          d="M60 14C32 14 16 38 16 70C16 98 34 108 60 108C86 108 104 98 104 70C104 38 88 14 60 14Z"
+        />
+        <path d="M26 30L18 8L42 22ZM94 30L102 8L78 22Z" />
+      </svg>
+      <strong aria-hidden="true">{{ 'boss.unknown' | t }}</strong>
+    </article>
   }
 </div>

@@ -1,230 +1,244 @@
-<div class="summary" data-testid="budget-total">
-  <span class="label">{{ 'budgets.total' | t }}</span>
-  <b class="summary-amount">{{ total() | money }}</b>
-</div>
+@if (loading()) {
+  <app-skeleton kind="budgets" [label]="'loading.label' | t" />
+} @else {
+  <div class="summary" data-testid="budget-total">
+    <span class="label">{{ 'budgets.total' | t }}</span>
+    <b class="summary-amount">{{ total() | money }}</b>
+  </div>
 
-@if (cards().length === 0) {
-  <app-empty-state
-    data-testid="budgets-empty"
-    [message]="'budgets.emptyNoCategories' | t"
-    [actionLabel]="'empty.addCategory' | t"
-    (action)="startNew()"
-  />
-} @else if (total() === 0) {
-  <app-empty-state
-    data-testid="budgets-empty"
-    [message]="'budgets.emptyNoLimits' | t"
-    [actionLabel]="'budgets.emptyAction' | t"
-    (action)="openOptions(cards()[0].category.id)"
-  />
-}
+  @if (cards().length === 0) {
+    <app-empty-state
+      mood="neutral"
+      data-testid="budgets-empty"
+      [message]="'budgets.emptyNoCategories' | t"
+      [actionLabel]="'empty.addCategory' | t"
+      (action)="startNew()"
+    />
+  } @else if (total() === 0) {
+    <app-empty-state
+      mood="neutral"
+      data-testid="budgets-empty"
+      [message]="'budgets.emptyNoLimits' | t"
+      [actionLabel]="'budgets.emptyAction' | t"
+      (action)="openOptions(cards()[0].category.id)"
+    />
+  }
 
-@if (orphanCount() > 0) {
-  <button
-    type="button"
-    class="orphan-button"
-    data-testid="orphan-open"
-    (click)="orphanDialogOpen.set(true)"
-  >
-    {{ 'keywords.orphanButton' | t: { count: orphanCount() } }}
-  </button>
-}
-@if (orphanDialogOpen() && orphanCount() > 0) {
-  <app-orphan-keywords-dialog (closed)="orphanDialogOpen.set(false)" />
-}
-
-<div class="grid">
-  @for (card of cards(); track card.category.id) {
-    <section
-      class="card"
-      data-testid="budget-card"
-      [attr.data-status]="card.status.kind"
-      (click)="openOptions(card.category.id, $any($event.currentTarget))"
+  @if (orphanCount() > 0) {
+    <button
+      type="button"
+      class="orphan-button"
+      data-testid="orphan-open"
+      (click)="orphanDialogOpen.set(true)"
     >
-      <header class="card-head">
-        <span class="tile" [style.background]="card.category.color"
-          ><app-icon [name]="card.category.icon"
-        /></span>
-        <b class="card-name"
-          ><button
-            type="button"
-            class="card-open"
-            data-testid="card-open"
-            aria-haspopup="dialog"
-            [attr.aria-label]="'budgetOptions.cardAria' | t: { name: card.category.name }"
-            (click)="
-              openOptions(card.category.id, $any($event.currentTarget)); $event.stopPropagation()
-            "
+      {{ 'keywords.orphanButton' | t: { count: orphanCount() } }}
+    </button>
+  }
+  @if (orphanDialogOpen() && orphanCount() > 0) {
+    <app-orphan-keywords-dialog (closed)="orphanDialogOpen.set(false)" />
+  }
+
+  <div class="grid">
+    @for (card of cards(); track card.category.id) {
+      <section
+        class="card"
+        data-testid="budget-card"
+        [attr.data-status]="card.status.kind"
+        (click)="openOptions(card.category.id, $any($event.currentTarget))"
+      >
+        <header class="card-head">
+          <span class="tile" [style.background]="card.category.color"
+            ><app-icon [name]="card.category.icon"
+          /></span>
+          <b class="card-name"
+            ><button
+              type="button"
+              class="card-open"
+              data-testid="card-open"
+              aria-haspopup="dialog"
+              [attr.aria-label]="'budgetOptions.cardAria' | t: { name: card.category.name }"
+              (click)="
+                openOptions(card.category.id, $any($event.currentTarget)); $event.stopPropagation()
+              "
+            >
+              {{ card.category.name }}
+            </button></b
           >
-            {{ card.category.name }}
-          </button></b
-        >
-        @if (card.category.paused) {
-          <span class="tag" data-testid="status-tag">{{ 'budgets.statusPaused' | t }}</span>
-        } @else {
-          @switch (card.status.kind) {
-            @case ('none') {
-              <span class="tag" data-testid="status-tag">{{ 'budgets.statusNone' | t }}</span>
-            }
-            @case ('ok') {
-              <span class="tag" data-testid="status-tag">{{ 'budgets.statusOk' | t }}</span>
-            }
-            @case ('warning') {
-              <span class="tag" data-testid="status-tag">{{ 'budgets.statusWarning' | t }}</span>
-            }
-            @case ('over') {
-              <span class="tag" data-testid="status-tag">{{
-                card.status.overCents > 0
-                  ? ('budgets.statusOver' | t: { amount: (card.status.overCents | money) })
-                  : ('budgets.statusReached' | t)
-              }}</span>
+          @if (card.category.paused) {
+            <span class="tag" data-testid="status-tag">{{ 'budgets.statusPaused' | t }}</span>
+          } @else {
+            @switch (card.status.kind) {
+              @case ('none') {
+                <span class="tag" data-testid="status-tag">{{ 'budgets.statusNone' | t }}</span>
+              }
+              @case ('ok') {
+                <span class="tag" data-testid="status-tag">{{ 'budgets.statusOk' | t }}</span>
+              }
+              @case ('warning') {
+                <span class="tag" data-testid="status-tag">{{ 'budgets.statusWarning' | t }}</span>
+              }
+              @case ('over') {
+                <span class="tag" data-testid="status-tag">{{
+                  card.status.overCents > 0
+                    ? ('budgets.statusOver' | t: { amount: (card.status.overCents | money) })
+                    : ('budgets.statusReached' | t)
+                }}</span>
+              }
             }
           }
+        </header>
+
+        <div
+          class="bar"
+          [attr.data-category]="card.category.id"
+          role="progressbar"
+          [attr.aria-label]="'budgets.usedAria' | t: { name: card.category.name }"
+          [attr.aria-valuemin]="0"
+          [attr.aria-valuemax]="100"
+          [attr.aria-valuenow]="card.limitCents ? card.fill : null"
+        >
+          <div class="bar-fill" data-testid="bar-fill" [style.width.%]="card.fill"></div>
+        </div>
+
+        <div class="amounts">
+          <span>
+            <span class="label">{{ 'budgets.spent' | t }}</span>
+            <b data-testid="budget-spent">{{ card.spentCents | money }}</b>
+          </span>
+          <span class="cost-type" data-testid="cost-type" [attr.data-variable]="card.variable">{{
+            (card.variable ? 'categories.variable' : 'categories.fixed') | t
+          }}</span>
+          <span class="limit-box">
+            <span class="label">{{ 'budgets.limit' | t }}</span>
+            <b data-testid="limit-value">{{
+              card.limitCents ? (card.limitCents | money) : ('budgets.statusNone' | t)
+            }}</b>
+          </span>
+        </div>
+        @if (card.category.rollover && card.limitCents) {
+          <p class="rollover" data-testid="rollover-amount">
+            <span class="label">{{ 'budgets.rolledOver' | t }}</span>
+            <b>+{{ card.rolloverCents | money }}</b>
+            <span class="rollover-total">
+              {{
+                'budgets.rolloverAvailable'
+                  | t: { amount: card.limitCents + card.rolloverCents | money }
+              }}</span
+            >
+          </p>
         }
-      </header>
+      </section>
+    }
+    <button
+      type="button"
+      class="new-tile"
+      data-testid="new-category"
+      (click)="startNew($any($event.currentTarget))"
+    >
+      ＋ {{ 'categories.new' | t }}
+    </button>
+  </div>
 
-      <div
-        class="bar"
-        role="progressbar"
-        [attr.aria-label]="'budgets.usedAria' | t: { name: card.category.name }"
-        [attr.aria-valuemin]="0"
-        [attr.aria-valuemax]="100"
-        [attr.aria-valuenow]="card.limitCents ? card.fill : null"
-      >
-        <div class="bar-fill" data-testid="bar-fill" [style.width.%]="card.fill"></div>
-      </div>
-
-      <div class="amounts">
-        <span>
-          <span class="label">{{ 'budgets.spent' | t }}</span>
-          <b data-testid="budget-spent">{{ card.spentCents | money }}</b>
-        </span>
-        <span class="cost-type" data-testid="cost-type" [attr.data-variable]="card.variable">{{
-          (card.variable ? 'categories.variable' : 'categories.fixed') | t
-        }}</span>
-        <span class="limit-box">
-          <span class="label">{{ 'budgets.limit' | t }}</span>
-          <b data-testid="limit-value">{{
-            card.limitCents ? (card.limitCents | money) : ('budgets.statusNone' | t)
-          }}</b>
-        </span>
-      </div>
-      @if (card.category.rollover && card.limitCents) {
-        <p class="rollover" data-testid="rollover-amount">
-          <span class="label">{{ 'budgets.rolledOver' | t }}</span>
-          <b>+{{ card.rolloverCents | money }}</b>
-          <span class="rollover-total">
-            {{
-              'budgets.rolloverAvailable'
-                | t: { amount: card.limitCents + card.rolloverCents | money }
-            }}</span
-          >
-        </p>
-      }
-    </section>
+  @if (optionsId() !== null || creating()) {
+    <app-budget-options-dialog
+      [categoryId]="optionsId()"
+      [month]="month()"
+      (closed)="closeOptions()"
+    />
   }
-  <button
-    type="button"
-    class="new-tile"
-    data-testid="new-category"
-    (click)="startNew($any($event.currentTarget))"
-  >
-    ＋ {{ 'categories.new' | t }}
-  </button>
-</div>
 
-@if (optionsId() !== null || creating()) {
-  <app-budget-options-dialog
-    [categoryId]="optionsId()"
-    [month]="month()"
-    (closed)="closeOptions()"
-  />
-}
+  <section class="pocket" data-testid="pocket-section">
+    <header class="pocket-head">
+      <h2 class="pocket-title">{{ 'pocket.title' | t }}</h2>
+      <span class="pocket-total" data-testid="pocket-total">
+        <span class="label">{{ 'pocket.total' | t }}</span>
+        <b>{{ pocketTotal() | money }}</b>
+      </span>
+    </header>
+    <p class="pocket-note">{{ 'pocket.note' | t }}</p>
 
-<section class="pocket" data-testid="pocket-section">
-  <header class="pocket-head">
-    <h2 class="pocket-title">{{ 'pocket.title' | t }}</h2>
-    <span class="pocket-total" data-testid="pocket-total">
-      <span class="label">{{ 'pocket.total' | t }}</span>
-      <b>{{ pocketTotal() | money }}</b>
-    </span>
-  </header>
-  <p class="pocket-note">{{ 'pocket.note' | t }}</p>
-
-  @if (pocketEntries().length === 0) {
-    <p class="pocket-empty" data-testid="pocket-empty">{{ 'pocket.empty' | t }}</p>
-  }
-  <ul class="pocket-list">
-    @for (entry of pocketEntries(); track entry.id) {
-      <li class="pocket-row" data-testid="pocket-entry">
-        <b class="pocket-name" data-testid="pocket-name">{{ entry.name }}</b>
-        @if (editingPocketId() === entry.id) {
-          <input
-            class="limit-input"
-            data-testid="pocket-amount-input"
-            type="text"
-            inputmode="decimal"
-            autofocus
-            [attr.aria-label]="'pocket.amountInputAria' | t: { name: entry.name }"
-            [attr.aria-invalid]="pocketAmountInvalid()"
-            [value]="editValue(entry.amountCents)"
-            (keydown.enter)="commitPocket(entry.id, pocketField.value)"
-            (keydown.escape)="cancelPocketEdit()"
-            (blur)="commitPocket(entry.id, pocketField.value, true)"
-            #pocketField
-          />
-        } @else {
+    @if (pocketEntries().length === 0) {
+      <p class="pocket-empty" data-testid="pocket-empty">{{ 'pocket.empty' | t }}</p>
+    }
+    <ul class="pocket-list">
+      @for (entry of pocketEntries(); track entry.id) {
+        <li class="pocket-row" data-testid="pocket-entry">
+          <b class="pocket-name" data-testid="pocket-name">{{ entry.name }}</b>
+          @if (editingPocketId() === entry.id) {
+            <input
+              class="limit-input"
+              data-testid="pocket-amount-input"
+              type="text"
+              autocomplete="off"
+              inputmode="decimal"
+              autofocus
+              [attr.aria-label]="'pocket.amountInputAria' | t: { name: entry.name }"
+              [attr.aria-invalid]="pocketAmountInvalid()"
+              [value]="editValue(entry.amountCents)"
+              (keydown.enter)="commitPocket(entry.id, pocketField.value)"
+              (keydown.escape)="cancelPocketEdit()"
+              (blur)="commitPocket(entry.id, pocketField.value, true)"
+              #pocketField
+            />
+          } @else {
+            <button
+              type="button"
+              class="limit-button"
+              data-testid="pocket-amount-button"
+              [attr.aria-label]="'pocket.editAria' | t: { name: entry.name }"
+              (click)="startPocketEdit(entry.id)"
+            >
+              {{ entry.amountCents | money }}
+            </button>
+          }
           <button
             type="button"
-            class="limit-button"
-            data-testid="pocket-amount-button"
-            [attr.aria-label]="'pocket.editAria' | t: { name: entry.name }"
-            (click)="startPocketEdit(entry.id)"
+            class="pocket-remove"
+            data-testid="pocket-remove"
+            [attr.aria-label]="'pocket.removeAria' | t: { name: entry.name }"
+            (click)="removePocket(entry.id)"
           >
-            {{ entry.amountCents | money }}
+            {{ 'pocket.remove' | t }}
           </button>
-        }
-        <button
-          type="button"
-          class="pocket-remove"
-          data-testid="pocket-remove"
-          [attr.aria-label]="'pocket.removeAria' | t: { name: entry.name }"
-          (click)="removePocket(entry.id)"
-        >
-          {{ 'pocket.remove' | t }}
-        </button>
-      </li>
+        </li>
+      }
+    </ul>
+    @if (editingPocketId() && pocketAmountInvalid()) {
+      <p class="error" data-testid="pocket-amount-error" role="alert">
+        {{ 'pocket.errorAmount' | t }}
+      </p>
     }
-  </ul>
-  @if (editingPocketId() && pocketAmountInvalid()) {
-    <p class="error" data-testid="pocket-amount-error" role="alert">
-      {{ 'pocket.errorAmount' | t }}
-    </p>
-  }
 
-  <form class="pocket-form" (submit)="$event.preventDefault(); addPocket(pocketName, pocketAmount)">
-    <input
-      class="pocket-input"
-      data-testid="pocket-name-input"
-      type="text"
-      [attr.aria-label]="'pocket.nameLabel' | t"
-      [placeholder]="'pocket.namePlaceholder' | t"
-      #pocketName
-    />
-    <input
-      class="pocket-input pocket-amount"
-      data-testid="pocket-new-amount"
-      type="text"
-      inputmode="decimal"
-      [attr.aria-label]="'pocket.amountLabel' | t"
-      [placeholder]="'pocket.amountPlaceholder' | t"
-      #pocketAmount
-    />
-    <button type="submit" class="pocket-add" data-testid="pocket-add">
-      {{ 'pocket.add' | t }}
-    </button>
-  </form>
-  @if (pocketAddInvalid()) {
-    <p class="error" data-testid="pocket-add-error" role="alert">{{ 'pocket.errorAdd' | t }}</p>
-  }
-</section>
+    <form
+      class="pocket-form"
+      (submit)="$event.preventDefault(); addPocket(pocketName, pocketAmount)"
+    >
+      <input
+        class="pocket-input"
+        data-testid="pocket-name-input"
+        type="text"
+        inputmode="text"
+        autocomplete="off"
+        [attr.aria-label]="'pocket.nameLabel' | t"
+        [placeholder]="'pocket.namePlaceholder' | t"
+        #pocketName
+      />
+      <input
+        class="pocket-input pocket-amount"
+        data-testid="pocket-new-amount"
+        type="text"
+        autocomplete="off"
+        inputmode="decimal"
+        [attr.aria-label]="'pocket.amountLabel' | t"
+        [placeholder]="'pocket.amountPlaceholder' | t"
+        #pocketAmount
+      />
+      <button type="submit" class="pocket-add" data-testid="pocket-add">
+        {{ 'pocket.add' | t }}
+      </button>
+    </form>
+    @if (pocketAddInvalid()) {
+      <p class="error" data-testid="pocket-add-error" role="alert">{{ 'pocket.errorAdd' | t }}</p>
+    }
+  </section>
+}

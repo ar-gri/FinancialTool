@@ -82,6 +82,7 @@ export const ICONS = {
     'M15 10h.01M3 8l2 2',
   ],
   help: [circle(12, 12, 9), 'M9.5 9.5a2.5 2.5 0 0 1 5 .2c0 1.7-2.5 2-2.5 3.8M12 17h.01'],
+  settings: ['M4 7h10M18 7h2M4 17h2M10 17h10', circle(16, 7, 2), circle(8, 17, 2)],
   trash: ['M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6'],
   monitor: ['M3 4h18v12H3zM8 20h8M12 16v4'],
   sun: [

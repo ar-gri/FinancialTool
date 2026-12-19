@@ -21,6 +21,8 @@
         <input
           data-testid="field-text"
           type="text"
+          inputmode="text"
+          autocomplete="off"
           maxlength="60"
           [placeholder]="'rules.textPlaceholder' | t"
           [value]="d.text"
@@ -216,6 +218,7 @@
   } @empty {
     <li class="empty" data-testid="rules-empty">
       <app-empty-state
+        mood="neutral"
         [message]="'rules.empty' | t"
         [actionLabel]="'rules.emptyAction' | t"
         (action)="startNew()"

@@ -113,7 +113,7 @@
 .suggestion {
   margin: 0 0 8px;
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--color-accent-dark);
 }
@@ -165,7 +165,7 @@
 }
 
 .label {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--color-muted);
 }
@@ -304,4 +304,15 @@
     width: 44px;
     height: 44px;
   }
+}
+
+.repeat {
+  display: block;
+  margin: 0 auto 12px;
+  font-weight: 700;
+}
+
+.quick-dates {
+  display: flex;
+  gap: 12px;
 }

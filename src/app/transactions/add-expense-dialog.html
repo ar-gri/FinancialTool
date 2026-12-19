@@ -55,6 +55,7 @@
           data-testid="amount"
           type="text"
           inputmode="decimal"
+          enterkeyhint="done"
           autocomplete="off"
           placeholder="0,00"
           [value]="amount()"
@@ -63,6 +64,11 @@
         />
         <span class="currency" aria-hidden="true">€</span>
       </label>
+      @if (kind() === 'expense' && lastTransaction()) {
+        <button type="button" class="link repeat" data-testid="repeat-last" (click)="repeatLast()">
+          {{ 'expense.repeatLast' | t }}
+        </button>
+      }
       @if (amountSuggested()) {
         <p class="suggestion" data-testid="amount-suggested">{{ 'expense.suggested' | t }}</p>
       }
@@ -76,6 +82,23 @@
         <p class="error" data-testid="no-categories" role="alert">
           {{ 'expense.noCategories' | t }}
         </p>
+      }
+      @if (kind() === 'expense' && frequentCategories().length > 0) {
+        <div class="chips" role="group" [attr.aria-label]="'expense.frequent' | t">
+          @for (c of frequentCategories(); track c.id) {
+            <button
+              type="button"
+              class="chip"
+              data-testid="frequent-chip"
+              [attr.aria-pressed]="c.id === categoryId()"
+              [class.chosen]="c.id === categoryId()"
+              [style.background]="c.id === categoryId() ? c.color : null"
+              (click)="categoryId.set(c.id)"
+            >
+              {{ c.name }}
+            </button>
+          }
+        </div>
       }
       <div class="chips" role="radiogroup" [attr.aria-label]="'expense.category' | t">
         @if (kind() === 'income') {
@@ -118,6 +141,24 @@
             }
           </span>
           <app-date-picker data-testid="date" [(value)]="date" />
+          <span class="quick-dates">
+            <button
+              type="button"
+              class="link"
+              data-testid="date-today"
+              (click)="date.set(openedDate)"
+            >
+              {{ 'expense.today' | t }}
+            </button>
+            <button
+              type="button"
+              class="link"
+              data-testid="date-yesterday"
+              (click)="date.set(yesterday())"
+            >
+              {{ 'expense.yesterday' | t }}
+            </button>
+          </span>
         </label>
         <label class="field">
           <span class="label">
@@ -130,6 +171,9 @@
           </span>
           <input
             type="text"
+            inputmode="text"
+            enterkeyhint="done"
+            autocomplete="off"
             data-testid="note"
             maxlength="120"
             [placeholder]="'expense.notePlaceholder' | t"

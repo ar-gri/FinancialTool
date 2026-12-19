@@ -12,6 +12,7 @@ import { AppLock } from './lock/app-lock';
 import { QUICK_ADD } from './platform/quick-add';
 import { APP_UPDATE } from './update/updater';
 import { CHEER_DURATION_MS, GameEvents } from './mascot/game-events';
+import { COMDIRECT } from './comdirect/comdirect-bridge';
 
 const tx: Transaction = {
   id: 't',
@@ -71,6 +72,37 @@ describe('App', () => {
     await fixture.whenStable();
     expect(sheet().classList).not.toContain('open');
     expect(more().classList).toContain('active');
+  });
+
+  it('splits the More sheet into navigation and settings with Reset only inside settings', async () => {
+    const fixture = TestBed.createComponent(App);
+    const el = fixture.nativeElement as HTMLElement;
+    const q = (id: string) => el.querySelector(`[data-testid="${id}"]`) as HTMLElement;
+    const sheet = () => q('more-sheet');
+    await fixture.whenStable();
+
+    const group = q('settings-group');
+    expect(group.contains(q('theme-toggle'))).toBe(true);
+    expect(group.contains(q('language-select'))).toBe(true);
+    expect(el.querySelector('nav.nav')!.contains(q('reset-open'))).toBe(false);
+    expect(q('danger-zone').contains(q('reset-open'))).toBe(true);
+    expect(group.contains(q('danger-zone'))).toBe(true);
+
+    q('tab-more').click();
+    await fixture.whenStable();
+    expect(sheet().classList).not.toContain('settings-open');
+    q('settings-open').click();
+    await fixture.whenStable();
+    expect(sheet().classList).toContain('settings-open');
+    q('settings-back').click();
+    await fixture.whenStable();
+    expect(sheet().classList).not.toContain('settings-open');
+
+    q('settings-open').click();
+    q('tab-more').click(); // close
+    q('tab-more').click(); // reopen
+    await fixture.whenStable();
+    expect(sheet().classList).not.toContain('settings-open');
   });
 
   it('flags the entries that already have a phone tab so the More sheet can hide them', async () => {
@@ -514,6 +546,17 @@ describe('App', () => {
       expect(q(fixture, 'level-chip').textContent).toContain(`Lv ${level} · ${xp} XP`);
     });
 
+    it('links the level chip to quests, shows a progress bar and a +N badge on XP gain', async () => {
+      const fixture = await render();
+      const chip = q(fixture, 'level-chip');
+      expect(chip.getAttribute('href')).toMatch(/\/quests$/);
+      expect(q(fixture, 'xp-fill')).toBeTruthy();
+      expect(fixture.nativeElement.querySelector('[data-testid="xp-gain"]')).toBeNull();
+      TestBed.inject(Store).update((d) => ({ ...d, game: { ...d.game, xp: d.game.xp + 10 } }));
+      await fixture.whenStable();
+      expect(q(fixture, 'xp-gain').textContent).toContain('+10');
+    });
+
     it('uses the singular for a one-day streak', async () => {
       const fixture = await render();
       TestBed.inject(Store).update((d) => ({
@@ -544,10 +587,13 @@ describe('App', () => {
   });
 
   describe('launcher shortcut', () => {
-    let fire: () => void;
+    let fire: (target?: 'add-expense' | 'budgets') => void;
     beforeEach(() => {
       TestBed.overrideProvider(QUICK_ADD, {
-        useValue: { onRequested: (handler: () => void) => (fire = handler) },
+        useValue: {
+          onRequested: (handler: (target: 'add-expense' | 'budgets') => void) =>
+            (fire = (target = 'add-expense') => handler(target)),
+        },
       });
     });
 
@@ -557,6 +603,15 @@ describe('App', () => {
       fire();
       await fixture.whenStable();
       expect(TestBed.inject(HeaderEvents).addExpenseRequested()).toBe(1);
+    });
+
+    it('opens Budgets', async () => {
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      fire('budgets');
+      await fixture.whenStable();
+      expect(TestBed.inject(Router).url).toBe('/budgets');
+      expect(TestBed.inject(HeaderEvents).addExpenseRequested()).toBe(0);
     });
 
     it('waits for the unlock while the app lock is shown', async () => {
@@ -656,6 +711,128 @@ describe('App', () => {
       expect(await swipe('/transactions', 300, 100)).toBe('/transactions');
       expect(await swipe('/rules', 300, 100)).toBe('/rules');
     });
+  });
+});
+
+describe('App pull-to-refresh', () => {
+  const touch = (main: Element, type: string, x: number, y: number): void => {
+    const point = [{ clientX: x, clientY: y }];
+    const event = new Event(type, { bubbles: true });
+    Object.assign(event, { touches: type === 'touchend' ? [] : point, changedTouches: point });
+    main.dispatchEvent(event);
+  };
+
+  async function setup(path: string, rows = 0) {
+    const fetchTransactions = vi.fn(async () => ({
+      ok: true as const,
+      rows: Array.from({ length: rows }, (_, i) => ({
+        reference: `r${i}`,
+        bookingDate: '2026-11-30',
+        amountCents: -500,
+        payee: 'REWE',
+        purpose: '',
+      })),
+      balanceCents: null,
+    }));
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [
+        ...appConfig.providers,
+        { provide: STORAGE, useValue: { load: async () => null, save: async () => {} } },
+        {
+          provide: COMDIRECT,
+          useValue: { status: async () => ({ ok: false }), fetchTransactions },
+        },
+      ],
+    }).compileComponents();
+    const store = TestBed.inject(Store);
+    await store.init();
+    store.addCategory({ name: 'Other', icon: '他', color: '#888888' });
+    store.setComdirectWindowDays(30);
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl(path);
+    await fixture.whenStable();
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const el = fixture.nativeElement as HTMLElement;
+    return { fixture, el, main: el.querySelector('main')!, router, fetchTransactions };
+  }
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('syncs when pulled past the threshold on the Overview and reports new bookings', async () => {
+    const { fixture, el, main, fetchTransactions } = await setup('/overview', 2);
+    touch(main, 'touchstart', 100, 0);
+    touch(main, 'touchmove', 100, 60);
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="pull-label"]')?.textContent).toContain('Sync?');
+    touch(main, 'touchmove', 100, 200);
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="pull-label"]')?.textContent).toContain('Let go');
+    touch(main, 'touchend', 100, 200);
+    await fixture.whenStable();
+    expect(fetchTransactions).toHaveBeenCalledTimes(1);
+    expect(el.querySelector('[data-testid="pull-label"]')?.textContent).toContain('2 new bookings');
+  });
+
+  it('says "Up to date" when nothing new arrived, also on Transactions', async () => {
+    const { fixture, el, main } = await setup('/transactions');
+    touch(main, 'touchstart', 100, 0);
+    touch(main, 'touchmove', 100, 200);
+    touch(main, 'touchend', 100, 200);
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="pull-label"]')?.textContent).toContain('Up to date');
+  });
+
+  it('does not sync on a short pull, on other views, or when the view is scrolled', async () => {
+    const short = await setup('/overview');
+    touch(short.main, 'touchstart', 100, 0);
+    touch(short.main, 'touchmove', 100, 60);
+    touch(short.main, 'touchend', 100, 60);
+    await short.fixture.whenStable();
+    expect(short.fetchTransactions).not.toHaveBeenCalled();
+    short.main.scrollTop = 40;
+    Object.defineProperty(short.main, 'scrollTop', { value: 40, configurable: true });
+    touch(short.main, 'touchstart', 100, 0);
+    touch(short.main, 'touchmove', 100, 200);
+    touch(short.main, 'touchend', 100, 200);
+    await short.fixture.whenStable();
+    expect(short.fetchTransactions).not.toHaveBeenCalled();
+  });
+
+  it('never syncs when the view scrolls back to the top during the drag', async () => {
+    const { fixture, main, fetchTransactions } = await setup('/overview');
+    let top = 0;
+    Object.defineProperty(main, 'scrollTop', { get: () => top, configurable: true });
+    touch(main, 'touchstart', 100, 0);
+    top = 30; // momentum scroll still moving the view
+    touch(main, 'touchmove', 100, 20);
+    top = 0; // ...and it arrives at the top while the finger keeps going down
+    touch(main, 'touchmove', 100, 200);
+    touch(main, 'touchend', 100, 200);
+    await fixture.whenStable();
+    expect(fetchTransactions).not.toHaveBeenCalled();
+  });
+
+  it('cancels with no sync when the finger moves back up before letting go', async () => {
+    const { fixture, main, fetchTransactions } = await setup('/overview');
+    touch(main, 'touchstart', 100, 0);
+    touch(main, 'touchmove', 100, 200);
+    touch(main, 'touchmove', 100, 60);
+    touch(main, 'touchend', 100, 60);
+    await fixture.whenStable();
+    expect(fetchTransactions).not.toHaveBeenCalled();
+  });
+
+  it('leaves horizontal drags to the view swipe', async () => {
+    const { fixture, el, main, router, fetchTransactions } = await setup('/overview');
+    touch(main, 'touchstart', 300, 0);
+    touch(main, 'touchmove', 220, 10);
+    touch(main, 'touchend', 100, 10);
+    await fixture.whenStable();
+    expect(fetchTransactions).not.toHaveBeenCalled();
+    expect(router.url).toBe('/budgets');
+    expect(el.querySelector('[data-testid="pull-label"]')).toBeNull();
   });
 });
 

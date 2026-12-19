@@ -35,6 +35,36 @@ async function render(stored: StoreData) {
   return { root, q, fixture };
 }
 
+describe('QuestsView grouping', () => {
+  beforeEach(() => localStorage.removeItem('quests.stamped'));
+
+  it('highlights the quest closest to done and shows what is left', async () => {
+    const stored = {
+      ...emptyData(),
+      categories: [{ id: 'x', name: 'Food', icon: 'x', color: '#fff', monthlyLimitCents: 300000 }],
+      transactions: [tx('2026-11-23'), tx('2026-11-24'), tx('2026-11-26')],
+    };
+    const { q } = await render(stored);
+    expect(q('quest-next').textContent).toContain('Five in a row');
+    expect(q('quest-next').textContent).toContain('2 to go');
+  });
+
+  it('collapses done quests and stamps them only on the first visit', async () => {
+    const stored = emptyData();
+    stored.game.completedQuests = ['log-5-days'];
+    const first = await render(stored);
+    expect(first.q('quest-log-5-days')).toBeNull();
+    first.q('done-toggle-once').click();
+    first.fixture.detectChanges();
+    expect(first.q('quest-log-5-days').classList).toContain('stamp');
+    TestBed.resetTestingModule();
+    const again = await render(stored);
+    again.q('done-toggle-once').click();
+    again.fixture.detectChanges();
+    expect(again.q('quest-log-5-days').classList).not.toContain('stamp');
+  });
+});
+
 describe('QuestsView', () => {
   it('shows an empty week, open quests and locked badges for a new user', async () => {
     const { root, q } = await render(emptyData());
@@ -47,10 +77,10 @@ describe('QuestsView', () => {
 
   it('groups quests into weekly, monthly and long-term and shows the time left', async () => {
     const { root, q } = await render(emptyData());
-    const sections = Array.from(root.querySelectorAll('h3.section')).map((h) =>
+    const sections = Array.from(root.querySelectorAll('h3.label')).map((h) =>
       h.textContent?.trim(),
     );
-    expect(sections).toEqual(['WEEKLY', 'MONTHLY', 'LONG-TERM']);
+    expect(sections).toEqual(['Weekly', 'Monthly', 'Long-term']);
     // 2026-11-26 is a Thursday: the week ends in 3 days, the month in 4.
     expect(q('left-calm-days').textContent).toContain('3 days left');
     expect(q('left-perfect-month').textContent).toContain('4 days left');

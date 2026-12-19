@@ -8,6 +8,7 @@
 <aside
   class="sidebar"
   [class.open]="moreOpen()"
+  [class.settings-open]="settingsOpen()"
   [attr.inert]="shellInert() ? '' : null"
   data-testid="more-sheet"
 >
@@ -30,13 +31,27 @@
       >
         <span class="nav-icon"><app-icon [name]="entry.icon" /></span>
         {{ entry.label | t }}
+        @if (entry.path === 'wardrobe' && hasNewItems()) {
+          <span class="new-dot" data-testid="wardrobe-new" [attr.title]="'wardrobe.new' | t"></span>
+        }
       </a>
     }
   </nav>
 
+  <button
+    type="button"
+    class="theme-toggle settings-open-btn"
+    data-testid="settings-open"
+    (click)="settingsOpen.set(true)"
+  >
+    <span class="nav-icon"><app-icon name="settings" /></span>
+    {{ 'shell.settings' | t }}
+  </button>
+
   <div class="mascot-slot" data-testid="mascot-slot">
     <p class="bubble" data-testid="mascot-bubble" aria-live="polite">{{ bubble().text }}</p>
     <app-mochi
+      [class.hop]="hopping()"
       [size]="110"
       [mood]="bubble().mood"
       [arms]="cheering() ? 'up' : 'down'"
@@ -47,43 +62,69 @@
     />
   </div>
 
-  <button
-    type="button"
-    class="theme-toggle"
-    data-testid="guide-reopen"
-    (click)="closeMore(); onboarding.open()"
-  >
-    <span class="nav-icon"><app-icon name="help" /></span>
-    {{ 'shell.help' | t }}
-  </button>
+  <div class="settings-group" data-testid="settings-group">
+    <button
+      type="button"
+      class="theme-toggle settings-back"
+      data-testid="settings-back"
+      (click)="settingsOpen.set(false)"
+    >
+      <span class="nav-icon">‹</span>
+      {{ 'shell.settingsBack' | t }}
+    </button>
 
-  <button
-    type="button"
-    class="theme-toggle"
-    data-testid="theme-toggle"
-    (click)="theme.cycle()"
-    [attr.aria-label]="'shell.themeAria' | t: { label: themeLabel() }"
-  >
-    <span class="nav-icon"><app-icon [name]="themeIcon()" /></span>
-    {{ 'shell.themeLabel' | t: { label: themeLabel() } }}
-  </button>
+    <button
+      type="button"
+      class="theme-toggle"
+      data-testid="guide-reopen"
+      (click)="closeMore(); onboarding.open()"
+    >
+      <span class="nav-icon"><app-icon name="help" /></span>
+      {{ 'shell.help' | t }}
+    </button>
 
-  <select
-    class="language-select"
-    data-testid="language-select"
-    [attr.aria-label]="'shell.language' | t"
-    (change)="selectLanguage($event)"
-  >
-    @for (language of languages; track language) {
-      <option [value]="language" [selected]="language === i18n.language()">
-        {{ 'language.' + language | t }}
-      </option>
-    }
-  </select>
+    <button
+      type="button"
+      class="theme-toggle"
+      data-testid="theme-toggle"
+      (click)="theme.cycle()"
+      [attr.aria-label]="'shell.themeAria' | t: { label: themeLabel() }"
+    >
+      <span class="nav-icon"><app-icon [name]="themeIcon()" /></span>
+      {{ 'shell.themeLabel' | t: { label: themeLabel() } }}
+    </button>
 
-  <app-lock-settings />
+    <button
+      type="button"
+      class="theme-toggle"
+      data-testid="haptics-toggle"
+      role="switch"
+      [attr.aria-checked]="hapticsOn()"
+      (click)="toggleHaptics()"
+    >
+      <span class="nav-icon"><app-icon name="phone" /></span>
+      {{ (hapticsOn() ? 'shell.hapticsOn' : 'shell.hapticsOff') | t }}
+    </button>
 
-  <app-reset-control />
+    <select
+      class="language-select"
+      data-testid="language-select"
+      [attr.aria-label]="'shell.language' | t"
+      (change)="selectLanguage($event)"
+    >
+      @for (language of languages; track language) {
+        <option [value]="language" [selected]="language === i18n.language()">
+          {{ 'language.' + language | t }}
+        </option>
+      }
+    </select>
+
+    <app-lock-settings />
+
+    <div class="danger-zone" data-testid="danger-zone">
+      <app-reset-control />
+    </div>
+  </div>
 </aside>
 
 <main
@@ -98,7 +139,8 @@
     <h1 class="view-title">{{ viewTitle() }}</h1>
     <div class="header-mascot" data-testid="header-mascot">
       <app-mochi
-        [size]="56"
+        [class.hop]="hopping()"
+        [size]="44"
         [mood]="bubble().mood"
         [arms]="cheering() ? 'up' : 'down'"
         [head]="equipped().head"
@@ -151,9 +193,23 @@
           ><app-icon name="flame" /> {{ store.game().streakDays }}
           {{ (store.game().streakDays === 1 ? 'shell.day' : 'shell.days') | t }}</span
         >
-        <span class="chip" data-testid="level-chip">{{
-          'shell.level' | t: { level: store.game().level, xp: store.game().xp }
-        }}</span>
+        <a
+          class="chip level-chip"
+          [class.pulse]="xpGain() !== null"
+          routerLink="/quests"
+          data-testid="level-chip"
+          [attr.aria-label]="
+            'shell.levelOpen' | t: { level: store.game().level, xp: store.game().xp }
+          "
+        >
+          {{ 'shell.level' | t: { level: store.game().level, xp: store.game().xp } }}
+          <span class="xp-track" aria-hidden="true"
+            ><span class="xp-fill" data-testid="xp-fill" [style.width.%]="levelPercent()"></span
+          ></span>
+          @if (xpGain(); as gain) {
+            <span class="xp-gain" data-testid="xp-gain">+{{ gain }}</span>
+          }
+        </a>
       </div>
       <button
         type="button"
@@ -165,6 +221,14 @@
       </button>
     </div>
   </header>
+  <app-pull-refresh
+    data-testid="pull-refresh"
+    [state]="pullState()"
+    [offset]="pullHeight()"
+    [dragging]="pulling()"
+    [label]="pullLabel()"
+    [detail]="pullDetail()"
+  />
   <div
     class="view-slide"
     [class.dragging]="dragging()"
@@ -219,6 +283,9 @@
     (click)="toggleMore()"
   >
     <app-icon name="more" />{{ 'nav.more' | t }}
+    @if (hasNewItems()) {
+      <span class="new-dot tab-dot" data-testid="more-new" [attr.title]="'wardrobe.new' | t"></span>
+    }
   </button>
   <button
     type="button"
@@ -231,6 +298,7 @@
   </button>
 </nav>
 
+<app-expense-moment />
 <app-add-expense-dialog [attr.inert]="shellInert() ? '' : null" />
 <app-onboarding-guide [attr.inert]="shellInert() ? '' : null" />
 <app-save-error-notice [attr.inert]="shellInert() ? '' : null" />
@@ -239,4 +307,11 @@
 <app-comdirect-notice [attr.inert]="shellInert() ? '' : null" />
 <app-lock-screen />
 
+@if (back.exitHint()) {
+  <div class="exit-hint" role="status" data-testid="exit-hint">{{ 'back.exitHint' | t }}</div>
+}
+
 <app-sync-indicator />
+@if (!shellInert()) {
+  <app-celebration />
+}

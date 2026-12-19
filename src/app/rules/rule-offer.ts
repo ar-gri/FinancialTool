@@ -27,6 +27,8 @@ import { RuleOffer } from '../import/rules';
         id="offer-text"
         class="text"
         type="text"
+        inputmode="text"
+        autocomplete="off"
         data-testid="offer-text"
         [value]="text()"
         (input)="text.set($any($event.target).value)"

@@ -43,7 +43,7 @@
 }
 
 .logo-tagline {
-  font-size: 12px;
+  font-size: 13px;
   opacity: 0.7;
 }
 
@@ -141,6 +141,19 @@
   color: var(--color-ink);
 }
 
+.settings-open-btn,
+.settings-back {
+  display: none;
+}
+
+.settings-group {
+  display: contents;
+}
+
+.danger-zone {
+  display: contents;
+}
+
 .theme-toggle:hover,
 .language-select:hover {
   background: var(--color-active-bg);
@@ -188,7 +201,21 @@
   }
 }
 
+app-mochi.hop {
+  animation: mochi-hop 0.5s ease-out;
+}
+
+@keyframes mochi-hop {
+  40% {
+    transform: translateY(-10px) scale(1.06);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  app-mochi.hop,
+  .xp-fill,
+  .xp-gain,
+  .level-chip.pulse,
   .view-slide,
   .view-slide.slide-from-right,
   .view-slide.slide-from-left {
@@ -283,6 +310,73 @@
   white-space: nowrap;
 }
 
+.level-chip {
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* The bar sits on the chip's bottom edge, so the header gets no extra height. */
+.xp-track {
+  position: absolute;
+  right: 10px;
+  bottom: 2px;
+  left: 10px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-active-bg);
+  overflow: hidden;
+}
+
+.xp-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--color-accent);
+  transition: width 700ms ease-out;
+}
+
+.xp-gain {
+  position: absolute;
+  top: -6px;
+  right: 4px;
+  padding: 0 5px;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 13px;
+  font-weight: 800;
+  pointer-events: none;
+  animation: xp-gain-rise 1800ms ease-out forwards;
+}
+
+.level-chip.pulse {
+  animation: xp-pulse 600ms ease-out;
+}
+
+@keyframes xp-pulse {
+  40% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes xp-gain-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  15%,
+  70% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
 .add-expense {
   padding: 9px 16px;
   border: var(--border-card);
@@ -319,16 +413,20 @@
     padding-bottom: 28px;
   }
 
-  /* Title (row 1) and chips (row 2) keep their position on every view; the month switcher and "current month" button go to row 3. */
+  /* Two compact rows, sticky inside the scrolling .main: title + Mochi on top, month switcher + chips below. */
   .main-header {
+    position: sticky;
+    top: 0;
+    z-index: 3;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     column-gap: 8px;
-    row-gap: 8px;
+    row-gap: 4px;
     height: auto;
-    min-height: 56px;
-    padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 16px) 8px
+    min-height: 0;
+    background: var(--color-bg, Canvas);
+    padding: calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 16px) 6px
       calc(env(safe-area-inset-left) + 16px);
   }
 
@@ -336,68 +434,67 @@
     grid-row: 1;
     grid-column: 1;
     overflow: hidden;
-    font-size: 22px;
+    font-size: 20px;
     text-overflow: ellipsis;
   }
 
+  /* Row 2 wraps: when the month group and the chips do not fit side by side, the chips drop to their own line. */
   .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    gap: 4px 8px;
+    margin-left: 0;
+    min-width: 0;
+  }
+
+  /* Row 1 holds title, speech bubble and Mochi side by side, so the bubble never floats over the content below. */
+  .header-mascot {
     display: contents;
   }
 
-  /* Mochi and its bubble sit in the top right corner next to the title and chips. */
-  .header-mascot {
-    grid-row: 1 / span 2;
-    grid-column: 2;
-    align-self: start;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 6px;
-    max-width: 120px;
+  .header-mascot app-mochi {
+    grid-row: 1;
+    grid-column: 3;
   }
 
   .header-bubble {
-    position: relative;
-    order: 1;
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    max-width: 100%;
     margin: 0;
-    padding: 6px 10px;
+    padding: 4px 10px;
     border: var(--border-card);
     border-radius: var(--radius-lg);
     background: var(--color-surface);
     color: var(--color-ink);
     font-size: 12px;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.25;
     text-align: right;
-  }
-
-  .header-bubble::before {
-    content: '';
-    position: absolute;
-    top: -7px;
-    right: 24px;
-    width: 10px;
-    height: 10px;
-    border: solid var(--color-ink);
-    border-width: 2px 0 0 2px;
-    background: var(--color-surface);
-    transform: rotate(45deg);
+    pointer-events: none;
   }
 
   .header-chips {
     display: flex;
-    grid-row: 2;
-    grid-column: 1;
-    flex-wrap: wrap;
-    gap: 8px;
+    margin-left: auto;
+    gap: 6px;
   }
 
   .header-month {
     display: flex;
     flex-wrap: wrap;
-    grid-row: 3;
-    grid-column: 1 / -1;
-    gap: 8px;
+    align-items: center;
+    min-width: 0;
+    gap: 4px 8px;
   }
 
   .month-step {
@@ -486,6 +583,38 @@
     display: none;
   }
 
+  /* Navigation and settings are two views of the sheet; Reset lives only in settings. */
+  .settings-open-btn,
+  .settings-back {
+    display: flex;
+  }
+
+  .settings-open-btn {
+    margin-top: 6px;
+  }
+
+  .settings-group {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sidebar.settings-open .settings-group {
+    display: flex;
+  }
+
+  .sidebar.settings-open .nav,
+  .sidebar.settings-open .settings-open-btn {
+    display: none;
+  }
+
+  .danger-zone {
+    display: block;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 2px solid currentColor;
+  }
+
   .nav-link,
   .theme-toggle,
   .language-select {
@@ -510,23 +639,25 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     gap: 2px;
     flex: 1;
     min-width: 0;
     min-height: 52px;
-    padding: 4px 6px;
+    padding: 4px 2px;
     box-sizing: border-box;
     border: 0;
     border-radius: 14px;
     background: transparent;
     color: inherit;
     font: inherit;
-    overflow: hidden;
+    /* Long labels (German, large system fonts) wrap instead of being cut off; the icon stays pinned to the top so all tabs line up. */
+    justify-content: flex-start;
     font-size: 12px;
     font-weight: 700;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.15;
+    text-align: center;
+    overflow-wrap: anywhere;
+    hyphens: auto;
     text-decoration: none;
     cursor: pointer;
   }
@@ -587,5 +718,41 @@
   .tab-add:active {
     transform: translateY(4px) scale(0.96);
     box-shadow: 0 0 0 var(--color-accent-dark);
+  }
+}
+
+.exit-hint {
+  position: fixed;
+  bottom: calc(58px + env(safe-area-inset-bottom) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  padding: 10px 16px;
+  background: var(--color-sidebar);
+  color: var(--color-on-sidebar);
+  border-radius: var(--radius-xl);
+  pointer-events: none;
+}
+
+.new-dot {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--cat-cherry);
+}
+
+@media (max-width: 1023.98px) {
+  .tab {
+    position: relative;
+  }
+
+  .tab-dot {
+    position: absolute;
+    top: 6px;
+    left: calc(50% + 10px);
+    margin: 0;
   }
 }

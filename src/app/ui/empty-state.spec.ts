@@ -7,7 +7,7 @@ import { EmptyState } from './empty-state';
   imports: [EmptyState],
   template: `
     <app-empty-state message="Nothing here" actionLabel="Do it" (action)="clicks = clicks + 1" />
-    <app-empty-state id="linked" message="Go" actionLabel="Open" link="/budgets" />
+    <app-empty-state id="linked" mood="worried" message="Go" actionLabel="Open" link="/budgets" />
   `,
 })
 class Host {
@@ -33,5 +33,14 @@ describe('EmptyState', () => {
     const linked = (fixture.nativeElement as HTMLElement).querySelector('#linked')!;
     expect(linked.querySelector('button')).toBeNull();
     expect(linked.querySelector('a')!.getAttribute('href')).toBe('/budgets');
+  });
+
+  it('shows Mochi in the requested mood, happy by default', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('app-empty-state app-mochi')!.getAttribute('data-mood')).toBe('happy');
+    expect(el.querySelector('#linked app-mochi')!.getAttribute('data-mood')).toBe('worried');
   });
 });

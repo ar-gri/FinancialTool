@@ -25,7 +25,7 @@
 .label {
   margin: 22px 0 10px;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 900;
   letter-spacing: 0.1em;
 }
@@ -41,7 +41,7 @@
 }
 
 .small {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .week {
@@ -58,7 +58,7 @@
   padding: 8px 0;
   border: 2px dashed var(--color-muted);
   border-radius: var(--radius-md);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -86,6 +86,60 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 14px;
+}
+
+h3.label {
+  margin: 18px 0 8px;
+}
+
+.next {
+  border-color: var(--color-ink);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.next .muted,
+.next .label {
+  margin: 0;
+  color: inherit;
+}
+
+.done-toggle {
+  margin: 10px 0;
+  padding: 10px 14px;
+  min-height: 44px;
+  border: var(--border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stamp .stamp-mark {
+  display: inline-block;
+  animation: stamp 0.5s ease-out both;
+}
+
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.4) rotate(-12deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.9) rotate(-4deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp .stamp-mark {
+    animation: none;
+  }
 }
 
 .bar {
@@ -137,9 +191,4 @@
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: 10px;
   }
-}
-
-.label.section {
-  margin: 14px 0 8px;
-  font-size: 11px;
 }

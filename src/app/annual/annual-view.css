@@ -51,7 +51,7 @@
 }
 
 .label {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--color-muted);
@@ -124,7 +124,7 @@
   position: absolute;
   right: 0;
   bottom: 2px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--color-over);
 }
@@ -133,7 +133,7 @@
   display: flex;
   gap: 12px;
   margin-top: 8px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--color-muted);
   text-align: center;
@@ -274,6 +274,16 @@
 }
 
 @media (max-width: 1023.98px) {
+  .year-switch button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .compare-month,
+  .segmented button {
+    min-height: 44px;
+  }
+
   .compare-row {
     grid-template-columns: 36px minmax(0, 1fr) auto;
     gap: 2px 12px;
@@ -326,7 +336,7 @@
 
   .labels {
     gap: 4px;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .labels span {

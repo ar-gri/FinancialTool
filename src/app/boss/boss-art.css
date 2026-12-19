@@ -108,3 +108,8 @@ app-boss-art {
   fill: var(--cat-cherry);
   opacity: 0.7;
 }
+
+/* Wounded: colors fade, cracks show. The cracks stay visible without any motion. */
+app-boss-art[data-wounded='true'] .ba-svg {
+  filter: saturate(0.4) brightness(0.92);
+}

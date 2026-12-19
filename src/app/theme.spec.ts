@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { StoreData } from './data/model';
 import { STORAGE, StorageBridge } from './data/storage';
 import { emptyData, Store } from './data/store';
+import { SYSTEM_BARS } from './platform/system-bars';
 import { ThemeService } from './theme';
 
 class FakeQuery extends EventTarget {
@@ -16,7 +17,7 @@ class FakeQuery extends EventTarget {
 
 const realMatchMedia = window.matchMedia;
 
-async function setup(stored: StoreData | null, osDark: boolean) {
+async function setup(stored: StoreData | null, osDark: boolean, bars: string[] = []) {
   const query = new FakeQuery(osDark);
   window.matchMedia = (() => query) as unknown as typeof window.matchMedia;
   const saved: StoreData[] = [];
@@ -28,7 +29,13 @@ async function setup(stored: StoreData | null, osDark: boolean) {
     },
   };
   TestBed.configureTestingModule({
-    providers: [{ provide: STORAGE, useValue: bridge }],
+    providers: [
+      { provide: STORAGE, useValue: bridge },
+      {
+        provide: SYSTEM_BARS,
+        useValue: { setTheme: (t: string) => (bars.push(t), Promise.resolve()) },
+      },
+    ],
   });
   await TestBed.inject(Store).init();
   const theme = TestBed.inject(ThemeService);
@@ -42,6 +49,7 @@ describe('ThemeService', () => {
   afterEach(() => {
     window.matchMedia = realMatchMedia;
     delete document.documentElement.dataset['theme'];
+    document.querySelector('meta[name="theme-color"]')?.remove();
   });
 
   it('follows a light OS by default, also for a file without a theme field', async () => {
@@ -79,6 +87,18 @@ describe('ThemeService', () => {
     expect(seen).toEqual(['light', 'dark', 'system']);
     expect(saved.map((d) => d.settings.theme)).toEqual(['light', 'dark', 'system']);
     expect(html()).toBe('light');
+  });
+
+  it('updates theme-color and the native system bars when the theme changes', async () => {
+    const bars: string[] = [];
+    const { query } = await setup(null, true, bars);
+    const color = () =>
+      document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content;
+    expect(color()).toBe('#2b1b25');
+    query.flip(false);
+    TestBed.tick();
+    expect(color()).toBe('#fff3f6');
+    expect(bars).toEqual(['dark', 'light']);
   });
 
   it('works without matchMedia', async () => {

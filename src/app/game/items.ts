@@ -15,16 +15,37 @@ export interface WardrobeItem {
    * the boss reward.
    */
   unlocked?(data: StoreData, today: IsoDate): boolean;
+  /** How far the user is, for the progress hint while locked. Items without one show no bar. */
+  progress?(data: StoreData, today: IsoDate): { current: number; target: number };
 }
 
+/** A progress rule that counts `current()` up to `target`. */
+function counting(
+  target: number,
+  current: (data: StoreData, today: IsoDate) => number,
+): NonNullable<WardrobeItem['progress']> {
+  return (data, today) => ({ current: Math.min(target, current(data, today)), target });
+}
+
+const streakDays = (data: StoreData, today: IsoDate) => longestStreak(keptDays(data, today));
+const importedByUser = (data: StoreData) =>
+  data.transactions.filter((t) => t.source === 'import' && t.categorizedByUser).length;
+
 export const WARDROBE_ITEMS: readonly WardrobeItem[] = [
-  { id: 'hachimaki', name: 'Hachimaki', slot: 'head', hint: 'Reach level 3' },
+  {
+    id: 'hachimaki',
+    name: 'Hachimaki',
+    slot: 'head',
+    hint: 'Reach level 3',
+    progress: counting(3, (data) => data.game.level),
+  },
   {
     id: 'kasa',
     name: 'Straw kasa',
     slot: 'head',
     hint: 'Reach a 7-day streak',
-    unlocked: (data, today) => longestStreak(keptDays(data, today)) >= 7,
+    unlocked: (data, today) => streakDays(data, today) >= 7,
+    progress: counting(7, streakDays),
   },
   {
     id: 'crown',
@@ -50,9 +71,27 @@ export const WARDROBE_ITEMS: readonly WardrobeItem[] = [
     slot: 'body',
     hint: 'Defeat the boss of April, August or December',
   },
-  { id: 'glasses', name: 'Round glasses', slot: 'face', hint: 'Complete 3 quests' },
-  { id: 'scarf', name: 'Matcha scarf', slot: 'neck', hint: 'Unlock 3 badges' },
-  { id: 'bowtie', name: 'Red bow tie', slot: 'neck', hint: 'Reach level 10' },
+  {
+    id: 'glasses',
+    name: 'Round glasses',
+    slot: 'face',
+    hint: 'Complete 3 quests',
+    progress: counting(3, (data) => data.game.completedQuests.length),
+  },
+  {
+    id: 'scarf',
+    name: 'Matcha scarf',
+    slot: 'neck',
+    hint: 'Unlock 3 badges',
+    progress: counting(3, (data) => data.game.badges.length),
+  },
+  {
+    id: 'bowtie',
+    name: 'Red bow tie',
+    slot: 'neck',
+    hint: 'Reach level 10',
+    progress: counting(10, (data) => data.game.level),
+  },
   {
     id: 'xmas-hoodie',
     name: 'Christmas dachshund hoodie',
@@ -65,15 +104,16 @@ export const WARDROBE_ITEMS: readonly WardrobeItem[] = [
     name: 'Party hat',
     slot: 'head',
     hint: 'Categorize 25 imported items yourself',
-    unlocked: (data) =>
-      data.transactions.filter((t) => t.source === 'import' && t.categorizedByUser).length >= 25,
+    unlocked: (data) => importedByUser(data) >= 25,
+    progress: counting(25, importedByUser),
   },
   {
     id: 'sunglasses',
     name: 'Sunglasses',
     slot: 'face',
     hint: 'Reach a 14-day streak',
-    unlocked: (data, today) => longestStreak(keptDays(data, today)) >= 14,
+    unlocked: (data, today) => streakDays(data, today) >= 14,
+    progress: counting(14, streakDays),
   },
   {
     id: 'medal',

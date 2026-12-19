@@ -6,6 +6,8 @@
       class="field"
       data-testid="goal-name"
       type="text"
+      inputmode="text"
+      autocomplete="off"
       [attr.placeholder]="'goals.namePlaceholder' | t"
       [attr.aria-label]="'goals.nameLabel' | t"
     />
@@ -14,6 +16,7 @@
       class="field"
       data-testid="goal-target"
       type="text"
+      autocomplete="off"
       inputmode="decimal"
       [attr.placeholder]="'goals.targetPlaceholder' | t"
       [attr.aria-label]="'goals.targetLabel' | t"
@@ -102,6 +105,7 @@
           class="field amount"
           data-testid="goal-deposit-amount"
           type="text"
+          autocomplete="off"
           inputmode="decimal"
           [attr.placeholder]="'goals.amountPlaceholder' | t"
           [attr.aria-label]="'goals.amountLabel' | t: { name: card.goal.name }"
@@ -121,6 +125,7 @@
 } @empty {
   <section class="card" data-testid="no-goals">
     <app-empty-state
+      mood="happy"
       [message]="'goals.empty' | t"
       [actionLabel]="'goals.emptyAction' | t"
       (action)="name.focus()"

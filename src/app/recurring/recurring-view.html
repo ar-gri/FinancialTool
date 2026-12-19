@@ -15,6 +15,8 @@
       <input
         data-testid="field-name"
         type="text"
+        inputmode="text"
+        autocomplete="off"
         maxlength="40"
         [value]="d.name"
         (input)="patch({ name: $any($event.target).value })"
@@ -25,6 +27,7 @@
       <input
         data-testid="field-amount"
         type="text"
+        autocomplete="off"
         inputmode="decimal"
         [value]="d.amount"
         (input)="patch({ amount: $any($event.target).value })"
@@ -162,6 +165,7 @@
   } @empty {
     <li class="empty" data-testid="recurring-empty">
       <app-empty-state
+        mood="neutral"
         [message]="'recurring.empty' | t"
         [actionLabel]="'recurring.emptyAction' | t"
         (action)="startNew()"

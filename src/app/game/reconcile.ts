@@ -26,6 +26,7 @@ export type GameEvent =
   | { kind: 'badge'; id: string; name: string }
   | { kind: 'month-kept'; month: string; xp: number }
   | { kind: 'boss-defeated'; name: string; rewardItem: string }
+  | { kind: 'boss-escaped'; name: string; rewardItem: string }
   | { kind: 'boss-bonus'; xp: number }
   | { kind: 'item-unlocked'; id: string };
 
@@ -54,7 +55,11 @@ function reconcileItems(data: StoreData, today: IsoDate): { game: GameState; eve
   const added = WARDROBE_ITEMS.filter((i) => !owned.includes(i.id) && i.unlocked?.(data, today));
   if (added.length === 0) return { game: data.game, events: [] };
   return {
-    game: { ...data.game, ownedItems: [...owned, ...added.map((i) => i.id)] },
+    game: {
+      ...data.game,
+      ownedItems: [...owned, ...added.map((i) => i.id)],
+      newItems: [...(data.game.newItems ?? []), ...added.map((i) => i.id)],
+    },
     events: added.map((i) => ({ kind: 'item-unlocked', id: i.id })),
   };
 }
@@ -92,6 +97,8 @@ function archiveBoss(
   const events: GameEvent[] = [];
   if (defeated) {
     events.push({ kind: 'boss-defeated', name: boss.name, rewardItem: boss.rewardItem });
+  } else {
+    events.push({ kind: 'boss-escaped', name: boss.name, rewardItem: boss.rewardItem });
   }
   if (bonus) events.push({ kind: 'boss-bonus', xp: BOSS_BONUS_XP });
   return {
@@ -122,6 +129,7 @@ function reconcileBoss(data: StoreData, today: IsoDate): { game: GameState; even
   const oldPast = old.pastBosses ?? [];
   let pastBosses = oldPast;
   let ownedItems = old.ownedItems;
+  let newItems = old.newItems;
   let xp = old.xp;
 
   if (boss && boss.month < month) {
@@ -136,6 +144,7 @@ function reconcileBoss(data: StoreData, today: IsoDate): { game: GameState; even
       for (const event of archived.events) {
         if (event.kind === 'boss-defeated' && !ownedItems.includes(event.rewardItem)) {
           ownedItems = [...ownedItems, event.rewardItem];
+          newItems = [...(newItems ?? []), event.rewardItem];
         }
       }
       events.push(...archived.events);
@@ -167,7 +176,15 @@ function reconcileBoss(data: StoreData, today: IsoDate): { game: GameState; even
     }
     const level = levelForXp(xp);
     return {
-      game: { ...old, boss, pastBosses, ownedItems, xp, level: Math.max(level, old.level) },
+      game: {
+        ...old,
+        boss,
+        pastBosses,
+        ownedItems,
+        ...(newItems ? { newItems } : {}),
+        xp,
+        level: Math.max(level, old.level),
+      },
       events,
     };
   }

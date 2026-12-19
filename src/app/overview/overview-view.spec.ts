@@ -39,6 +39,16 @@ function withData(patch: (data: StoreData) => void): StoreData {
   return data;
 }
 
+// Numbers count up over 400 ms; these tests read the final value at once.
+beforeEach(() => {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: true,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+});
+afterEach(() => vi.unstubAllGlobals());
+
 describe('OverviewView', () => {
   describe('account balance', () => {
     it('is hidden until the bank delivered a balance', async () => {
@@ -500,7 +510,7 @@ describe('OverviewView', () => {
         d.transactions = d.transactions.filter((t) => !t.date.startsWith('2026-11'));
       }),
     );
-    expect(text('empty')).toContain('No transactions yet this month.');
+    expect(text('empty')).toContain('write the first line');
     expect(text('empty')).toContain('Add your first expense');
     expect(root.querySelector('[data-testid=donut]')).toBeNull();
     expect(root.querySelectorAll('[data-testid=category-row]').length).toBe(0);
@@ -568,7 +578,7 @@ describe('OverviewView in German', () => {
     );
     TestBed.inject(I18n).setLanguage('de');
     fixture.detectChanges();
-    expect(text('empty')).toContain('In diesem Monat gibt es noch keine Buchungen.');
+    expect(text('empty')).toContain('Schreiben wir die erste Zeile.');
     expect(root.querySelector('[data-testid=empty-cta]')?.textContent).toContain(
       'Erste Ausgabe hinzufügen',
     );

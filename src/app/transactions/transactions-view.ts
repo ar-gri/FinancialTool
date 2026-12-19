@@ -29,6 +29,7 @@ import { RuleOfferBanner } from '../rules/rule-offer';
 import { TPipe } from '../i18n/t.pipe';
 import { DatePicker } from '../ui/date-picker';
 import { Icon } from '../ui/icon';
+import { Skeleton } from '../ui/skeleton';
 import { Undo } from '../ui/undo';
 
 /** Rows per table page. */
@@ -69,17 +70,18 @@ function filterFromQuery(
 
 @Component({
   selector: 'app-transactions-view',
-  imports: [DatePicker, Icon, MoneyPipe, TPipe, RuleOfferBanner, RuleApplyBanner],
+  imports: [Skeleton, DatePicker, Icon, MoneyPipe, TPipe, RuleOfferBanner, RuleApplyBanner],
   styleUrl: './transactions-view.css',
   templateUrl: './transactions-view.html',
   host: {
     '(document:click)': 'closePicker($event)',
     '(document:keydown.escape)':
-      'closePickerOnEscape(); closeReceipt(); cancelDelete(); cancelSplit()',
+      'closePickerOnEscape(); closeReceipt(); cancelDelete(); cancelSplit(); closeDetail()',
   },
 })
 export class TransactionsView {
   private readonly store = inject(Store);
+  protected readonly loading = this.store.loading;
   private readonly i18n = inject(I18n);
   private readonly undo = inject(Undo);
   private readonly storage = inject(STORAGE);
@@ -440,6 +442,52 @@ export class TransactionsView {
 
   protected onSplitBackdrop(event: Event): void {
     if (event.target === event.currentTarget) this.cancelSplit();
+  }
+
+  private isPhone(): boolean {
+    return window.matchMedia?.('(max-width: 1023.98px)')?.matches ?? false;
+  }
+
+  /** The row whose detail view is open; phones open it by tapping a card. */
+  protected readonly detailId = signal<string | null>(null);
+  protected readonly detailRow = computed(() => {
+    const id = this.detailId();
+    return id ? (this.rows().find((t) => t.id === id) ?? null) : null;
+  });
+
+  /** A tap on a card opens its detail view, unless it hit a control of its own. */
+  protected onRowClick(event: Event, id: string): void {
+    const target = event.target as Element | null;
+    if (!this.isPhone() || target?.closest('button, input, select, textarea, a')) return;
+    this.openDetail(id);
+  }
+
+  protected openDetail(id: string): void {
+    this.detailId.set(id);
+    afterNextRender(
+      () => document.querySelector<HTMLElement>('[data-testid="row-detail"] button')?.focus(),
+      { injector: this.injector },
+    );
+  }
+
+  protected closeDetail(): void {
+    this.detailId.set(null);
+  }
+
+  protected onDetailBackdrop(event: Event): void {
+    if (event.target === event.currentTarget) this.closeDetail();
+  }
+
+  protected detailSplit(): void {
+    const id = this.detailId();
+    this.detailId.set(null);
+    if (id) this.startSplit(id);
+  }
+
+  protected detailDelete(): void {
+    const id = this.detailId();
+    this.detailId.set(null);
+    if (id) this.askDelete(id);
   }
 
   /** The row whose bin was tapped; the dialog asks before it is deleted. */

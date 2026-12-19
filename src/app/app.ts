@@ -10,9 +10,11 @@ import { Store } from './data/store';
 import { I18n } from './i18n/i18n';
 import { TPipe } from './i18n/t.pipe';
 import { Game } from './game/game';
+import { levelProgress } from './game/xp';
 import { HeaderEvents } from './header-events';
 import { ThemeService } from './theme';
 import { CHEER_DURATION_MS, GameEvents } from './mascot/game-events';
+import { ExpenseMoment, MOMENT_MS } from './mascot/expense-moment';
 import { Mochi } from './mascot/mochi';
 import { cheerMessage, mochiMessage, MochiMessage } from './mascot/mochi-message';
 import { LockScreen } from './lock/lock-screen';
@@ -28,11 +30,26 @@ import { ComdirectNotice } from './comdirect/comdirect-notice';
 import { canStartSwipe, swipeDirection } from './swipe';
 import { MonthPicker } from './ui/month-picker';
 import { Icon } from './ui/icon';
-import { isHapticTarget, tapHaptic } from './ui/haptics';
+import { isHapticTarget, setHapticsEnabled, tapHaptic } from './ui/haptics';
 import { SaveErrorNotice } from './data/save-error-notice';
 import { SyncIndicator } from './ui/sync-indicator';
+import {
+  canStartPull,
+  isPull,
+  PULL_PATHS,
+  PULL_THRESHOLD,
+  pullOffset,
+  PullRefresh,
+  PullState,
+} from './ui/pull-refresh';
+import { ComdirectSync } from './comdirect/comdirect-sync';
+import { CelebrationOverlay } from './mascot/celebration';
 import { UndoSnackbar } from './ui/undo-snackbar';
-import { QUICK_ADD } from './platform/quick-add';
+import { QUICK_ADD, type ShortcutTarget } from './platform/quick-add';
+import { BackNavigation } from './platform/back-navigation';
+
+/** How long the +N XP badge stays visible. */
+const XP_GAIN_MS = 1800;
 
 /** Entries with their own phone tab; every other entry sits behind More. */
 const TAB_PATHS = ['overview', 'budgets', 'transactions'];
@@ -41,6 +58,7 @@ const TAB_PATHS = ['overview', 'budgets', 'transactions'];
   imports: [
     Icon,
     AddExpenseDialog,
+    ExpenseMoment,
     LockScreen,
     LockSettings,
     Mochi,
@@ -52,8 +70,10 @@ const TAB_PATHS = ['overview', 'budgets', 'transactions'];
     RouterOutlet,
     SaveErrorNotice,
     SyncIndicator,
+    PullRefresh,
     TPipe,
     UndoSnackbar,
+    CelebrationOverlay,
     UpdateNotice,
     ComdirectNotice,
   ],
@@ -101,15 +121,31 @@ export class App {
   });
   /** The phone "More" sheet holds the entries that have no tab of their own. */
   protected readonly moreOpen = signal(false);
+  /** Phone sheet: false shows navigation, true shows settings (and Reset). */
+  protected readonly settingsOpen = signal(false);
   protected readonly moreActive = computed(
     () => this.moreOpen() || (!!this.entry() && !TAB_PATHS.includes(this.entry()!.path)),
   );
+  /** Whether an owned wardrobe item has not been looked at yet. */
+  protected readonly hasNewItems = computed(() => (this.store.game().newItems?.length ?? 0) > 0);
   protected readonly showMonthSwitcher = computed(() => this.entry()?.usesMonth ?? false);
 
   protected readonly store = inject(Store);
+  protected readonly hapticsOn = computed(() => this.store.settings().haptics !== false);
+  private readonly hapticsSync = effect(() => setHapticsEnabled(this.hapticsOn()));
   /** Injected so its effect keeps streak, quests and badges current. */
   protected readonly game = inject(Game);
   protected readonly headerEvents = inject(HeaderEvents);
+
+  /** Share of the current level already earned, for the bar in the level chip. */
+  protected readonly levelPercent = computed(() => {
+    const { into, span } = levelProgress(this.store.game().xp);
+    return Math.round((into / span) * 100);
+  });
+  /** XP of the latest gain while the +N badge shows, otherwise null. */
+  protected readonly xpGain = signal<number | null>(null);
+  private xpPrev: number | null = null;
+  private xpGainTimer: ReturnType<typeof setTimeout> | undefined;
 
   protected readonly isCurrentMonth = computed(
     () => this.store.selectedMonth() === monthKeyOf(new Date()),
@@ -123,6 +159,9 @@ export class App {
   private readonly cheerMs = inject(CHEER_DURATION_MS);
   private readonly cheer = signal<MochiMessage | null>(null);
   private cheerTimer: ReturnType<typeof setTimeout> | undefined;
+  /** True for a moment after an expense was saved; Mochi hops while it lasts. */
+  protected readonly hopping = signal(false);
+  private hopTimer: ReturnType<typeof setTimeout> | undefined;
 
   /** The cheer after a game event while it lasts, otherwise the message of the current view. */
   protected readonly bubble = computed<MochiMessage>(
@@ -137,6 +176,38 @@ export class App {
       ),
   );
   private swipeStart: { x: number; y: number } | null = null;
+  private pullStart: { x: number; y: number } | null = null;
+  /** The scroll container of the current pull candidate, to notice that it scrolled meanwhile. */
+  private pullScroller: Element | null = null;
+  private pullTimer: ReturnType<typeof setTimeout> | undefined;
+
+  private readonly bank = inject(ComdirectSync);
+  /** Height in px of the pull-to-refresh strip. */
+  protected readonly pullHeight = signal(0);
+  protected readonly pullState = signal<PullState>('idle');
+  protected readonly pulling = signal(false);
+  protected readonly pullResult = signal('');
+  protected readonly pullLabel = computed(() => {
+    switch (this.pullState()) {
+      case 'ready':
+        return this.i18n.t('pull.release');
+      case 'syncing':
+        return this.i18n.t('pull.syncing');
+      case 'done':
+        return this.pullResult();
+      default:
+        return this.i18n.t('pull.pull');
+    }
+  });
+  protected readonly pullDetail = computed(() => {
+    if (this.pullState() === 'syncing' || this.pullState() === 'done') return '';
+    const at = this.bank.lastSyncAt();
+    return at === null
+      ? this.i18n.t('pull.neverSynced')
+      : this.i18n.t('pull.lastSync', {
+          time: new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        });
+  });
 
   /** Horizontal offset in px of the view while a finger drags it. */
   protected readonly dragX = signal(0);
@@ -147,20 +218,96 @@ export class App {
   protected onTouchStart(event: TouchEvent): void {
     const touch = event.touches[0];
     const main = event.currentTarget as Element;
-    const eligible =
+    const phone =
       event.touches.length === 1 &&
       !this.moreOpen() &&
       !this.lock.blocked() &&
-      window.matchMedia?.('(max-width: 1023.98px)')?.matches &&
-      canStartSwipe(event.target, main);
+      !!window.matchMedia?.('(max-width: 1023.98px)')?.matches;
+    const eligible = phone && canStartSwipe(event.target, main);
     this.swipeStart = eligible && touch ? { x: touch.clientX, y: touch.clientY } : null;
     this.slideFrom.set(0);
+    const canPull =
+      phone &&
+      this.pullState() === 'idle' &&
+      this.bank.available() &&
+      PULL_PATHS.includes(this.entry()?.path ?? '') &&
+      main.scrollTop <= 0 &&
+      canStartPull(event.target, main);
+    this.pullStart = canPull && touch ? { x: touch.clientX, y: touch.clientY } : null;
+    this.pullScroller = this.pullStart ? main : null;
+  }
+
+  /**
+   * Grows the strip while a downward drag starts at the top of the view. It only takes over a
+   * mostly vertical drag, so the horizontal view swipe never competes with it.
+   */
+  private onPullMove(touch: Touch): boolean {
+    const start = this.pullStart;
+    if (!start) return false;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (!this.pulling()) {
+      // The view moved since the touch began (momentum scroll, or it scrolled back up to the
+      // top under the finger): that is a scroll, never a pull.
+      if ((this.pullScroller?.scrollTop ?? 0) > 0) {
+        this.pullStart = null;
+        return false;
+      }
+      if (!isPull(dx, dy)) {
+        // A horizontal or upward drag is not a pull; leave it to the swipe and the scroll.
+        if (Math.abs(dx) >= 10 || dy < -10) this.pullStart = null;
+        return false;
+      }
+      this.pulling.set(true);
+      this.swipeStart = null;
+      this.pullState.set('pulling');
+    }
+    const offset = pullOffset(dy);
+    this.pullHeight.set(offset);
+    this.pullState.set(offset >= PULL_THRESHOLD ? 'ready' : 'pulling');
+    return true;
+  }
+
+  private endPull(): boolean {
+    this.pullStart = null;
+    if (!this.pulling()) return false;
+    this.pulling.set(false);
+    if (this.pullState() === 'ready') void this.refreshBank();
+    else this.resetPull();
+    return true;
+  }
+
+  private resetPull(): void {
+    clearTimeout(this.pullTimer);
+    this.pullState.set('idle');
+    this.pullHeight.set(0);
+    this.pullResult.set('');
+  }
+
+  /** Runs a bank sync for the pull gesture and shows its result for a moment. */
+  protected async refreshBank(): Promise<void> {
+    tapHaptic();
+    this.pullState.set('syncing');
+    this.pullHeight.set(PULL_THRESHOLD);
+    const before = this.bank.lastSyncAt();
+    await this.bank.sync();
+    const at = this.bank.lastSyncAt();
+    const result = at !== before ? this.bank.lastResult() : null;
+    const count = result ? result.purchases + result.deposits : 0;
+    if (this.bank.needsSignIn()) this.pullResult.set(this.i18n.t('pull.signIn'));
+    else if (this.bank.error()) this.pullResult.set(this.i18n.t('pull.failed'));
+    else if (count > 0) {
+      this.pullResult.set(this.i18n.t(count === 1 ? 'pull.newOne' : 'pull.newMany', { count }));
+    } else this.pullResult.set(this.i18n.t('pull.upToDate'));
+    this.pullState.set('done');
+    this.pullTimer = setTimeout(() => this.resetPull(), 2000);
   }
 
   /** Moves the view with the finger; it resists where no neighbouring tab exists. */
   protected onTouchMove(event: TouchEvent): void {
     const start = this.swipeStart;
     const touch = event.touches[0];
+    if (touch && this.onPullMove(touch)) return;
     if (!start || !touch) return;
     const dx = touch.clientX - start.x;
     const dy = touch.clientY - start.y;
@@ -172,6 +319,12 @@ export class App {
 
   /** Switches between the phone tabs; views behind More have no neighbour to swipe to. */
   protected onTouchEnd(event: TouchEvent): void {
+    if (this.endPull()) {
+      this.swipeStart = null;
+      this.dragging.set(false);
+      this.dragX.set(0);
+      return;
+    }
     const start = this.swipeStart;
     const touch = event.changedTouches[0];
     this.swipeStart = null;
@@ -190,6 +343,11 @@ export class App {
   }
 
   protected onTouchCancel(): void {
+    this.pullStart = null;
+    if (this.pulling()) {
+      this.pulling.set(false);
+      this.resetPull();
+    }
     this.swipeStart = null;
     this.dragging.set(false);
     this.dragX.set(0);
@@ -205,12 +363,19 @@ export class App {
     if (isHapticTarget(event.target)) tapHaptic();
   }
 
+  protected toggleHaptics(): void {
+    const haptics = !this.hapticsOn();
+    this.store.update((data) => ({ ...data, settings: { ...data.settings, haptics } }));
+  }
+
   protected toggleMore(): void {
+    this.settingsOpen.set(false);
     this.moreOpen.update((open) => !open);
   }
 
   protected closeMore(): void {
     this.moreOpen.set(false);
+    this.settingsOpen.set(false);
   }
 
   protected selectLanguage(event: Event): void {
@@ -220,19 +385,36 @@ export class App {
   protected readonly cheering = computed(() => this.cheer() !== null);
   protected readonly equipped = computed(() => this.store.game().equipped);
 
-  /** The launcher shortcut asked for the add-expense dialog; it waits here while the app is locked. */
-  private readonly quickAddPending = signal(false);
+  /** The launcher shortcut that was tapped; it waits here while the app is locked. */
+  private readonly quickAddPending = signal<ShortcutTarget | null>(null);
+
+  protected readonly back = inject(BackNavigation);
 
   constructor() {
-    inject(QUICK_ADD)?.onRequested(() => this.quickAddPending.set(true));
+    this.back.registerSheet(
+      () => this.moreOpen(),
+      () => this.closeMore(),
+    );
+    inject(QUICK_ADD)?.onRequested((target) => this.quickAddPending.set(target));
     effect(() => {
-      if (!this.quickAddPending() || this.lock.blocked()) return;
-      this.quickAddPending.set(false);
-      this.headerEvents.requestAddExpense();
+      const target = this.quickAddPending();
+      if (!target || this.lock.blocked()) return;
+      this.quickAddPending.set(null);
+      if (target === 'budgets') void this.router.navigateByUrl('/budgets');
+      else this.headerEvents.requestAddExpense();
     });
     effect(() => {
       this.url();
       this.moreOpen.set(false);
+    });
+    effect(() => {
+      const xp = this.store.game().xp;
+      const gained = this.xpPrev === null ? 0 : xp - this.xpPrev;
+      this.xpPrev = xp;
+      if (gained <= 0) return;
+      clearTimeout(this.xpGainTimer);
+      this.xpGain.set(gained);
+      this.xpGainTimer = setTimeout(() => this.xpGain.set(null), XP_GAIN_MS);
     });
     effect(() => {
       const event = this.gameEvents.latest();
@@ -240,7 +422,16 @@ export class App {
       clearTimeout(this.cheerTimer);
       this.cheer.set(cheerMessage(event, (key, params) => this.i18n.t(key, params)));
       this.cheerTimer = setTimeout(() => this.cheer.set(null), this.cheerMs);
+      if (event.kind === 'expense-added') {
+        clearTimeout(this.hopTimer);
+        this.hopping.set(true);
+        this.hopTimer = setTimeout(() => this.hopping.set(false), MOMENT_MS);
+      }
     });
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.cheerTimer));
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.cheerTimer);
+      clearTimeout(this.hopTimer);
+      clearTimeout(this.xpGainTimer);
+    });
   }
 }

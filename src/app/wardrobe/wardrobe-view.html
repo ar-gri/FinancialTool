@@ -1,16 +1,38 @@
 <section class="preview card">
   <app-mochi
     [size]="220"
-    [head]="equipped().head"
-    [face]="equipped().face"
-    [neck]="equipped().neck"
-    [body]="equipped().body ?? null"
+    [head]="worn('head')"
+    [face]="worn('face')"
+    [neck]="worn('neck')"
+    [body]="worn('body')"
   />
-  <p class="summary" data-testid="wearing-summary" aria-live="polite">{{ summary() }}</p>
+  @if (preview(); as p) {
+    <div class="goal" data-testid="item-preview" aria-live="polite">
+      <p class="summary">{{ 'wardrobe.preview' | t: { item: ('item.' + p.id + '.name' | t) } }}</p>
+      <p class="muted">{{ 'item.' + p.id + '.hint' | t }}</p>
+      @if (p.progress; as pr) {
+        <div
+          class="bar"
+          role="progressbar"
+          [attr.aria-valuemin]="0"
+          [attr.aria-valuemax]="pr.target"
+          [attr.aria-valuenow]="pr.current"
+        >
+          <span class="fill" [style.width.%]="progressPercent(pr)"></span>
+        </div>
+        <p class="muted" data-testid="item-progress">
+          {{ 'item.' + p.id + '.progress' | t: { current: pr.current, target: pr.target } }}
+        </p>
+      }
+    </div>
+  } @else {
+    <p class="summary" data-testid="wearing-summary" aria-live="polite">{{ summary() }}</p>
+  }
 </section>
 
 @if (!hasItems()) {
   <app-empty-state
+    mood="neutral"
     data-testid="wardrobe-empty"
     [message]="'wardrobe.empty' | t"
     [actionLabel]="'wardrobe.emptyAction' | t"
@@ -26,13 +48,18 @@
       class="card item"
       [class.worn]="item.worn"
       [class.locked]="!item.owned"
-      [disabled]="!item.owned"
-      [attr.aria-pressed]="item.owned ? item.worn : null"
+      [class.previewing]="item.previewing"
+      [attr.aria-pressed]="item.owned ? item.worn : item.previewing"
       [attr.data-testid]="'item-' + item.id"
-      (click)="store.toggleItem(item.id)"
+      (click)="onItem(item)"
     >
       <span class="row">
-        <strong>{{ 'item.' + item.id + '.name' | t }}</strong>
+        <strong>
+          {{ 'item.' + item.id + '.name' | t }}
+          @if (item.isNew) {
+            <span class="new-dot" data-testid="item-new" [attr.title]="'wardrobe.new' | t"></span>
+          }
+        </strong>
         <span class="tag" data-testid="item-tag">{{ item.tag | t }}</span>
       </span>
       <span class="muted">{{

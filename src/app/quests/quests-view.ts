@@ -1,14 +1,32 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { TPipe } from '../i18n/t.pipe';
 import { Store } from '../data/store';
 import { badgeStatuses } from '../game/badges';
 import { Game } from '../game/game';
-import { questStatuses } from '../game/quests';
+import { closestToDone, questSections, questStatuses } from '../game/quests';
 import { keptDays, weekIndicator } from '../game/streak';
 import { levelProgress } from '../game/xp';
 import { EmptyState } from '../ui/empty-state';
 import { HeaderEvents } from '../header-events';
 import { Icon } from '../ui/icon';
+
+const SEEN_KEY = 'quests.stamped';
+
+function readSeen(): Set<string> {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]') as string[]);
+  } catch {
+    return new Set();
+  }
+}
+
+function writeSeen(ids: Set<string>): void {
+  try {
+    localStorage.setItem(SEEN_KEY, JSON.stringify([...ids]));
+  } catch {
+    // storage unavailable: the stamp may replay, which is harmless
+  }
+}
 
 @Component({
   selector: 'app-quests-view',
@@ -33,13 +51,27 @@ export class QuestsView {
       percent: Math.floor((q.current / q.target) * 100),
     })),
   );
-  protected readonly sections = computed(() => {
-    const all = this.quests();
-    return [
-      { id: 'weekly', quests: all.filter((q) => q.period === 'weekly') },
-      { id: 'monthly', quests: all.filter((q) => q.period === 'monthly') },
-      { id: 'once', quests: all.filter((q) => q.period === 'once') },
-    ];
-  });
+  protected readonly sections = computed(() => questSections(this.quests()));
+  protected readonly closest = computed(() => closestToDone(this.quests()));
+  /** Quests that turned done since the last visit; they get the stamp animation once. */
+  protected readonly stamped = new Set<string>();
+  protected readonly expanded = signal<ReadonlySet<string>>(new Set());
   protected readonly badges = computed(() => badgeStatuses(this.store.data(), this.clock.today()));
+
+  constructor() {
+    const seen = readSeen();
+    const done = this.quests()
+      .filter((q) => q.done)
+      .map((q) => q.id);
+    for (const id of done) if (!seen.has(id)) this.stamped.add(id);
+    if (this.stamped.size > 0) writeSeen(new Set([...seen, ...done]));
+  }
+
+  protected toggle(period: string): void {
+    this.expanded.update((s) => {
+      const next = new Set(s);
+      if (!next.delete(period)) next.add(period);
+      return next;
+    });
+  }
 }

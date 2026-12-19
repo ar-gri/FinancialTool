@@ -7,7 +7,7 @@ import { addDays, daysInMonthOf, weekdayIndex } from './days';
 import { keptDays, longestStreak } from './streak';
 import { bossStanding, countedCategories } from './boss';
 import {
-  QuestPeriod,
+  PeriodSpan,
   QuestPeriodKind,
   BOOKING_DELAY_DAYS,
   RENEWING_FROM,
@@ -22,6 +22,9 @@ export interface QuestProgress {
   target: number;
 }
 
+/** How a quest renews: `once` quests are long-term and paid once, ever. */
+export type QuestPeriod = QuestPeriodKind;
+
 export interface QuestDefinition {
   id: string;
   name: string;
@@ -30,7 +33,7 @@ export interface QuestDefinition {
   /** `once` quests are paid once, ever; the others are paid once per week or month. */
   period: QuestPeriodKind;
   /** Progress inside `period`; `once` quests get {@link ONCE_PERIOD} and ignore it. */
-  progress(data: StoreData, today: IsoDate, period: QuestPeriod): QuestProgress;
+  progress(data: StoreData, today: IsoDate, period: PeriodSpan): QuestProgress;
 }
 
 export interface QuestStatus extends QuestDefinition, QuestProgress {
@@ -46,7 +49,7 @@ export interface QuestStatus extends QuestDefinition, QuestProgress {
   earnedKey: string | null;
 }
 
-export const ONCE_PERIOD: QuestPeriod = { key: 'once', start: '0000-01-01', end: '9999-12-31' };
+export const ONCE_PERIOD: PeriodSpan = { key: 'once', start: '0000-01-01', end: '9999-12-31' };
 
 const sumInMonth = (transactions: readonly Transaction[], categoryId: string, month: string) =>
   transactions
@@ -117,7 +120,7 @@ const NOT_AVAILABLE: QuestProgress = { current: 0, target: 1 };
  * after the last booking and days in a month without a variable limit do not count, so an idle
  * app earns nothing. Recurring bookings and fixed costs are not variable spending.
  */
-function calmDaysProgress(data: StoreData, today: IsoDate, period: QuestPeriod): QuestProgress {
+function calmDaysProgress(data: StoreData, today: IsoDate, period: PeriodSpan): QuestProgress {
   const span = bookedSpan(data);
   if (!span) return { current: 0, target: 2 };
   const counted = new Map<string, ReadonlyMap<string, number>>();
@@ -147,7 +150,7 @@ function calmDaysProgress(data: StoreData, today: IsoDate, period: QuestPeriod):
  * of the week (its Sunday once the week is over). Only variable, non-recurring spending against
  * the variable limits is forecast, so the result does not depend on the current recurring items.
  */
-function earlyWarningProgress(data: StoreData, today: IsoDate, period: QuestPeriod): QuestProgress {
+function earlyWarningProgress(data: StoreData, today: IsoDate, period: PeriodSpan): QuestProgress {
   const yesterday = addDays(today, -1);
   const readDay = yesterday < period.end ? yesterday : period.end;
   if (readDay < period.start) return NOT_AVAILABLE;
@@ -184,11 +187,7 @@ function monthPlayed(data: StoreData, month: string): boolean {
 }
 
 /** Every counted variable category stays within its limit (the boss rule). */
-function perfectMonthProgress(
-  data: StoreData,
-  _today: IsoDate,
-  period: QuestPeriod,
-): QuestProgress {
+function perfectMonthProgress(data: StoreData, _today: IsoDate, period: PeriodSpan): QuestProgress {
   const counted = countedCategories(data.categories, period.key);
   if (counted.size === 0 || !monthPlayed(data, period.key)) return NOT_AVAILABLE;
   const spent = new Map<string, number>();
@@ -209,7 +208,7 @@ function perfectMonthProgress(
 function beatLastMonthProgress(
   data: StoreData,
   _today: IsoDate,
-  period: QuestPeriod,
+  period: PeriodSpan,
 ): QuestProgress {
   const previous = addMonths(period.key, -1);
   if (!monthPlayed(data, period.key) || !monthPlayed(data, previous)) return NOT_AVAILABLE;
@@ -219,7 +218,7 @@ function beatLastMonthProgress(
 
 const PACE_DAYS = 20;
 
-function daysOnPaceProgress(data: StoreData, today: IsoDate, period: QuestPeriod): QuestProgress {
+function daysOnPaceProgress(data: StoreData, today: IsoDate, period: PeriodSpan): QuestProgress {
   let count = 0;
   for (const day of keptDays(data, today)) if (day.startsWith(period.key)) count++;
   return { current: Math.min(PACE_DAYS, count), target: PACE_DAYS };
@@ -229,7 +228,7 @@ function daysOnPaceProgress(data: StoreData, today: IsoDate, period: QuestPeriod
  * Nobody's pocket money is below zero at the end of the month. History starts at
  * `POCKET_CARRY_START`; a month without pocket money entries or without a spend is not judged.
  */
-function pocketProProgress(data: StoreData, _today: IsoDate, period: QuestPeriod): QuestProgress {
+function pocketProProgress(data: StoreData, _today: IsoDate, period: PeriodSpan): QuestProgress {
   const entries = data.pocketMoney ?? [];
   const spends = data.pocketSpends ?? [];
   if (
@@ -436,4 +435,36 @@ export function questStatuses(data: StoreData, today: IsoDate): QuestStatus[] {
       earnedKey,
     };
   });
+}
+
+/** Display order of the period sections in the quests view. */
+export const QUEST_PERIODS: readonly QuestPeriodKind[] = ['weekly', 'monthly', 'once'];
+
+export interface QuestSection<T extends QuestStatus = QuestStatus> {
+  period: QuestPeriodKind;
+  /** Open quests, nearest to done first. */
+  open: T[];
+  /** Completed quests, shown collapsed. */
+  done: T[];
+}
+
+const fraction = (q: QuestProgress) => (q.target > 0 ? q.current / q.target : 0);
+
+/** Groups quests by period, open ones sorted by progress (highest first), done ones apart. */
+export function questSections<T extends QuestStatus>(quests: readonly T[]): QuestSection<T>[] {
+  return QUEST_PERIODS.map((period) => {
+    const inPeriod = quests.filter((q) => (q.period ?? 'once') === period);
+    return {
+      period,
+      open: inPeriod.filter((q) => !q.done).sort((a, b) => fraction(b) - fraction(a)),
+      done: inPeriod.filter((q) => q.done),
+    };
+  }).filter((s) => s.open.length + s.done.length > 0);
+}
+
+/** The open quest closest to done, if it has any progress at all. */
+export function closestToDone<T extends QuestStatus>(quests: readonly T[]): T | null {
+  const open = quests.filter((q) => !q.done && q.current < q.target);
+  const best = open.reduce<T | null>((a, b) => (a && fraction(a) >= fraction(b) ? a : b), null);
+  return best && best.current > 0 ? best : null;
 }

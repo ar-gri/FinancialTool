@@ -158,6 +158,8 @@ export interface GameState {
   badges: string[];
   /** Item ids the user has unlocked. */
   ownedItems: string[];
+  /** Owned items the user has not looked at yet; they carry a "new" dot. Missing in older files. */
+  newItems?: string[];
   /** Equipped item id per slot; `null` when the slot is empty. `body` is missing in older files. */
   equipped: Omit<Record<EquipSlot, string | null>, 'body'> & { body?: string | null };
   boss: BossProgress | null;
@@ -230,6 +232,8 @@ export interface Settings {
    * Missing until the user answers the question after the first sign-in.
    */
   comdirectBackground?: boolean;
+  /** Vibration for taps and game moments; missing means on. */
+  haptics?: boolean;
 }
 
 /** Legacy: rules look at the payee and the purpose whatever this says. New rules use `any`. */

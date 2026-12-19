@@ -247,3 +247,20 @@ button:not(:disabled) {
 :root[data-theme='dark'] select::picker(select) {
   box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
 }
+
+/* Budget bar of the category that just got an expense (see ExpenseMoment). */
+.bar.moment-pulse {
+  animation: bar-pulse 0.6s ease-out;
+}
+
+@keyframes bar-pulse {
+  40% {
+    transform: scaleY(1.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar.moment-pulse {
+    animation: none;
+  }
+}

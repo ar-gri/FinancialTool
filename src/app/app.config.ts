@@ -22,11 +22,14 @@ export const appConfig: ApplicationConfig = {
       const comdirectSync = inject(ComdirectSync);
       const deviceSync = inject(SyncService);
       const lock = inject(AppLock);
-      await Promise.all([store.init(), lock.init()]);
-      store.bookDueRecurring(isoDateOf(new Date()));
-      // Not awaited: a slow bank must not delay the first render.
-      void comdirectSync.start();
-      void deviceSync.start();
+      await lock.init();
+      // Not awaited: the views render skeletons until the data is in.
+      void store.init().then(() => {
+        store.bookDueRecurring(isoDateOf(new Date()));
+        // Not awaited: a slow bank must not delay anything.
+        void comdirectSync.start();
+        void deviceSync.start();
+      });
     }),
   ],
 };

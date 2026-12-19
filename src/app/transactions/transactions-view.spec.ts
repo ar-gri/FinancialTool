@@ -911,3 +911,64 @@ describe('TransactionsView splitting', () => {
     expect(all('split-line')).toHaveLength(2);
   });
 });
+
+describe('TransactionsView row detail', () => {
+  const original = window.matchMedia;
+  const phone = (on: boolean) => {
+    window.matchMedia = ((q: string) =>
+      ({ matches: on && q.includes('max-width'), media: q }) as MediaQueryList) as typeof original;
+  };
+
+  beforeEach(() => {
+    phone(true);
+    tweak = (d) => {
+      d.transactions[1] = { ...d.transactions[1], source: 'import', externalId: 'ref-1' };
+    };
+  });
+  afterEach(() => {
+    tweak = undefined;
+    window.matchMedia = original;
+  });
+
+  it('shows a read-only category chip on every card and opens nothing on its own', async () => {
+    const r = await render();
+    expect(r.all('tx-category-chip')).toHaveLength(3);
+    expect(r.q('row-detail')).toBeNull();
+  });
+
+  it('opens the detail with the full message when a card is tapped', async () => {
+    const r = await render();
+    await r.click(r.all('tx-row')[r.notes().indexOf('REWE Markt')]);
+    expect(r.q('row-detail')).not.toBeNull();
+    expect(r.q('detail-note')!.textContent).toContain('REWE Markt');
+  });
+
+  it('changes the category from the detail view', async () => {
+    const r = await render();
+    await r.click(r.all('tx-row')[r.notes().indexOf('Deutsche Bahn')]);
+    const select = r.q('detail-category-select') as HTMLSelectElement;
+    select.value = r.b;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await r.fixture.whenStable();
+    expect(r.store.transactions().find((t) => t.id === 't2')!.categoryId).toBe(r.b);
+  });
+
+  it('offers delete in the detail only for manual entries, after a confirmation', async () => {
+    const r = await render();
+    await r.click(r.all('tx-row')[r.notes().indexOf('Deutsche Bahn')]);
+    expect(r.q('detail-delete')).toBeNull();
+    await r.click(r.q('detail-close'));
+    expect(r.q('row-detail')).toBeNull();
+    await r.click(r.all('tx-row')[r.notes().indexOf('REWE Markt')]);
+    await r.click(r.q('detail-delete'));
+    expect(r.q('row-detail')).toBeNull();
+    expect(r.store.transactions()).toHaveLength(3);
+  });
+
+  it('does not open the detail on wide screens', async () => {
+    phone(false);
+    const r = await render();
+    await r.click(r.all('tx-row')[0]);
+    expect(r.q('row-detail')).toBeNull();
+  });
+});

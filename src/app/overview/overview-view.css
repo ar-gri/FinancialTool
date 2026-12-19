@@ -64,7 +64,7 @@
 }
 
 .label {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--color-muted);
@@ -90,6 +90,7 @@
   height: 100%;
   border-radius: var(--radius-pill);
   background: var(--color-accent);
+  transition: width 0.45s ease-out;
 }
 
 .summary > [role='status'] {
@@ -442,5 +443,11 @@ a.row:focus-visible .row-name {
   .pocket-remove,
   .pocket-add {
     min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-fill {
+    transition: none;
   }
 }

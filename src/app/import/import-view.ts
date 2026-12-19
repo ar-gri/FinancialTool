@@ -41,6 +41,8 @@ export class ImportView {
   /** Number of imported transactions; the message is built in the template. */
   protected readonly done = signal<number | null>(null);
   protected readonly dragging = signal(false);
+  /** True while a chosen file is being read, so the drop zone can show progress. */
+  protected readonly reading = signal(false);
 
   /** Set for CSV files; the user can change the guessed columns. */
   protected readonly table = signal<CsvTable | null>(null);
@@ -99,6 +101,7 @@ export class ImportView {
     this.reset();
     this.fileName.set(file.name);
     const extension = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+    this.reading.set(true);
     try {
       const text = await file.text();
       if (extension === '.csv') {
@@ -115,6 +118,8 @@ export class ImportView {
       this.rows.set([]);
       this.parsed.set(false);
       this.error.set(errorText(err) ?? { key: 'import.errorRead' });
+    } finally {
+      this.reading.set(false);
     }
   }
 

@@ -424,7 +424,7 @@ describe('BudgetsView in German', () => {
     TestBed.inject(I18n).setLanguage('de');
     fixture.detectChanges();
     const empty = root.querySelector('[data-testid=budgets-empty]')!;
-    expect(empty.textContent).toContain('Noch keine Limits festgelegt.');
+    expect(empty.textContent).toContain('Noch keine Limits.');
     expect(empty.textContent).toContain('Erstes Limit festlegen');
 
     store.setCategoryLimit('groceries', 100000);

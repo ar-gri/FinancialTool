@@ -15,15 +15,17 @@ import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { EmptyState } from '../ui/empty-state';
 import { Icon } from '../ui/icon';
+import { Skeleton } from '../ui/skeleton';
 
 @Component({
   selector: 'app-annual-view',
-  imports: [Icon, EmptyState, MoneyPipe, TPipe],
+  imports: [Skeleton, Icon, EmptyState, MoneyPipe, TPipe],
   styleUrl: './annual-view.css',
   templateUrl: './annual-view.html',
 })
 export class AnnualView {
   private readonly store = inject(Store);
+  protected readonly loading = this.store.loading;
   private readonly i18n = inject(I18n);
   protected readonly headerEvents = inject(HeaderEvents);
   private readonly today = new Date();

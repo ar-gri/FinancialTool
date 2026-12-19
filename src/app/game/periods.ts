@@ -15,7 +15,7 @@ export const BOOKING_DELAY_DAYS = 3;
  */
 export const RENEWING_FROM: IsoDate = '2026-12-01';
 
-export interface QuestPeriod {
+export interface PeriodSpan {
   /** `2026-W51` for a week, `2026-11` for a month. */
   key: string;
   start: IsoDate;
@@ -35,25 +35,25 @@ export function weekKey(date: IsoDate): string {
   return `${thursday.slice(0, 4)}-W${String(week).padStart(2, '0')}`;
 }
 
-function weekOf(date: IsoDate): QuestPeriod {
+function weekOf(date: IsoDate): PeriodSpan {
   const start = addDays(date, -weekdayIndex(date));
   return { key: weekKey(start), start, end: addDays(start, 6) };
 }
 
-function monthOfPeriod(month: string): QuestPeriod {
+function monthOfPeriod(month: string): PeriodSpan {
   const start = `${month}-01`;
   return { key: month, start, end: `${month}-${String(daysInMonthOf(start)).padStart(2, '0')}` };
 }
 
 /** The period of `kind` that contains `today`; `null` for `once`. */
-export function currentPeriod(kind: QuestPeriodKind, today: IsoDate): QuestPeriod | null {
+export function currentPeriod(kind: QuestPeriodKind, today: IsoDate): PeriodSpan | null {
   if (kind === 'weekly') return weekOf(today);
   if (kind === 'monthly') return monthOfPeriod(today.slice(0, 7));
   return null;
 }
 
 /** The day from which a finished period is judged: late bank bookings could have arrived by then. */
-export function judgeDate(kind: QuestPeriodKind, period: QuestPeriod): IsoDate {
+export function judgeDate(kind: QuestPeriodKind, period: PeriodSpan): IsoDate {
   return kind === 'monthly' ? settleDate(period.key) : addDays(period.end, BOOKING_DELAY_DAYS);
 }
 
@@ -61,8 +61,8 @@ export function judgeDate(kind: QuestPeriodKind, period: QuestPeriod): IsoDate {
  * The latest period of `kind` that is judged by `today` (a week from the Wednesday after it, a
  * month from the boss settle day), or `null` for `once` and before `RENEWING_FROM`.
  */
-export function judgedPeriod(kind: QuestPeriodKind, today: IsoDate): QuestPeriod | null {
-  let period: QuestPeriod;
+export function judgedPeriod(kind: QuestPeriodKind, today: IsoDate): PeriodSpan | null {
+  let period: PeriodSpan;
   if (kind === 'weekly') {
     // The week before the one that holds the day after the day `BOOKING_DELAY_DAYS` ago: the
     // week is judged once its Sunday is that many days past.
@@ -78,13 +78,13 @@ export function judgedPeriod(kind: QuestPeriodKind, today: IsoDate): QuestPeriod
 }
 
 /** Whole days from `today` to the end of its period; 0 on the last day. */
-export function daysLeftInPeriod(period: QuestPeriod, today: IsoDate): number {
+export function daysLeftInPeriod(period: PeriodSpan, today: IsoDate): number {
   return Math.round(
     (Date.parse(`${period.end}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000,
   );
 }
 
 /** The entry in `completedQuests` of a renewing quest for one period. */
-export function completionKey(questId: string, period: QuestPeriod): string {
+export function completionKey(questId: string, period: PeriodSpan): string {
   return `${questId}:${period.key}`;
 }

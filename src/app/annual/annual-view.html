@@ -1,159 +1,166 @@
-<header class="year-switch">
-  <button
-    type="button"
-    [attr.aria-label]="'annual.prevYear' | t"
-    data-testid="prev-year"
-    (click)="changeYear(-1)"
-  >
-    ‹
-  </button>
-  <h2 class="year" data-testid="year">{{ year() }}</h2>
-  <button
-    type="button"
-    [attr.aria-label]="'annual.nextYear' | t"
-    data-testid="next-year"
-    (click)="changeYear(1)"
-  >
-    ›
-  </button>
-</header>
-
-<section class="summary" data-testid="summary">
-  <div class="stat">
-    <span class="label">{{ 'annual.total' | t }}</span>
-    <b class="value" data-testid="total">{{ totalCents() | money }}</b>
-  </div>
-  <div class="stat">
-    <span class="label">{{ 'annual.average' | t }}</span>
-    <b class="value" data-testid="average">{{ averageCents() | money }}</b>
-  </div>
-  <div class="stat">
-    <span class="label">{{ 'annual.budget' | t }}</span>
-    <b class="value" data-testid="budget">{{ budgetCents() | money }}</b>
-  </div>
-</section>
-
-<section class="chart-card">
-  <div class="chart" role="img" [attr.aria-label]="chartAria()" data-testid="chart">
-    @if (budgetLine(); as line) {
-      <div class="budget-line" data-testid="budget-line" [style.bottom.%]="line">
-        <span>{{ 'annual.budgetLine' | t: { amount: (budgetCents() | money) } }}</span>
-      </div>
-    }
-    @for (bar of bars(); track bar.label) {
-      <div class="slot">
-        @if (budgetVaries() && !bar.future && bar.budgetHeight !== null) {
-          <div
-            class="budget-mark"
-            data-testid="budget-mark"
-            [style.bottom.%]="bar.budgetHeight"
-            [attr.title]="'annual.budgetLine' | t: { amount: (bar.budgetCents | money) }"
-          ></div>
-        }
-        @if (!bar.future) {
-          <div
-            class="bar"
-            data-testid="bar"
-            [class.current]="bar.current"
-            [class.minimal]="bar.empty"
-            [style.height.%]="bar.empty ? null : bar.height"
-            [attr.title]="bar.cents | money"
-          ></div>
-        }
-      </div>
-    }
-  </div>
-  <div class="labels">
-    @for (bar of bars(); track bar.label) {
-      <span>{{ bar.label }}</span>
-    }
-  </div>
-</section>
-
-<section class="by-category">
-  <h2 class="section-title">{{ 'annual.byCategory' | t }}</h2>
-  @if (categoryRows().length === 0) {
-    <app-empty-state
-      data-testid="empty"
-      [message]="'annual.empty' | t: { year: year() }"
-      [actionLabel]="'empty.addExpense' | t"
-      (action)="headerEvents.requestAddExpense()"
-    />
-  } @else {
-    <ul class="rows">
-      @for (row of categoryRows(); track row.key) {
-        <li class="row" data-testid="category-row">
-          <span class="tile" [style.background]="row.color"><app-icon [name]="row.icon" /></span>
-          <b class="row-name">{{ row.name }}</b>
-          <span class="row-share" data-testid="row-share">{{ row.percent }}%</span>
-          <b class="row-amount">{{ row.spentCents | money }}</b>
-        </li>
-      }
-    </ul>
-  }
-</section>
-
-<section class="compare">
-  <h2 class="section-title">{{ 'annual.compare' | t }}</h2>
-  <div class="compare-controls">
-    <select
-      class="compare-month"
-      data-testid="compare-month"
-      [attr.aria-label]="'annual.compareMonth' | t"
-      (change)="setCompareMonth($event)"
+@if (loading()) {
+  <app-skeleton kind="annual" [label]="'loading.label' | t" />
+} @else {
+  <header class="year-switch">
+    <button
+      type="button"
+      [attr.aria-label]="'annual.prevYear' | t"
+      data-testid="prev-year"
+      (click)="changeYear(-1)"
     >
-      @for (option of compareMonthOptions(); track option.value) {
-        <option
-          [value]="option.value"
-          [disabled]="option.disabled"
-          [selected]="option.value === compareMonth()"
-        >
-          {{ option.label }}
-        </option>
-      }
-    </select>
-    <div class="segmented" role="group" [attr.aria-label]="'annual.reference' | t">
-      <button
-        type="button"
-        data-testid="ref-previous"
-        [attr.aria-pressed]="reference() === 'previous'"
-        (click)="reference.set('previous')"
-      >
-        {{ 'annual.refPrevious' | t }}
-      </button>
-      <button
-        type="button"
-        data-testid="ref-average3"
-        [attr.aria-pressed]="reference() === 'average3'"
-        (click)="reference.set('average3')"
-      >
-        {{ 'annual.refAverage3' | t }}
-      </button>
+      ‹
+    </button>
+    <h2 class="year" data-testid="year">{{ year() }}</h2>
+    <button
+      type="button"
+      [attr.aria-label]="'annual.nextYear' | t"
+      data-testid="next-year"
+      (click)="changeYear(1)"
+    >
+      ›
+    </button>
+  </header>
+
+  <section class="summary" data-testid="summary">
+    <div class="stat">
+      <span class="label">{{ 'annual.total' | t }}</span>
+      <b class="value" data-testid="total">{{ totalCents() | money }}</b>
     </div>
-  </div>
-  @if (comparisonRows().length === 0) {
-    <p class="empty" data-testid="compare-empty">{{ 'annual.compareEmpty' | t }}</p>
-  } @else {
-    <ul class="rows">
-      @for (row of comparisonRows(); track row.key) {
-        <li class="compare-row" data-testid="compare-row">
-          <span class="tile" [style.background]="row.color"><app-icon [name]="row.icon" /></span>
-          <b class="row-name">{{ row.name }}</b>
-          <span class="row-spent">{{ row.spentCents | money }}</span>
-          @if (row.diffCents === null) {
-            <span class="diff none" data-testid="compare-diff">{{ 'annual.noReference' | t }}</span>
-          } @else {
-            <span class="diff" [class]="row.trend" data-testid="compare-diff">
-              {{ row.diffCents > 0 ? '+' : '' }}{{ row.diffCents | money }}
-              @if (row.percent !== null) {
-                ({{ row.percent > 0 ? '+' : '' }}{{ row.percent }}%)
-              } @else {
-                ({{ 'annual.newCategory' | t }})
-              }
-            </span>
-          }
-        </li>
+    <div class="stat">
+      <span class="label">{{ 'annual.average' | t }}</span>
+      <b class="value" data-testid="average">{{ averageCents() | money }}</b>
+    </div>
+    <div class="stat">
+      <span class="label">{{ 'annual.budget' | t }}</span>
+      <b class="value" data-testid="budget">{{ budgetCents() | money }}</b>
+    </div>
+  </section>
+
+  <section class="chart-card">
+    <div class="chart" role="img" [attr.aria-label]="chartAria()" data-testid="chart">
+      @if (budgetLine(); as line) {
+        <div class="budget-line" data-testid="budget-line" [style.bottom.%]="line">
+          <span>{{ 'annual.budgetLine' | t: { amount: (budgetCents() | money) } }}</span>
+        </div>
       }
-    </ul>
-  }
-</section>
+      @for (bar of bars(); track bar.label) {
+        <div class="slot">
+          @if (budgetVaries() && !bar.future && bar.budgetHeight !== null) {
+            <div
+              class="budget-mark"
+              data-testid="budget-mark"
+              [style.bottom.%]="bar.budgetHeight"
+              [attr.title]="'annual.budgetLine' | t: { amount: (bar.budgetCents | money) }"
+            ></div>
+          }
+          @if (!bar.future) {
+            <div
+              class="bar"
+              data-testid="bar"
+              [class.current]="bar.current"
+              [class.minimal]="bar.empty"
+              [style.height.%]="bar.empty ? null : bar.height"
+              [attr.title]="bar.cents | money"
+            ></div>
+          }
+        </div>
+      }
+    </div>
+    <div class="labels">
+      @for (bar of bars(); track bar.label) {
+        <span>{{ bar.label }}</span>
+      }
+    </div>
+  </section>
+
+  <section class="by-category">
+    <h2 class="section-title">{{ 'annual.byCategory' | t }}</h2>
+    @if (categoryRows().length === 0) {
+      <app-empty-state
+        mood="neutral"
+        data-testid="empty"
+        [message]="'annual.empty' | t: { year: year() }"
+        [actionLabel]="'empty.addExpense' | t"
+        (action)="headerEvents.requestAddExpense()"
+      />
+    } @else {
+      <ul class="rows">
+        @for (row of categoryRows(); track row.key) {
+          <li class="row" data-testid="category-row">
+            <span class="tile" [style.background]="row.color"><app-icon [name]="row.icon" /></span>
+            <b class="row-name">{{ row.name }}</b>
+            <span class="row-share" data-testid="row-share">{{ row.percent }}%</span>
+            <b class="row-amount">{{ row.spentCents | money }}</b>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="compare">
+    <h2 class="section-title">{{ 'annual.compare' | t }}</h2>
+    <div class="compare-controls">
+      <select
+        class="compare-month"
+        data-testid="compare-month"
+        [attr.aria-label]="'annual.compareMonth' | t"
+        (change)="setCompareMonth($event)"
+      >
+        @for (option of compareMonthOptions(); track option.value) {
+          <option
+            [value]="option.value"
+            [disabled]="option.disabled"
+            [selected]="option.value === compareMonth()"
+          >
+            {{ option.label }}
+          </option>
+        }
+      </select>
+      <div class="segmented" role="group" [attr.aria-label]="'annual.reference' | t">
+        <button
+          type="button"
+          data-testid="ref-previous"
+          [attr.aria-pressed]="reference() === 'previous'"
+          (click)="reference.set('previous')"
+        >
+          {{ 'annual.refPrevious' | t }}
+        </button>
+        <button
+          type="button"
+          data-testid="ref-average3"
+          [attr.aria-pressed]="reference() === 'average3'"
+          (click)="reference.set('average3')"
+        >
+          {{ 'annual.refAverage3' | t }}
+        </button>
+      </div>
+    </div>
+    @if (comparisonRows().length === 0) {
+      <p class="empty" data-testid="compare-empty">{{ 'annual.compareEmpty' | t }}</p>
+    } @else {
+      <ul class="rows">
+        @for (row of comparisonRows(); track row.key) {
+          <li class="compare-row" data-testid="compare-row">
+            <span class="tile" [style.background]="row.color"><app-icon [name]="row.icon" /></span>
+            <b class="row-name">{{ row.name }}</b>
+            <span class="row-spent">{{ row.spentCents | money }}</span>
+            @if (row.diffCents === null) {
+              <span class="diff none" data-testid="compare-diff">{{
+                'annual.noReference' | t
+              }}</span>
+            } @else {
+              <span class="diff" [class]="row.trend" data-testid="compare-diff">
+                {{ row.diffCents > 0 ? '+' : '' }}{{ row.diffCents | money }}
+                @if (row.percent !== null) {
+                  ({{ row.percent > 0 ? '+' : '' }}{{ row.percent }}%)
+                } @else {
+                  ({{ 'annual.newCategory' | t }})
+                }
+              </span>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

@@ -1,0 +1,63 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.block {
+  border: var(--border-card);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-deep) 25%,
+    var(--color-surface) 50%,
+    var(--color-surface-deep) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.hero {
+  height: 150px;
+  border-radius: var(--radius-2xl);
+}
+
+.card {
+  height: 96px;
+}
+
+.filter {
+  height: 48px;
+}
+
+.row {
+  height: 52px;
+}
+
+.summary {
+  height: 64px;
+}
+
+.year {
+  height: 44px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block {
+    animation: none;
+  }
+}

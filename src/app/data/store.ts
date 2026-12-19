@@ -17,7 +17,7 @@ import {
   Transaction,
   TransactionSplit,
 } from './model';
-import { toggleEquipped } from '../game/items';
+import { toggleEquipped, WARDROBE_ITEMS } from '../game/items';
 import { levelForXp, XP_PER_EXPENSE } from '../game/xp';
 import { addMonths, monthKeyOf } from './month';
 import { withLimitFrom } from './selectors';
@@ -242,6 +242,10 @@ export class Store {
   private paused = false;
   private saveCount = 0;
   private readonly failedSave = signal(false);
+  private readonly isLoading = signal(false);
+
+  /** True while `init` reads the stored data, so views show skeletons instead of empty content. */
+  readonly loading = this.isLoading.asReadonly();
 
   /** True after the latest save failed and until a save succeeds or the user dismisses it. */
   readonly saveFailed = this.failedSave.asReadonly();
@@ -323,11 +327,13 @@ export class Store {
    */
   async init(): Promise<void> {
     let stored: StoreData | null;
+    this.isLoading.set(true);
     try {
       stored = await this.storage.load();
     } catch (err) {
       // Start empty so the app still opens, but never save: that would overwrite the unreadable file.
       console.error('Loading failed, changes will not be saved', err);
+      this.isLoading.set(false);
       return;
     }
     const loaded = stored ?? emptyData();
@@ -339,6 +345,7 @@ export class Store {
     this.persisted = stored ? data : null;
     this.state.set(data);
     this.loaded = true;
+    this.isLoading.set(false);
   }
 
   /** Stops writing to storage, for example while the stored data is being deleted. */
@@ -393,6 +400,21 @@ export class Store {
     this.update((d) => {
       const game = toggleEquipped(d.game, id);
       return game === d.game ? d : { ...d, game };
+    });
+  }
+
+  /** Wears an owned item; unlike `toggleItem` it never takes the item off. */
+  wearItem(id: string): void {
+    const slot = WARDROBE_ITEMS.find((i) => i.id === id)?.slot;
+    if (slot && this.state().game.equipped[slot] !== id) this.toggleItem(id);
+  }
+
+  /** Clears the "new" dot of `ids`, or of every item when none are given. */
+  markItemsSeen(ids?: readonly string[]): void {
+    this.update((d) => {
+      const fresh = d.game.newItems ?? [];
+      const rest = ids ? fresh.filter((id) => !ids.includes(id)) : [];
+      return rest.length === fresh.length ? d : { ...d, game: { ...d.game, newItems: rest } };
     });
   }
 

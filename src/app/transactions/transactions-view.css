@@ -48,7 +48,7 @@
   border-radius: var(--radius-pill);
   background: var(--color-accent);
   color: var(--color-on-accent);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   text-align: center;
 }
@@ -139,7 +139,7 @@
   flex-basis: 100%;
   margin: 0;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .error {
@@ -162,7 +162,7 @@
 
 .date-label {
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -190,7 +190,7 @@
   padding: 3px 4px 3px 12px;
   border-radius: var(--radius-pill);
   background: var(--color-surface-deep);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -205,6 +205,17 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
+}
+
+.chip-x {
+  position: relative;
+}
+
+/* Keeps the chip compact while the tap area reaches 44 x 44 px. */
+.chip-x::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
 }
 
 .chip-x:hover {
@@ -224,7 +235,7 @@
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--color-ink);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -252,7 +263,7 @@
 
 .tx-head {
   background: var(--color-surface-deep);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -300,7 +311,7 @@
 
 .note-purpose {
   color: var(--color-muted, inherit);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .note.expanded .note-name,
@@ -326,7 +337,7 @@
   background: transparent;
   color: var(--color-muted, inherit);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   text-align: left;
   cursor: pointer;
 }
@@ -522,7 +533,7 @@
   .tx > .muted {
     grid-column: 2;
     grid-row: 1;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .tx .note {
@@ -532,7 +543,7 @@
   }
 
   .note-name {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
   }
 
@@ -558,7 +569,7 @@
   padding: 4px 12px;
   border-radius: var(--radius-pill);
   background-color: var(--color-surface);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -681,7 +692,7 @@
   background: none;
   color: var(--color-accent-dark);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   text-decoration: underline;
   cursor: pointer;
@@ -751,5 +762,80 @@
   .date-field {
     flex-basis: calc(50% - 6px);
     min-width: 0;
+  }
+}
+
+/* Phone cards show the category as a read-only chip; the select lives in the detail view. */
+.category-chip {
+  display: none;
+}
+
+.detail-note {
+  overflow-wrap: anywhere;
+}
+
+.detail-purpose {
+  margin: 0;
+  color: var(--color-muted, inherit);
+  overflow-wrap: anywhere;
+}
+
+.detail-meta {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+}
+
+.detail-category {
+  width: 100%;
+}
+
+@media (max-width: 1023.98px) {
+  .tx-row {
+    cursor: pointer;
+  }
+
+  .tx-row:not(.selected) {
+    background: var(--color-surface);
+  }
+
+  /* One fixed size, so every category chip looks the same whatever its name. */
+  .category-chip {
+    display: block;
+    box-sizing: border-box;
+    width: 180px;
+    padding: 4px 12px;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tx .row-category,
+  .tx .split-link {
+    display: none;
+  }
+
+  .sheet-item {
+    min-height: 48px;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .danger-item {
+    border-color: var(--color-over);
+    color: var(--color-over);
   }
 }

@@ -7,7 +7,7 @@ import { GameEvents } from '../mascot/game-events';
 import { de } from '../i18n/de';
 import { TextKey } from '../i18n/en';
 import { interpolate } from '../i18n/translate';
-import { describeEvent, Game, NOW } from './game';
+import { celebrationFor, describeEvent, Game, NOW } from './game';
 import { bossForMonth } from './boss';
 import { QUESTS } from './quests';
 import { reconcileGame } from './reconcile';
@@ -317,7 +317,11 @@ describe('reconcileGame boss', () => {
       { month: '2026-10', name: 'Waste Oni', maxHp: 600, defeated: false, rewardItem: 'mask' },
     ]);
     expect(game.ownedItems).not.toContain('mask');
-    expect(events.filter((e) => e.kind.startsWith('boss'))).toEqual([]);
+    expect(events.filter((e) => e.kind.startsWith('boss'))).toEqual([
+      { kind: 'boss-escaped', name: 'Waste Oni', rewardItem: 'mask' },
+    ]);
+    const again = reconcileGame({ ...data, game }, '2026-11-06');
+    expect(again.events.filter((e) => e.kind.startsWith('boss'))).toEqual([]);
   });
 
   it('nets categories at settlement', () => {
@@ -446,10 +450,45 @@ describe('reconcileGame items', () => {
     const first = reconcileGame(data, '2026-12-02');
     expect(first.game.ownedItems).toContain('xmas-hoodie');
     expect(first.events).toContainEqual({ kind: 'item-unlocked', id: 'xmas-hoodie' });
+    expect(first.game.newItems).toEqual(['xmas-hoodie']);
 
     const second = reconcileGame({ ...data, game: first.game }, '2027-01-05');
     expect(second.game.ownedItems).toContain('xmas-hoodie');
     expect(second.events.filter((e) => e.kind === 'item-unlocked')).toEqual([]);
+  });
+});
+
+describe('celebrationFor', () => {
+  it('celebrates level-up, quest, boss and item with a badge and a name', () => {
+    expect(celebrationFor({ kind: 'level-up', level: 4 })).toEqual({
+      kind: 'level-up',
+      badge: '4',
+    });
+    expect(
+      celebrationFor({ kind: 'quest', id: 'log-5-days', name: 'Five in a row', rewardXp: 50 }),
+    ).toMatchObject({ kind: 'quest', badge: '+50 XP', detail: 'Five in a row' });
+    expect(
+      celebrationFor({ kind: 'boss-defeated', name: 'Waste Oni', rewardItem: 'crown' }),
+    ).toMatchObject({ kind: 'boss-defeated' });
+    expect(
+      celebrationFor({ kind: 'boss-defeated', name: 'Waste Oni', rewardItem: 'crown' }),
+    ).toMatchObject({ rewardItem: 'crown' });
+    const escaped = celebrationFor({
+      kind: 'boss-escaped',
+      name: 'Waste Oni',
+      rewardItem: 'crown',
+    });
+    expect(escaped).toMatchObject({ kind: 'boss-escaped' });
+    expect(escaped?.rewardItem).toBeUndefined();
+    expect(celebrationFor({ kind: 'item-unlocked', id: 'xmas-hoodie' })).toMatchObject({
+      kind: 'item',
+    });
+  });
+
+  it('leaves small events as a bubble line', () => {
+    expect(celebrationFor({ kind: 'badge', id: 'first-log', name: 'First log' })).toBeNull();
+    expect(celebrationFor({ kind: 'month-kept', month: '2026-12', xp: 100 })).toBeNull();
+    expect(celebrationFor({ kind: 'boss-bonus', xp: 50 })).toBeNull();
   });
 });
 
@@ -483,6 +522,9 @@ describe('describeEvent', () => {
     expect(
       describeEvent({ kind: 'boss-defeated', name: 'Waste Oni', rewardItem: 'crown' }, t),
     ).toBe('Waste Oni besiegt! Freigeschaltet: Goldkrone');
+    expect(
+      describeEvent({ kind: 'boss-escaped', name: 'Waste Oni', rewardItem: 'crown' }, t),
+    ).toContain('entkommen');
     expect(describeEvent({ kind: 'boss-defeated', name: 'kappa', rewardItem: 'bell' }, t)).toBe(
       'Kappa der Lieferdienste besiegt! Freigeschaltet: Goldglöckchen',
     );
