@@ -30,6 +30,7 @@
     />
     <button
       type="button"
+      class="button primary"
       data-testid="goal-add"
       (click)="add(name.value, target.value, date.value(), form)"
     >
@@ -62,7 +63,7 @@
         <span class="spacer"></span>
         <button
           type="button"
-          class="ghost"
+          class="button ghost"
           [attr.aria-label]="'goals.deleteLabel' | t: { name: card.goal.name }"
           (click)="remove(card.goal)"
         >
@@ -143,6 +144,7 @@
       <strong>{{ t.amountCents | money }}</strong>
       <span class="spacer"></span>
       <select
+        class="field"
         data-testid="assign-select"
         [attr.aria-label]="'goals.assignLabel' | t"
         (change)="assign(t.id, $any($event.target).value)"
