@@ -23,6 +23,7 @@ import { parseAmount } from './amount';
 import { isoDateOf } from './iso-date';
 import { parseReceipt } from './receipt-parse';
 import { ExpenseDialog } from './expense-dialog';
+import { Button } from '../ui/button';
 
 export { isoDateOf };
 
@@ -47,7 +48,7 @@ interface Draft {
 
 @Component({
   selector: 'app-add-expense-dialog',
-  imports: [DatePicker, TPipe],
+  imports: [Button, DatePicker, TPipe],
   host: { '(document:keydown.escape)': 'close()' },
   styleUrl: './add-expense-dialog.css',
   templateUrl: './add-expense-dialog.html',

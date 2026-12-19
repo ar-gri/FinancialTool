@@ -30,6 +30,7 @@
   <div class="swatches">
     @for (c of colors; track c.value) {
       <button
+        appButton
         type="button"
         class="swatch"
         data-testid="swatch"
@@ -63,6 +64,7 @@
   <div class="glyphs">
     @for (g of glyphs; track g) {
       <button
+        appButton
         type="button"
         class="glyph"
         data-testid="glyph"
@@ -81,7 +83,7 @@
     <app-keyword-editor [categoryId]="id" />
   }
 
-  <button type="submit" class="save" data-testid="category-save" [disabled]="!canSave()">
+  <button appButton type="submit" class="save" data-testid="category-save" [disabled]="!canSave()">
     {{ (categoryId() ? 'categories.save' : 'categories.create') | t }}
   </button>
 </form>

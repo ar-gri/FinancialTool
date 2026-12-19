@@ -71,6 +71,7 @@
           f.absCents | money
         }}</b>
         <button
+          appButton
           type="button"
           class="collapse-toggle"
           data-testid="forecast-toggle"
@@ -246,6 +247,7 @@
               <div class="pocket-row">
                 <h3 class="pocket-person-title">
                   <button
+                    appButton
                     type="button"
                     class="collapse-toggle pocket-toggle"
                     data-testid="pocket-person-toggle"
@@ -330,7 +332,12 @@
                       "
                       #spendAmount
                     />
-                    <button type="submit" class="pocket-add" data-testid="pocket-spend-add">
+                    <button
+                      appButton
+                      type="submit"
+                      class="pocket-add"
+                      data-testid="pocket-spend-add"
+                    >
                       {{ 'overview.pocketSpendAdd' | t }}
                     </button>
                   </div>
@@ -379,6 +386,7 @@
             </span>
             <b data-testid="pocket-spend-amount">{{ s.amountCents | money }}</b>
             <button
+              appButton
               type="button"
               class="pocket-remove"
               data-testid="pocket-spend-remove"

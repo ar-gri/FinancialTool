@@ -79,6 +79,13 @@
   cursor: pointer;
 }
 
+/* The chosen chip pops, like a pressed key. */
+.app-button--chip {
+  transition:
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.15s ease;
+}
+
 /* Category colours are pastel and need dark ink in both themes. */
 .app-button--chip.chosen {
   color: #3a2030;

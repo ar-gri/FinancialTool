@@ -92,6 +92,7 @@
   </div>
   @if (section.done.length > 0) {
     <button
+      appButton
       type="button"
       class="done-toggle"
       [attr.aria-expanded]="expanded().has(section.period)"

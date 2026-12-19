@@ -80,25 +80,3 @@ p {
 .link:hover {
   color: var(--color-accent);
 }
-
-.action {
-  padding: 8px 18px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font: inherit;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.action:disabled {
-  background: var(--color-surface-deep);
-  color: var(--color-muted);
-  cursor: not-allowed;
-}
-
-.action.danger:not(:disabled) {
-  background: var(--color-ink);
-  color: var(--color-surface);
-}

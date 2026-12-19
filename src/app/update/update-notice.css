@@ -25,17 +25,6 @@
   min-width: 0;
 }
 
-.close {
-  flex: none;
-  padding: 0 4px;
-  background: none;
-  border: 0;
-  color: inherit;
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
-}
-
 .spinner {
   flex: none;
   width: 14px;

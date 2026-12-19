@@ -31,6 +31,7 @@ import { Skeleton } from '../ui/skeleton';
 import { ComdirectSync } from '../comdirect/comdirect-sync';
 import { HomeSections } from './home-sections';
 import { MonthStrip } from './month-strip';
+import { Button } from '../ui/button';
 
 /** Look of the pocket money row and donut segment; it is not a user category. */
 const POCKET_MONEY = { id: 'pocket-money', icon: 'coin', color: '#c9b8e8' };
@@ -38,6 +39,7 @@ const POCKET_MONEY = { id: 'pocket-money', icon: 'coin', color: '#c9b8e8' };
 @Component({
   selector: 'app-overview-view',
   imports: [
+    Button,
     NgTemplateOutlet,
     MonthStrip,
     Skeleton,
