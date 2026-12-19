@@ -14,7 +14,19 @@ export interface MochiMessage {
 
 const money = new MoneyPipe();
 
-const FIXED = ['recurring', 'import', 'annual', 'boss-battle'];
+const FIXED = [
+  'recurring',
+  'import',
+  'annual',
+  'boss-battle',
+  'transactions',
+  'rules',
+  'quests',
+  'comdirect',
+  'goals',
+  'transfer',
+  'sync',
+];
 
 function plural(n: number, one: TextKey, many: TextKey, t: Translate): string {
   return t(n === 1 ? one : many, { count: n });

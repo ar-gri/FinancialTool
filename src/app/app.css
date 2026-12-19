@@ -112,6 +112,7 @@
   font-size: 13px;
   font-weight: 700;
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .bubble::after {
