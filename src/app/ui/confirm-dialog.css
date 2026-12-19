@@ -22,3 +22,12 @@ app-dialog {
   justify-content: flex-end;
   gap: 12px;
 }
+
+/* On a phone sheet the buttons are big, full-width touch targets. */
+.actions.stacked {
+  flex-direction: column;
+}
+
+.actions.stacked button {
+  min-height: 48px;
+}

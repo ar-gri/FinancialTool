@@ -61,6 +61,18 @@ describe('ResetControl', () => {
     expect(run).not.toHaveBeenCalled();
   });
 
+  it('moves from the first question to the budgets question in a different dialog', async () => {
+    const { fixture, q, click } = setup(vi.fn().mockResolvedValue(undefined));
+    await fixture.whenStable();
+    await click('reset-open');
+    expect(q('reset-dialog')!.textContent).toContain('Delete');
+    expect(q('reset-keep-budgets')).toBeNull();
+    await click('reset-confirm');
+    expect(q('reset-confirm')).toBeNull();
+    expect(q('reset-keep-budgets')).not.toBeNull();
+    expect(q('reset-dialog')).not.toBeNull();
+  });
+
   it('closes on Escape, but not while the deletion runs', async () => {
     let finish!: () => void;
     const run = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)));

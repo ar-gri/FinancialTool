@@ -118,13 +118,13 @@
   cursor: pointer;
 }
 
-.action-bar button.danger {
+.action-bar button.app-button--danger {
   border-color: var(--color-over);
   color: var(--color-over);
 }
 
-.action-bar button.danger:hover:not(:disabled),
-.action-bar button.danger:focus-visible {
+.action-bar button.app-button--danger:hover:not(:disabled),
+.action-bar button.app-button--danger:focus-visible {
   background: var(--color-over);
   color: var(--color-on-accent);
 }
@@ -458,18 +458,6 @@ app-dialog {
   font-weight: 700;
   line-height: 1.4;
   overflow-wrap: anywhere;
-}
-
-.confirm-no {
-  min-height: 48px;
-  border: 2px solid transparent;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-ink);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 900;
-  cursor: pointer;
 }
 
 @media (max-width: 1023.98px) {

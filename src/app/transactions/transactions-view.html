@@ -191,7 +191,7 @@
         <button
           appButton
           type="button"
-          class="danger"
+          variant="danger"
           data-testid="bulk-delete-confirm"
           (click)="deleteSelected()"
         >
@@ -200,7 +200,7 @@
         <button
           appButton
           type="button"
-          class="ghost"
+          variant="ghost"
           data-testid="bulk-delete-cancel"
           (click)="cancel()"
         >
@@ -210,7 +210,7 @@
         <button
           appButton
           type="button"
-          class="danger"
+          variant="danger"
           data-testid="bulk-delete"
           [disabled]="deletableIds().length === 0"
           (click)="arm()"
@@ -547,7 +547,7 @@
           <button
             appButton
             type="button"
-            class="confirm-no"
+            variant="ghost"
             data-testid="split-undo"
             (click)="unsplit()"
           >
@@ -557,7 +557,7 @@
         <button
           appButton
           type="button"
-          class="confirm-no"
+          variant="ghost"
           data-testid="split-cancel"
           (click)="cancelSplit()"
         >
@@ -661,7 +661,7 @@
       <button
         appButton
         type="button"
-        class="confirm-no"
+        variant="ghost"
         data-testid="detail-close"
         (click)="closeDetail()"
       >

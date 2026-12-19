@@ -12,6 +12,7 @@ import { ConfirmDialog } from './confirm-dialog';
       cancelLabel="No"
       [danger]="danger()"
       testid="dlg"
+      backdropTestid="backdrop"
       confirmTestid="yes"
       cancelTestid="no"
       (confirmed)="confirmed = confirmed + 1"
@@ -66,6 +67,12 @@ describe('ConfirmDialog', () => {
     q('yes')!.click();
     expect(host.confirmed).toBe(1);
     q('no')!.click();
+    expect(host.cancelled).toBe(1);
+  });
+
+  it('emits cancelled when the backdrop is tapped', async () => {
+    const { q, host } = await setup();
+    q('backdrop')!.click();
     expect(host.cancelled).toBe(1);
   });
 
