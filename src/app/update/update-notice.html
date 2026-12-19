@@ -11,19 +11,26 @@
       [dismissOnEscape]="false"
     >
       <b id="update-title" class="title">{{ 'update.title' | t }}</b>
-      <app-notice
-        id="update-body"
-        layout="plain"
-        [variant]="
-          current.phase === 'updating' || current.phase === 'installing' ? 'info' : 'error'
-        "
-        [busy]="current.phase === 'updating'"
-        [dismissible]="dismissible()"
-        [dismissLabel]="'update.dismiss' | t"
-        dismissTestid="update-dismiss"
-        (dismissed)="dismiss()"
-      >
-        {{ text() }}
+      <!-- The dialog is already announced, so the notice stays silent. -->
+      <app-notice layout="plain" announce="none" [busy]="current.phase === 'updating'">
+        <span
+          id="update-body"
+          [class.problem-text]="current.phase !== 'updating' && current.phase !== 'installing'"
+          >{{ text() }}</span
+        >
+        @if (dismissible()) {
+          <button
+            noticeActions
+            appButton
+            variant="ghost"
+            type="button"
+            class="close-button"
+            data-testid="update-dismiss"
+            (click)="dismiss()"
+          >
+            {{ 'update.dismiss' | t }}
+          </button>
+        }
       </app-notice>
     </app-dialog>
   } @else {

@@ -1,5 +1,5 @@
 <app-dialog [modal]="false" testid="rule-apply" labelledBy="apply-lead">
-  <app-notice layout="sheet" (scrimClick)="dismissed.emit()">
+  <app-notice layout="sheet" announce="none" (scrimClick)="dismissed.emit()">
     <span id="apply-lead">{{
       (count() === 1 ? 'rules.applyAskOne' : 'rules.applyAskMany') | t: { count: count() }
     }}</span>

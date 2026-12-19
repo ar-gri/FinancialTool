@@ -1,6 +1,6 @@
 @if (sync.needsSignIn() && !dismissed()) {
   <app-dialog role="alertdialog" testid="comdirect-notice" (closed)="dismiss()">
-    <app-notice layout="plain" variant="error">
+    <app-notice layout="plain" announce="none">
       {{ (sync.needsUnlock() ? 'comdirect.noticeLocked' : 'comdirect.notice') | t }}
       <button
         noticeActions

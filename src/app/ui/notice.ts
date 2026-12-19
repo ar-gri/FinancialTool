@@ -36,6 +36,11 @@ export class Notice {
   readonly dismissLabel = input('');
   /** Shows a spinner in front of the message while something runs. */
   readonly busy = input(false);
+  /**
+   * `none` drops the live-region role. Use it when the notice holds fields and buttons, or sits
+   * inside a dialog that is already announced, so nothing is read out twice.
+   */
+  readonly announce = input<'auto' | 'none'>('auto');
   readonly testid = input<string | null>(null);
   readonly dismissTestid = input<string | null>(null);
   /** The user pressed the close button. */
@@ -44,7 +49,10 @@ export class Notice {
   readonly scrimClick = output<void>();
 
   /** Errors interrupt a screen reader, everything else waits for a pause. */
-  protected readonly role = computed(() => (this.variant() === 'error' ? 'alert' : 'status'));
+  protected readonly role = computed(() => {
+    if (this.announce() === 'none') return null;
+    return this.variant() === 'error' ? 'alert' : 'status';
+  });
 
   protected onHostClick(event: Event): void {
     if (event.target === event.currentTarget) this.scrimClick.emit();

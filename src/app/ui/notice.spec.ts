@@ -9,6 +9,7 @@ import { Notice, NoticeVariant } from './notice';
       [variant]="variant"
       [dismissible]="dismissible"
       [busy]="busy"
+      [announce]="announce"
       dismissLabel="Close"
       testid="notice"
       dismissTestid="notice-close"
@@ -24,6 +25,7 @@ class Host {
   variant: NoticeVariant = 'info';
   dismissible = false;
   busy = false;
+  announce: 'auto' | 'none' = 'auto';
   dismissCount = 0;
   scrimCount = 0;
 }
@@ -46,6 +48,11 @@ describe('Notice', () => {
     const error = await render((h) => (h.variant = 'error'));
     expect(error.get('notice')!.getAttribute('role')).toBe('alert');
     expect(error.get('notice')!.dataset['variant']).toBe('error');
+  });
+
+  it('has no role when announce is none', async () => {
+    const { get } = await render((h) => ((h.variant = 'error'), (h.announce = 'none')));
+    expect(get('notice')!.hasAttribute('role')).toBe(false);
   });
 
   it('projects the message and the actions', async () => {

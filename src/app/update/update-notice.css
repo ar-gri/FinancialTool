@@ -5,10 +5,17 @@ app-dialog {
   --dialog-radius: 24px;
 }
 
+/* Space between title and message; the notice host has no box of its own to carry a margin. */
 .title {
+  margin-bottom: 12px;
   font-size: 18px;
 }
 
-app-notice {
-  margin-top: 12px;
+.problem-text {
+  color: var(--color-over);
+}
+
+.close-button {
+  width: 100%;
+  margin-top: 6px;
 }

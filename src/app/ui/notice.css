@@ -83,13 +83,15 @@
 
 .notice[data-layout='plain'] .actions {
   display: flex;
+  flex: 1 1 100%;
   align-items: center;
+  justify-content: flex-end;
   gap: 16px;
-  margin-left: auto;
 }
 
-.notice[data-layout='plain'][data-variant='error'] .body {
-  color: var(--color-over);
+/* Without actions the empty row would still add a gap. */
+.notice[data-layout='plain'] .actions:empty {
+  display: none;
 }
 
 @keyframes spin {
@@ -157,8 +159,11 @@
     line-height: 1.4;
   }
 
-  /* Big touch targets for the fields and buttons the owner projects in; ng-deep reaches those nodes. */
-  .notice[data-layout='sheet'] ::ng-deep :is(input, .app-button) {
+  /*
+   * The one accepted ::ng-deep: the fields and buttons are projected from the owner's template,
+   * so scoped styles cannot reach them, and each owner would otherwise repeat these phone sizes.
+   */
+  .notice[data-layout='sheet'] ::ng-deep :is(input, button) {
     min-height: 48px;
     font-size: 16px;
   }

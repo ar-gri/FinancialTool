@@ -1,5 +1,5 @@
 <app-dialog [modal]="false" testid="rule-offer" labelledBy="offer-lead">
-  <app-notice layout="sheet" (scrimClick)="dismissed.emit()">
+  <app-notice layout="sheet" announce="none" (scrimClick)="dismissed.emit()">
     <label id="offer-lead" class="lead" for="offer-text">
       {{
         (offer().ruleId ? 'rules.offerChange' : 'rules.offerCreate')
