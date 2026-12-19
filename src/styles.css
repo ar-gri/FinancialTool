@@ -131,6 +131,33 @@ button:not(:disabled) {
   }
 }
 
+/*
+ * Tappable cards and rows press a little less than buttons. Only elements
+ * that act on a tap are listed; static cards stay still. Transform only, so
+ * nothing around them shifts. A control inside the row takes the press first.
+ */
+.stat-link,
+.card.item,
+[data-testid='budget-card'],
+.tx-row {
+  transition: transform 0.12s ease-out;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  a.stat-link:active,
+  .card.item:not(:disabled):active,
+  [data-testid='budget-card']:active,
+  .tx-row:active {
+    transform: scale(0.98);
+    transition-duration: 0.05s;
+  }
+
+  [data-testid='budget-card']:has(button:active, a:active),
+  .tx-row:has(button:active, a:active) {
+    transform: none;
+  }
+}
+
 /* Phone only: the desktop keeps its instant views. */
 @media (max-width: 1023.98px) {
   /* Bars grow into place when a view appears and glide when a value changes. */
