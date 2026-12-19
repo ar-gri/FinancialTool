@@ -161,12 +161,7 @@
         </label>
 
         @if (moveTarget(); as target) {
-          <div
-            class="move"
-            data-testid="delete-prompt"
-            role="alertdialog"
-            aria-labelledby="delete-title"
-          >
+          <div class="move" data-testid="delete-prompt" role="group" aria-labelledby="delete-title">
             <b id="delete-title">{{ 'budgetOptions.deleteTitle' | t: { name: c.name } }}</b>
             <label class="label" for="delete-target">{{ 'budgetOptions.moveTo' | t }}</label>
             <select
