@@ -23,3 +23,16 @@ export function canStartSwipe(target: EventTarget | null, boundary: Element): bo
   }
   return true;
 }
+
+/** Downward travel in px after which releasing the More sheet closes it. */
+export const SHEET_CLOSE_DISTANCE = 80;
+
+/** How far the sheet follows a finger: it only moves down, never above its resting place. */
+export function sheetDragOffset(dy: number): number {
+  return Math.max(0, dy);
+}
+
+/** Whether releasing the sheet after dragging it `dy` px down closes it (otherwise it snaps back). */
+export function shouldCloseSheet(dy: number): boolean {
+  return dy >= SHEET_CLOSE_DISTANCE;
+}

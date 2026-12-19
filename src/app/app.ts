@@ -27,7 +27,7 @@ import { AddExpenseDialog } from './transactions/add-expense-dialog';
 import { UpdateNotice } from './update/update-notice';
 import { Updater } from './update/updater';
 import { ComdirectNotice } from './comdirect/comdirect-notice';
-import { canStartSwipe, swipeDirection } from './swipe';
+import { canStartSwipe, sheetDragOffset, shouldCloseSheet, swipeDirection } from './swipe';
 import { MonthPicker } from './ui/month-picker';
 import { Icon } from './ui/icon';
 import { isHapticTarget, setHapticsEnabled, tapHaptic } from './ui/haptics';
@@ -388,6 +388,42 @@ export class App {
   protected toggleMore(): void {
     this.settingsOpen.set(false);
     this.moreOpen.update((open) => !open);
+  }
+
+  /** Pixels the More sheet is dragged down while a finger holds it. */
+  protected readonly sheetDrag = signal(0);
+  protected readonly sheetDragging = signal(false);
+  private sheetStartY: number | null = null;
+
+  protected onSheetTouchStart(event: TouchEvent): void {
+    const sheet = event.currentTarget as HTMLElement;
+    // Content that is scrolled down keeps the gesture for scrolling.
+    const canDrag = event.touches.length === 1 && this.moreOpen() && sheet.scrollTop <= 0;
+    this.sheetStartY = canDrag ? event.touches[0].clientY : null;
+    this.sheetDrag.set(0);
+  }
+
+  protected onSheetTouchMove(event: TouchEvent): void {
+    if (this.sheetStartY === null) return;
+    const sheet = event.currentTarget as HTMLElement;
+    const dy = event.touches[0].clientY - this.sheetStartY;
+    // An upward move or a scrolled sheet is a scroll, not a drag.
+    if (sheet.scrollTop > 0 || (dy < 0 && !this.sheetDragging())) {
+      this.sheetStartY = null;
+      this.sheetDragging.set(false);
+      this.sheetDrag.set(0);
+      return;
+    }
+    this.sheetDragging.set(true);
+    this.sheetDrag.set(sheetDragOffset(dy));
+  }
+
+  protected onSheetTouchEnd(): void {
+    const close = this.sheetDragging() && shouldCloseSheet(this.sheetDrag());
+    this.sheetStartY = null;
+    this.sheetDragging.set(false);
+    this.sheetDrag.set(0);
+    if (close) this.closeMore();
   }
 
   protected closeMore(): void {
