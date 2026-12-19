@@ -58,28 +58,11 @@
   }
 }
 
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(35, 32, 29, 0.45);
-}
-
-.panel {
-  box-sizing: border-box;
-  width: 420px;
-  max-width: calc(100vw - 32px);
-  max-height: calc(100dvh - 32px);
-  overflow: auto;
-  padding: 24px;
-  border: var(--border-card);
-  border-radius: 24px;
-  background: var(--color-surface);
-  color: var(--color-ink);
-  box-shadow: 0 10px 0 var(--color-ink);
+/* Size and layer of the shared dialog shell; the update dialog sits above all other dialogs. */
+app-dialog {
+  --dialog-z: 40;
+  --dialog-width: 420px;
+  --dialog-radius: 24px;
 }
 
 .title {

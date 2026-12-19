@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
+import { Dialog } from '../ui/dialog';
 import { Icon } from '../ui/icon';
 import { AppLock } from './app-lock';
 import { LOCK_TIMEOUTS_MS, LockTimeoutMs, MIN_PASSWORD_LENGTH } from './lock-vault';
@@ -8,8 +9,7 @@ import { LOCK_TIMEOUTS_MS, LockTimeoutMs, MIN_PASSWORD_LENGTH } from './lock-vau
 /** Sidebar button and dialog for the lock interval, biometrics and the password. Phone only. */
 @Component({
   selector: 'app-lock-settings',
-  imports: [Icon, TPipe],
-  host: { '(document:keydown.escape)': 'close()' },
+  imports: [Dialog, Icon, TPipe],
   styleUrl: './lock-settings.css',
   templateUrl: './lock-settings.html',
 })
