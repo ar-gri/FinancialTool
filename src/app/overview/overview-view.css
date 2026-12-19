@@ -395,6 +395,18 @@ a.row:focus-visible .row-name {
   gap: 12px;
 }
 
+.pocket-person {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pocket-person-title {
+  flex: 1;
+  margin: 0;
+  font-size: inherit;
+}
+
 .pocket-note-text {
   display: flex;
   flex: 1;
@@ -430,28 +442,10 @@ a.row:focus-visible .row-name {
   letter-spacing: 0.1em;
 }
 
-.pocket-chips,
 .pocket-amount-row {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.pocket-chip {
-  min-height: 44px;
-  padding: 4px 16px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-ink);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.pocket-chip[aria-checked='true'] {
-  background: var(--color-ink);
-  color: var(--color-bg);
 }
 
 .pocket-amount {

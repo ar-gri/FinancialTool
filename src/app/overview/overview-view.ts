@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { parseEuros } from '../budgets/parse-euros';
@@ -36,7 +37,17 @@ const POCKET_MONEY = { id: 'pocket-money', icon: 'coin', color: '#c9b8e8' };
 
 @Component({
   selector: 'app-overview-view',
-  imports: [MonthStrip, Skeleton, RouterLink, Icon, EmptyState, MoneyPipe, TPipe, AnimatedMoney],
+  imports: [
+    NgTemplateOutlet,
+    MonthStrip,
+    Skeleton,
+    RouterLink,
+    Icon,
+    EmptyState,
+    MoneyPipe,
+    TPipe,
+    AnimatedMoney,
+  ],
   styleUrl: './overview-view.css',
   templateUrl: './overview-view.html',
 })
@@ -212,28 +223,30 @@ export class OverviewView {
   protected readonly pocketLeftCents = computed(
     () => this.pocketAvailableCents() - this.pocketSpentCents(),
   );
-  protected readonly pocketSpendInvalid = signal(false);
-  /** Person picked with the chips; the first person until one is tapped or when the picked one is gone. */
-  protected readonly spendPersonId = signal<string | null>(null);
-  protected readonly selectedPocketId = computed(() => {
-    const people = this.store.pocketMoney();
-    const picked = this.spendPersonId();
-    return people.find((e) => e.id === picked)?.id ?? people[0]?.id ?? '';
+  /** Person whose spend form last got an invalid amount. */
+  protected readonly pocketInvalidId = signal<string | null>(null);
+  /** Per person: what they have left this month (carry-over included, negative when over), spent amount and entries. */
+  protected readonly pocketPeople = computed(() =>
+    this.store.pocketMoney().map((e) => {
+      const carryCents = this.pocketCarries().get(e.id) ?? 0;
+      const spentCents = pocketSpentBy(this.store.pocketSpends(), e.id, this.month());
+      const availableCents = e.amountCents + carryCents;
+      return {
+        id: e.id,
+        name: e.name,
+        carryCents,
+        spentCents,
+        availableCents,
+        leftCents: availableCents - spentCents,
+        spends: this.pocketSpends().filter((s) => s.pocketId === e.id),
+      };
+    }),
+  );
+  /** Spends without a person (older data); they only count toward the card total. */
+  protected readonly pocketUnassignedSpends = computed(() => {
+    const ids = new Set(this.store.pocketMoney().map((e) => e.id));
+    return this.pocketSpends().filter((s) => !s.pocketId || !ids.has(s.pocketId));
   });
-  /** What each person has left this month, carry-over included; negative when they spent more. */
-  protected readonly pocketBalances = computed(() =>
-    this.store.pocketMoney().map((e) => ({
-      id: e.id,
-      name: e.name,
-      leftCents:
-        e.amountCents +
-        (this.pocketCarries().get(e.id) ?? 0) -
-        pocketSpentBy(this.store.pocketSpends(), e.id, this.month()),
-    })),
-  );
-  private readonly pocketNames = computed(
-    () => new Map(this.store.pocketMoney().map((e) => [e.id, e.name])),
-  );
 
   protected readonly pocketRow = computed(() =>
     this.pocketCents() > 0 ? { ...POCKET_MONEY, spentCents: this.pocketCents() } : null,
@@ -267,28 +280,25 @@ export class OverviewView {
     };
   });
 
-  /** Records a pocket money spend of the chosen person dated today, or the 1st when a past month is shown. */
-  protected addPocketSpend(amount: HTMLInputElement, note: HTMLInputElement): void {
+  /** Records a pocket money spend of the given person dated today, or the 1st when a past month is shown. */
+  protected addPocketSpend(
+    pocketId: string,
+    amount: HTMLInputElement,
+    note: HTMLInputElement,
+  ): void {
     const cents = parseEuros(amount.value);
     const now = new Date();
     const date =
       this.month() === monthKeyOf(now)
         ? `${this.month()}-${String(now.getDate()).padStart(2, '0')}`
         : `${this.month()}-01`;
-    if (
-      cents === null ||
-      this.store.addPocketSpend(cents, note.value, date, this.selectedPocketId()) === null
-    ) {
-      this.pocketSpendInvalid.set(true);
+    if (cents === null || this.store.addPocketSpend(cents, note.value, date, pocketId) === null) {
+      this.pocketInvalidId.set(pocketId);
       return;
     }
-    this.pocketSpendInvalid.set(false);
+    this.pocketInvalidId.set(null);
     amount.value = '';
     note.value = '';
-  }
-
-  protected pocketPerson(pocketId: string | undefined): string {
-    return (pocketId && this.pocketNames().get(pocketId)) || '';
   }
 
   protected removePocketSpend(id: string): void {
