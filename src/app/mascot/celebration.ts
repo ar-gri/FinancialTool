@@ -15,10 +15,12 @@ import { I18n } from '../i18n/i18n';
 import { WARDROBE_ITEMS } from '../game/items';
 import { TextKey } from '../i18n/en';
 import { TPipe } from '../i18n/t.pipe';
+import { Dialog } from '../ui/dialog';
 import { momentHaptic } from '../ui/haptics';
 import { playSound } from '../ui/sounds';
 import { CelebrationKind, GameEvents } from './game-events';
 import { Mochi } from './mochi';
+import { Button } from '../ui/button';
 
 /** How long a celebration stays before it closes on its own. */
 export const CELEBRATION_DURATION_MS = new InjectionToken<number>('CELEBRATION_DURATION_MS', {
@@ -58,11 +60,10 @@ const CONFETTI = Array.from({ length: 28 }, (_, i) => ({
  */
 @Component({
   selector: 'app-celebration',
-  imports: [Mochi, TPipe],
+  imports: [Button, Dialog, Mochi, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './celebration.css',
   templateUrl: './celebration.html',
-  host: { '(document:keydown.escape)': 'close()' },
 })
 export class CelebrationOverlay {
   protected readonly events = inject(GameEvents);
@@ -71,7 +72,7 @@ export class CelebrationOverlay {
   private readonly durationMs = inject(CELEBRATION_DURATION_MS);
   private timer: ReturnType<typeof setTimeout> | undefined;
 
-  private readonly dismissButton = viewChild<ElementRef<HTMLElement>>('dismiss');
+  private readonly dismissButton = viewChild('dismiss', { read: ElementRef<HTMLElement> });
   protected readonly confetti = CONFETTI;
   protected readonly game = this.store.game;
 

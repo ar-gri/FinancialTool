@@ -24,13 +24,8 @@
   flex: none;
   min-height: 44px;
   padding: 0 12px;
-  background: none;
-  border: 0;
+  /* On the dark snackbar the link keeps the bar's own text colour. */
   color: inherit;
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  cursor: pointer;
 }
 
 /* On the phone the tab bar sits at the bottom; the mascot and its bubble are in the top corner. */

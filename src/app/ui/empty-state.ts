@@ -2,32 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { RouterLink } from '@angular/router';
 import { Store } from '../data/store';
 import { Mochi, MochiMood } from '../mascot/mochi';
+import { Button } from './button';
 
 /** A view with nothing to show yet: Mochi in a fitting mood, a short message and one call to action. */
 @Component({
   selector: 'app-empty-state',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Mochi],
+  imports: [Button, RouterLink, Mochi],
+  templateUrl: './empty-state.html',
   styleUrl: './empty-state.css',
-  template: `
-    <app-mochi
-      class="mochi"
-      [size]="72"
-      [mood]="mood()"
-      [head]="equipped().head"
-      [face]="equipped().face"
-      [neck]="equipped().neck"
-      [body]="equipped().body ?? null"
-    />
-    <p class="message">{{ message() }}</p>
-    @if (link(); as path) {
-      <a class="cta" data-testid="empty-cta" [routerLink]="path">{{ actionLabel() }}</a>
-    } @else {
-      <button type="button" class="cta" data-testid="empty-cta" (click)="action.emit()">
-        {{ actionLabel() }}
-      </button>
-    }
-  `,
 })
 export class EmptyState {
   private readonly store = inject(Store);

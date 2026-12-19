@@ -1,28 +1,8 @@
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(35, 32, 29, 0.45);
-}
-
-.panel {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  box-sizing: border-box;
-  width: 440px;
-  max-width: calc(100vw - 32px);
+app-dialog {
+  --dialog-width: 440px;
+  --dialog-gap: 14px;
   /* One size for every tab; the body scrolls. */
-  height: min(640px, calc(100dvh - 32px));
-  padding: 24px;
-  border: var(--border-card);
-  border-radius: 28px;
-  background: var(--color-surface);
-  color: var(--color-ink);
-  box-shadow: 0 10px 0 var(--color-ink);
+  --dialog-height: min(640px, calc(100dvh - 32px));
 }
 
 .title {
@@ -85,16 +65,10 @@ app-field {
   cursor: pointer;
 }
 
-.link {
+/* Text buttons that sit on their own line in the panel. */
+.inline-link {
   align-self: flex-start;
   min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-ink);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
 }
 
 .error {
@@ -128,16 +102,8 @@ app-field {
   border-radius: var(--radius-md);
 }
 
-.danger {
+.confirm-delete {
   flex: 1;
-  min-height: 44px;
-  border: 2px solid var(--color-accent-dark);
-  border-radius: var(--radius-md);
-  background: var(--color-accent-dark);
-  color: var(--color-on-accent);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
 }
 
 .tabs {

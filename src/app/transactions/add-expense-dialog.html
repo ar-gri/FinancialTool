@@ -1,20 +1,19 @@
 @if (dialog.isOpen()) {
-  <div class="backdrop" data-testid="backdrop" (click)="onBackdropClick($event)">
-    <form
-      class="panel"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="expense-title"
-      data-testid="expense-dialog"
-      (submit)="$event.preventDefault(); save()"
-    >
+  <app-dialog
+    variant="adaptive"
+    labelledBy="expense-title"
+    backdropTestid="backdrop"
+    (closed)="close()"
+  >
+    <form data-testid="expense-dialog" (submit)="$event.preventDefault(); save()">
       <div class="head">
         <b id="expense-title" class="title">{{
           (kind() === 'income' ? 'expense.titleIncome' : 'expense.title') | t
         }}</b>
         <button
+          appButton
+          variant="icon"
           type="button"
-          class="close"
           data-testid="close"
           [attr.aria-label]="'expense.close' | t"
           (click)="close()"
@@ -25,8 +24,9 @@
 
       <div class="chips" role="radiogroup" [attr.aria-label]="'expense.kind' | t">
         <button
+          appButton
+          variant="chip"
           type="button"
-          class="chip"
           role="radio"
           data-testid="kind-expense"
           [attr.aria-checked]="kind() === 'expense'"
@@ -36,8 +36,9 @@
           {{ 'expense.kindExpense' | t }}
         </button>
         <button
+          appButton
+          variant="chip"
           type="button"
-          class="chip"
           role="radio"
           data-testid="kind-income"
           [attr.aria-checked]="kind() === 'income'"
@@ -64,7 +65,14 @@
         <span class="currency" aria-hidden="true">€</span>
       </div>
       @if (kind() === 'expense' && lastTransaction()) {
-        <button type="button" class="link repeat" data-testid="repeat-last" (click)="repeatLast()">
+        <button
+          appButton
+          variant="link"
+          type="button"
+          class="repeat"
+          data-testid="repeat-last"
+          (click)="repeatLast()"
+        >
           {{ 'expense.repeatLast' | t }}
         </button>
       }
@@ -86,8 +94,9 @@
         <div class="chips" role="group" [attr.aria-label]="'expense.frequent' | t">
           @for (c of frequentCategories(); track c.id) {
             <button
+              appButton
+              variant="chip"
               type="button"
-              class="chip"
               data-testid="frequent-chip"
               [attr.aria-pressed]="c.id === categoryId()"
               [class.chosen]="c.id === categoryId()"
@@ -102,8 +111,9 @@
       <div class="chips" role="radiogroup" [attr.aria-label]="'expense.category' | t">
         @if (kind() === 'income') {
           <button
+            appButton
+            variant="chip"
             type="button"
-            class="chip"
             role="radio"
             data-testid="chip-none"
             [attr.aria-checked]="categoryId() === null"
@@ -115,8 +125,9 @@
         }
         @for (c of store.categories(); track c.id) {
           <button
+            appButton
+            variant="chip"
             type="button"
-            class="chip"
             role="radio"
             data-testid="chip"
             [attr.aria-checked]="c.id === categoryId()"
@@ -142,16 +153,18 @@
           <app-date-picker data-testid="date" [(value)]="date" />
           <span class="quick-dates">
             <button
+              appButton
+              variant="link"
               type="button"
-              class="link"
               data-testid="date-today"
               (click)="date.set(openedDate)"
             >
               {{ 'expense.today' | t }}
             </button>
             <button
+              appButton
+              variant="link"
               type="button"
-              class="link"
               data-testid="date-yesterday"
               (click)="date.set(yesterday())"
             >
@@ -190,8 +203,9 @@
           @if (receipt(); as file) {
             <span class="drop-text" data-testid="receipt-name">{{ file.name }}</span>
             <button
+              appButton
+              variant="link"
               type="button"
-              class="link"
               data-testid="receipt-remove"
               (click)="removeReceipt()"
             >
@@ -199,8 +213,9 @@
             </button>
           } @else if (camera) {
             <button
+              appButton
+              variant="link"
               type="button"
-              class="link"
               data-testid="receipt-camera"
               [disabled]="capturing()"
               (click)="capture('camera')"
@@ -208,8 +223,9 @@
               {{ 'expense.takePhoto' | t }}
             </button>
             <button
+              appButton
+              variant="link"
               type="button"
-              class="link"
               data-testid="receipt-gallery"
               [disabled]="capturing()"
               (click)="capture('gallery')"
@@ -235,9 +251,9 @@
         }
       }
 
-      <button type="submit" class="save" data-testid="save" [disabled]="!canSave()">
+      <button appButton type="submit" class="save" data-testid="save" [disabled]="!canSave()">
         {{ (kind() === 'income' ? 'expense.saveIncome' : 'expense.save') | t }}
       </button>
     </form>
-  </div>
+  </app-dialog>
 }

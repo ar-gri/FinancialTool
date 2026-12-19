@@ -17,10 +17,11 @@ import { EmptyState } from '../ui/empty-state';
 import { Field } from '../ui/field';
 import { Icon } from '../ui/icon';
 import { Skeleton } from '../ui/skeleton';
+import { Button } from '../ui/button';
 
 @Component({
   selector: 'app-annual-view',
-  imports: [Skeleton, Icon, EmptyState, Field, MoneyPipe, TPipe],
+  imports: [Field, Button, Skeleton, Icon, EmptyState, MoneyPipe, TPipe],
   styleUrl: './annual-view.css',
   templateUrl: './annual-view.html',
 })

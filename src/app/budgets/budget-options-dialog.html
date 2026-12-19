@@ -1,221 +1,222 @@
 @if (creating() || category()) {
-  <div class="backdrop" data-testid="budget-options-backdrop" (click)="closed.emit()">
-    <div
-      class="panel"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="budget-options-title"
-      data-testid="budget-options-dialog"
-      (click)="$event.stopPropagation()"
-      (keydown.escape)="closed.emit()"
-    >
-      <b id="budget-options-title" class="title">{{
-        creating()
-          ? ('categories.new' | t)
-          : ('budgetOptions.title' | t: { name: category()?.name ?? '' })
-      }}</b>
+  <app-dialog
+    labelledBy="budget-options-title"
+    testid="budget-options-dialog"
+    backdropTestid="budget-options-backdrop"
+    (closed)="closed.emit()"
+  >
+    <b id="budget-options-title" class="title">{{
+      creating()
+        ? ('categories.new' | t)
+        : ('budgetOptions.title' | t: { name: category()?.name ?? '' })
+    }}</b>
 
-      @if (!creating()) {
-        <div class="tabs" role="tablist" (keydown)="onTabKey($event)">
-          <button
-            type="button"
-            role="tab"
-            class="tab"
-            id="budget-options-tab-budget"
-            data-testid="tab-budget"
-            [class.active]="tab() === 'budget'"
-            [attr.aria-selected]="tab() === 'budget'"
-            [attr.tabindex]="tab() === 'budget' ? 0 : -1"
-            aria-controls="budget-options-panel"
-            (click)="tab.set('budget')"
-          >
-            {{ 'budgetOptions.tabBudget' | t }}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            class="tab"
-            id="budget-options-tab-category"
-            data-testid="tab-category"
-            [class.active]="tab() === 'category'"
-            [attr.aria-selected]="tab() === 'category'"
-            [attr.tabindex]="tab() === 'category' ? 0 : -1"
-            aria-controls="budget-options-panel"
-            (click)="tab.set('category')"
-          >
-            {{ 'budgetOptions.tabCategory' | t }}
-          </button>
-        </div>
-      }
-
-      <div
-        class="body"
-        id="budget-options-panel"
-        [attr.role]="creating() ? null : 'tabpanel'"
-        [attr.aria-labelledby]="creating() ? null : 'budget-options-tab-' + tab()"
-      >
-        <!-- Hidden instead of removed, so an unsaved draft survives a tab switch. -->
-        <app-category-tab
-          [hidden]="!showCategoryTab()"
-          [categoryId]="categoryId()"
-          (created)="closed.emit()"
-        />
-        @if (!showCategoryTab() && category(); as c) {
-          <app-field
-            [label]="'budgets.limit' | t"
-            testId="limit-input"
-            autocomplete="off"
-            inputmode="decimal"
-            [placeholder]="'budgets.statusNone' | t"
-            [invalid]="limitInvalid()"
-            [value]="euros(c.monthlyLimitCents)"
-            (enter)="saveLimit($any($event.target).value)"
-            (blur)="saveLimit($any($event.target).value)"
-          />
-          @if (pastLimitNote(); as note) {
-            <p class="hint" data-testid="limit-past-note">
-              {{ 'budgetOptions.limitFromNow' | t: note }}
-            </p>
-          }
-          @if (limitInvalid()) {
-            <p class="error" data-testid="limit-error" role="alert">
-              {{ 'budgets.errorLimit' | t }}
-            </p>
-          }
-
-          <div class="group">
-            <span class="label">{{ 'categories.costType' | t }}</span>
-            <div class="choice">
-              <button
-                type="button"
-                class="option"
-                data-testid="cost-variable"
-                [class.chosen]="variable()"
-                [attr.aria-pressed]="variable()"
-                (click)="setVariable(true)"
-              >
-                {{ 'categories.variable' | t }}
-              </button>
-              <button
-                type="button"
-                class="option"
-                data-testid="cost-fixed"
-                [class.chosen]="!variable()"
-                [attr.aria-pressed]="!variable()"
-                (click)="setVariable(false)"
-              >
-                {{ 'categories.fixed' | t }}
-              </button>
-            </div>
-            <p class="hint">{{ 'categories.costTypeHint' | t }}</p>
-          </div>
-
-          <label class="toggle">
-            <input
-              type="checkbox"
-              data-testid="rollover-toggle"
-              [checked]="!!c.rollover"
-              (change)="setRollover(rolloverBox.checked)"
-              #rolloverBox
-            />
-            {{ 'budgets.rolloverToggle' | t }}
-          </label>
-          @if (c.rollover) {
-            <button
-              type="button"
-              class="link"
-              data-testid="rollover-reset"
-              (click)="resetRollover()"
-            >
-              {{ 'budgetOptions.resetRollover' | t }}
-            </button>
-          }
-
-          <app-field
-            [label]="'budgetOptions.warningLabel' | t"
-            testId="warning-input"
-            autocomplete="off"
-            inputmode="numeric"
-            [placeholder]="'budgetOptions.warningDefault' | t"
-            [invalid]="warningInvalid()"
-            [value]="'' + (c.warningPercent ?? '')"
-            (enter)="saveWarning($any($event.target).value)"
-            (blur)="saveWarning($any($event.target).value)"
-          />
-          @if (warningInvalid()) {
-            <p class="error" data-testid="warning-error" role="alert">
-              {{ 'budgetOptions.errorWarning' | t: { min: warningMin, max: warningMax } }}
-            </p>
-          }
-
-          <label class="toggle">
-            <input
-              type="checkbox"
-              data-testid="pause-toggle"
-              [checked]="!!c.paused"
-              (change)="setPaused(pauseBox.checked)"
-              #pauseBox
-            />
-            {{ 'budgetOptions.pause' | t }}
-          </label>
-
-          @if (moveTarget(); as target) {
-            <div
-              class="move"
-              data-testid="delete-prompt"
-              role="alertdialog"
-              aria-labelledby="delete-title"
-            >
-              <b id="delete-title">{{ 'budgetOptions.deleteTitle' | t: { name: c.name } }}</b>
-              <app-field
-                type="select"
-                [label]="'budgetOptions.moveTo' | t"
-                testId="delete-target"
-                [value]="target"
-                (change)="moveTarget.set($any($event.target).value)"
-              >
-                @for (o of moveOptions(); track o.id) {
-                  <option [value]="o.id" [selected]="o.id === target">{{ o.name }}</option>
-                }
-              </app-field>
-              <div class="choice">
-                <button
-                  type="button"
-                  class="danger"
-                  data-testid="delete-confirm"
-                  (click)="confirmDelete()"
-                >
-                  {{ 'budgetOptions.deleteConfirm' | t }}
-                </button>
-                <button type="button" class="option" (click)="moveTarget.set(null)">
-                  {{ 'budgetOptions.deleteBack' | t }}
-                </button>
-              </div>
-            </div>
-          } @else {
-            <button
-              type="button"
-              class="link"
-              data-testid="delete-budget"
-              [disabled]="!canDelete()"
-              (click)="requestDelete()"
-            >
-              {{ 'budgetOptions.delete' | t }}
-            </button>
-          }
-        }
-      </div>
-
-      <div class="actions">
+    @if (!creating()) {
+      <div class="tabs" role="tablist" (keydown)="onTabKey($event)">
         <button
+          appButton
           type="button"
-          class="done"
-          data-testid="budget-options-close"
-          (click)="closed.emit()"
+          role="tab"
+          class="tab"
+          id="budget-options-tab-budget"
+          data-testid="tab-budget"
+          [class.active]="tab() === 'budget'"
+          [attr.aria-selected]="tab() === 'budget'"
+          [attr.tabindex]="tab() === 'budget' ? 0 : -1"
+          aria-controls="budget-options-panel"
+          (click)="tab.set('budget')"
         >
-          {{ 'budgetOptions.done' | t }}
+          {{ 'budgetOptions.tabBudget' | t }}
+        </button>
+        <button
+          appButton
+          type="button"
+          role="tab"
+          class="tab"
+          id="budget-options-tab-category"
+          data-testid="tab-category"
+          [class.active]="tab() === 'category'"
+          [attr.aria-selected]="tab() === 'category'"
+          [attr.tabindex]="tab() === 'category' ? 0 : -1"
+          aria-controls="budget-options-panel"
+          (click)="tab.set('category')"
+        >
+          {{ 'budgetOptions.tabCategory' | t }}
         </button>
       </div>
+    }
+
+    <div
+      class="body"
+      id="budget-options-panel"
+      [attr.role]="creating() ? null : 'tabpanel'"
+      [attr.aria-labelledby]="creating() ? null : 'budget-options-tab-' + tab()"
+    >
+      <!-- Hidden instead of removed, so an unsaved draft survives a tab switch. -->
+      <app-category-tab
+        [hidden]="!showCategoryTab()"
+        [categoryId]="categoryId()"
+        (created)="closed.emit()"
+      />
+      @if (!showCategoryTab() && category(); as c) {
+        <app-field
+          [label]="'budgets.limit' | t"
+          testId="limit-input"
+          autocomplete="off"
+          inputmode="decimal"
+          [placeholder]="'budgets.statusNone' | t"
+          [invalid]="limitInvalid()"
+          [value]="euros(c.monthlyLimitCents)"
+          (enter)="saveLimit($any($event.target).value)"
+          (blur)="saveLimit($any($event.target).value)"
+        />
+        @if (pastLimitNote(); as note) {
+          <p class="hint" data-testid="limit-past-note">
+            {{ 'budgetOptions.limitFromNow' | t: note }}
+          </p>
+        }
+        @if (limitInvalid()) {
+          <p class="error" data-testid="limit-error" role="alert">
+            {{ 'budgets.errorLimit' | t }}
+          </p>
+        }
+
+        <div class="field">
+          <span class="label">{{ 'categories.costType' | t }}</span>
+          <div class="choice">
+            <button
+              appButton
+              type="button"
+              class="option"
+              data-testid="cost-variable"
+              [class.chosen]="variable()"
+              [attr.aria-pressed]="variable()"
+              (click)="setVariable(true)"
+            >
+              {{ 'categories.variable' | t }}
+            </button>
+            <button
+              appButton
+              type="button"
+              class="option"
+              data-testid="cost-fixed"
+              [class.chosen]="!variable()"
+              [attr.aria-pressed]="!variable()"
+              (click)="setVariable(false)"
+            >
+              {{ 'categories.fixed' | t }}
+            </button>
+          </div>
+          <p class="hint">{{ 'categories.costTypeHint' | t }}</p>
+        </div>
+
+        <label class="toggle">
+          <input
+            type="checkbox"
+            data-testid="rollover-toggle"
+            [checked]="!!c.rollover"
+            (change)="setRollover(rolloverBox.checked)"
+            #rolloverBox
+          />
+          {{ 'budgets.rolloverToggle' | t }}
+        </label>
+        @if (c.rollover) {
+          <button
+            appButton
+            variant="link"
+            class="inline-link"
+            type="button"
+            data-testid="rollover-reset"
+            (click)="resetRollover()"
+          >
+            {{ 'budgetOptions.resetRollover' | t }}
+          </button>
+        }
+
+        <app-field
+          [label]="'budgetOptions.warningLabel' | t"
+          testId="warning-input"
+          autocomplete="off"
+          inputmode="numeric"
+          [placeholder]="'budgetOptions.warningDefault' | t"
+          [invalid]="warningInvalid()"
+          [value]="'' + (c.warningPercent ?? '')"
+          (enter)="saveWarning($any($event.target).value)"
+          (blur)="saveWarning($any($event.target).value)"
+        />
+        @if (warningInvalid()) {
+          <p class="error" data-testid="warning-error" role="alert">
+            {{ 'budgetOptions.errorWarning' | t: { min: warningMin, max: warningMax } }}
+          </p>
+        }
+
+        <label class="toggle">
+          <input
+            type="checkbox"
+            data-testid="pause-toggle"
+            [checked]="!!c.paused"
+            (change)="setPaused(pauseBox.checked)"
+            #pauseBox
+          />
+          {{ 'budgetOptions.pause' | t }}
+        </label>
+
+        @if (moveTarget(); as target) {
+          <div class="move" data-testid="delete-prompt" role="group" aria-labelledby="delete-title">
+            <b id="delete-title">{{ 'budgetOptions.deleteTitle' | t: { name: c.name } }}</b>
+            <app-field
+              type="select"
+              [label]="'budgetOptions.moveTo' | t"
+              testId="delete-target"
+              [value]="target"
+              (change)="moveTarget.set($any($event.target).value)"
+            >
+              @for (o of moveOptions(); track o.id) {
+                <option [value]="o.id" [selected]="o.id === target">{{ o.name }}</option>
+              }
+            </app-field>
+            <div class="choice">
+              <button
+                appButton
+                variant="danger"
+                class="confirm-delete"
+                type="button"
+                data-testid="delete-confirm"
+                (click)="confirmDelete()"
+              >
+                {{ 'budgetOptions.deleteConfirm' | t }}
+              </button>
+              <button appButton type="button" class="option" (click)="moveTarget.set(null)">
+                {{ 'budgetOptions.deleteBack' | t }}
+              </button>
+            </div>
+          </div>
+        } @else {
+          <button
+            appButton
+            variant="link"
+            class="inline-link"
+            type="button"
+            data-testid="delete-budget"
+            [disabled]="!canDelete()"
+            (click)="requestDelete()"
+          >
+            {{ 'budgetOptions.delete' | t }}
+          </button>
+        }
+      }
     </div>
-  </div>
+
+    <div class="actions">
+      <button
+        appButton
+        type="button"
+        class="done"
+        data-testid="budget-options-close"
+        (click)="closed.emit()"
+      >
+        {{ 'budgetOptions.done' | t }}
+      </button>
+    </div>
+  </app-dialog>
 }

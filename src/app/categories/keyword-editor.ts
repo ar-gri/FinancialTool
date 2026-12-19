@@ -1,12 +1,13 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Store } from '../data/store';
 import { TPipe } from '../i18n/t.pipe';
+import { Button } from '../ui/button';
 import { Field } from '../ui/field';
 
 /** Shows the keywords of one category and lets the user add, edit and remove them. */
 @Component({
   selector: 'app-keyword-editor',
-  imports: [Field, TPipe],
+  imports: [Field, Button, TPipe],
   styleUrl: './keyword-editor.css',
   templateUrl: './keyword-editor.html',
 })

@@ -9,6 +9,7 @@ import { levelProgress } from '../game/xp';
 import { EmptyState } from '../ui/empty-state';
 import { HeaderEvents } from '../header-events';
 import { Icon } from '../ui/icon';
+import { Button } from '../ui/button';
 
 const SEEN_KEY = 'quests.stamped';
 
@@ -30,7 +31,7 @@ function writeSeen(ids: Set<string>): void {
 
 @Component({
   selector: 'app-quests-view',
-  imports: [Icon, EmptyState, TPipe],
+  imports: [Button, Icon, EmptyState, TPipe],
   styleUrl: './quests-view.css',
   templateUrl: './quests-view.html',
 })

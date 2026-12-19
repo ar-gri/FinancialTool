@@ -1,12 +1,12 @@
 @if (events.celebration(); as c) {
   @let eq = game().equipped;
-  <div
+  <app-dialog
+    variant="fullscreen"
     class="overlay"
     [attr.data-kind]="c.kind"
-    data-testid="celebration"
-    role="dialog"
-    [attr.aria-label]="headline(c.kind) | t"
-    (click)="close()"
+    testid="celebration"
+    [label]="headline(c.kind) | t"
+    (closed)="close()"
   >
     @if (c.kind !== 'boss-escaped') {
       <div class="confetti" aria-hidden="true">
@@ -47,6 +47,7 @@
       }
       @if (c.rewardItem && canWear(c.rewardItem)) {
         <button
+          appButton
           type="button"
           class="wear"
           data-testid="celebration-wear"
@@ -55,12 +56,12 @@
           {{ 'celebration.wearNow' | t }}
         </button>
       }
-      <button type="button" class="hint" #dismiss>
+      <button appButton type="button" class="hint" #dismiss>
         {{ 'celebration.dismiss' | t }}
         @if (events.waiting() > 0) {
           · {{ 'celebration.more' | t: { count: events.waiting() } }}
         }
       </button>
     </div>
-  </div>
+  </app-dialog>
 }

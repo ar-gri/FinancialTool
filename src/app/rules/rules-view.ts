@@ -18,6 +18,7 @@ import { EmptyState } from '../ui/empty-state';
 import { RuleApplyBanner } from './rule-apply';
 import { Field } from '../ui/field';
 import { Icon } from '../ui/icon';
+import { Button } from '../ui/button';
 
 interface Draft {
   /** Id of the rule being edited; `null` for a new one. */
@@ -33,7 +34,7 @@ const EDITOR_TEXT = '[data-testid=editor] [data-testid=field-text]';
 
 @Component({
   selector: 'app-rules-view',
-  imports: [TPipe, MoneyPipe, EmptyState, Field, Icon, RuleApplyBanner, NgTemplateOutlet],
+  imports: [Field, Button, TPipe, MoneyPipe, EmptyState, Icon, RuleApplyBanner, NgTemplateOutlet],
   styleUrl: './rules-view.css',
   templateUrl: './rules-view.html',
 })

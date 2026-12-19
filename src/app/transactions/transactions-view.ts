@@ -15,7 +15,6 @@ import { MAX_SPLIT_PARTS, isValidSplit, splitRemainder } from '../data/split';
 import { isVariableCategory } from '../data/selectors';
 import { STORAGE } from '../data/storage';
 import { Store } from '../data/store';
-import { sheetDragOffset, shouldCloseSheet } from '../swipe';
 import {
   activeCriteria,
   EMPTY_FILTER,
@@ -29,10 +28,12 @@ import { RuleApplyBanner } from '../rules/rule-apply';
 import { RuleOfferBanner } from '../rules/rule-offer';
 import { TPipe } from '../i18n/t.pipe';
 import { DatePicker } from '../ui/date-picker';
-import { Field } from '../ui/field';
+import { Dialog } from '../ui/dialog';
 import { Icon } from '../ui/icon';
 import { Skeleton } from '../ui/skeleton';
 import { Undo } from '../ui/undo';
+import { Button } from '../ui/button';
+import { Field } from '../ui/field';
 
 /** Rows per table page. */
 export const PAGE_SIZE = 20;
@@ -72,13 +73,23 @@ function filterFromQuery(
 
 @Component({
   selector: 'app-transactions-view',
-  imports: [Skeleton, DatePicker, Field, Icon, MoneyPipe, TPipe, RuleOfferBanner, RuleApplyBanner],
+  imports: [
+    Field,
+    Button,
+    Skeleton,
+    DatePicker,
+    Dialog,
+    Icon,
+    MoneyPipe,
+    TPipe,
+    RuleOfferBanner,
+    RuleApplyBanner,
+  ],
   styleUrl: './transactions-view.css',
   templateUrl: './transactions-view.html',
   host: {
     '(document:click)': 'closePicker($event)',
-    '(document:keydown.escape)':
-      'closePickerOnEscape(); closeReceipt(); cancelDelete(); cancelSplit(); closeDetail()',
+    '(document:keydown.escape)': 'closePickerOnEscape()',
   },
 })
 export class TransactionsView {
@@ -440,48 +451,6 @@ export class TransactionsView {
 
   protected cancelSplit(): void {
     this.splitting.set(null);
-    this.resetSplitDrag();
-  }
-
-  /** Pixels the split sheet is dragged down while a finger holds it. */
-  protected readonly splitDrag = signal(0);
-  protected readonly splitDragging = signal(false);
-  private splitStartY: number | null = null;
-
-  private resetSplitDrag(): void {
-    this.splitStartY = null;
-    this.splitDragging.set(false);
-    this.splitDrag.set(0);
-  }
-
-  protected onSplitTouchStart(event: TouchEvent): void {
-    const sheet = event.currentTarget as HTMLElement;
-    // A scrolled sheet keeps the gesture for scrolling.
-    const canDrag = event.touches.length === 1 && sheet.scrollTop <= 0;
-    this.splitStartY = canDrag ? event.touches[0].clientY : null;
-    this.splitDrag.set(0);
-  }
-
-  protected onSplitTouchMove(event: TouchEvent): void {
-    if (this.splitStartY === null) return;
-    const sheet = event.currentTarget as HTMLElement;
-    const dy = event.touches[0].clientY - this.splitStartY;
-    if (sheet.scrollTop > 0 || (dy < 0 && !this.splitDragging())) {
-      this.resetSplitDrag();
-      return;
-    }
-    this.splitDragging.set(true);
-    this.splitDrag.set(sheetDragOffset(dy));
-  }
-
-  protected onSplitTouchEnd(): void {
-    const close = this.splitDragging() && shouldCloseSheet(this.splitDrag());
-    this.resetSplitDrag();
-    if (close) this.cancelSplit();
-  }
-
-  protected onSplitBackdrop(event: Event): void {
-    if (event.target === event.currentTarget) this.cancelSplit();
   }
 
   private isPhone(): boolean {
@@ -512,10 +481,6 @@ export class TransactionsView {
 
   protected closeDetail(): void {
     this.detailId.set(null);
-  }
-
-  protected onDetailBackdrop(event: Event): void {
-    if (event.target === event.currentTarget) this.closeDetail();
   }
 
   protected detailSplit(): void {
@@ -549,11 +514,6 @@ export class TransactionsView {
     this.saved.set(null);
     this.undo.afterDelete(this.store.deleteReversibly([pending.id]));
     this.selection.update((set) => new Set([...set].filter((id) => id !== pending.id)));
-  }
-
-  /** A tap beside the dialog cancels; taps inside it do not. */
-  protected onDeleteBackdrop(event: Event): void {
-    if (event.target === event.currentTarget) this.cancelDelete();
   }
 
   protected arm(): void {

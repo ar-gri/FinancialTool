@@ -12,17 +12,19 @@ import { monthKeyOf, formatMonthKey, parseMonthKey } from '../data/month';
 import { Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
+import { Dialog } from './dialog';
+import { Button } from './button';
 
 /** The month label of the header; opens a year and month grid to jump to any month. */
 @Component({
   selector: 'app-month-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TPipe],
+  imports: [Button, Dialog, TPipe],
   styleUrl: './month-picker.css',
   templateUrl: './month-picker.html',
   host: {
     '(document:click)': 'closeOnOutsideClick($event)',
-    '(keydown.escape)': 'close()',
+    '(keydown.escape)': 'closeOnEscape($event)',
   },
 })
 export class MonthPicker {
@@ -74,6 +76,13 @@ export class MonthPicker {
 
   protected pick(key: string): void {
     this.store.selectMonth(key);
+    this.close();
+  }
+
+  /** Escape closes an open popover only; a closed picker leaves it to the dialog around it. */
+  protected closeOnEscape(event: Event): void {
+    if (!this.open()) return;
+    event.stopPropagation();
     this.close();
   }
 

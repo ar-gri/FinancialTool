@@ -75,6 +75,7 @@
   </nav>
 
   <button
+    appButton
     type="button"
     class="theme-toggle settings-open-btn"
     data-testid="settings-open"
@@ -100,6 +101,7 @@
 
   <div class="settings-group" data-testid="settings-group">
     <button
+      appButton
       type="button"
       class="theme-toggle settings-back"
       data-testid="settings-back"
@@ -110,6 +112,7 @@
     </button>
 
     <button
+      appButton
       type="button"
       class="theme-toggle"
       data-testid="guide-reopen"
@@ -120,6 +123,7 @@
     </button>
 
     <button
+      appButton
       type="button"
       class="theme-toggle"
       data-testid="theme-toggle"
@@ -131,6 +135,7 @@
     </button>
 
     <button
+      appButton
       type="button"
       class="theme-toggle"
       data-testid="haptics-toggle"
@@ -143,6 +148,7 @@
     </button>
 
     <button
+      appButton
       type="button"
       class="theme-toggle"
       data-testid="sound-toggle"
@@ -214,6 +220,7 @@
         <div class="header-month">
           <div class="month-switcher" data-testid="month-switcher">
             <button
+              appButton
               type="button"
               class="month-step"
               data-testid="month-prev"
@@ -224,6 +231,7 @@
             </button>
             <app-month-picker />
             <button
+              appButton
               type="button"
               class="month-step"
               data-testid="month-next"
@@ -235,6 +243,7 @@
           </div>
           @if (!isCurrentMonth()) {
             <button
+              appButton
               type="button"
               class="month-today"
               data-testid="month-today"
@@ -269,6 +278,7 @@
         </a>
       </div>
       <button
+        appButton
         type="button"
         class="add-expense"
         data-testid="add-expense"
@@ -335,6 +345,7 @@
     <app-icon name="list" />{{ 'nav.transactions' | t }}
   </a>
   <button
+    appButton
     type="button"
     class="tab"
     data-testid="tab-more"
@@ -348,6 +359,7 @@
     }
   </button>
   <button
+    appButton
     type="button"
     class="tab-add"
     data-testid="tab-add-expense"

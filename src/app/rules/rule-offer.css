@@ -9,28 +9,6 @@
   background: var(--color-surface-deep);
 }
 
-.accept,
-.ghost {
-  padding: 6px 14px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-pill);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.accept {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
-.ghost {
-  border-color: transparent;
-  background: transparent;
-  color: var(--color-ink);
-}
-
 .text {
   flex: 1 1 200px;
   min-width: 0;
@@ -45,11 +23,6 @@
   --field-padding: 6px 12px;
   --field-radius: var(--radius-pill);
   --field-background: var(--color-surface);
-}
-
-.accept:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 @keyframes fade-in {

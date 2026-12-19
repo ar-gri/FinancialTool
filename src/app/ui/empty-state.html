@@ -1,0 +1,24 @@
+<app-mochi
+  class="mochi"
+  [size]="72"
+  [mood]="mood()"
+  [head]="equipped().head"
+  [face]="equipped().face"
+  [neck]="equipped().neck"
+  [body]="equipped().body ?? null"
+/>
+<p class="message">{{ message() }}</p>
+@if (link(); as path) {
+  <a class="cta" data-testid="empty-cta" [routerLink]="path">{{ actionLabel() }}</a>
+} @else {
+  <button
+    appButton
+    variant="primary"
+    type="button"
+    class="cta"
+    data-testid="empty-cta"
+    (click)="action.emit()"
+  >
+    {{ actionLabel() }}
+  </button>
+}

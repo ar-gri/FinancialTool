@@ -26,6 +26,7 @@
 
   @if (orphanCount() > 0) {
     <button
+      appButton
       type="button"
       class="orphan-button"
       data-testid="orphan-open"
@@ -52,6 +53,7 @@
           /></span>
           <b class="card-name"
             ><button
+              appButton
               type="button"
               class="card-open"
               data-testid="card-open"
@@ -130,6 +132,7 @@
       </section>
     }
     <button
+      appButton
       type="button"
       class="new-tile"
       data-testid="new-category"
@@ -181,6 +184,7 @@
             />
           } @else {
             <button
+              appButton
               type="button"
               class="limit-button"
               data-testid="pocket-amount-button"
@@ -191,6 +195,7 @@
             </button>
           }
           <button
+            appButton
             type="button"
             class="pocket-remove"
             data-testid="pocket-remove"
@@ -232,7 +237,7 @@
         [ariaLabel]="'pocket.amountLabel' | t"
         [placeholder]="'pocket.amountPlaceholder' | t"
       />
-      <button type="submit" class="pocket-add" data-testid="pocket-add">
+      <button appButton type="submit" class="pocket-add" data-testid="pocket-add">
         {{ 'pocket.add' | t }}
       </button>
     </form>

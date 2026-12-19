@@ -3,6 +3,7 @@
 } @else {
   <section class="card" data-testid="filter-form">
     <button
+      appButton
       type="button"
       class="filter-toggle"
       data-testid="filter-toggle"
@@ -105,6 +106,7 @@
           <span class="chip" data-testid="filter-chip">
             {{ chip.label }}
             <button
+              appButton
               type="button"
               class="chip-x"
               data-testid="chip-clear"
@@ -122,7 +124,13 @@
             </button>
           </span>
         }
-        <button type="button" class="clear-all" data-testid="clear-all" (click)="clearAll()">
+        <button
+          appButton
+          type="button"
+          class="clear-all"
+          data-testid="clear-all"
+          (click)="clearAll()"
+        >
           {{ 'transactions.clearAll' | t }}
         </button>
       </div>
@@ -184,6 +192,7 @@
       </app-field>
       @if (confirming()) {
         <button
+          appButton
           type="button"
           class="danger"
           data-testid="bulk-delete-confirm"
@@ -191,11 +200,18 @@
         >
           {{ 'transactions.deleteConfirm' | t: { count: deletableIds().length } }}
         </button>
-        <button type="button" class="ghost" data-testid="bulk-delete-cancel" (click)="cancel()">
+        <button
+          appButton
+          type="button"
+          class="ghost"
+          data-testid="bulk-delete-cancel"
+          (click)="cancel()"
+        >
           {{ 'transactions.cancel' | t }}
         </button>
       } @else {
         <button
+          appButton
           type="button"
           class="danger"
           data-testid="bulk-delete"
@@ -246,6 +262,7 @@
         <span class="muted" role="cell">{{ t.date }}</span>
         <span class="note" role="cell" [class.expanded]="expanded().has(t.id)">
           <button
+            appButton
             type="button"
             class="note-text"
             data-testid="tx-note-toggle"
@@ -263,6 +280,7 @@
           </button>
           @if (t.receipt && canShowReceipts) {
             <button
+              appButton
               type="button"
               class="receipt-btn"
               data-testid="tx-receipt"
@@ -275,6 +293,7 @@
         <span class="category-cell" role="cell" data-testid="tx-category">
           @if (t.splits; as parts) {
             <button
+              appButton
               type="button"
               class="split-parts"
               data-testid="tx-split-edit"
@@ -318,6 +337,7 @@
             </app-field>
             @if (t.kind === 'expense') {
               <button
+                appButton
                 type="button"
                 class="split-link"
                 data-testid="tx-split"
@@ -334,6 +354,7 @@
         >
         @if (t.deletable) {
           <button
+            appButton
             type="button"
             class="tx-delete"
             data-testid="tx-delete"
@@ -353,6 +374,7 @@
 
   <nav class="pager" data-testid="pager" [attr.aria-label]="'transactions.pagerAria' | t">
     <button
+      appButton
       type="button"
       class="page-step"
       data-testid="page-prev"
@@ -375,6 +397,7 @@
       {{ 'transactions.pageLabel' | t }}
       <span class="page-picker">
         <button
+          appButton
           type="button"
           class="page-current"
           data-testid="page-current"
@@ -389,6 +412,7 @@
             @for (n of pageNumbers(); track n) {
               <li [class.current]="n === page()">
                 <button
+                  appButton
                   type="button"
                   [attr.data-testid]="'page-option-' + n"
                   [attr.aria-current]="n === page() ? 'page' : null"
@@ -404,6 +428,7 @@
       {{ 'transactions.pageOf' | t: { pages: pageCount() } }}
     </span>
     <button
+      appButton
       type="button"
       class="page-step"
       data-testid="page-next"
@@ -425,53 +450,48 @@
   </nav>
 
   @if (pendingDelete(); as p) {
-    <div class="confirm-backdrop" data-testid="delete-backdrop" (click)="onDeleteBackdrop($event)">
-      <div
-        class="confirm"
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="delete-title"
-        data-testid="delete-dialog"
+    <app-dialog
+      variant="sheet"
+      role="alertdialog"
+      labelledBy="delete-title"
+      testid="delete-dialog"
+      backdropTestid="delete-backdrop"
+      (closed)="cancelDelete()"
+    >
+      <p id="delete-title" class="confirm-text">
+        {{ 'transactions.deleteRowTitle' | t: { note: p.note || ('transactions.noNote' | t) } }}
+      </p>
+      <button
+        appButton
+        type="button"
+        class="confirm-yes"
+        data-testid="delete-confirm"
+        (click)="confirmDelete()"
       >
-        <p id="delete-title" class="confirm-text">
-          {{ 'transactions.deleteRowTitle' | t: { note: p.note || ('transactions.noNote' | t) } }}
-        </p>
-        <button
-          type="button"
-          class="confirm-yes"
-          data-testid="delete-confirm"
-          (click)="confirmDelete()"
-        >
-          {{ 'transactions.deleteRowConfirm' | t }}
-        </button>
-        <button
-          type="button"
-          class="confirm-no"
-          data-testid="delete-cancel"
-          (click)="cancelDelete()"
-        >
-          {{ 'transactions.cancel' | t }}
-        </button>
-      </div>
-    </div>
+        {{ 'transactions.deleteRowConfirm' | t }}
+      </button>
+      <button
+        appButton
+        type="button"
+        class="confirm-no"
+        data-testid="delete-cancel"
+        (click)="cancelDelete()"
+      >
+        {{ 'transactions.cancel' | t }}
+      </button>
+    </app-dialog>
   }
 
   @if (splitting(); as draft) {
-    <div class="confirm-backdrop" data-testid="split-backdrop" (click)="onSplitBackdrop($event)">
-      <form
-        class="confirm split-sheet"
-        [class.dragging]="splitDragging()"
-        [style.--sheet-drag.px]="splitDrag()"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="split-title"
-        data-testid="split-dialog"
-        (touchstart)="onSplitTouchStart($event)"
-        (touchmove)="onSplitTouchMove($event)"
-        (touchend)="onSplitTouchEnd()"
-        (touchcancel)="onSplitTouchEnd()"
-        (submit)="$event.preventDefault(); saveSplit()"
-      >
+    <app-dialog
+      variant="sheet"
+      labelledBy="split-title"
+      testid="split-dialog"
+      backdropTestid="split-backdrop"
+      [swipeToClose]="true"
+      (closed)="cancelSplit()"
+    >
+      <form class="split-form" (submit)="$event.preventDefault(); saveSplit()">
         <p id="split-title" class="confirm-text">
           {{
             'transactions.splitTitle'
@@ -506,6 +526,7 @@
               (input)="setPartAmount($index, $any($event.target).value)"
             />
             <button
+              appButton
               type="button"
               class="ghost"
               data-testid="split-remove"
@@ -527,6 +548,7 @@
           }
         </p>
         <button
+          appButton
           type="button"
           class="ghost"
           data-testid="split-add"
@@ -536,6 +558,7 @@
           {{ 'transactions.splitAdd' | t }}
         </button>
         <button
+          appButton
           type="submit"
           class="confirm-save"
           data-testid="split-save"
@@ -544,108 +567,131 @@
           {{ 'transactions.splitSave' | t }}
         </button>
         @if (hasStoredSplit()) {
-          <button type="button" class="confirm-no" data-testid="split-undo" (click)="unsplit()">
+          <button
+            appButton
+            type="button"
+            class="confirm-no"
+            data-testid="split-undo"
+            (click)="unsplit()"
+          >
             {{ 'transactions.splitRemove' | t }}
           </button>
         }
-        <button type="button" class="confirm-no" data-testid="split-cancel" (click)="cancelSplit()">
+        <button
+          appButton
+          type="button"
+          class="confirm-no"
+          data-testid="split-cancel"
+          (click)="cancelSplit()"
+        >
           {{ 'transactions.cancel' | t }}
         </button>
       </form>
-    </div>
+    </app-dialog>
   }
 
   @if (receiptUrl(); as url) {
-    <div
+    <app-dialog
       class="viewer"
-      role="dialog"
-      aria-modal="true"
-      [attr.aria-label]="'transactions.receipt' | t"
-      data-testid="receipt-viewer"
-      (click)="closeReceipt()"
+      variant="fullscreen"
+      [label]="'transactions.receipt' | t"
+      testid="receipt-viewer"
+      (closed)="closeReceipt()"
     >
       <img [src]="url" [alt]="'transactions.receipt' | t" />
-      <button type="button" class="viewer-close" data-testid="receipt-close">
+      <button appButton type="button" class="viewer-close" data-testid="receipt-close">
         {{ 'transactions.receiptClose' | t }}
       </button>
-    </div>
+    </app-dialog>
   }
 
   @if (detailRow(); as row) {
-    <div class="confirm-backdrop" data-testid="detail-backdrop" (click)="onDetailBackdrop($event)">
-      <div class="confirm" role="dialog" aria-modal="true" data-testid="row-detail">
-        <p class="confirm-text detail-note" data-testid="detail-note">
-          {{ row.note || ('transactions.noNote' | t) }}
-        </p>
-        @if (row.purpose) {
-          <p class="detail-purpose" data-testid="detail-purpose">{{ row.purpose }}</p>
-        }
-        <p class="detail-meta">
-          <span class="muted">{{ row.date }}</span>
-          <strong data-testid="detail-amount" [class.income]="row.kind === 'income'">
-            {{ row.kind === 'income' ? '+' : '' }}{{ row.amountCents | money }}
-          </strong>
-        </p>
-        @if (row.splits; as parts) {
+    <app-dialog
+      variant="sheet"
+      testid="row-detail"
+      backdropTestid="detail-backdrop"
+      (closed)="closeDetail()"
+    >
+      <p class="confirm-text detail-note" data-testid="detail-note">
+        {{ row.note || ('transactions.noNote' | t) }}
+      </p>
+      @if (row.purpose) {
+        <p class="detail-purpose" data-testid="detail-purpose">{{ row.purpose }}</p>
+      }
+      <p class="detail-meta">
+        <span class="muted">{{ row.date }}</span>
+        <strong data-testid="detail-amount" [class.income]="row.kind === 'income'">
+          {{ row.kind === 'income' ? '+' : '' }}{{ row.amountCents | money }}
+        </strong>
+      </p>
+      @if (row.splits; as parts) {
+        <button
+          appButton
+          type="button"
+          class="split-parts"
+          data-testid="detail-split-edit"
+          [attr.aria-label]="'transactions.splitEditAria' | t: { note: row.note }"
+          (click)="detailSplit()"
+        >
+          @for (p of parts; track $index) {
+            <span class="split-part">
+              {{ categoryOf(p.categoryId)?.name ?? ('transactions.unknown' | t) }}
+              {{ p.amountCents | money }}
+            </span>
+          }
+        </button>
+      } @else {
+        <app-field
+          class="detail-category"
+          type="select"
+          variant="bare"
+          testId="detail-category-select"
+          [ariaLabel]="'transactions.rowCategoryAria' | t: { note: row.note }"
+          (change)="setRowCategory(row.id, $any($event.target).value)"
+        >
+          @if (categoryOf(row.categoryId) === undefined) {
+            <option value="" selected>
+              {{
+                (row.categoryId !== null ? 'transactions.unknown' : 'transactions.noCategory') | t
+              }}
+            </option>
+          }
+          @for (c of categories(); track c.id) {
+            <option [value]="c.id" [selected]="row.categoryId === c.id">{{ c.name }}</option>
+          }
+        </app-field>
+        @if (row.kind === 'expense') {
           <button
+            appButton
             type="button"
-            class="split-parts"
-            data-testid="detail-split-edit"
-            [attr.aria-label]="'transactions.splitEditAria' | t: { note: row.note }"
+            class="sheet-item"
+            data-testid="detail-split"
             (click)="detailSplit()"
           >
-            @for (p of parts; track $index) {
-              <span class="split-part">
-                {{ categoryOf(p.categoryId)?.name ?? ('transactions.unknown' | t) }}
-                {{ p.amountCents | money }}
-              </span>
-            }
-          </button>
-        } @else {
-          <app-field
-            class="detail-category"
-            type="select"
-            variant="bare"
-            testId="detail-category-select"
-            [ariaLabel]="'transactions.rowCategoryAria' | t: { note: row.note }"
-            (change)="setRowCategory(row.id, $any($event.target).value)"
-          >
-            @if (categoryOf(row.categoryId) === undefined) {
-              <option value="" selected>
-                {{
-                  (row.categoryId !== null ? 'transactions.unknown' : 'transactions.noCategory') | t
-                }}
-              </option>
-            }
-            @for (c of categories(); track c.id) {
-              <option [value]="c.id" [selected]="row.categoryId === c.id">{{ c.name }}</option>
-            }
-          </app-field>
-          @if (row.kind === 'expense') {
-            <button
-              type="button"
-              class="sheet-item"
-              data-testid="detail-split"
-              (click)="detailSplit()"
-            >
-              {{ 'transactions.split' | t }}
-            </button>
-          }
-        }
-        @if (row.deletable) {
-          <button
-            type="button"
-            class="sheet-item danger-item"
-            data-testid="detail-delete"
-            (click)="detailDelete()"
-          >
-            {{ 'transactions.detailDelete' | t }}
+            {{ 'transactions.split' | t }}
           </button>
         }
-        <button type="button" class="confirm-no" data-testid="detail-close" (click)="closeDetail()">
-          {{ 'transactions.detailClose' | t }}
+      }
+      @if (row.deletable) {
+        <button
+          appButton
+          type="button"
+          class="sheet-item danger-item"
+          data-testid="detail-delete"
+          (click)="detailDelete()"
+        >
+          {{ 'transactions.detailDelete' | t }}
         </button>
-      </div>
-    </div>
+      }
+      <button
+        appButton
+        type="button"
+        class="confirm-no"
+        data-testid="detail-close"
+        (click)="closeDetail()"
+      >
+        {{ 'transactions.detailClose' | t }}
+      </button>
+    </app-dialog>
   }
 }

@@ -1,26 +1,8 @@
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(35, 32, 29, 0.45);
-}
-
-.panel {
-  width: 420px;
-  max-width: calc(100vw - 32px);
-  max-height: calc(100vh - 32px);
-  overflow: auto;
-  padding: 24px;
-  box-sizing: border-box;
-  border: var(--border-card);
-  border-color: var(--color-over);
-  border-radius: 28px;
-  background: var(--color-surface);
-  color: var(--color-ink);
-  box-shadow: 0 10px 0 var(--color-ink);
+/* The red border marks a lost connection; the layer sits above the other dialogs. */
+app-dialog {
+  --dialog-z: 30;
+  --dialog-width: 420px;
+  --dialog-border-color: var(--color-over);
 }
 
 .text {

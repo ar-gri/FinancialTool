@@ -117,27 +117,6 @@
   gap: 6px;
 }
 
-.button {
-  padding: 6px 14px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-deep);
-  color: var(--color-ink);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.button.ghost {
-  border-color: transparent;
-  background: transparent;
-}
-
-.button.danger {
-  border-color: var(--color-over);
-}
-
 .editor {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -208,10 +187,6 @@
   .row-actions {
     flex-basis: 100%;
     justify-content: flex-end;
-  }
-
-  .button {
-    min-height: 44px;
   }
 }
 

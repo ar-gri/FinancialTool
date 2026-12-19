@@ -33,32 +33,6 @@ p {
   font-weight: 700;
 }
 
-.action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 8px 18px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font: inherit;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.action:disabled {
-  background: var(--color-surface-deep);
-  color: var(--color-muted);
-  cursor: not-allowed;
-}
-
-.action.danger:not(:disabled) {
-  background: var(--color-ink);
-  color: var(--color-surface);
-}
-
 .modes {
   display: flex;
   flex-direction: column;
@@ -110,10 +84,6 @@ p {
 @media (max-width: 1023.98px) {
   :host {
     padding: 0 16px 24px;
-  }
-
-  .action {
-    min-height: 44px;
   }
 }
 .visually-hidden {

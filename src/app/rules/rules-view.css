@@ -96,27 +96,6 @@
   --field-gap: 10px;
 }
 
-.button {
-  padding: 6px 14px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-deep);
-  color: var(--color-ink);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.button.ghost {
-  border-color: transparent;
-  background: transparent;
-}
-
-.button.danger {
-  border-color: var(--color-over);
-}
-
 .editor {
   display: flex;
   flex-direction: column;
@@ -167,16 +146,6 @@
   font-weight: 700;
 }
 
-.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-accent);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 .sample {
   display: flex;
   flex-direction: column;
@@ -217,11 +186,6 @@
   gap: 8px;
 }
 
-.button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
 @media (max-width: 1023.98px) {
   :host {
     padding: 0 16px 16px;
@@ -235,19 +199,18 @@
     padding: 14px;
   }
 
-  .button,
   .text-field,
   .category-field {
     flex: 1 1 100%;
     min-width: 0;
   }
 
-  .top .button {
+  .top button {
     flex: none;
     white-space: nowrap;
   }
 
-  .actions .button {
+  .actions button {
     flex: 1;
   }
 }

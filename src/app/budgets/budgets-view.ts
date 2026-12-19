@@ -18,10 +18,12 @@ import { EmptyState } from '../ui/empty-state';
 import { Field } from '../ui/field';
 import { Icon } from '../ui/icon';
 import { Skeleton } from '../ui/skeleton';
+import { Button } from '../ui/button';
 
 @Component({
   selector: 'app-budgets-view',
   imports: [
+    Button,
     Skeleton,
     BudgetOptionsDialog,
     Icon,

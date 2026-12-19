@@ -1,0 +1,31 @@
+<div
+  class="backdrop"
+  [class.modeless]="!modal()"
+  [attr.data-variant]="variant()"
+  [attr.data-testid]="backdropTestid()"
+  (click)="onBackdropClick($event)"
+>
+  <div
+    #panel
+    class="panel"
+    tabindex="-1"
+    [class.dragging]="dragging()"
+    [attr.data-variant]="variant()"
+    [attr.data-swipe]="swipeToClose() ? '' : null"
+    [style.--sheet-drag.px]="drag()"
+    [attr.role]="role()"
+    [attr.aria-modal]="modal()"
+    [attr.aria-label]="label()"
+    [attr.aria-labelledby]="labelledBy()"
+    [attr.aria-describedby]="describedBy()"
+    [attr.data-testid]="testid()"
+    (click)="onPanelClick()"
+    (keydown)="onKeydown($event)"
+    (touchstart)="onTouchStart($event)"
+    (touchmove)="onTouchMove($event)"
+    (touchend)="onTouchEnd()"
+    (touchcancel)="onTouchEnd()"
+  >
+    <ng-content />
+  </div>
+</div>

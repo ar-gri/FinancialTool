@@ -13,6 +13,8 @@ import {
 import { daysInMonth, formatIsoDate, isValidDueDate, parseIsoDate } from '../data/recurrence';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
+import { Dialog } from './dialog';
+import { Button } from './button';
 
 /**
  * A day field with a calendar in the app's theme, in place of the browser's `<input type="date">`
@@ -21,12 +23,12 @@ import { TPipe } from '../i18n/t.pipe';
 @Component({
   selector: 'app-date-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TPipe],
+  imports: [Button, Dialog, TPipe],
   styleUrl: './date-picker.css',
   templateUrl: './date-picker.html',
   host: {
     '(document:click)': 'closeOnOutsideClick($event)',
-    '(keydown.escape)': 'close()',
+    '(keydown.escape)': 'closeOnEscape($event)',
   },
 })
 export class DatePicker {
@@ -125,6 +127,13 @@ export class DatePicker {
   protected close(): void {
     if (this.open()) this.element('.trigger')?.focus();
     this.open.set(false);
+  }
+
+  /** Escape closes an open popover only; a closed picker leaves it to the dialog around it. */
+  protected closeOnEscape(event: Event): void {
+    if (!this.open()) return;
+    event.stopPropagation();
+    this.close();
   }
 
   protected closeOnOutsideClick(event: Event): void {

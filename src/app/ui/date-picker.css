@@ -61,17 +61,6 @@
   font-weight: 700;
 }
 
-.step {
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: inherit;
-  font-size: 20px;
-  cursor: pointer;
-}
-
 .grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -99,7 +88,6 @@
   cursor: pointer;
 }
 
-.step:hover,
 .day:hover:not(.selected) {
   background: var(--color-sidebar);
   color: var(--color-on-sidebar);
@@ -120,35 +108,7 @@
   margin-top: 8px;
 }
 
-.link {
-  padding: 6px 8px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-accent-dark);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.link:hover {
-  background: var(--color-surface-deep);
-}
-
-:root[data-theme='dark'] .link {
-  color: var(--color-accent);
-}
-
 @media (max-width: 1023.98px) {
-  .step {
-    width: 44px;
-    height: 44px;
-  }
-
-  .link {
-    min-height: 44px;
-  }
-
   /* A sheet at the bottom of the viewport, so no field position can push the calendar off screen. */
   .popover {
     position: fixed;

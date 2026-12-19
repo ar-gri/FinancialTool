@@ -3,7 +3,13 @@
     <span class="label">{{ 'recurring.fixedPerMonth' | t }}</span>
     <b class="summary-amount">{{ total() | money }}</b>
   </div>
-  <button type="button" class="button" data-testid="new-recurring" (click)="startNew()">
+  <button
+    appButton
+    variant="primary"
+    type="button"
+    data-testid="new-recurring"
+    (click)="startNew()"
+  >
     {{ 'recurring.new' | t }}
   </button>
 </div>
@@ -79,10 +85,16 @@
       <p class="error" data-testid="editor-error" role="alert">{{ message }}</p>
     }
     <div class="actions">
-      <button type="submit" class="button" data-testid="save-recurring">
+      <button appButton variant="primary" type="submit" data-testid="save-recurring">
         {{ 'recurring.save' | t }}
       </button>
-      <button type="button" class="button ghost" data-testid="cancel-recurring" (click)="cancel()">
+      <button
+        appButton
+        variant="ghost"
+        type="button"
+        data-testid="cancel-recurring"
+        (click)="cancel()"
+      >
         {{ 'recurring.cancel' | t }}
       </button>
     </div>
@@ -108,20 +120,22 @@
       <span class="row-actions">
         @if (confirmingId() === row.item.id) {
           <button
+            appButton
+            variant="danger"
             type="button"
-            class="button danger"
             data-testid="confirm-delete"
             (click)="confirmDelete(row.item.id)"
           >
             {{ 'recurring.deleteConfirm' | t }}
           </button>
-          <button type="button" class="button ghost" (click)="confirmingId.set(null)">
+          <button appButton variant="ghost" type="button" (click)="confirmingId.set(null)">
             {{ 'recurring.keep' | t }}
           </button>
         } @else {
           <button
+            appButton
+            variant="ghost"
             type="button"
-            class="button ghost"
             data-testid="edit-recurring"
             [attr.aria-label]="'recurring.editAria' | t: { name: row.item.name }"
             (click)="edit(row.item)"
@@ -129,8 +143,9 @@
             {{ 'recurring.edit' | t }}
           </button>
           <button
+            appButton
+            variant="ghost"
             type="button"
-            class="button ghost"
             data-testid="pause-recurring"
             [attr.aria-label]="
               (row.item.paused ? 'recurring.resumeAria' : 'recurring.pauseAria')
@@ -141,8 +156,9 @@
             {{ (row.item.paused ? 'recurring.resume' : 'recurring.pause') | t }}
           </button>
           <button
+            appButton
+            variant="ghost"
             type="button"
-            class="button ghost"
             data-testid="delete-recurring"
             [attr.aria-label]="'recurring.deleteAria' | t: { name: row.item.name }"
             (click)="askDelete(row.item.id)"
@@ -183,8 +199,9 @@
         <b class="amount" data-testid="proposal-amount">{{ row.proposal.amountCents | money }}</b>
         <span class="row-actions">
           <button
+            appButton
+            variant="primary"
             type="button"
-            class="button"
             data-testid="accept-proposal"
             [attr.aria-label]="'recurring.acceptAria' | t: { name: row.proposal.name }"
             (click)="accept(row.proposal)"
@@ -192,8 +209,9 @@
             {{ 'recurring.accept' | t }}
           </button>
           <button
+            appButton
+            variant="ghost"
             type="button"
-            class="button ghost"
             data-testid="dismiss-proposal"
             [attr.aria-label]="'recurring.dismissAria' | t: { name: row.proposal.name }"
             (click)="dismiss(row.proposal)"

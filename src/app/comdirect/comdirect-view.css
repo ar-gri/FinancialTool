@@ -51,32 +51,6 @@
   gap: 8px;
 }
 
-.button {
-  padding: 6px 14px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-deep);
-  color: var(--color-ink);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.button.ghost {
-  border-color: transparent;
-  background: transparent;
-}
-
-.button.danger {
-  color: var(--color-over);
-}
-
 .photo-tan {
   grid-column: 1 / -1;
   max-width: 100%;
@@ -121,9 +95,5 @@
 
   .actions {
     flex-wrap: wrap;
-  }
-
-  .button {
-    min-height: 44px;
   }
 }

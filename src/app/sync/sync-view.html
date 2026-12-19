@@ -55,8 +55,9 @@
         <p>{{ 'sync.loginStep' | t }}</p>
         <p class="code" data-testid="sync-code">{{ login.userCode }}</p>
         <button
+          appButton
+          variant="primary"
           type="button"
-          class="action"
           data-testid="sync-copy"
           (click)="onCopyCode(login.userCode)"
         >
@@ -80,12 +81,24 @@
           <p class="hint error" data-testid="sync-open-failed">{{ 'sync.openFailed' | t }}</p>
         }
         <p class="hint">{{ 'sync.connecting' | t }}</p>
-        <button type="button" class="action" data-testid="sync-cancel" (click)="sync.cancelLogin()">
+        <button
+          appButton
+          variant="primary"
+          type="button"
+          data-testid="sync-cancel"
+          (click)="sync.cancelLogin()"
+        >
           {{ 'sync.cancel' | t }}
         </button>
       </div>
     } @else {
-      <button type="button" class="action" data-testid="sync-connect" (click)="sync.connect()">
+      <button
+        appButton
+        variant="primary"
+        type="button"
+        data-testid="sync-connect"
+        (click)="sync.connect()"
+      >
         {{ (connected() ? 'sync.reconnect' : 'sync.connect') | t }}
       </button>
     }
@@ -129,16 +142,18 @@
         </p>
         <p class="hint">{{ 'sync.overwrittenHint' | t }}</p>
         <button
+          appButton
+          variant="primary"
           type="button"
-          class="action"
           data-testid="sync-overwritten-toggle"
           (click)="listOpen.set(!listOpen())"
         >
           {{ (listOpen() ? 'sync.overwrittenHide' : 'sync.overwrittenShow') | t }}
         </button>
         <button
+          appButton
+          variant="primary"
           type="button"
-          class="action"
           data-testid="sync-overwritten-clear"
           (click)="sync.clearOverwritten()"
         >
@@ -172,8 +187,9 @@
       }
     }
     <button
+      appButton
+      variant="primary"
       type="button"
-      class="action"
       data-testid="sync-now"
       [disabled]="!connected() || sync.syncing()"
       (click)="sync.syncNow()"
@@ -181,8 +197,9 @@
       {{ (sync.syncing() ? 'sync.syncing' : 'sync.syncNow') | t }}
     </button>
     <button
+      appButton
+      variant="danger"
       type="button"
-      class="action danger"
       data-testid="sync-disconnect"
       (click)="sync.disconnect()"
     >

@@ -38,11 +38,6 @@
     margin-top: 8px;
   }
 
-  .year-step {
-    width: 44px;
-    height: 44px;
-  }
-
   .cell {
     min-height: 44px;
   }
@@ -86,17 +81,6 @@
   font-weight: 700;
 }
 
-.year-step {
-  width: 30px;
-  height: 30px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: inherit;
-  font-size: 20px;
-  cursor: pointer;
-}
-
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -114,7 +98,6 @@
   cursor: pointer;
 }
 
-.year-step:hover,
 .cell:hover:not(.selected) {
   background: var(--color-sidebar);
   color: var(--color-on-sidebar);
