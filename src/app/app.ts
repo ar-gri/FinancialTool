@@ -2,7 +2,7 @@ import { Component, DestroyRef, computed, effect, inject, signal } from '@angula
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { NAV_ENTRIES } from './nav';
+import { NAV_ENTRIES, NAV_GROUPS } from './nav';
 import { SyncService } from './sync/sync-service';
 import { Language } from './data/model';
 import { monthKeyOf } from './data/month';
@@ -88,6 +88,15 @@ export class App {
   protected readonly navEntries = NAV_ENTRIES.filter(
     (entry) => !entry.needsSync || inject(SyncService).available,
   );
+  /** Entries with a phone tab; they lead the desktop sidebar and stay hidden in the phone sheet. */
+  protected readonly tabEntries = this.navEntries.filter((entry) => TAB_PATHS.includes(entry.path));
+  /** Entries behind More under their heading; a group left empty is dropped. */
+  protected readonly navGroups = NAV_GROUPS.map((group) => ({
+    label: group.label,
+    entries: this.navEntries
+      .filter((entry) => group.paths.includes(entry.path))
+      .sort((a, b) => group.paths.indexOf(a.path) - group.paths.indexOf(b.path)),
+  })).filter((group) => group.entries.length > 0);
   protected readonly theme = inject(ThemeService);
   protected readonly i18n = inject(I18n);
   protected readonly languages: readonly Language[] = ['en', 'de'];

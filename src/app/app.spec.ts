@@ -7,6 +7,7 @@ import { parseMonthKey } from './data/month';
 import { STORAGE } from './data/storage';
 import { emptyData, Store } from './data/store';
 import { HeaderEvents } from './header-events';
+import { I18n } from './i18n/i18n';
 import { Onboarding } from './onboarding/onboarding';
 import { AppLock } from './lock/app-lock';
 import { QUICK_ADD } from './platform/quick-add';
@@ -113,6 +114,34 @@ describe('App', () => {
       link.getAttribute('href'),
     );
     expect(flagged).toEqual(['#/overview', '#/budgets', '#/transactions']);
+  });
+
+  it('groups the More sheet under Money, Bank and Play, without tab entries or Sync in a browser', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const groups = [...el.querySelectorAll('[data-testid="nav-group"]')].map((group) => ({
+      heading: group.querySelector('.nav-heading')?.textContent?.trim(),
+      links: [...group.querySelectorAll('.nav-link')].map((link) => link.getAttribute('href')),
+    }));
+    expect(groups).toEqual([
+      {
+        heading: 'Money',
+        links: ['#/recurring', '#/annual', '#/transfer', '#/goals'],
+      },
+      { heading: 'Bank', links: ['#/import', '#/comdirect', '#/rules'] },
+      { heading: 'Play', links: ['#/quests', '#/boss-battle', '#/wardrobe'] },
+    ]);
+  });
+
+  it('translates the More sheet headings into German', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    TestBed.inject(I18n).setLanguage('de');
+    await fixture.whenStable();
+    const headings = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.nav-heading')];
+    expect(headings.map((h) => h.textContent?.trim())).toEqual(['Geld', 'Bank', 'Spiel']);
+    localStorage.removeItem('kakeibo');
   });
 
   it('adds an expense from the centre tab button', async () => {
@@ -837,7 +866,7 @@ describe('App pull-to-refresh', () => {
 });
 
 describe('App navigation with sync', () => {
-  it('shows the sync link where the shell can sync, as the fourteenth entry', async () => {
+  it('shows the sync link in the Bank group where the shell can sync', async () => {
     const secrets = {
       get: async () => null,
       set: async () => {},
@@ -863,9 +892,11 @@ describe('App navigation with sync', () => {
     }).compileComponents();
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const links = (fixture.nativeElement as HTMLElement).querySelectorAll('.nav-link');
-    expect(links.length).toBe(14);
-    expect(links[13].getAttribute('href')).toContain('sync');
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.nav-link').length).toBe(14);
+    const bank = el.querySelectorAll('[data-testid="nav-group"]')[1];
+    const hrefs = [...bank.querySelectorAll('.nav-link')].map((l) => l.getAttribute('href'));
+    expect(hrefs).toEqual(['#/import', '#/comdirect', '#/sync', '#/rules']);
   });
 });
 

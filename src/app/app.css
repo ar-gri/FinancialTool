@@ -53,6 +53,22 @@
   gap: 6px;
 }
 
+.nav-tabs,
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nav-heading {
+  margin: 8px 12px 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
 .nav-link {
   display: flex;
   align-items: center;
@@ -574,13 +590,17 @@ app-mochi.hop {
     display: none;
   }
 
-  .nav {
+  .nav-tabs {
+    display: none;
+  }
+
+  .nav-group {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
 
-  .nav-link.has-tab {
-    display: none;
+  .nav-heading {
+    grid-column: 1 / -1;
   }
 
   /* Navigation and settings are two views of the sheet; Reset lives only in settings. */
@@ -685,6 +705,14 @@ app-mochi.hop {
   @keyframes tab-pop {
     from {
       transform: translateY(4px) scale(0.7);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab,
+    .tab.active app-icon {
+      transition: none;
+      animation: none;
     }
   }
 

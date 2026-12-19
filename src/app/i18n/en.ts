@@ -699,6 +699,9 @@ export const en = {
   'shell.settingsBack': 'Back to navigation',
   'nav.home': 'Home',
   'nav.more': 'More',
+  'nav.group.money': 'Money',
+  'nav.group.bank': 'Bank',
+  'nav.group.play': 'Play',
   'shell.tabBar': 'Main navigation',
   'shell.closeMore': 'Close menu',
   'empty.addExpense': 'Add an expense',
@@ -1057,6 +1060,14 @@ export const en = {
   'update.failed': 'The update to {version} failed. It will try again at the next start.',
   'update.checkFailed': 'The update check failed (HTTP {status}).',
   'update.dismiss': 'Close',
+  'strip.title': 'THIS MONTH',
+  'strip.boss': 'Boss',
+  'strip.quest': 'Quest',
+  'strip.goal': 'Goal',
+  'strip.noBoss': 'No boss yet',
+  'strip.noQuest': 'Start a quest',
+  'strip.noGoal': 'Set a goal',
+  'strip.questProgress': '{current} / {target}',
 } satisfies Record<string, string>;
 
 export type TextKey = keyof typeof en;

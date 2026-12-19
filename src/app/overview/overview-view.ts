@@ -29,13 +29,14 @@ import { Icon } from '../ui/icon';
 import { Skeleton } from '../ui/skeleton';
 import { ComdirectSync } from '../comdirect/comdirect-sync';
 import { HomeSections } from './home-sections';
+import { MonthStrip } from './month-strip';
 
 /** Look of the pocket money row and donut segment; it is not a user category. */
 const POCKET_MONEY = { id: 'pocket-money', icon: 'coin', color: '#c9b8e8' };
 
 @Component({
   selector: 'app-overview-view',
-  imports: [Skeleton, RouterLink, Icon, EmptyState, MoneyPipe, TPipe, AnimatedMoney],
+  imports: [MonthStrip, Skeleton, RouterLink, Icon, EmptyState, MoneyPipe, TPipe, AnimatedMoney],
   styleUrl: './overview-view.css',
   templateUrl: './overview-view.html',
 })

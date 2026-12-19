@@ -21,20 +21,50 @@
   </div>
 
   <nav class="nav">
-    @for (entry of navEntries; track entry.path) {
-      <a
-        class="nav-link"
-        [class.has-tab]="tabPaths.includes(entry.path)"
-        [routerLink]="entry.path"
-        routerLinkActive="active"
-        (click)="closeMore()"
-      >
-        <span class="nav-icon"><app-icon [name]="entry.icon" /></span>
-        {{ entry.label | t }}
-        @if (entry.path === 'wardrobe' && hasNewItems()) {
-          <span class="new-dot" data-testid="wardrobe-new" [attr.title]="'wardrobe.new' | t"></span>
+    <div class="nav-tabs">
+      @for (entry of tabEntries; track entry.path) {
+        <a
+          class="nav-link"
+          [class.has-tab]="tabPaths.includes(entry.path)"
+          [routerLink]="entry.path"
+          routerLinkActive="active"
+          (click)="closeMore()"
+        >
+          <span class="nav-icon"><app-icon [name]="entry.icon" /></span>
+          {{ entry.label | t }}
+          @if (entry.path === 'wardrobe' && hasNewItems()) {
+            <span
+              class="new-dot"
+              data-testid="wardrobe-new"
+              [attr.title]="'wardrobe.new' | t"
+            ></span>
+          }
+        </a>
+      }
+    </div>
+    @for (group of navGroups; track group.label) {
+      <section class="nav-group" data-testid="nav-group">
+        <h2 class="nav-heading">{{ group.label | t }}</h2>
+        @for (entry of group.entries; track entry.path) {
+          <a
+            class="nav-link"
+            [class.has-tab]="tabPaths.includes(entry.path)"
+            [routerLink]="entry.path"
+            routerLinkActive="active"
+            (click)="closeMore()"
+          >
+            <span class="nav-icon"><app-icon [name]="entry.icon" /></span>
+            {{ entry.label | t }}
+            @if (entry.path === 'wardrobe' && hasNewItems()) {
+              <span
+                class="new-dot"
+                data-testid="wardrobe-new"
+                [attr.title]="'wardrobe.new' | t"
+              ></span>
+            }
+          </a>
         }
-      </a>
+      </section>
     }
   </nav>
 
