@@ -340,3 +340,45 @@ describe('mergeSync', () => {
     expect(fromB.entries['transactions:b-id']?.deleted).toBe(true);
   });
 });
+
+describe('mergeSync game state', () => {
+  const withGame = (game: Partial<StoreData['game']>): StoreData => ({
+    ...data(),
+    game: { ...emptyGameState(), ...game },
+  });
+
+  it('keeps earned rewards when the other device wrote a game state without them', () => {
+    const a = device(withGame({}));
+    const b = device(withGame({}));
+    const file = sync(a, null, 1000);
+    sync(b, file, 2000);
+    // A earns a quest; B writes later without knowing it.
+    a.data = withGame({ xp: 100, level: 3, completedQuests: ['comeback'], badges: ['x'] });
+    sync(a, file, 3000);
+    b.data = withGame({ xp: 40, level: 2, ownedItems: ['crown'] });
+    const newer = sync(b, file, 9000);
+    mergeOf(a, newer, 9500);
+    expect(a.data.game).toMatchObject({
+      xp: 100,
+      level: 3,
+      completedQuests: ['comeback'],
+      badges: ['x'],
+      ownedItems: ['crown'],
+    });
+  });
+
+  it('converges: both devices end with the united state and no further change', () => {
+    const a = device(withGame({ xp: 100, completedQuests: ['comeback'] }));
+    const b = device(withGame({ xp: 10, completedQuests: ['other'] }));
+    let file = sync(a, null, 1000);
+    file = sync(b, file, 2000);
+    file = sync(a, file, 3000);
+    file = sync(b, file, 4000);
+    sync(a, file, 5000);
+    expect(a.data.game.completedQuests.sort()).toEqual(['comeback', 'other']);
+    expect(b.data.game.completedQuests.sort()).toEqual(['comeback', 'other']);
+    expect(a.data.game.xp).toBe(100);
+    expect(b.data.game.xp).toBe(100);
+    expect(mergeOf(b, file, 6000).changedLocal).toBe(false);
+  });
+});

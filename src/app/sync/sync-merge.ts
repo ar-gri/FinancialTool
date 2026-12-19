@@ -261,10 +261,40 @@ function applyToData(
   const settings = adopted.get(recordKey('settings'));
   if (settings) next.settings = { ...data.settings, ...settings } as StoreData['settings'];
   const game = adopted.get(recordKey('game'));
-  if (game) next.game = game as unknown as StoreData['game'];
+  if (game) next.game = mergeGame(data.game, game as unknown as StoreData['game']);
   const keywords = adopted.get(recordKey('categoryKeywords'));
   if (keywords) next.categoryKeywords = keywords as StoreData['categoryKeywords'];
   return next;
+}
+
+const union = <T>(a: readonly T[] | undefined, b: readonly T[] | undefined): T[] => [
+  ...new Set([...(b ?? []), ...(a ?? [])]),
+];
+
+/**
+ * The game state is one record, so a plain replace by the newer copy would drop what the other
+ * device earned in the meantime, and the dropped reward would be paid and celebrated again. The
+ * lists of what was earned are therefore united and XP and level only grow; everything else
+ * (equipment, the running boss, streak) follows the adopted copy.
+ */
+function mergeGame(local: StoreData['game'], remote: StoreData['game']): StoreData['game'] {
+  const pastBosses = [...(remote.pastBosses ?? [])];
+  for (const boss of local.pastBosses ?? []) {
+    if (!pastBosses.some((p) => p.month === boss.month)) pastBosses.push(boss);
+  }
+  pastBosses.sort((a, b) => a.month.localeCompare(b.month));
+  const settledMonths = union(local.settledMonths, remote.settledMonths);
+  const merged: StoreData['game'] = {
+    ...remote,
+    xp: Math.max(local.xp, remote.xp),
+    level: Math.max(local.level, remote.level),
+    completedQuests: union(local.completedQuests, remote.completedQuests),
+    badges: union(local.badges, remote.badges),
+    ownedItems: union(local.ownedItems, remote.ownedItems),
+  };
+  if (pastBosses.length > 0) merged.pastBosses = pastBosses;
+  if (settledMonths.length > 0) merged.settledMonths = settledMonths;
+  return merged;
 }
 
 type IdRecord = RecordValue & { id: string };
