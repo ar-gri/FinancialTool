@@ -16,14 +16,17 @@
       }}</b>
 
       @if (!creating()) {
-        <div class="tabs" role="tablist">
+        <div class="tabs" role="tablist" (keydown)="onTabKey($event)">
           <button
             type="button"
             role="tab"
             class="tab"
+            id="budget-options-tab-budget"
             data-testid="tab-budget"
             [class.active]="tab() === 'budget'"
             [attr.aria-selected]="tab() === 'budget'"
+            [attr.tabindex]="tab() === 'budget' ? 0 : -1"
+            aria-controls="budget-options-panel"
             (click)="tab.set('budget')"
           >
             {{ 'budgetOptions.tabBudget' | t }}
@@ -32,9 +35,12 @@
             type="button"
             role="tab"
             class="tab"
+            id="budget-options-tab-category"
             data-testid="tab-category"
             [class.active]="tab() === 'category'"
             [attr.aria-selected]="tab() === 'category'"
+            [attr.tabindex]="tab() === 'category' ? 0 : -1"
+            aria-controls="budget-options-panel"
             (click)="tab.set('category')"
           >
             {{ 'budgetOptions.tabCategory' | t }}
@@ -42,7 +48,12 @@
         </div>
       }
 
-      <div class="body">
+      <div
+        class="body"
+        id="budget-options-panel"
+        [attr.role]="creating() ? null : 'tabpanel'"
+        [attr.aria-labelledby]="creating() ? null : 'budget-options-tab-' + tab()"
+      >
         <!-- Hidden instead of removed, so an unsaved draft survives a tab switch. -->
         <app-category-tab
           [hidden]="!showCategoryTab()"

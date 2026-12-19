@@ -147,6 +147,19 @@ describe('BudgetOptionsDialog', () => {
       expect(el('category-tab').parentElement!.hidden).toBe(true);
     });
 
+    it('moves between tabs with the arrow keys and keeps one tab in the tab order', async () => {
+      const { el, fixture } = await open();
+      expect(el('tab-budget').tabIndex).toBe(0);
+      expect(el('tab-category').tabIndex).toBe(-1);
+      el('tab-budget').dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+      );
+      fixture.detectChanges();
+      expect(el('tab-category').getAttribute('aria-selected')).toBe('true');
+      expect(el('tab-category').tabIndex).toBe(0);
+      expect(el('tab-budget').tabIndex).toBe(-1);
+    });
+
     it('edits name, color and icon on the category tab and saves them', async () => {
       const { el, click, category, fixture } = await open();
       click('tab-category');

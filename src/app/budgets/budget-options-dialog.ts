@@ -111,6 +111,24 @@ export class BudgetOptionsDialog {
     afterNextRender(() => this.host.querySelector<HTMLElement>('input, button')?.focus());
   }
 
+  /** Arrow keys, Home and End move between the tabs (roving tabindex). */
+  protected onTabKey(event: KeyboardEvent): void {
+    const order = ['budget', 'category'] as const;
+    const index = order.indexOf(this.tab());
+    const next =
+      event.key === 'ArrowRight' || event.key === 'ArrowLeft'
+        ? order[(index + 1) % order.length]
+        : event.key === 'Home'
+          ? order[0]
+          : event.key === 'End'
+            ? order[order.length - 1]
+            : null;
+    if (!next) return;
+    event.preventDefault();
+    this.tab.set(next);
+    this.host.querySelector<HTMLElement>(`#budget-options-tab-${next}`)?.focus();
+  }
+
   protected euros(cents: number | null | undefined): string {
     if (cents === null || cents === undefined) return '';
     return (cents / 100).toFixed(cents % 100 === 0 ? 0 : 2).replace('.', ',');
