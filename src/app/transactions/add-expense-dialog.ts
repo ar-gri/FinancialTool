@@ -15,6 +15,7 @@ import { HeaderEvents } from '../header-events';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { DatePicker } from '../ui/date-picker';
+import { Dialog } from '../ui/dialog';
 import { successHaptic } from '../ui/haptics';
 import { playSound } from '../ui/sounds';
 import { GameEvents } from '../mascot/game-events';
@@ -47,8 +48,7 @@ interface Draft {
 
 @Component({
   selector: 'app-add-expense-dialog',
-  imports: [DatePicker, TPipe],
-  host: { '(document:keydown.escape)': 'close()' },
+  imports: [DatePicker, Dialog, TPipe],
   styleUrl: './add-expense-dialog.css',
   templateUrl: './add-expense-dialog.html',
 })
@@ -247,11 +247,6 @@ export class AddExpenseDialog {
   /** Closes without saving. Ignored while a save runs, so a cancel cannot race the write. */
   protected close(): void {
     if (!this.saving()) this.dialog.hide();
-  }
-
-  /** The backdrop only counts when the click hit it and not the panel. */
-  protected onBackdropClick(event: MouseEvent): void {
-    if (event.target === event.currentTarget) this.close();
   }
 
   protected onDragOver(event: DragEvent): void {

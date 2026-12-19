@@ -1,45 +1,7 @@
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(35, 32, 29, 0.45);
-  animation: fade-in 0.2s ease-out;
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.96);
-  }
-}
-
-@keyframes sheet-up {
-  from {
-    transform: translateY(100%);
-  }
-}
-
-.panel {
-  width: 520px;
-  max-width: calc(100vw - 32px);
-  max-height: calc(100vh - 32px);
-  overflow: auto;
-  padding: 28px;
-  border: var(--border-card);
-  border-radius: 28px;
-  background: var(--color-surface);
-  color: var(--color-ink);
-  box-shadow: 0 10px 0 var(--color-ink);
-  animation: pop-in 0.3s cubic-bezier(0.2, 0.9, 0.25, 1);
+/* Size and padding of the shared dialog shell; on the phone it becomes a bottom sheet. */
+app-dialog {
+  --dialog-width: 520px;
+  --dialog-padding: 28px;
 }
 
 .head {
@@ -258,25 +220,6 @@
 }
 
 @media (max-width: 1023.98px) {
-  /* On the phone the form is a bottom sheet: it slides up and the thumb reaches the save button. */
-  .backdrop {
-    align-items: flex-end;
-  }
-
-  .panel {
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 100%;
-    max-height: calc(100dvh - 32px);
-    padding: 20px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 20px)
-      calc(env(safe-area-inset-left) + 20px);
-    border-width: 2px 0 0;
-    border-radius: 28px 28px 0 0;
-    box-shadow: none;
-    overscroll-behavior: contain;
-    animation: sheet-up 0.35s cubic-bezier(0.2, 0.9, 0.25, 1);
-  }
-
   .amount {
     font-size: 48px;
   }

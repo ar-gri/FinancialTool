@@ -1,13 +1,11 @@
 @if (dialog.isOpen()) {
-  <div class="backdrop" data-testid="backdrop" (click)="onBackdropClick($event)">
-    <form
-      class="panel"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="expense-title"
-      data-testid="expense-dialog"
-      (submit)="$event.preventDefault(); save()"
-    >
+  <app-dialog
+    variant="adaptive"
+    labelledBy="expense-title"
+    backdropTestid="backdrop"
+    (closed)="close()"
+  >
+    <form data-testid="expense-dialog" (submit)="$event.preventDefault(); save()">
       <div class="head">
         <b id="expense-title" class="title">{{
           (kind() === 'income' ? 'expense.titleIncome' : 'expense.title') | t
@@ -244,5 +242,5 @@
         {{ (kind() === 'income' ? 'expense.saveIncome' : 'expense.save') | t }}
       </button>
     </form>
-  </div>
+  </app-dialog>
 }
