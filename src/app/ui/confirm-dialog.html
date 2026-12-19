@@ -1,0 +1,34 @@
+<app-dialog
+  role="alertdialog"
+  [variant]="variant()"
+  [labelledBy]="titleId"
+  [describedBy]="message() ? messageId : null"
+  [testid]="testid()"
+  [backdropTestid]="backdropTestid()"
+  (closed)="cancelled.emit()"
+>
+  <p class="title" [id]="titleId">{{ title() }}</p>
+  @if (message()) {
+    <p class="message" [id]="messageId">{{ message() }}</p>
+  }
+  <div class="actions">
+    <button
+      appButton
+      variant="ghost"
+      type="button"
+      [attr.data-testid]="cancelTestid()"
+      (click)="cancelled.emit()"
+    >
+      {{ cancelLabel() }}
+    </button>
+    <button
+      appButton
+      [variant]="danger() ? 'danger' : 'primary'"
+      type="button"
+      [attr.data-testid]="confirmTestid()"
+      (click)="confirmed.emit()"
+    >
+      {{ confirmLabel() }}
+    </button>
+  </div>
+</app-dialog>

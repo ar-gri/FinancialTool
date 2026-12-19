@@ -445,36 +445,19 @@
   </nav>
 
   @if (pendingDelete(); as p) {
-    <app-dialog
+    <app-confirm-dialog
       variant="sheet"
-      role="alertdialog"
-      labelledBy="delete-title"
+      [danger]="true"
+      [title]="'transactions.deleteRowTitle' | t: { note: p.note || ('transactions.noNote' | t) }"
+      [confirmLabel]="'transactions.deleteRowConfirm' | t"
+      [cancelLabel]="'transactions.cancel' | t"
       testid="delete-dialog"
       backdropTestid="delete-backdrop"
-      (closed)="cancelDelete()"
-    >
-      <p id="delete-title" class="confirm-text">
-        {{ 'transactions.deleteRowTitle' | t: { note: p.note || ('transactions.noNote' | t) } }}
-      </p>
-      <button
-        appButton
-        type="button"
-        class="confirm-yes"
-        data-testid="delete-confirm"
-        (click)="confirmDelete()"
-      >
-        {{ 'transactions.deleteRowConfirm' | t }}
-      </button>
-      <button
-        appButton
-        type="button"
-        class="confirm-no"
-        data-testid="delete-cancel"
-        (click)="cancelDelete()"
-      >
-        {{ 'transactions.cancel' | t }}
-      </button>
-    </app-dialog>
+      confirmTestid="delete-confirm"
+      cancelTestid="delete-cancel"
+      (confirmed)="confirmDelete()"
+      (cancelled)="cancelDelete()"
+    />
   }
 
   @if (splitting(); as draft) {

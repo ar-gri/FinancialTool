@@ -27,6 +27,7 @@ import { offerFor, RuleOffer } from '../import/rules';
 import { RuleApplyBanner } from '../rules/rule-apply';
 import { RuleOfferBanner } from '../rules/rule-offer';
 import { TPipe } from '../i18n/t.pipe';
+import { ConfirmDialog } from '../ui/confirm-dialog';
 import { DatePicker } from '../ui/date-picker';
 import { Dialog } from '../ui/dialog';
 import { Icon } from '../ui/icon';
@@ -74,6 +75,7 @@ function filterFromQuery(
   selector: 'app-transactions-view',
   imports: [
     Button,
+    ConfirmDialog,
     Skeleton,
     DatePicker,
     Dialog,
