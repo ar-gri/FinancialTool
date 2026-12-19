@@ -6,6 +6,7 @@ import {
   computed,
   input,
   model,
+  output,
   viewChild,
 } from '@angular/core';
 
@@ -17,7 +18,8 @@ let nextFieldId = 0;
  * A labeled text, number, password, select or textarea control with an optional hint and error.
  *
  * The native control stays in the light DOM, so `input`, `change`, `blur` and key events bubble to
- * the `app-field` host and specs can still query the `input`, `select` or `textarea` directly.
+ * the host and specs can still query the `input`, `select` or `textarea` directly. `input`,
+ * `change`, `blur`, `enter` and `escape` are outputs, so they also work for events that do not bubble.
  * Select options are projected: `<app-field type="select"><option>…</option></app-field>`.
  */
 @Component({
@@ -30,7 +32,7 @@ export class Field {
   readonly type = input<FieldType>('text');
   /** `bare` drops the label and the card look, for a control that sits inside another layout. */
   readonly variant = input<'labeled' | 'bare'>('labeled');
-  readonly value = model<string | number>('');
+  readonly value = model('');
   readonly label = input('');
   readonly hint = input('');
   /** An error message; also marks the control invalid for assistive technology. */
@@ -50,7 +52,18 @@ export class Field {
   readonly step = input<number | string | null>(null);
   readonly rows = input<number | null>(null);
 
-  private readonly control = viewChild<ElementRef<HTMLInputElement | HTMLSelectElement>>('control');
+  /** The native `input` event; re-emitted here because specs and callers expect it on the host. */
+  readonly inputEvent = output<Event>({ alias: 'input' });
+  readonly changeEvent = output<Event>({ alias: 'change' });
+  /** Native `blur` does not bubble, so it can only be heard through this output. */
+  readonly blurEvent = output<FocusEvent>({ alias: 'blur' });
+  readonly enter = output<KeyboardEvent>();
+  readonly escape = output<KeyboardEvent>();
+
+  private readonly control =
+    viewChild.required<ElementRef<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>>(
+      'control',
+    );
 
   protected readonly feedbackId = `app-field-feedback-${nextFieldId++}`;
   protected readonly describedBy = computed(() =>
@@ -60,8 +73,8 @@ export class Field {
   constructor() {
     // Projected options appear after the select itself, so the value is applied after rendering.
     afterRenderEffect(() => {
-      const wanted = String(this.value());
-      const element = this.control()?.nativeElement;
+      const wanted = this.value();
+      const element = this.control().nativeElement;
       if (!(element instanceof HTMLSelectElement) || element.value === wanted) return;
       // An unknown value would blank the select; keep what the options say instead.
       if (Array.from(element.options).some((option) => option.value === wanted))
@@ -71,15 +84,39 @@ export class Field {
 
   /** Moves focus into the native control. */
   focus(): void {
-    this.control()?.nativeElement.focus();
+    this.nativeElement.focus();
   }
 
-  /** The native `input`, `select` or `textarea`, for callers that need selection or measuring. */
-  get nativeElement(): HTMLInputElement | HTMLSelectElement | undefined {
-    return this.control()?.nativeElement;
+  /** Empties the control, for a form that clears its password fields after submitting. */
+  clear(): void {
+    this.nativeElement.value = '';
+    this.value.set('');
   }
 
-  protected sync(event: Event): void {
-    this.value.set((event.target as HTMLInputElement | HTMLSelectElement).value);
+  /**
+   * The native `input`, `select` or `textarea`. Read it when the live text matters more than the
+   * last event, for example a value set by a password manager without an input event.
+   */
+  get nativeElement(): HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement {
+    return this.control().nativeElement;
+  }
+
+  protected onInput(event: Event): void {
+    this.updateValue(event);
+    this.inputEvent.emit(event);
+  }
+
+  protected onChange(event: Event): void {
+    this.updateValue(event);
+    this.changeEvent.emit(event);
+  }
+
+  /**
+   * Native input and change events stop here and come out again as outputs. Letting them bubble as
+   * well would run a parent's `(input)` handler twice.
+   */
+  private updateValue(event: Event): void {
+    event.stopPropagation();
+    this.value.set((event.target as HTMLInputElement).value);
   }
 }

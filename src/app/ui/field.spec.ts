@@ -12,6 +12,7 @@ import { Field } from './field';
       testId="name"
       [(value)]="name"
       (input)="inputs = inputs + 1"
+      (enter)="entered = entered + 1"
     />
     <app-field type="select" label="Kind" testId="kind" [(value)]="kind">
       <option value="a">A</option>
@@ -26,6 +27,7 @@ class Host {
   readonly kind = signal('b');
   readonly error = signal('');
   inputs = 0;
+  entered = 0;
 }
 
 function render() {
@@ -49,7 +51,7 @@ describe('Field', () => {
     expect(root.querySelector<HTMLInputElement>('input')?.value).toBe('Rent');
   });
 
-  it('writes typed text back to the bound value and bubbles the input event', () => {
+  it('writes typed text back to the bound value and emits the input event once', () => {
     const { fixture, host, root } = render();
     const input = root.querySelector<HTMLInputElement>('[data-testid="name"]')!;
     input.value = 'Gym';
@@ -57,6 +59,15 @@ describe('Field', () => {
     fixture.detectChanges();
     expect(host.name()).toBe('Gym');
     expect(host.inputs).toBe(1);
+  });
+
+  it('emits input and enter for events that do not bubble', () => {
+    const { host, root } = render();
+    const input = root.querySelector<HTMLInputElement>('[data-testid="name"]')!;
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(host.inputs).toBe(1);
+    expect(host.entered).toBe(1);
   });
 
   it('shows the hint, then replaces it with an error that marks the control invalid', () => {

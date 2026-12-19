@@ -1,5 +1,6 @@
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { focusSheetOnPhone } from './sheet-focus';
+import { Field } from '../ui/field';
 import { TPipe } from '../i18n/t.pipe';
 import { RuleOffer } from '../import/rules';
 
@@ -9,45 +10,13 @@ import { RuleOffer } from '../import/rules';
  */
 @Component({
   selector: 'app-rule-offer',
-  imports: [TPipe],
+  imports: [Field, TPipe],
   styleUrl: './rule-offer.css',
   host: {
     '(click)': 'onBackdrop($event)',
     '(document:keydown.escape)': 'dismissed.emit()',
   },
-  template: `
-    <div class="offer" data-testid="rule-offer" role="dialog" aria-modal="false">
-      <label class="lead" for="offer-text">
-        {{
-          (offer().ruleId ? 'rules.offerChange' : 'rules.offerCreate')
-            | t: { category: categoryName() }
-        }}
-      </label>
-      <input
-        id="offer-text"
-        class="text"
-        type="text"
-        inputmode="text"
-        autocomplete="off"
-        data-testid="offer-text"
-        [value]="text()"
-        (input)="text.set($any($event.target).value)"
-        (keydown.enter)="accept()"
-      />
-      <button
-        type="button"
-        class="accept"
-        data-testid="offer-accept"
-        [disabled]="!text().trim()"
-        (click)="accept()"
-      >
-        {{ (offer().ruleId ? 'rules.offerChangeButton' : 'rules.offerCreateButton') | t }}
-      </button>
-      <button type="button" class="ghost" data-testid="offer-dismiss" (click)="dismissed.emit()">
-        {{ 'rules.offerDismiss' | t }}
-      </button>
-    </div>
-  `,
+  templateUrl: './rule-offer.html',
 })
 export class RuleOfferBanner {
   constructor() {

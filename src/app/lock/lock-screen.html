@@ -18,24 +18,20 @@
               >
                 <b class="title">{{ 'lock.setupTitle' | t }}</b>
                 <p>{{ 'lock.setupIntro' | t }}</p>
-                <label>
-                  {{ 'lock.password' | t }}
-                  <input
-                    #first
-                    type="password"
-                    autocomplete="new-password"
-                    data-testid="lock-new"
-                  />
-                </label>
-                <label>
-                  {{ 'lock.passwordRepeat' | t }}
-                  <input
-                    #second
-                    type="password"
-                    autocomplete="new-password"
-                    data-testid="lock-repeat"
-                  />
-                </label>
+                <app-field
+                  #first
+                  type="password"
+                  [label]="'lock.password' | t"
+                  autocomplete="new-password"
+                  testId="lock-new"
+                />
+                <app-field
+                  #second
+                  type="password"
+                  [label]="'lock.passwordRepeat' | t"
+                  autocomplete="new-password"
+                  testId="lock-repeat"
+                />
                 @if (message()) {
                   <p class="error" role="alert" data-testid="lock-message">{{ message() }}</p>
                 }
@@ -103,15 +99,13 @@
         @case ('locked') {
           <form (submit)="unlock($event, password)" data-testid="lock-form">
             <b class="title">{{ 'lock.unlockTitle' | t }}</b>
-            <label>
-              {{ 'lock.password' | t }}
-              <input
-                #password
-                type="password"
-                autocomplete="current-password"
-                data-testid="lock-password"
-              />
-            </label>
+            <app-field
+              #password
+              type="password"
+              [label]="'lock.password' | t"
+              autocomplete="current-password"
+              testId="lock-password"
+            />
             @if (message()) {
               <p class="error" role="alert" data-testid="lock-message">{{ message() }}</p>
             }

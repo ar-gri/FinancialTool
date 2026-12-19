@@ -89,21 +89,11 @@
 }
 
 .filter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
   margin-bottom: 14px;
-}
-
-.filter select {
-  max-width: 100%;
-  padding: 6px 10px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font: inherit;
+  --field-direction: row;
+  --field-wrap: wrap;
+  --field-align: center;
+  --field-gap: 10px;
 }
 
 .button {
@@ -215,22 +205,6 @@
   color: var(--color-muted);
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.field input,
-.field select {
-  padding: 6px 10px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font: inherit;
-}
-
 .error {
   margin: 0;
   color: var(--color-over);
@@ -262,28 +236,10 @@
   }
 
   .button,
-  .filter select,
-  .field input,
-  .field select {
-    min-height: 44px;
-    box-sizing: border-box;
-  }
-
-  /* 16 px stops iOS from zooming the page when a field gets focus. */
-  .filter select,
-  .field input,
-  .field select {
-    font-size: 16px;
-  }
-
-  .field {
+  .text-field,
+  .category-field {
     flex: 1 1 100%;
     min-width: 0;
-  }
-
-  .field input,
-  .field select {
-    width: 100%;
   }
 
   .top .button {

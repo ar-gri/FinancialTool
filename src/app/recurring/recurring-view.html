@@ -10,74 +10,64 @@
 
 @if (draft(); as d) {
   <form class="editor" data-testid="editor" (submit)="$event.preventDefault(); save()">
-    <label class="field">
-      <span class="label">{{ 'recurring.name' | t }}</span>
-      <input
-        data-testid="field-name"
-        type="text"
-        inputmode="text"
-        autocomplete="off"
-        maxlength="40"
-        [value]="d.name"
-        (input)="patch({ name: $any($event.target).value })"
-      />
-    </label>
-    <label class="field">
-      <span class="label">{{ 'recurring.amount' | t }}</span>
-      <input
-        data-testid="field-amount"
-        type="text"
-        autocomplete="off"
-        inputmode="decimal"
-        [value]="d.amount"
-        (input)="patch({ amount: $any($event.target).value })"
-      />
-    </label>
-    <label class="field">
-      <span class="label">{{ 'recurring.category' | t }}</span>
-      <select
-        data-testid="field-category"
-        [value]="d.categoryId"
-        (change)="patch({ categoryId: $any($event.target).value })"
-      >
-        @for (c of categories(); track c.id) {
-          <option [value]="c.id" [selected]="c.id === d.categoryId">{{ c.name }}</option>
-        }
-      </select>
-    </label>
-    <label class="field">
-      <span class="label">{{ 'recurring.repeats' | t }}</span>
-      <select
-        data-testid="field-repeat"
-        [value]="d.repeat"
-        (change)="patch({ repeat: $any($event.target).value })"
-      >
-        <option value="monthly" [selected]="d.repeat === 'monthly'">
-          {{ 'recurring.everyMonth' | t }}
-        </option>
-        <option value="months" [selected]="d.repeat === 'months'">
-          {{ 'recurring.everyNMonths' | t }}
-        </option>
-        <option value="yearly" [selected]="d.repeat === 'yearly'">
-          {{ 'recurring.everyYear' | t }}
-        </option>
-      </select>
-    </label>
+    <app-field
+      [label]="'recurring.name' | t"
+      testId="field-name"
+      inputmode="text"
+      autocomplete="off"
+      [maxlength]="40"
+      [value]="d.name"
+      (input)="patch({ name: $any($event.target).value })"
+    />
+    <app-field
+      [label]="'recurring.amount' | t"
+      testId="field-amount"
+      autocomplete="off"
+      inputmode="decimal"
+      [value]="d.amount"
+      (input)="patch({ amount: $any($event.target).value })"
+    />
+    <app-field
+      type="select"
+      [label]="'recurring.category' | t"
+      testId="field-category"
+      [value]="d.categoryId"
+      (change)="patch({ categoryId: $any($event.target).value })"
+    >
+      @for (c of categories(); track c.id) {
+        <option [value]="c.id" [selected]="c.id === d.categoryId">{{ c.name }}</option>
+      }
+    </app-field>
+    <app-field
+      type="select"
+      [label]="'recurring.repeats' | t"
+      testId="field-repeat"
+      [value]="d.repeat"
+      (change)="patch({ repeat: $any($event.target).value })"
+    >
+      <option value="monthly" [selected]="d.repeat === 'monthly'">
+        {{ 'recurring.everyMonth' | t }}
+      </option>
+      <option value="months" [selected]="d.repeat === 'months'">
+        {{ 'recurring.everyNMonths' | t }}
+      </option>
+      <option value="yearly" [selected]="d.repeat === 'yearly'">
+        {{ 'recurring.everyYear' | t }}
+      </option>
+    </app-field>
     @if (d.repeat === 'months') {
-      <label class="field">
-        <span class="label">{{ 'recurring.everyMonthsLabel' | t }}</span>
-        <input
-          data-testid="field-every"
-          type="number"
-          inputmode="numeric"
-          min="2"
-          [max]="maxEveryMonths"
-          [value]="d.everyMonths"
-          (input)="patch({ everyMonths: $any($event.target).value })"
-        />
-      </label>
+      <app-field
+        type="number"
+        [label]="'recurring.everyMonthsLabel' | t"
+        testId="field-every"
+        inputmode="numeric"
+        [min]="2"
+        [max]="maxEveryMonths"
+        [value]="d.everyMonths"
+        (input)="patch({ everyMonths: $any($event.target).value })"
+      />
     }
-    <div class="field">
+    <div class="date-field">
       <span class="label">{{ 'recurring.nextDue' | t }}</span>
       <app-date-picker
         data-testid="field-date"

@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
+import { Field } from '../ui/field';
 import { AppLock } from './app-lock';
 import { LOCK_TIMEOUTS_MS, LockTimeoutMs, MIN_PASSWORD_LENGTH } from './lock-vault';
 
@@ -13,7 +14,7 @@ type SetupStep = 'password' | 'biometric' | 'timeout';
  */
 @Component({
   selector: 'app-lock-screen',
-  imports: [TPipe],
+  imports: [Field, TPipe],
   host: { '(document:visibilitychange)': 'visibilityChanged()' },
   styleUrl: './lock-screen.css',
   templateUrl: './lock-screen.html',
@@ -62,13 +63,14 @@ export class LockScreen {
     await this.lock.unlockWithBiometric(this.i18n.t('lock.biometricReason'));
   }
 
-  protected async unlock(event: Event, input: HTMLInputElement): Promise<void> {
+  protected async unlock(event: Event, input: Field): Promise<void> {
     event.preventDefault();
-    if (this.busy() || !input.value) return;
+    const password = input.nativeElement.value;
+    if (this.busy() || !password) return;
     this.busy.set(true);
     try {
-      const result = await this.lock.unlockWithPassword(input.value);
-      input.value = '';
+      const result = await this.lock.unlockWithPassword(password);
+      input.clear();
       if (result === 'wrong') this.message.set(this.i18n.t('lock.wrong'));
       else if (result === 'wait') {
         const seconds = Math.ceil((this.lock.lockoutUntil() - Date.now()) / 1000);
@@ -79,15 +81,17 @@ export class LockScreen {
     }
   }
 
-  protected choosePassword(event: Event, first: HTMLInputElement, second: HTMLInputElement): void {
+  protected choosePassword(event: Event, first: Field, second: Field): void {
     event.preventDefault();
-    if (first.value.length < MIN_PASSWORD_LENGTH) {
+    const password = first.nativeElement.value;
+    if (password.length < MIN_PASSWORD_LENGTH) {
       this.message.set(this.i18n.t('lock.tooShort', { min: MIN_PASSWORD_LENGTH }));
-    } else if (first.value !== second.value) {
+    } else if (password !== second.nativeElement.value) {
       this.message.set(this.i18n.t('lock.mismatch'));
     } else {
-      this.password = first.value;
-      first.value = second.value = '';
+      this.password = password;
+      first.clear();
+      second.clear();
       this.message.set(null);
       this.step.set(this.lock.biometricAvailable() ? 'biometric' : 'timeout');
     }

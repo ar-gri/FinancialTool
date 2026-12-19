@@ -8,14 +8,16 @@
 
 .field {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-direction: var(--field-direction, column);
+  flex-wrap: var(--field-wrap, nowrap);
+  align-items: var(--field-align, stretch);
+  gap: var(--field-gap, 4px);
   min-width: 0;
 }
 
 .label {
   color: var(--field-label-color, var(--color-muted));
-  font-size: 13px;
+  font-size: var(--field-label-size, 13px);
   font-weight: var(--field-label-weight, 900);
   letter-spacing: var(--field-label-spacing, 0.1em);
 }
@@ -67,6 +69,12 @@ textarea[aria-invalid='true'] {
 /* A control that sits inside another layout: no label, the host decides the size. */
 .bare {
   display: contents;
+}
+
+.bare input,
+.bare select,
+.bare textarea {
+  width: 100%;
 }
 
 @media (max-width: 1023.98px) {

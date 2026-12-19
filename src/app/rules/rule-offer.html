@@ -1,0 +1,25 @@
+<div class="offer" data-testid="rule-offer" role="dialog" aria-modal="false">
+  <app-field
+    class="text"
+    [label]="
+      (offer().ruleId ? 'rules.offerChange' : 'rules.offerCreate') | t: { category: categoryName() }
+    "
+    inputmode="text"
+    autocomplete="off"
+    testId="offer-text"
+    [(value)]="text"
+    (enter)="accept()"
+  />
+  <button
+    type="button"
+    class="accept"
+    data-testid="offer-accept"
+    [disabled]="!text().trim()"
+    (click)="accept()"
+  >
+    {{ (offer().ruleId ? 'rules.offerChangeButton' : 'rules.offerCreateButton') | t }}
+  </button>
+  <button type="button" class="ghost" data-testid="offer-dismiss" (click)="dismissed.emit()">
+    {{ 'rules.offerDismiss' | t }}
+  </button>
+</div>

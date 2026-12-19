@@ -49,24 +49,20 @@
 
       <form (submit)="changePassword($event, current, next)">
         <b>{{ 'lock.changePassword' | t }}</b>
-        <label>
-          {{ 'lock.currentPassword' | t }}
-          <input
-            #current
-            type="password"
-            autocomplete="current-password"
-            data-testid="lock-settings-current"
-          />
-        </label>
-        <label>
-          {{ 'lock.newPassword' | t }}
-          <input
-            #next
-            type="password"
-            autocomplete="new-password"
-            data-testid="lock-settings-next"
-          />
-        </label>
+        <app-field
+          #current
+          type="password"
+          [label]="'lock.currentPassword' | t"
+          autocomplete="current-password"
+          testId="lock-settings-current"
+        />
+        <app-field
+          #next
+          type="password"
+          [label]="'lock.newPassword' | t"
+          autocomplete="new-password"
+          testId="lock-settings-next"
+        />
         <button type="submit" data-testid="lock-settings-save" [disabled]="busy()">
           {{ 'lock.savePassword' | t }}
         </button>
