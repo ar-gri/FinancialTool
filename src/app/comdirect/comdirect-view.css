@@ -5,16 +5,16 @@
   padding: 0 32px 32px;
 }
 
-.card {
+/* The forms inside use display: contents, so their fields are the grid items of the card. */
+.panel {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   align-items: end;
-  gap: 12px;
   max-width: 720px;
-  padding: 18px;
-  border: var(--border-card);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
+}
+
+.panel > form {
+  display: contents;
 }
 
 .note {
@@ -88,7 +88,7 @@
     padding: 0 16px 16px;
   }
 
-  .card {
+  .panel {
     grid-template-columns: minmax(0, 1fr);
     padding: 16px;
   }

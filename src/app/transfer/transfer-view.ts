@@ -5,6 +5,7 @@ import { ImportMode } from '../data/transfer-plan';
 import { TextKey } from '../i18n/en';
 import { TPipe } from '../i18n/t.pipe';
 import { Button } from '../ui/button';
+import { Card } from '../ui/card';
 
 const ERROR_KEYS: Record<ParseFailure, TextKey> = {
   'not-json': 'transfer.errorNotJson',
@@ -22,7 +23,7 @@ interface Message {
 /** Export everything to one file, and import such a file after a preview. */
 @Component({
   selector: 'app-transfer-view',
-  imports: [Button, TPipe],
+  imports: [Card, Button, TPipe],
   styleUrl: './transfer-view.css',
   templateUrl: './transfer-view.html',
 })

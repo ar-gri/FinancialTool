@@ -19,10 +19,12 @@ import { Field } from '../ui/field';
 import { Icon } from '../ui/icon';
 import { Skeleton } from '../ui/skeleton';
 import { Button } from '../ui/button';
+import { Card } from '../ui/card';
 
 @Component({
   selector: 'app-budgets-view',
   imports: [
+    Card,
     Button,
     Skeleton,
     BudgetOptionsDialog,

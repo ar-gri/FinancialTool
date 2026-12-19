@@ -30,20 +30,14 @@
   gap: 14px;
 }
 
-.card {
+.budget-card {
   position: relative;
   --status: var(--color-positive);
-  display: flex;
-  flex-direction: column;
   gap: 14px;
-  padding: 18px;
-  border: var(--border-card);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
   cursor: pointer;
 }
 
-.card:has(.card-open:focus-visible) {
+.budget-card:has(.card-open:focus-visible) {
   outline: 3px solid var(--color-ink);
   outline-offset: 2px;
 }
@@ -63,15 +57,15 @@
   outline: none;
 }
 
-.card[data-status='warning'] {
+.budget-card[data-status='warning'] {
   --status: var(--color-warning);
 }
 
-.card[data-status='over'] {
+.budget-card[data-status='over'] {
   --status: var(--color-over);
 }
 
-.card[data-status='none'] {
+.budget-card[data-status='none'] {
   --status: var(--color-muted);
 }
 
@@ -284,7 +278,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .card,
+  .budget-card,
   .pocket {
     padding: 16px;
   }

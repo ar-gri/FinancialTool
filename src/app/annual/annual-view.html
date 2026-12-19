@@ -38,7 +38,7 @@
     </div>
   </section>
 
-  <section class="chart-card">
+  <app-card class="chart-card" padding="roomy">
     <div class="chart" role="img" [attr.aria-label]="chartAria()" data-testid="chart">
       @if (budgetLine(); as line) {
         <div class="budget-line" data-testid="budget-line" [style.bottom.%]="line">
@@ -73,7 +73,7 @@
         <span>{{ bar.label }}</span>
       }
     </div>
-  </section>
+  </app-card>
 
   <section class="by-category">
     <h2 class="section-title">{{ 'annual.byCategory' | t }}</h2>

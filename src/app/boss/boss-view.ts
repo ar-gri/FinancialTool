@@ -16,6 +16,7 @@ import { BOSSES, bossDef, bossLabel, bossTextKey } from '../game/bosses';
 import { Game } from '../game/game';
 import { WARDROBE_ITEMS } from '../game/items';
 import { EmptyState } from '../ui/empty-state';
+import { Card } from '../ui/card';
 import { tapHaptic } from '../ui/haptics';
 import { BossArt } from './boss-art';
 
@@ -30,7 +31,7 @@ interface Hit {
 
 @Component({
   selector: 'app-boss-view',
-  imports: [BossArt, EmptyState, TPipe],
+  imports: [Card, BossArt, EmptyState, TPipe],
   styleUrl: './boss-view.css',
   templateUrl: './boss-view.html',
 })
