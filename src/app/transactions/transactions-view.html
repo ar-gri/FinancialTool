@@ -194,7 +194,7 @@
         <button
           appButton
           type="button"
-          class="danger"
+          variant="danger"
           data-testid="bulk-delete-confirm"
           (click)="deleteSelected()"
         >
@@ -203,7 +203,7 @@
         <button
           appButton
           type="button"
-          class="ghost"
+          variant="ghost"
           data-testid="bulk-delete-cancel"
           (click)="cancel()"
         >
@@ -213,7 +213,7 @@
         <button
           appButton
           type="button"
-          class="danger"
+          variant="danger"
           data-testid="bulk-delete"
           [disabled]="deletableIds().length === 0"
           (click)="arm()"
@@ -450,36 +450,19 @@
   </nav>
 
   @if (pendingDelete(); as p) {
-    <app-dialog
+    <app-confirm-dialog
       variant="sheet"
-      role="alertdialog"
-      labelledBy="delete-title"
+      [danger]="true"
+      [title]="'transactions.deleteRowTitle' | t: { note: p.note || ('transactions.noNote' | t) }"
+      [confirmLabel]="'transactions.deleteRowConfirm' | t"
+      [cancelLabel]="'transactions.cancel' | t"
       testid="delete-dialog"
       backdropTestid="delete-backdrop"
-      (closed)="cancelDelete()"
-    >
-      <p id="delete-title" class="confirm-text">
-        {{ 'transactions.deleteRowTitle' | t: { note: p.note || ('transactions.noNote' | t) } }}
-      </p>
-      <button
-        appButton
-        type="button"
-        class="confirm-yes"
-        data-testid="delete-confirm"
-        (click)="confirmDelete()"
-      >
-        {{ 'transactions.deleteRowConfirm' | t }}
-      </button>
-      <button
-        appButton
-        type="button"
-        class="confirm-no"
-        data-testid="delete-cancel"
-        (click)="cancelDelete()"
-      >
-        {{ 'transactions.cancel' | t }}
-      </button>
-    </app-dialog>
+      confirmTestid="delete-confirm"
+      cancelTestid="delete-cancel"
+      (confirmed)="confirmDelete()"
+      (cancelled)="cancelDelete()"
+    />
   }
 
   @if (splitting(); as draft) {
@@ -570,7 +553,7 @@
           <button
             appButton
             type="button"
-            class="confirm-no"
+            variant="ghost"
             data-testid="split-undo"
             (click)="unsplit()"
           >
@@ -580,7 +563,7 @@
         <button
           appButton
           type="button"
-          class="confirm-no"
+          variant="ghost"
           data-testid="split-cancel"
           (click)="cancelSplit()"
         >
@@ -686,7 +669,7 @@
       <button
         appButton
         type="button"
-        class="confirm-no"
+        variant="ghost"
         data-testid="detail-close"
         (click)="closeDetail()"
       >

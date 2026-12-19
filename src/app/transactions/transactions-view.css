@@ -129,13 +129,13 @@ app-field {
   cursor: pointer;
 }
 
-.action-bar button.danger {
+.action-bar button.app-button--danger {
   border-color: var(--color-over);
   color: var(--color-over);
 }
 
-.action-bar button.danger:hover:not(:disabled),
-.action-bar button.danger:focus-visible {
+.action-bar button.app-button--danger:hover:not(:disabled),
+.action-bar button.app-button--danger:focus-visible {
   background: var(--color-over);
   color: var(--color-on-accent);
 }
@@ -469,29 +469,6 @@ app-dialog {
   font-weight: 700;
   line-height: 1.4;
   overflow-wrap: anywhere;
-}
-
-.confirm-yes,
-.confirm-no {
-  min-height: 48px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-pill);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.confirm-yes {
-  border-color: var(--color-over);
-  background: var(--color-over);
-  color: var(--color-on-accent);
-}
-
-.confirm-no {
-  border-color: transparent;
-  background: transparent;
-  color: var(--color-ink);
 }
 
 @media (max-width: 1023.98px) {

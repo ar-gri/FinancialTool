@@ -33,6 +33,7 @@ Write code so humans can read it easily: clean, simple, easy to understand.
 | `app-empty-state` | empty list placeholder | 9 files |
 | `app-skeleton` | loading placeholder | 4 files |
 | `app-dialog` | modal shell: backdrop, focus trap, Esc, swipe-down close, `role="dialog"` for back navigation; variants center/sheet/adaptive/fullscreen, `modal` off for popovers | 13 files, 16 uses |
+| `app-confirm-dialog` | yes/no question on `app-dialog`: title, message, confirm/cancel labels, `danger`; outputs `confirmed`/`cancelled` | transactions delete, reset (first step) |
 | `app-date-picker` | date input popup | 4 files |
 | `app-month-picker` | month popup | 1 file |
 | `app-pull-refresh` | pull-to-refresh | 1 file |
@@ -53,7 +54,6 @@ Feature views (`app-*-view`, `app-root`, boss art) are pages, not library compon
 |---|---|---|
 | `app-checkbox`, `app-radio` | raw checkbox/radio | 10 + 4 |
 | `app-toggle` (switch) | `label.toggle`, `role="switch"` in `app.html` | 5 |
-| `app-confirm-dialog` (on top of `app-dialog`: title, yes/no buttons) | `.confirm-text/.confirm-yes/.confirm-no` in transactions-view, reset-control, others | ≥3 |
 | `app-notice` | the 5 notice/offer components above | 5 |
 | `app-card` | `section.card` | 12, 7 files |
 | `app-progress-bar` | `.bar`/`.fill` in boss, goals, budgets, annual, quests | 5 views |
