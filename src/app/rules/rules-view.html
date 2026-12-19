@@ -1,6 +1,6 @@
 <div class="top">
   <p class="hint">{{ 'rules.hint' | t }}</p>
-  <button type="button" class="button" data-testid="new-rule" (click)="startNew()">
+  <button appButton variant="primary" type="button" data-testid="new-rule" (click)="startNew()">
     {{ 'rules.new' | t }}
   </button>
 </div>
@@ -50,8 +50,9 @@
         {{ 'rules.previewNone' | t }}
       } @else {
         <button
+          appButton
+          variant="link"
           type="button"
-          class="link"
           data-testid="preview-toggle"
           [attr.aria-expanded]="sampleOpen()"
           (click)="sampleOpen.set(!sampleOpen())"
@@ -87,8 +88,10 @@
       <p class="error" data-testid="editor-error" role="alert">{{ 'rules.errorInvalid' | t }}</p>
     }
     <div class="actions">
-      <button type="submit" class="button" data-testid="save-rule">{{ 'rules.save' | t }}</button>
-      <button type="button" class="button ghost" data-testid="cancel-rule" (click)="cancel()">
+      <button appButton variant="primary" type="submit" data-testid="save-rule">
+        {{ 'rules.save' | t }}
+      </button>
+      <button appButton variant="ghost" type="button" data-testid="cancel-rule" (click)="cancel()">
         {{ 'rules.cancel' | t }}
       </button>
     </div>
@@ -147,21 +150,23 @@
         <span class="row-actions">
           @if (confirmingId() === row.rule.id) {
             <button
+              appButton
+              variant="danger"
               type="button"
-              class="button danger"
               data-testid="confirm-delete"
               (click)="confirmDelete(row.rule.id)"
             >
               {{ 'rules.deleteConfirm' | t }}
             </button>
-            <button type="button" class="button ghost" (click)="confirmingId.set(null)">
+            <button appButton variant="ghost" type="button" (click)="confirmingId.set(null)">
               {{ 'rules.keep' | t }}
             </button>
           } @else {
             @if (row.pending > 0) {
               <button
+                appButton
+                variant="ghost"
                 type="button"
-                class="button ghost"
                 data-testid="rule-apply-row"
                 [attr.aria-label]="
                   'rules.applyRowAria' | t: { text: row.rule.text, count: row.pending }
@@ -172,8 +177,9 @@
               </button>
             }
             <button
+              appButton
+              variant="ghost"
               type="button"
-              class="button ghost"
               data-testid="rule-up"
               [attr.title]="activeFilter() ? ('rules.moveNeedsAll' | t) : null"
               [disabled]="first || activeFilter() !== ''"
@@ -183,8 +189,9 @@
               ↑
             </button>
             <button
+              appButton
+              variant="ghost"
               type="button"
-              class="button ghost"
               data-testid="rule-down"
               [attr.title]="activeFilter() ? ('rules.moveNeedsAll' | t) : null"
               [disabled]="last || activeFilter() !== ''"
@@ -194,8 +201,9 @@
               ↓
             </button>
             <button
+              appButton
+              variant="ghost"
               type="button"
-              class="button ghost"
               data-testid="edit-rule"
               [attr.aria-label]="'rules.editAria' | t: { text: row.rule.text }"
               (click)="edit(row.rule)"
@@ -203,8 +211,9 @@
               {{ 'rules.edit' | t }}
             </button>
             <button
+              appButton
+              variant="ghost"
               type="button"
-              class="button ghost"
               data-testid="delete-rule"
               [attr.aria-label]="'rules.deleteAria' | t: { text: row.rule.text }"
               (click)="askDelete(row.rule.id)"

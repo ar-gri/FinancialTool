@@ -72,16 +72,10 @@ app-dialog {
   cursor: pointer;
 }
 
-.link {
+/* Text buttons that sit on their own line in the panel. */
+.inline-link {
   align-self: flex-start;
   min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-ink);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
 }
 
 .error {
@@ -115,16 +109,8 @@ app-dialog {
   border-radius: var(--radius-md);
 }
 
-.danger {
+.confirm-delete {
   flex: 1;
-  min-height: 44px;
-  border: 2px solid var(--color-accent-dark);
-  border-radius: var(--radius-md);
-  background: var(--color-accent-dark);
-  color: var(--color-on-accent);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
 }
 
 .tabs {

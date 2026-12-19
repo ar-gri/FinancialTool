@@ -17,10 +17,12 @@ import { parseEuros } from './parse-euros';
 import { EmptyState } from '../ui/empty-state';
 import { Icon } from '../ui/icon';
 import { Skeleton } from '../ui/skeleton';
+import { Button } from '../ui/button';
 
 @Component({
   selector: 'app-budgets-view',
   imports: [
+    Button,
     Skeleton,
     BudgetOptionsDialog,
     Icon,

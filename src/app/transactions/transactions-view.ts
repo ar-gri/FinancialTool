@@ -32,6 +32,7 @@ import { Dialog } from '../ui/dialog';
 import { Icon } from '../ui/icon';
 import { Skeleton } from '../ui/skeleton';
 import { Undo } from '../ui/undo';
+import { Button } from '../ui/button';
 
 /** Rows per table page. */
 export const PAGE_SIZE = 20;
@@ -71,7 +72,17 @@ function filterFromQuery(
 
 @Component({
   selector: 'app-transactions-view',
-  imports: [Skeleton, DatePicker, Dialog, Icon, MoneyPipe, TPipe, RuleOfferBanner, RuleApplyBanner],
+  imports: [
+    Button,
+    Skeleton,
+    DatePicker,
+    Dialog,
+    Icon,
+    MoneyPipe,
+    TPipe,
+    RuleOfferBanner,
+    RuleApplyBanner,
+  ],
   styleUrl: './transactions-view.css',
   templateUrl: './transactions-view.html',
   host: {

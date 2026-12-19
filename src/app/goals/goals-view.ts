@@ -17,10 +17,11 @@ import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { DatePicker } from '../ui/date-picker';
 import { EmptyState } from '../ui/empty-state';
+import { Button } from '../ui/button';
 
 @Component({
   selector: 'app-goals-view',
-  imports: [DatePicker, EmptyState, MoneyPipe, TPipe],
+  imports: [Button, DatePicker, EmptyState, MoneyPipe, TPipe],
   styleUrl: './goals-view.css',
   templateUrl: './goals-view.html',
 })

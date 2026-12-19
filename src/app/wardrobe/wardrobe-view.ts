@@ -8,10 +8,11 @@ import { NOW } from '../game/game';
 import { WARDROBE_ITEMS, wearingSummary } from '../game/items';
 import { Mochi } from '../mascot/mochi';
 import { EmptyState } from '../ui/empty-state';
+import { Button } from '../ui/button';
 
 @Component({
   selector: 'app-wardrobe-view',
-  imports: [EmptyState, Mochi, TPipe],
+  imports: [Button, EmptyState, Mochi, TPipe],
   styleUrl: './wardrobe-view.css',
   templateUrl: './wardrobe-view.html',
 })

@@ -3,6 +3,7 @@
 } @else {
   <header class="year-switch">
     <button
+      appButton
       type="button"
       [attr.aria-label]="'annual.prevYear' | t"
       data-testid="prev-year"
@@ -12,6 +13,7 @@
     </button>
     <h2 class="year" data-testid="year">{{ year() }}</h2>
     <button
+      appButton
       type="button"
       [attr.aria-label]="'annual.nextYear' | t"
       data-testid="next-year"
@@ -118,6 +120,7 @@
       </select>
       <div class="segmented" role="group" [attr.aria-label]="'annual.reference' | t">
         <button
+          appButton
           type="button"
           data-testid="ref-previous"
           [attr.aria-pressed]="reference() === 'previous'"
@@ -126,6 +129,7 @@
           {{ 'annual.refPrevious' | t }}
         </button>
         <button
+          appButton
           type="button"
           data-testid="ref-average3"
           [attr.aria-pressed]="reference() === 'average3'"

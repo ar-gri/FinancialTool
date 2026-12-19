@@ -1,0 +1,134 @@
+/* Shared look of `button[appButton]`. Features may still add layout (width, margin, flex). */
+.app-button--primary,
+.app-button--danger,
+.app-button--chip {
+  padding: 6px 14px;
+  border: var(--border-card);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.app-button--primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.app-button--danger {
+  border-color: var(--color-over);
+  background: var(--color-surface-deep);
+  color: var(--color-ink);
+}
+
+.app-button--chip {
+  background: var(--color-surface-deep);
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.app-button--ghost {
+  padding: 6px 14px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.app-button--link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-dark);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Bare glyph button, e.g. a close "x" inside a banner or dialog. */
+.app-button--icon {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Previous / next arrow in a month, year or page stepper. */
+.app-button--step {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* The chosen chip pops, like a pressed key. */
+.app-button--chip {
+  transition:
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.15s ease;
+}
+
+/* Category colours are pastel and need dark ink in both themes. */
+.app-button--chip.chosen {
+  color: #3a2030;
+  transform: scale(1.06);
+}
+
+.app-button--icon:hover,
+.app-button--step:hover,
+.app-button--link:hover {
+  background: var(--color-surface-deep);
+}
+
+.app-button--primary:hover,
+.app-button--danger:hover,
+.app-button--chip:hover {
+  filter: brightness(0.96);
+}
+
+.app-button:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.app-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1023.98px) {
+  /* 44 px is the smallest comfortable touch target. */
+  .app-button--primary,
+  .app-button--danger,
+  .app-button--ghost,
+  .app-button--chip,
+  .app-button--link,
+  .app-button--icon,
+  .app-button--step {
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+
+  .app-button--step,
+  .app-button--icon {
+    min-width: 44px;
+  }
+}

@@ -47,6 +47,7 @@
       }
       @if (c.rewardItem && canWear(c.rewardItem)) {
         <button
+          appButton
           type="button"
           class="wear"
           data-testid="celebration-wear"
@@ -55,7 +56,7 @@
           {{ 'celebration.wearNow' | t }}
         </button>
       }
-      <button type="button" class="hint" #dismiss>
+      <button appButton type="button" class="hint" #dismiss>
         {{ 'celebration.dismiss' | t }}
         @if (events.waiting() > 0) {
           · {{ 'celebration.more' | t: { count: events.waiting() } }}

@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TPipe } from '../i18n/t.pipe';
 import { Dialog } from '../ui/dialog';
 import { ComdirectSync } from './comdirect-sync';
+import { Button } from '../ui/button';
 
 /**
  * Tells the user on every screen that the automatic comdirect update stopped and a new TAN
@@ -10,10 +11,10 @@ import { ComdirectSync } from './comdirect-sync';
  * it shows again the next time the connection is lost.
  */
 @Component({
-  imports: [Dialog, RouterLink, TPipe],
+  imports: [Button, Dialog, RouterLink, TPipe],
   selector: 'app-comdirect-notice',
-  styleUrl: './comdirect-notice.css',
   templateUrl: './comdirect-notice.html',
+  styleUrl: './comdirect-notice.css',
 })
 export class ComdirectNotice {
   protected readonly sync = inject(ComdirectSync);

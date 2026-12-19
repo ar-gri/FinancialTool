@@ -13,6 +13,7 @@ import { PreviewRow, prepareImport, summaryLine } from './import-prep';
 import { parseMt940 } from './mt940';
 import { applyRules, offerFor, RuleOffer } from './rules';
 import { ParsedRow, StatementError } from './statement';
+import { Button } from '../ui/button';
 
 interface ErrorText {
   key: string;
@@ -26,7 +27,7 @@ function errorText(err: unknown): ErrorText | null {
 
 @Component({
   selector: 'app-import-view',
-  imports: [MoneyPipe, TPipe, RouterLink, RuleOfferBanner, RuleApplyBanner],
+  imports: [Button, MoneyPipe, TPipe, RouterLink, RuleOfferBanner, RuleApplyBanner],
   styleUrl: './import-view.css',
   templateUrl: './import-view.html',
 })

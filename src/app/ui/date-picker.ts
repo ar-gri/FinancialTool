@@ -14,6 +14,7 @@ import { daysInMonth, formatIsoDate, isValidDueDate, parseIsoDate } from '../dat
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { Dialog } from './dialog';
+import { Button } from './button';
 
 /**
  * A day field with a calendar in the app's theme, in place of the browser's `<input type="date">`
@@ -22,7 +23,7 @@ import { Dialog } from './dialog';
 @Component({
   selector: 'app-date-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Dialog, TPipe],
+  imports: [Button, Dialog, TPipe],
   styleUrl: './date-picker.css',
   templateUrl: './date-picker.html',
   host: {

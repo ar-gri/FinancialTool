@@ -2,6 +2,7 @@ import { Component, input, output } from '@angular/core';
 import { focusSheetOnPhone } from './sheet-focus';
 import { TPipe } from '../i18n/t.pipe';
 import { Dialog } from '../ui/dialog';
+import { Button } from '../ui/button';
 
 /**
  * Follows an accepted rule offer: asks whether to move the stored transactions the rule decides
@@ -9,7 +10,7 @@ import { Dialog } from '../ui/dialog';
  */
 @Component({
   selector: 'app-rule-apply',
-  imports: [Dialog, TPipe],
+  imports: [Button, Dialog, TPipe],
   styleUrl: './rule-offer.css',
   host: {
     '(click)': 'onBackdrop($event)',

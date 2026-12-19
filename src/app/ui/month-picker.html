@@ -1,4 +1,5 @@
 <button
+  appButton
   type="button"
   class="trigger"
   data-testid="month-picker-toggle"
@@ -15,8 +16,9 @@
     <div class="popover">
       <div class="year-row">
         <button
+          appButton
+          variant="step"
           type="button"
-          class="year-step"
           data-testid="picker-year-prev"
           [attr.aria-label]="'shell.prevYear' | t"
           (click)="stepYear(-1)"
@@ -25,8 +27,9 @@
         </button>
         <span class="year" data-testid="picker-year">{{ year() }}</span>
         <button
+          appButton
+          variant="step"
           type="button"
-          class="year-step"
           data-testid="picker-year-next"
           [attr.aria-label]="'shell.nextYear' | t"
           (click)="stepYear(1)"
@@ -37,6 +40,7 @@
       <div class="grid">
         @for (m of months(); track m.key) {
           <button
+            appButton
             type="button"
             class="cell"
             [class.selected]="m.selected"

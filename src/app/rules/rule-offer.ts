@@ -3,6 +3,7 @@ import { focusSheetOnPhone } from './sheet-focus';
 import { TPipe } from '../i18n/t.pipe';
 import { Dialog } from '../ui/dialog';
 import { RuleOffer } from '../import/rules';
+import { Button } from '../ui/button';
 
 /**
  * Asks whether to create a rule, or change the one that matched, after a category was picked.
@@ -10,7 +11,7 @@ import { RuleOffer } from '../import/rules';
  */
 @Component({
   selector: 'app-rule-offer',
-  imports: [Dialog, TPipe],
+  imports: [Button, Dialog, TPipe],
   styleUrl: './rule-offer.css',
   host: {
     '(click)': 'onBackdrop($event)',

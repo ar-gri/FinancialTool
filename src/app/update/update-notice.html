@@ -22,7 +22,13 @@
         <span>{{ text() }}</span>
       </p>
       @if (dismissible()) {
-        <button type="button" class="close-button" data-testid="update-dismiss" (click)="dismiss()">
+        <button
+          appButton
+          type="button"
+          class="close-button"
+          data-testid="update-dismiss"
+          (click)="dismiss()"
+        >
           {{ 'update.dismiss' | t }}
         </button>
       }
@@ -40,8 +46,9 @@
       <span class="text">{{ text() }}</span>
       @if (dismissible()) {
         <button
+          appButton
+          variant="icon"
           type="button"
-          class="close"
           data-testid="update-dismiss"
           [attr.aria-label]="'update.dismiss' | t"
           (click)="dismiss()"

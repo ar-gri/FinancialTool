@@ -15,6 +15,7 @@
         (keydown.enter)="$event.preventDefault(); $any($event.target).blur()"
       />
       <button
+        appButton
         type="button"
         class="keyword-remove"
         data-testid="keyword-remove"
@@ -42,6 +43,7 @@
     (keydown.enter)="$event.preventDefault(); addKeyword(newKeyword)"
   />
   <button
+    appButton
     type="button"
     class="secondary"
     data-testid="keyword-add"

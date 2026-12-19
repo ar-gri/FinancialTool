@@ -3,13 +3,14 @@ import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { Dialog } from '../ui/dialog';
 import { Updater } from './updater';
+import { Button } from '../ui/button';
 
 /**
  * Tells the user about a newer release: a dialog for the update itself, a small notice while checking. The check starts after the first render, so the normal
  * screen is already up and the update never delays it.
  */
 @Component({
-  imports: [Dialog, TPipe],
+  imports: [Button, Dialog, TPipe],
   selector: 'app-update-notice',
   styleUrl: './update-notice.css',
   templateUrl: './update-notice.html',

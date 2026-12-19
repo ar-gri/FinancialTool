@@ -2,8 +2,9 @@
   <div class="notice" role="alert" data-testid="save-error">
     <span class="text">{{ 'saveError.text' | t }}</span>
     <button
+      appButton
+      variant="icon"
       type="button"
-      class="close"
       data-testid="save-error-dismiss"
       [attr.aria-label]="'saveError.dismiss' | t"
       (click)="store.dismissSaveError()"

@@ -13,12 +13,13 @@ import { Store } from '../data/store';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { Dialog } from './dialog';
+import { Button } from './button';
 
 /** The month label of the header; opens a year and month grid to jump to any month. */
 @Component({
   selector: 'app-month-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Dialog, TPipe],
+  imports: [Button, Dialog, TPipe],
   styleUrl: './month-picker.css',
   templateUrl: './month-picker.html',
   host: {

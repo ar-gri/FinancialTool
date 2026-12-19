@@ -20,6 +20,7 @@ import { momentHaptic } from '../ui/haptics';
 import { playSound } from '../ui/sounds';
 import { CelebrationKind, GameEvents } from './game-events';
 import { Mochi } from './mochi';
+import { Button } from '../ui/button';
 
 /** How long a celebration stays before it closes on its own. */
 export const CELEBRATION_DURATION_MS = new InjectionToken<number>('CELEBRATION_DURATION_MS', {
@@ -59,7 +60,7 @@ const CONFETTI = Array.from({ length: 28 }, (_, i) => ({
  */
 @Component({
   selector: 'app-celebration',
-  imports: [Dialog, Mochi, TPipe],
+  imports: [Button, Dialog, Mochi, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './celebration.css',
   templateUrl: './celebration.html',
@@ -71,7 +72,7 @@ export class CelebrationOverlay {
   private readonly durationMs = inject(CELEBRATION_DURATION_MS);
   private timer: ReturnType<typeof setTimeout> | undefined;
 
-  private readonly dismissButton = viewChild<ElementRef<HTMLElement>>('dismiss');
+  private readonly dismissButton = viewChild('dismiss', { read: ElementRef<HTMLElement> });
   protected readonly confetti = CONFETTI;
   protected readonly game = this.store.game;
 

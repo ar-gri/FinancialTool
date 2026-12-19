@@ -1,7 +1,14 @@
 <section class="card">
   <h2>{{ 'transfer.exportTitle' | t }}</h2>
   <p class="hint">{{ 'transfer.exportHint' | t }}</p>
-  <button type="button" class="action" data-testid="export" [disabled]="busy()" (click)="export()">
+  <button
+    appButton
+    variant="primary"
+    type="button"
+    data-testid="export"
+    [disabled]="busy()"
+    (click)="export()"
+  >
     {{ (busy() ? 'transfer.exporting' : 'transfer.exportButton') | t }}
   </button>
   @for (message of exportMessages(); track message.key) {
@@ -87,9 +94,9 @@
       <p role="alert" class="error" data-testid="apply-error">{{ 'transfer.applyFailed' | t }}</p>
     }
     <button
+      appButton
+      [variant]="mode() === 'replace' ? 'danger' : 'primary'"
       type="button"
-      class="action"
-      [class.danger]="mode() === 'replace'"
       data-testid="apply"
       [disabled]="busy() || nothingNew()"
       (click)="apply()"

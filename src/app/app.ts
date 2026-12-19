@@ -54,6 +54,7 @@ import { CelebrationOverlay } from './mascot/celebration';
 import { UndoSnackbar } from './ui/undo-snackbar';
 import { QUICK_ADD, type ShortcutTarget } from './platform/quick-add';
 import { BackNavigation } from './platform/back-navigation';
+import { Button } from './ui/button';
 
 /** How long the +N XP badge stays visible. */
 const XP_GAIN_MS = 1800;
@@ -63,6 +64,7 @@ const TAB_PATHS = ['overview', 'budgets', 'transactions'];
 
 @Component({
   imports: [
+    Button,
     Icon,
     AddExpenseDialog,
     ExpenseMoment,

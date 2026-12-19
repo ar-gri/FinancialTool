@@ -14,6 +14,7 @@
     @if (!creating()) {
       <div class="tabs" role="tablist" (keydown)="onTabKey($event)">
         <button
+          appButton
           type="button"
           role="tab"
           class="tab"
@@ -28,6 +29,7 @@
           {{ 'budgetOptions.tabBudget' | t }}
         </button>
         <button
+          appButton
           type="button"
           role="tab"
           class="tab"
@@ -88,6 +90,7 @@
           <span class="label">{{ 'categories.costType' | t }}</span>
           <div class="choice">
             <button
+              appButton
               type="button"
               class="option"
               data-testid="cost-variable"
@@ -98,6 +101,7 @@
               {{ 'categories.variable' | t }}
             </button>
             <button
+              appButton
               type="button"
               class="option"
               data-testid="cost-fixed"
@@ -122,7 +126,14 @@
           {{ 'budgets.rolloverToggle' | t }}
         </label>
         @if (c.rollover) {
-          <button type="button" class="link" data-testid="rollover-reset" (click)="resetRollover()">
+          <button
+            appButton
+            variant="link"
+            class="inline-link"
+            type="button"
+            data-testid="rollover-reset"
+            (click)="resetRollover()"
+          >
             {{ 'budgetOptions.resetRollover' | t }}
           </button>
         }
@@ -176,22 +187,26 @@
             </select>
             <div class="choice">
               <button
+                appButton
+                variant="danger"
+                class="confirm-delete"
                 type="button"
-                class="danger"
                 data-testid="delete-confirm"
                 (click)="confirmDelete()"
               >
                 {{ 'budgetOptions.deleteConfirm' | t }}
               </button>
-              <button type="button" class="option" (click)="moveTarget.set(null)">
+              <button appButton type="button" class="option" (click)="moveTarget.set(null)">
                 {{ 'budgetOptions.deleteBack' | t }}
               </button>
             </div>
           </div>
         } @else {
           <button
+            appButton
+            variant="link"
+            class="inline-link"
             type="button"
-            class="link"
             data-testid="delete-budget"
             [disabled]="!canDelete()"
             (click)="requestDelete()"
@@ -203,7 +218,13 @@
     </div>
 
     <div class="actions">
-      <button type="button" class="done" data-testid="budget-options-close" (click)="closed.emit()">
+      <button
+        appButton
+        type="button"
+        class="done"
+        data-testid="budget-options-close"
+        (click)="closed.emit()"
+      >
         {{ 'budgetOptions.done' | t }}
       </button>
     </div>

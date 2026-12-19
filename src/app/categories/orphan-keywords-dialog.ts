@@ -2,6 +2,7 @@ import { Component, computed, inject, output, signal } from '@angular/core';
 import { Store } from '../data/store';
 import { TPipe } from '../i18n/t.pipe';
 import { Dialog } from '../ui/dialog';
+import { Button } from '../ui/button';
 
 /** Marks the "remove this keyword" choice in a keyword's category select. */
 const REMOVE = '__remove__';
@@ -12,7 +13,7 @@ const REMOVE = '__remove__';
  */
 @Component({
   selector: 'app-orphan-keywords-dialog',
-  imports: [Dialog, TPipe],
+  imports: [Button, Dialog, TPipe],
   styleUrl: './orphan-keywords-dialog.css',
   templateUrl: './orphan-keywords-dialog.html',
 })

@@ -1,4 +1,4 @@
-<app-dialog [modal]="false" testid="rule-offer" [labelledBy]="'offer-lead'">
+<app-dialog [modal]="false" testid="rule-offer" labelledBy="offer-lead">
   <div class="offer">
     <label id="offer-lead" class="lead" for="offer-text">
       {{
@@ -18,15 +18,24 @@
       (keydown.enter)="accept()"
     />
     <button
-      type="button"
+      appButton
+      variant="primary"
       class="accept"
+      type="button"
       data-testid="offer-accept"
       [disabled]="!text().trim()"
       (click)="accept()"
     >
       {{ (offer().ruleId ? 'rules.offerChangeButton' : 'rules.offerCreateButton') | t }}
     </button>
-    <button type="button" class="ghost" data-testid="offer-dismiss" (click)="dismissed.emit()">
+    <button
+      appButton
+      variant="ghost"
+      class="ghost"
+      type="button"
+      data-testid="offer-dismiss"
+      (click)="dismissed.emit()"
+    >
       {{ 'rules.offerDismiss' | t }}
     </button>
   </div>
