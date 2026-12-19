@@ -36,6 +36,6 @@
 /* On the phone the tab bar sits at the bottom; the mascot and its bubble are in the top corner. */
 @media (max-width: 1023.98px) {
   .snackbar {
-    bottom: calc(58px + env(safe-area-inset-bottom) + 12px);
+    bottom: calc(64px + env(safe-area-inset-bottom) + 12px);
   }
 }

@@ -568,7 +568,7 @@ app-mochi.hop {
   .sidebar {
     position: fixed;
     right: 0;
-    bottom: calc(58px + env(safe-area-inset-bottom));
+    bottom: calc(64px + env(safe-area-inset-bottom));
     left: 0;
     z-index: 5;
     width: auto;
@@ -578,7 +578,7 @@ app-mochi.hop {
     padding: 24px calc(env(safe-area-inset-right) + 14px) 16px
       calc(env(safe-area-inset-left) + 14px);
     border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
-    transform: translateY(calc(100% + 58px + env(safe-area-inset-bottom)));
+    transform: translateY(calc(100% + 64px + env(safe-area-inset-bottom)));
     visibility: hidden;
     transition:
       transform 0.32s cubic-bezier(0.2, 0.9, 0.25, 1),
@@ -681,7 +681,7 @@ app-mochi.hop {
     align-items: flex-start;
     justify-content: space-around;
     z-index: 6;
-    padding: 6px calc(env(safe-area-inset-right) + 6px) env(safe-area-inset-bottom)
+    padding: 6px calc(env(safe-area-inset-right) + 6px) calc(env(safe-area-inset-bottom) + 6px)
       calc(env(safe-area-inset-left) + 6px);
     background: var(--color-sidebar);
     color: var(--color-on-sidebar);
@@ -783,7 +783,7 @@ app-mochi.hop {
 
 .exit-hint {
   position: fixed;
-  bottom: calc(58px + env(safe-area-inset-bottom) + 12px);
+  bottom: calc(64px + env(safe-area-inset-bottom) + 12px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 25;
