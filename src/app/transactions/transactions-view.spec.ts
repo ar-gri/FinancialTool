@@ -849,6 +849,46 @@ describe('TransactionsView splitting', () => {
     await wait();
   };
 
+  describe('dragging the split sheet down', () => {
+    const touch = (el: Element, type: string, y: number) => {
+      const point = [{ clientX: 100, clientY: y }];
+      const event = new Event(type, { bubbles: true });
+      Object.assign(event, { touches: type === 'touchend' ? [] : point, changedTouches: point });
+      el.dispatchEvent(event);
+    };
+
+    it('closes when released past the threshold', async () => {
+      const { q, fixture } = await openSplit();
+      const sheet = q('split-dialog')!;
+      touch(sheet, 'touchstart', 100);
+      touch(sheet, 'touchmove', 220);
+      touch(sheet, 'touchend', 220);
+      await fixture.whenStable();
+      expect(q('split-dialog')).toBeNull();
+    });
+
+    it('snaps back when released early', async () => {
+      const { q, fixture } = await openSplit();
+      const sheet = q('split-dialog')!;
+      touch(sheet, 'touchstart', 100);
+      touch(sheet, 'touchmove', 130);
+      touch(sheet, 'touchend', 130);
+      await fixture.whenStable();
+      expect(q('split-dialog')).not.toBeNull();
+    });
+
+    it('leaves a scrolled sheet to scrolling', async () => {
+      const { q, fixture } = await openSplit();
+      const sheet = q('split-dialog')!;
+      Object.defineProperty(sheet, 'scrollTop', { value: 40, configurable: true });
+      touch(sheet, 'touchstart', 100);
+      touch(sheet, 'touchmove', 260);
+      touch(sheet, 'touchend', 260);
+      await fixture.whenStable();
+      expect(q('split-dialog')).not.toBeNull();
+    });
+  });
+
   it('starts with the whole amount in the current category and the rest empty', async () => {
     const { all, q, c } = await openSplit();
     const [first, second] = lines(all);
