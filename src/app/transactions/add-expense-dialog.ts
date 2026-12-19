@@ -16,6 +16,7 @@ import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { DatePicker } from '../ui/date-picker';
 import { successHaptic } from '../ui/haptics';
+import { playSound } from '../ui/sounds';
 import { GameEvents } from '../mascot/game-events';
 import { CaptureResult, ReceiptSource } from '../platform/capacitor-camera';
 import { parseAmount } from './amount';
@@ -363,6 +364,7 @@ export class AddExpenseDialog {
       });
       if (id) {
         successHaptic();
+        playSound('saved');
         this.gameEvents.emit('expense-added', this.i18n.t('expense.savedIncome'));
         this.dialog.hide();
       }
@@ -389,6 +391,7 @@ export class AddExpenseDialog {
       });
       if (id) {
         successHaptic();
+        playSound('saved');
         this.gameEvents.emit('expense-added', undefined, {
           xp: this.store.game().xp - xpBefore,
           categoryId,

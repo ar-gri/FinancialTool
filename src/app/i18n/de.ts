@@ -66,6 +66,8 @@ export const de: Record<keyof typeof en, string> = {
   'shell.themeAria': 'Design: {label}. Klicken zum Wechseln.',
   'shell.hapticsOn': 'Vibration: an',
   'shell.hapticsOff': 'Vibration: aus',
+  'shell.soundOn': 'Ton: an',
+  'shell.soundOff': 'Ton: aus',
   'shell.prevMonth': 'Vorheriger Monat',
   'shell.nextMonth': 'Nächster Monat',
   'shell.currentMonth': 'Aktueller Monat',
