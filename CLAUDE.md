@@ -14,6 +14,15 @@ Every time UI is needed:
 4. Never hand-roll a button, field, dialog, card, progress bar, tab bar, toggle etc. in a feature template when a component exists or should exist.
 5. When you touch a template, migrate any raw equivalent in it to the component.
 
+## Code style (agents: follow this every time)
+
+Write code so humans can read it easily: clean, simple, easy to understand.
+
+- Every Angular component has **separate files**: `name.ts`, `name.html` and `name.css`. No inline `template:` or `styles:` (the project uses plain `.css`, keep it consistent unless the project switches to `.scss`).
+- Small components and functions, clear names, no clever tricks.
+- Comment the "why", not the "what".
+- Some existing components still use inline templates (for example `rule-offer.ts`, `rule-apply.ts`, `comdirect-notice.ts`, `pull-refresh.ts`). Split them into separate files when you touch them.
+
 ## Existing shared components (`src/app/ui/` unless noted)
 
 | Component | Purpose | Used in |
