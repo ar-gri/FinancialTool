@@ -213,6 +213,13 @@ export class OverviewView {
     () => this.pocketAvailableCents() - this.pocketSpentCents(),
   );
   protected readonly pocketSpendInvalid = signal(false);
+  /** Person picked with the chips; the first person until one is tapped or when the picked one is gone. */
+  protected readonly spendPersonId = signal<string | null>(null);
+  protected readonly selectedPocketId = computed(() => {
+    const people = this.store.pocketMoney();
+    const picked = this.spendPersonId();
+    return people.find((e) => e.id === picked)?.id ?? people[0]?.id ?? '';
+  });
   /** What each person has left this month, carry-over included; negative when they spent more. */
   protected readonly pocketBalances = computed(() =>
     this.store.pocketMoney().map((e) => ({
@@ -261,11 +268,7 @@ export class OverviewView {
   });
 
   /** Records a pocket money spend of the chosen person dated today, or the 1st when a past month is shown. */
-  protected addPocketSpend(
-    person: HTMLSelectElement,
-    amount: HTMLInputElement,
-    note: HTMLInputElement,
-  ): void {
+  protected addPocketSpend(amount: HTMLInputElement, note: HTMLInputElement): void {
     const cents = parseEuros(amount.value);
     const now = new Date();
     const date =
@@ -274,7 +277,7 @@ export class OverviewView {
         : `${this.month()}-01`;
     if (
       cents === null ||
-      this.store.addPocketSpend(cents, note.value, date, person.value) === null
+      this.store.addPocketSpend(cents, note.value, date, this.selectedPocketId()) === null
     ) {
       this.pocketSpendInvalid.set(true);
       return;
