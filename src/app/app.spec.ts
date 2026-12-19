@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { App } from './app';
 import { appConfig } from './app.config';
@@ -654,6 +654,62 @@ describe('App', () => {
       lock.state.set('unlocked');
       await fixture.whenStable();
       expect(TestBed.inject(HeaderEvents).addExpenseRequested()).toBe(1);
+    });
+  });
+
+  describe('dragging the More sheet down', () => {
+    function touch(el: Element, type: string, y: number): void {
+      const point = [{ clientX: 100, clientY: y }];
+      const event = new Event(type, { bubbles: true });
+      Object.assign(event, { touches: type === 'touchend' ? [] : point, changedTouches: point });
+      el.dispatchEvent(event);
+    }
+
+    async function openSheet(): Promise<{
+      fixture: ComponentFixture<App>;
+      el: HTMLElement;
+      sheet: HTMLElement;
+    }> {
+      const fixture = TestBed.createComponent(App);
+      await TestBed.inject(Router).navigateByUrl('/overview');
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      (el.querySelector('[data-testid="tab-more"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      const sheet = el.querySelector<HTMLElement>('[data-testid="more-sheet"]')!;
+      return { fixture, el, sheet };
+    }
+
+    it('closes the sheet when released past the threshold', async () => {
+      const { fixture, el, sheet } = await openSheet();
+      touch(sheet, 'touchstart', 100);
+      touch(sheet, 'touchmove', 220);
+      touch(sheet, 'touchend', 220);
+      fixture.detectChanges();
+      expect(sheet.classList.contains('open')).toBe(false);
+      expect(el.querySelector('[data-testid="more-backdrop"]')!.classList.contains('open')).toBe(
+        false,
+      );
+    });
+
+    it('snaps back when released early', async () => {
+      const { fixture, sheet } = await openSheet();
+      touch(sheet, 'touchstart', 100);
+      touch(sheet, 'touchmove', 130);
+      touch(sheet, 'touchend', 130);
+      fixture.detectChanges();
+      expect(sheet.classList.contains('open')).toBe(true);
+    });
+
+    it('leaves a scrolled sheet to scrolling', async () => {
+      const { fixture, sheet } = await openSheet();
+      sheet.scrollTop = 40;
+      Object.defineProperty(sheet, 'scrollTop', { value: 40, configurable: true });
+      touch(sheet, 'touchstart', 100);
+      touch(sheet, 'touchmove', 260);
+      touch(sheet, 'touchend', 260);
+      fixture.detectChanges();
+      expect(sheet.classList.contains('open')).toBe(true);
     });
   });
 

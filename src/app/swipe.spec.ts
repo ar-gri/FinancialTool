@@ -1,4 +1,10 @@
-import { canStartSwipe, swipeDirection } from './swipe';
+import {
+  SHEET_CLOSE_DISTANCE,
+  canStartSwipe,
+  sheetDragOffset,
+  shouldCloseSheet,
+  swipeDirection,
+} from './swipe';
 
 describe('swipeDirection', () => {
   it('maps a swipe to the left to the next view and to the right to the previous', () => {
@@ -30,5 +36,17 @@ describe('canStartSwipe', () => {
     expect(canStartSwipe(inner, main)).toBe(false);
     expect(canStartSwipe(plain, main)).toBe(true);
     main.remove();
+  });
+});
+
+describe('sheet drag', () => {
+  it('only follows the finger downwards', () => {
+    expect(sheetDragOffset(-20)).toBe(0);
+    expect(sheetDragOffset(35)).toBe(35);
+  });
+
+  it('closes only from the threshold on', () => {
+    expect(shouldCloseSheet(SHEET_CLOSE_DISTANCE - 1)).toBe(false);
+    expect(shouldCloseSheet(SHEET_CLOSE_DISTANCE)).toBe(true);
   });
 });

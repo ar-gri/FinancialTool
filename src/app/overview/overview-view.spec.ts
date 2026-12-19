@@ -148,6 +148,23 @@ describe('OverviewView', () => {
       expect(root.querySelector('[data-testid=pocket-card]')).toBeNull();
     });
 
+    it('lists every person while collapsed and hides entries and the form', async () => {
+      const { root } = await render(
+        withData((d) => {
+          d.pocketMoney = [
+            { id: 'a', name: 'Anna', amountCents: 2000 },
+            { id: 'b', name: 'Ben', amountCents: 3000 },
+          ];
+          d.pocketSpends = [];
+        }),
+      );
+      const people = root.querySelectorAll('[data-testid=pocket-person]');
+      expect(people.length).toBe(2);
+      expect(people[0].closest('[hidden]')).toBeNull();
+      const form = root.querySelector('.pocket-form')!;
+      expect(form.closest('[hidden]')).not.toBeNull();
+    });
+
     it('takes a spend from the chosen person only', async () => {
       const { store, fixture, root, text } = await render(
         withData((d) => {
@@ -166,7 +183,8 @@ describe('OverviewView', () => {
           ),
         );
       expect(lefts()).toEqual(['Anna 20 €', 'Ben 30 €']);
-      root.querySelector<HTMLSelectElement>('[data-testid=pocket-spend-person-input]')!.value = 'b';
+      root.querySelectorAll<HTMLElement>('[data-testid=pocket-spend-person-chip]')[1].click();
+      fixture.detectChanges();
       type(root, 'pocket-spend-amount-input', '7,50');
       root.querySelector<HTMLElement>('[data-testid=pocket-spend-add]')!.click();
       fixture.detectChanges();

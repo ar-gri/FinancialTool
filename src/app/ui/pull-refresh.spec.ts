@@ -22,4 +22,15 @@ describe('pull-to-refresh helpers', () => {
     expect(canStartPull(input, main)).toBe(false);
     expect(canStartPull(div, main)).toBe(true);
   });
+
+  it('does not start a pull inside an inner scroller that is scrolled down', () => {
+    const main = document.createElement('main');
+    const list = document.createElement('div');
+    const row = document.createElement('span');
+    list.append(row);
+    main.append(list);
+    expect(canStartPull(row, main)).toBe(true);
+    Object.defineProperty(list, 'scrollTop', { value: 25, configurable: true });
+    expect(canStartPull(row, main)).toBe(false);
+  });
 });
