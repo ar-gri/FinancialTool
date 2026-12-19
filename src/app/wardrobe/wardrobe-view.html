@@ -30,41 +30,43 @@
   }
 </section>
 
-@if (!hasItems()) {
-  <app-empty-state
-    mood="neutral"
-    data-testid="wardrobe-empty"
-    [message]="'wardrobe.empty' | t"
-    [actionLabel]="'wardrobe.emptyAction' | t"
-    link="/boss-battle"
-  />
-}
-
-<h2 class="label">{{ 'wardrobe.items' | t }}</h2>
-<div class="grid">
-  @for (item of items(); track item.id) {
-    <button
-      type="button"
-      class="card item"
-      [class.worn]="item.worn"
-      [class.locked]="!item.owned"
-      [class.previewing]="item.previewing"
-      [attr.aria-pressed]="item.owned ? item.worn : item.previewing"
-      [attr.data-testid]="'item-' + item.id"
-      (click)="onItem(item)"
-    >
-      <span class="row">
-        <strong>
-          {{ 'item.' + item.id + '.name' | t }}
-          @if (item.isNew) {
-            <span class="new-dot" data-testid="item-new" [attr.title]="'wardrobe.new' | t"></span>
-          }
-        </strong>
-        <span class="tag" data-testid="item-tag">{{ item.tag | t }}</span>
-      </span>
-      <span class="muted">{{
-        item.owned ? ('wardrobe.unlocked' | t) : ('item.' + item.id + '.hint' | t)
-      }}</span>
-    </button>
+<div class="list" data-testid="wardrobe-list">
+  @if (!hasItems()) {
+    <app-empty-state
+      mood="neutral"
+      data-testid="wardrobe-empty"
+      [message]="'wardrobe.empty' | t"
+      [actionLabel]="'wardrobe.emptyAction' | t"
+      link="/boss-battle"
+    />
   }
+
+  <h2 class="label">{{ 'wardrobe.items' | t }}</h2>
+  <div class="grid">
+    @for (item of items(); track item.id) {
+      <button
+        type="button"
+        class="card item"
+        [class.worn]="item.worn"
+        [class.locked]="!item.owned"
+        [class.previewing]="item.previewing"
+        [attr.aria-pressed]="item.owned ? item.worn : item.previewing"
+        [attr.data-testid]="'item-' + item.id"
+        (click)="onItem(item)"
+      >
+        <span class="row">
+          <strong>
+            {{ 'item.' + item.id + '.name' | t }}
+            @if (item.isNew) {
+              <span class="new-dot" data-testid="item-new" [attr.title]="'wardrobe.new' | t"></span>
+            }
+          </strong>
+          <span class="tag" data-testid="item-tag">{{ item.tag | t }}</span>
+        </span>
+        <span class="muted">{{
+          item.owned ? ('wardrobe.unlocked' | t) : ('item.' + item.id + '.hint' | t)
+        }}</span>
+      </button>
+    }
+  </div>
 </div>
