@@ -5,6 +5,7 @@ import { Store } from '../data/store';
 import { TextKey } from '../i18n/en';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
+import { Field } from '../ui/field';
 import { Undo } from '../ui/undo';
 import { RuleApplyBanner } from '../rules/rule-apply';
 import { RuleOfferBanner } from '../rules/rule-offer';
@@ -26,7 +27,7 @@ function errorText(err: unknown): ErrorText | null {
 
 @Component({
   selector: 'app-import-view',
-  imports: [MoneyPipe, TPipe, RouterLink, RuleOfferBanner, RuleApplyBanner],
+  imports: [Field, MoneyPipe, TPipe, RouterLink, RuleOfferBanner, RuleApplyBanner],
   styleUrl: './import-view.css',
   templateUrl: './import-view.html',
 })

@@ -39,6 +39,10 @@ textarea {
   text-align: var(--field-text-align, start);
 }
 
+select {
+  cursor: pointer;
+}
+
 textarea {
   resize: vertical;
 }

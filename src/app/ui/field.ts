@@ -55,6 +55,8 @@ export class Field {
   readonly inputmode = input<string | null>(null);
   readonly autocomplete = input<string | null>(null);
   readonly enterkeyhint = input<string | null>(null);
+  readonly autocapitalize = input<string | null>(null);
+  readonly spellcheck = input<string | null>(null);
   readonly maxlength = input<number | null>(null);
   readonly min = input<number | string | null>(null);
   readonly max = input<number | string | null>(null);
@@ -90,7 +92,8 @@ export class Field {
     afterRenderEffect(() => {
       const wanted = this.value();
       const element = this.control().nativeElement;
-      if (!(element instanceof HTMLSelectElement) || element.value === wanted) return;
+      // An empty value means "not bound": the options' own `selected` state decides then.
+      if (!(element instanceof HTMLSelectElement) || !wanted || element.value === wanted) return;
       // An unknown value would blank the select; keep what the options say instead.
       if (Array.from(element.options).some((option) => option.value === wanted))
         element.value = wanted;

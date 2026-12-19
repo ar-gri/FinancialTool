@@ -143,15 +143,14 @@
 }
 
 .language-select {
-  padding: 10px 12px;
-  border: 2px dashed currentColor;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-on-sidebar);
-  font: inherit;
   font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
+  --field-padding: 10px 12px;
+  --field-border: 2px dashed currentColor;
+  --field-radius: var(--radius-md);
+  --field-background: transparent;
+  --field-color: var(--color-on-sidebar);
+  --field-weight: 700;
+  --field-font-size: 14px;
 }
 
 .language-select option {
@@ -171,10 +170,14 @@
   display: contents;
 }
 
-.theme-toggle:hover,
-.language-select:hover {
+.theme-toggle:hover {
   background: var(--color-active-bg);
   color: var(--color-on-active);
+}
+
+.language-select:hover {
+  --field-background: var(--color-active-bg);
+  --field-color: var(--color-on-active);
 }
 
 .main {
@@ -668,10 +671,13 @@ app-mochi.hop {
   }
 
   .nav-link,
-  .theme-toggle,
-  .language-select {
+  .theme-toggle {
     min-height: 44px;
     box-sizing: border-box;
+  }
+
+  .language-select {
+    --field-min-height: 44px;
   }
 
   .tab-bar {

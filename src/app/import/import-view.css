@@ -64,21 +64,6 @@
   gap: 14px;
 }
 
-.map-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-select {
-  padding: 6px 10px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font: inherit;
-}
-
 .summary {
   display: flex;
   align-items: baseline;
@@ -156,12 +141,6 @@ select {
     flex-direction: column;
   }
 
-  select {
-    min-height: 44px;
-    box-sizing: border-box;
-    font-size: 16px;
-  }
-
   .summary {
     flex-wrap: wrap;
     gap: 4px 14px;
@@ -190,6 +169,7 @@ select {
 
   .category {
     grid-column: 1 / -1;
+    --field-min-height: 44px;
   }
 
   .import {

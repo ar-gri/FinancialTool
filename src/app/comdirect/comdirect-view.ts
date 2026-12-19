@@ -14,6 +14,7 @@ import {
   COMDIRECT_WINDOWS,
   Store,
 } from '../data/store';
+import { Field } from '../ui/field';
 import { MoneyPipe } from '../data/money.pipe';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
@@ -25,7 +26,7 @@ const EMPTY_LOGIN: ComdirectLogin = { username: '', password: '' };
 
 @Component({
   selector: 'app-comdirect-view',
-  imports: [MoneyPipe, NgTemplateOutlet, TPipe],
+  imports: [Field, MoneyPipe, NgTemplateOutlet, TPipe],
   styleUrl: './comdirect-view.css',
   templateUrl: './comdirect-view.html',
 })

@@ -37,21 +37,6 @@
   align-items: center;
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.field input {
-  padding: 6px 10px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font: inherit;
-}
-
 .error {
   max-width: 720px;
   margin: 0 0 12px;
@@ -90,15 +75,6 @@
 
 .button.danger {
   color: var(--color-over);
-}
-
-.field select {
-  padding: 6px 10px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font: inherit;
 }
 
 .photo-tan {
@@ -141,13 +117,6 @@
   .card {
     grid-template-columns: minmax(0, 1fr);
     padding: 16px;
-  }
-
-  .field input,
-  .field select {
-    min-height: 44px;
-    box-sizing: border-box;
-    font-size: 16px;
   }
 
   .actions {

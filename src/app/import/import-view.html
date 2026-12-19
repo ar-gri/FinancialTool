@@ -36,22 +36,22 @@
 @if (table(); as tbl) {
   <div class="mapping" data-testid="mapping">
     @for (column of columns; track column.key) {
-      <label class="map-field">
-        <span class="label">{{ column.label | t }}</span>
-        <select
-          [attr.data-testid]="'map-' + column.key"
-          (change)="setColumn(column.key, $any($event.target).value)"
-        >
-          <option value="-1" [selected]="mapping()[column.key] === -1">
-            {{ 'import.choose' | t }}
+      <app-field
+        class="map-field"
+        type="select"
+        [label]="column.label | t"
+        [testId]="'map-' + column.key"
+        (change)="setColumn(column.key, $any($event.target).value)"
+      >
+        <option value="-1" [selected]="mapping()[column.key] === -1">
+          {{ 'import.choose' | t }}
+        </option>
+        @for (name of tbl.header; track $index) {
+          <option [value]="$index" [selected]="mapping()[column.key] === $index">
+            {{ name }}
           </option>
-          @for (name of tbl.header; track $index) {
-            <option [value]="$index" [selected]="mapping()[column.key] === $index">
-              {{ name }}
-            </option>
-          }
-        </select>
-      </label>
+        }
+      </app-field>
     }
   </div>
 }
@@ -98,10 +98,12 @@
         <span class="date">{{ row.date }}</span>
         <span class="payee">{{ row.payee || '—' }}</span>
         <b class="amount">{{ row.amountCents | money: 'always' }}</b>
-        <select
+        <app-field
           class="category"
-          data-testid="category"
-          [attr.aria-label]="'import.categoryFor' | t: { payee: row.payee }"
+          type="select"
+          variant="bare"
+          testId="category"
+          [ariaLabel]="'import.categoryFor' | t: { payee: row.payee }"
           (change)="setCategory($index, $any($event.target).value)"
         >
           <option value="" [selected]="row.categoryId === null">
@@ -112,7 +114,7 @@
               {{ category.name }}
             </option>
           }
-        </select>
+        </app-field>
       </li>
     }
   </ul>
