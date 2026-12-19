@@ -3,6 +3,7 @@ import { emptyData } from '../data/store';
 import { de } from '../i18n/de';
 import { TextKey } from '../i18n/en';
 import { interpolate } from '../i18n/translate';
+import { NAV_ENTRIES } from '../nav';
 import { cheerMessage, mochiMessage } from './mochi-message';
 
 const TODAY = new Date(2026, 10, 26); // 26 November 2026, four days left
@@ -82,6 +83,19 @@ describe('mochiMessage', () => {
   it('has a text for views without data and for unknown paths', () => {
     expect(mochiMessage('import', emptyData(), MONTH, TODAY).text).not.toBe('');
     expect(mochiMessage(undefined, emptyData(), MONTH, TODAY).text).toBe('Hi, I am Mochi!');
+  });
+
+  it('gives every page its own text, in English and German', () => {
+    const tDe = (key: TextKey, params?: Record<string, string | number>) =>
+      interpolate(de[key], params);
+    for (const translate of [undefined, tDe]) {
+      const texts = NAV_ENTRIES.map(
+        (e) => mochiMessage(e.path, emptyData(), MONTH, TODAY, translate).text,
+      );
+      expect(texts.every((x) => x !== '' && x !== 'Hi, I am Mochi!')).toBe(true);
+      expect(new Set(texts).size).toBe(texts.length);
+      expect(Math.max(...texts.map((x) => x.length))).toBeLessThanOrEqual(60);
+    }
   });
 
   describe('in German', () => {
