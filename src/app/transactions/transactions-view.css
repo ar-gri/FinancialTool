@@ -441,59 +441,15 @@
   display: none;
 }
 
-.confirm-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  align-items: flex-end;
-  background: rgba(35, 32, 29, 0.45);
+/* The sheets (delete, split, row detail) are bottom sheets of the shared dialog shell. */
+app-dialog {
+  --dialog-gap: 14px;
 }
 
-.confirm {
-  box-sizing: border-box;
+.split-form {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  width: 100%;
-  padding: 24px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 20px)
-    calc(env(safe-area-inset-left) + 20px);
-  border-top: 2px solid var(--color-ink);
-  border-radius: 28px 28px 0 0;
-  background: var(--color-surface);
-}
-
-/* Split sheet: drag handle, follows the finger, scrolls inside. */
-.split-sheet {
-  position: relative;
-  max-height: 90dvh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  transform: translateY(var(--sheet-drag, 0px));
-  transition: transform 0.2s ease;
-}
-
-.split-sheet.dragging {
-  transition: none;
-}
-
-.split-sheet::before {
-  content: '';
-  position: absolute;
-  top: 8px;
-  left: 50%;
-  width: 40px;
-  height: 4px;
-  border-radius: var(--radius-pill);
-  background: currentcolor;
-  opacity: 0.3;
-  transform: translateX(-50%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .split-sheet {
-    transition: none;
-  }
 }
 
 .confirm-text {
@@ -731,17 +687,11 @@
   cursor: pointer;
 }
 
+/* The receipt viewer is a fullscreen dialog on a darker backdrop, above the other sheets. */
 .viewer {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 16px;
-  background: rgb(0 0 0 / 0.75);
+  --dialog-z: 20;
+  --dialog-gap: 12px;
+  --dialog-backdrop: rgb(0 0 0 / 0.75);
 }
 
 .viewer img {

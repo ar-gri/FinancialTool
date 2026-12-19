@@ -74,11 +74,11 @@ describe('CelebrationOverlay', () => {
       { kind: 'item', badge: '★', detail: 'Crown' },
     ]);
     fixture.detectChanges();
-    expect(shown()?.getAttribute('data-kind')).toBe('level-up');
+    expect(shown()?.closest('[data-kind]')?.getAttribute('data-kind')).toBe('level-up');
     expect(el.querySelector('.hint')?.textContent).toContain('1 more');
     vi.advanceTimersByTime(1000);
     fixture.detectChanges();
-    expect(shown()?.getAttribute('data-kind')).toBe('item');
+    expect(shown()?.closest('[data-kind]')?.getAttribute('data-kind')).toBe('item');
     vi.advanceTimersByTime(1000);
     fixture.detectChanges();
     expect(shown()).toBeNull();

@@ -18,6 +18,7 @@ import { isVariableCategory, limitInMonth } from '../data/selectors';
 import { I18n } from '../i18n/i18n';
 import { Store } from '../data/store';
 import { TPipe } from '../i18n/t.pipe';
+import { Dialog } from '../ui/dialog';
 import { CategoryTab } from './category-tab';
 import { parseEuros } from './parse-euros';
 import { Button } from '../ui/button';
@@ -35,7 +36,7 @@ const WARNING_MAX = 99;
  */
 @Component({
   selector: 'app-budget-options-dialog',
-  imports: [Button, CategoryTab, TPipe],
+  imports: [Button, CategoryTab, Dialog, TPipe],
   styleUrl: './budget-options-dialog.css',
   templateUrl: './budget-options-dialog.html',
 })

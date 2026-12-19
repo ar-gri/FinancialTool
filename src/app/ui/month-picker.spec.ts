@@ -82,4 +82,16 @@ describe('MonthPicker', () => {
     await fixture.whenStable();
     expect(q('month-picker')).toBeNull();
   });
+
+  it('stops Escape while open so a modal around it stays', async () => {
+    const { fixture, click } = await render();
+    const outer = vi.fn();
+    document.addEventListener('keydown', outer);
+    await click('month-picker-toggle');
+    (fixture.nativeElement as HTMLElement).dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    expect(outer).not.toHaveBeenCalled();
+    document.removeEventListener('keydown', outer);
+  });
 });

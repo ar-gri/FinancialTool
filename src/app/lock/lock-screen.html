@@ -1,3 +1,7 @@
+<!--
+  Deliberately not an app-dialog: nothing may close it. app-dialog closes on Escape, a backdrop
+  tap and a swipe, and back navigation skips this layer on purpose so back cannot unlock.
+-->
 @if (lock.blocked()) {
   <div class="cover" data-testid="lock-screen" role="dialog" aria-modal="true">
     <div class="panel">

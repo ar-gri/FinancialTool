@@ -1,38 +1,38 @@
 @if (status(); as current) {
   @if (isDialog()) {
-    <div class="backdrop" data-testid="update-backdrop">
-      <div
-        class="panel"
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="update-title"
-        aria-describedby="update-body"
-        data-testid="update-dialog"
+    <!-- Only the button closes it: the update must not vanish by a stray tap, Escape or back. -->
+    <app-dialog
+      role="alertdialog"
+      labelledBy="update-title"
+      describedBy="update-body"
+      testid="update-dialog"
+      backdropTestid="update-backdrop"
+      [dismissOnBackdrop]="false"
+      [dismissOnEscape]="false"
+    >
+      <b id="update-title" class="title">{{ 'update.title' | t }}</b>
+      <p
+        id="update-body"
+        class="body"
+        [class.problem-text]="current.phase !== 'updating' && current.phase !== 'installing'"
       >
-        <b id="update-title" class="title">{{ 'update.title' | t }}</b>
-        <p
-          id="update-body"
-          class="body"
-          [class.problem-text]="current.phase !== 'updating' && current.phase !== 'installing'"
-        >
-          @if (current.phase === 'updating') {
-            <span class="spinner" aria-hidden="true"></span>
-          }
-          <span>{{ text() }}</span>
-        </p>
-        @if (dismissible()) {
-          <button
-            appButton
-            type="button"
-            class="close-button"
-            data-testid="update-dismiss"
-            (click)="dismiss()"
-          >
-            {{ 'update.dismiss' | t }}
-          </button>
+        @if (current.phase === 'updating') {
+          <span class="spinner" aria-hidden="true"></span>
         }
-      </div>
-    </div>
+        <span>{{ text() }}</span>
+      </p>
+      @if (dismissible()) {
+        <button
+          appButton
+          type="button"
+          class="close-button"
+          data-testid="update-dismiss"
+          (click)="dismiss()"
+        >
+          {{ 'update.dismiss' | t }}
+        </button>
+      }
+    </app-dialog>
   } @else {
     <div
       class="notice"

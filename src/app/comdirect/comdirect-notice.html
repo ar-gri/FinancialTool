@@ -1,35 +1,27 @@
 @if (sync.needsSignIn() && !dismissed()) {
-  <div class="backdrop" (click)="dismiss()" (keydown.escape)="dismiss()">
-    <div
-      class="panel"
-      role="alertdialog"
-      aria-modal="true"
-      data-testid="comdirect-notice"
-      (click)="$event.stopPropagation()"
-    >
-      <p class="text">
-        {{ (sync.needsUnlock() ? 'comdirect.noticeLocked' : 'comdirect.notice') | t }}
-      </p>
-      <div class="actions">
-        <button
-          appButton
-          type="button"
-          class="dismiss"
-          data-testid="comdirect-notice-dismiss"
-          (click)="dismiss()"
-        >
-          {{ 'comdirect.noticeDismiss' | t }}
-        </button>
-        <a
-          class="action"
-          routerLink="/comdirect"
-          data-testid="comdirect-notice-action"
-          (click)="dismiss()"
-          >{{
-            (sync.needsUnlock() ? 'comdirect.noticeUnlockAction' : 'comdirect.noticeAction') | t
-          }}</a
-        >
-      </div>
+  <app-dialog role="alertdialog" testid="comdirect-notice" (closed)="dismiss()">
+    <p class="text">
+      {{ (sync.needsUnlock() ? 'comdirect.noticeLocked' : 'comdirect.notice') | t }}
+    </p>
+    <div class="actions">
+      <button
+        appButton
+        type="button"
+        class="dismiss"
+        data-testid="comdirect-notice-dismiss"
+        (click)="dismiss()"
+      >
+        {{ 'comdirect.noticeDismiss' | t }}
+      </button>
+      <a
+        class="action"
+        routerLink="/comdirect"
+        data-testid="comdirect-notice-action"
+        (click)="dismiss()"
+        >{{
+          (sync.needsUnlock() ? 'comdirect.noticeUnlockAction' : 'comdirect.noticeAction') | t
+        }}</a
+      >
     </div>
-  </div>
+  </app-dialog>
 }

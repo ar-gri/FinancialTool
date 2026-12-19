@@ -1,6 +1,7 @@
 import { Component, afterNextRender, computed, inject } from '@angular/core';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
+import { Dialog } from '../ui/dialog';
 import { Updater } from './updater';
 import { Button } from '../ui/button';
 
@@ -9,7 +10,7 @@ import { Button } from '../ui/button';
  * screen is already up and the update never delays it.
  */
 @Component({
-  imports: [Button, TPipe],
+  imports: [Button, Dialog, TPipe],
   selector: 'app-update-notice',
   styleUrl: './update-notice.css',
   templateUrl: './update-notice.html',

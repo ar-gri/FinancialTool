@@ -1,6 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { focusSheetOnPhone } from './sheet-focus';
 import { TPipe } from '../i18n/t.pipe';
+import { Dialog } from '../ui/dialog';
 import { Button } from '../ui/button';
 
 /**
@@ -9,13 +10,13 @@ import { Button } from '../ui/button';
  */
 @Component({
   selector: 'app-rule-apply',
-  imports: [Button, TPipe],
-  templateUrl: './rule-apply.html',
+  imports: [Button, Dialog, TPipe],
   styleUrl: './rule-offer.css',
   host: {
     '(click)': 'onBackdrop($event)',
     '(document:keydown.escape)': 'dismissed.emit()',
   },
+  templateUrl: './rule-apply.html',
 })
 export class RuleApplyBanner {
   constructor() {

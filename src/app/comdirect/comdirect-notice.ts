@@ -1,6 +1,7 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TPipe } from '../i18n/t.pipe';
+import { Dialog } from '../ui/dialog';
 import { ComdirectSync } from './comdirect-sync';
 import { Button } from '../ui/button';
 
@@ -10,7 +11,7 @@ import { Button } from '../ui/button';
  * it shows again the next time the connection is lost.
  */
 @Component({
-  imports: [Button, RouterLink, TPipe],
+  imports: [Button, Dialog, RouterLink, TPipe],
   selector: 'app-comdirect-notice',
   templateUrl: './comdirect-notice.html',
   styleUrl: './comdirect-notice.css',
