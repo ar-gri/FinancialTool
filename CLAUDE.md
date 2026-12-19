@@ -27,7 +27,7 @@ Write code so humans can read it easily: clean, simple, easy to understand.
 
 | Component | Purpose | Used in |
 |---|---|---|
-| `app-field` | label + text/search/number/password/select/textarea + hint/error; `variant="bare"` for controls inside another layout; look set with `--field-*` custom properties | 20 files, 60 uses |
+| `app-field` | label + text/search/number/password/color/select/textarea + hint/error; `variant="bare"` for controls inside another layout; look set with `--field-*` custom properties | 21 files, 61 uses |
 | `app-icon` | SVG icons | 12 files, 29 uses |
 | `app-empty-state` | empty list placeholder | 9 files |
 | `app-skeleton` | loading placeholder | 4 files |

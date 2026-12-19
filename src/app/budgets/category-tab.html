@@ -45,12 +45,13 @@
       [style.background]="isCustomColor(color()) ? color() : null"
       [attr.title]="'categories.colorCustom' | t"
     >
-      <input
-        type="color"
+      <app-field
         class="custom-input"
-        data-testid="custom-color"
+        type="color"
+        variant="bare"
+        testId="custom-color"
         [value]="color()"
-        [attr.aria-label]="'categories.colorCustomHint' | t"
+        [ariaLabel]="'categories.colorCustomHint' | t"
         (input)="color.set($any($event.target).value)"
       />
     </label>

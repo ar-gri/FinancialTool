@@ -58,6 +58,14 @@ class LateOptionsHost {
   readonly options = signal<string[]>([]);
 }
 
+@Component({
+  imports: [Field],
+  template: `<app-field type="color" variant="bare" testId="swatch" [(value)]="color" />`,
+})
+class ColorHost {
+  readonly color = signal('#ee7a9b');
+}
+
 function render() {
   const fixture = TestBed.createComponent(Host);
   fixture.detectChanges();
@@ -166,5 +174,16 @@ describe('Field', () => {
     const search = root.querySelector('[data-testid="search"]')!;
     expect(search.getAttribute('aria-label')).toBe('Search');
     expect(search.closest('.field')?.classList.contains('bare')).toBe(true);
+  });
+
+  it('renders a color input and writes the picked color back to the model', () => {
+    const fixture = TestBed.createComponent(ColorHost);
+    fixture.detectChanges();
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('[data-testid="swatch"]');
+    expect(input.type).toBe('color');
+    expect(input.value).toBe('#ee7a9b');
+    input.value = '#112233';
+    input.dispatchEvent(new Event('input'));
+    expect(fixture.componentInstance.color()).toBe('#112233');
   });
 });

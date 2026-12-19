@@ -39,6 +39,15 @@ textarea {
   text-align: var(--field-text-align, start);
 }
 
+/* The native swatch already draws its own frame, so the text-field chrome would double it. */
+input[type='color'] {
+  height: var(--field-height, auto);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
 select {
   cursor: pointer;
   text-overflow: ellipsis;

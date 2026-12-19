@@ -1,6 +1,8 @@
 <div class="field" [class.bare]="variant() === 'bare'">
   @if (variant() === 'labeled' && label()) {
-    <label class="label" [attr.for]="controlId">{{ label() }}<ng-content select="[fieldLabelExtra]" /></label>
+    <label class="label" [attr.for]="controlId"
+      >{{ label() }}<ng-content select="[fieldLabelExtra]"
+    /></label>
   }
   @switch (type()) {
     @case ('select') {
