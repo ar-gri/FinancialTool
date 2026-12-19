@@ -67,7 +67,7 @@
           </label>
         }
         <div class="actions">
-          <button type="submit" class="button" data-testid="save" [disabled]="busy()">
+          <button appButton variant="primary" type="submit" data-testid="save" [disabled]="busy()">
             {{ 'comdirect.save' | t }}
           </button>
         </div>
@@ -87,7 +87,13 @@
           />
         </label>
         <div class="actions">
-          <button type="submit" class="button" data-testid="unlock" [disabled]="busy()">
+          <button
+            appButton
+            variant="primary"
+            type="submit"
+            data-testid="unlock"
+            [disabled]="busy()"
+          >
             {{ 'comdirect.unlock' | t }}
           </button>
         </div>
@@ -147,14 +153,21 @@
               </label>
             }
             <div class="actions">
-              <button type="submit" class="button" data-testid="confirm-tan" [disabled]="busy()">
+              <button
+                appButton
+                variant="primary"
+                type="submit"
+                data-testid="confirm-tan"
+                [disabled]="busy()"
+              >
                 {{
                   (s.challenge.type === 'push' ? 'comdirect.approved' : 'comdirect.confirmTan') | t
                 }}
               </button>
               <button
+                appButton
+                variant="ghost"
                 type="button"
-                class="button ghost"
                 data-testid="cancel"
                 [disabled]="busy()"
                 (click)="cancelLogin()"
@@ -193,16 +206,18 @@
             @if (background() === undefined) {
               <div class="actions">
                 <button
+                  appButton
+                  variant="primary"
                   type="button"
-                  class="button"
                   data-testid="background-on"
                   (click)="setBackground(true)"
                 >
                   {{ 'comdirect.backgroundOn' | t }}
                 </button>
                 <button
+                  appButton
+                  variant="ghost"
                   type="button"
-                  class="button ghost"
                   data-testid="background-off"
                   (click)="setBackground(false)"
                 >
@@ -256,24 +271,27 @@
                 </p>
                 <div class="actions">
                   <button
+                    appButton
+                    variant="primary"
                     type="button"
-                    class="button"
                     data-testid="keep-entry"
                     (click)="resolve(p.conflict, 'keep-entry')"
                   >
                     {{ 'comdirect.keepEntry' | t }}
                   </button>
                   <button
+                    appButton
+                    variant="primary"
                     type="button"
-                    class="button"
                     data-testid="use-bank"
                     (click)="resolve(p.conflict, 'use-bank')"
                   >
                     {{ 'comdirect.useBank' | t }}
                   </button>
                   <button
+                    appButton
+                    variant="ghost"
                     type="button"
-                    class="button ghost"
                     data-testid="keep-both"
                     (click)="resolve(p.conflict, 'keep-both')"
                   >
@@ -293,8 +311,9 @@
         }
         <div class="actions">
           <button
+            appButton
+            variant="primary"
             type="button"
-            class="button"
             data-testid="sync-now"
             [disabled]="busy() || sync.syncing()"
             (click)="syncNow()"
@@ -302,8 +321,9 @@
             {{ 'comdirect.syncNow' | t }}
           </button>
           <button
+            appButton
+            variant="danger"
             type="button"
-            class="button ghost danger"
             data-testid="remove"
             [disabled]="busy()"
             (click)="remove()"
@@ -340,8 +360,9 @@
         }
         <div class="actions">
           <button
+            appButton
+            variant="primary"
             type="button"
-            class="button"
             data-testid="reconnect-button"
             [disabled]="busy()"
             (click)="reconnect()"
@@ -349,8 +370,9 @@
             {{ 'comdirect.reconnect' | t }}
           </button>
           <button
+            appButton
+            variant="ghost"
             type="button"
-            class="button ghost"
             data-testid="forget-login"
             [disabled]="busy()"
             (click)="forgetLogin()"
@@ -400,12 +422,13 @@
       <p class="note">{{ 'comdirect.rememberNote' | t }}</p>
     }
     <div class="actions">
-      <button type="submit" class="button" data-testid="sign-in" [disabled]="busy()">
+      <button appButton variant="primary" type="submit" data-testid="sign-in" [disabled]="busy()">
         {{ button | t }}
       </button>
       <button
+        appButton
+        variant="danger"
         type="button"
-        class="button ghost danger"
         data-testid="remove"
         [disabled]="busy()"
         (click)="remove()"

@@ -52,17 +52,6 @@
   font-size: 18px;
 }
 
-.close {
-  width: 30px;
-  height: 30px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--color-surface-deep);
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -130,23 +119,7 @@
   gap: 8px;
 }
 
-.chip {
-  padding: 8px 14px;
-  border: var(--border-card);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-deep);
-  color: var(--color-ink);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 /* Category colors are pastel and need dark ink in both themes. */
-.chip.chosen {
-  color: #3a2030;
-}
-
 .fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -203,21 +176,6 @@
   white-space: nowrap;
 }
 
-.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-accent-dark);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.link:focus-within {
-  outline: 2px solid var(--color-accent);
-}
-
 .save {
   width: 100%;
   margin-top: 20px;
@@ -245,16 +203,6 @@
 .save:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-.chip {
-  transition:
-    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
-    background-color 0.15s ease;
-}
-
-.chip.chosen {
-  transform: scale(1.06);
 }
 
 @media (max-width: 1023.98px) {
@@ -285,10 +233,6 @@
     font-size: 48px;
   }
 
-  .chip {
-    min-height: 44px;
-  }
-
   .save {
     min-height: 52px;
     font-size: 16px;
@@ -298,11 +242,6 @@
 @media (max-width: 1023.98px) {
   .fields {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .close {
-    width: 44px;
-    height: 44px;
   }
 }
 

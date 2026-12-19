@@ -4,11 +4,12 @@ import { TPipe } from '../i18n/t.pipe';
 import { Icon } from '../ui/icon';
 import { AppLock } from './app-lock';
 import { LOCK_TIMEOUTS_MS, LockTimeoutMs, MIN_PASSWORD_LENGTH } from './lock-vault';
+import { Button } from '../ui/button';
 
 /** Sidebar button and dialog for the lock interval, biometrics and the password. Phone only. */
 @Component({
   selector: 'app-lock-settings',
-  imports: [Icon, TPipe],
+  imports: [Button, Icon, TPipe],
   host: { '(document:keydown.escape)': 'close()' },
   styleUrl: './lock-settings.css',
   templateUrl: './lock-settings.html',

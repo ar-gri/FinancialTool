@@ -13,6 +13,7 @@ import {
 import { daysInMonth, formatIsoDate, isValidDueDate, parseIsoDate } from '../data/recurrence';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
+import { Button } from './button';
 
 /**
  * A day field with a calendar in the app's theme, in place of the browser's `<input type="date">`
@@ -21,7 +22,7 @@ import { TPipe } from '../i18n/t.pipe';
 @Component({
   selector: 'app-date-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TPipe],
+  imports: [Button, TPipe],
   styleUrl: './date-picker.css',
   templateUrl: './date-picker.html',
   host: {

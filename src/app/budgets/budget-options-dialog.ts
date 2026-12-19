@@ -20,6 +20,7 @@ import { Store } from '../data/store';
 import { TPipe } from '../i18n/t.pipe';
 import { CategoryTab } from './category-tab';
 import { parseEuros } from './parse-euros';
+import { Button } from '../ui/button';
 
 /** Lowest and highest warning share the user can pick, in percent. */
 const WARNING_MIN = 50;
@@ -34,7 +35,7 @@ const WARNING_MAX = 99;
  */
 @Component({
   selector: 'app-budget-options-dialog',
-  imports: [CategoryTab, TPipe],
+  imports: [Button, CategoryTab, TPipe],
   styleUrl: './budget-options-dialog.css',
   templateUrl: './budget-options-dialog.html',
 })

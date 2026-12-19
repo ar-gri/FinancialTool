@@ -1,0 +1,25 @@
+<div class="offer" data-testid="rule-apply" role="dialog" aria-modal="false">
+  <span>{{
+    (count() === 1 ? 'rules.applyAskOne' : 'rules.applyAskMany') | t: { count: count() }
+  }}</span>
+  <button
+    appButton
+    variant="primary"
+    class="accept"
+    type="button"
+    data-testid="apply-existing"
+    (click)="apply.emit()"
+  >
+    {{ 'rules.applyButton' | t }}
+  </button>
+  <button
+    appButton
+    variant="ghost"
+    class="ghost"
+    type="button"
+    data-testid="apply-dismiss"
+    (click)="dismissed.emit()"
+  >
+    {{ 'rules.offerDismiss' | t }}
+  </button>
+</div>

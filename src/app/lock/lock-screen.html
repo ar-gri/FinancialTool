@@ -39,7 +39,7 @@
                 @if (message()) {
                   <p class="error" role="alert" data-testid="lock-message">{{ message() }}</p>
                 }
-                <button type="submit" class="primary" data-testid="lock-continue">
+                <button appButton type="submit" class="primary" data-testid="lock-continue">
                   {{ 'lock.continue' | t }}
                 </button>
               </form>
@@ -51,10 +51,16 @@
                 <p class="error" role="alert" data-testid="lock-message">{{ message() }}</p>
               }
               <div class="actions">
-                <button type="button" data-testid="lock-biometric-no" (click)="skipBiometric()">
+                <button
+                  appButton
+                  type="button"
+                  data-testid="lock-biometric-no"
+                  (click)="skipBiometric()"
+                >
                   {{ 'lock.biometricNo' | t }}
                 </button>
                 <button
+                  appButton
                   type="button"
                   class="primary"
                   data-testid="lock-biometric-yes"
@@ -88,6 +94,7 @@
               }
               <div class="actions">
                 <button
+                  appButton
                   type="button"
                   class="primary"
                   data-testid="lock-finish"
@@ -117,11 +124,22 @@
             }
             <div class="actions">
               @if (showBiometricButton()) {
-                <button type="button" data-testid="lock-biometric" (click)="promptBiometric()">
+                <button
+                  appButton
+                  type="button"
+                  data-testid="lock-biometric"
+                  (click)="promptBiometric()"
+                >
                   {{ 'lock.useBiometric' | t }}
                 </button>
               }
-              <button type="submit" class="primary" data-testid="lock-unlock" [disabled]="busy()">
+              <button
+                appButton
+                type="submit"
+                class="primary"
+                data-testid="lock-unlock"
+                [disabled]="busy()"
+              >
                 {{ 'lock.unlock' | t }}
               </button>
             </div>

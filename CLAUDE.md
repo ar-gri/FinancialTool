@@ -28,6 +28,7 @@ Write code so humans can read it easily: clean, simple, easy to understand.
 | Component | Purpose | Used in |
 |---|---|---|
 | `app-icon` | SVG icons | 12 files, 29 uses |
+| `button[appButton]` (`ui/button`) | every button; `variant` = primary/ghost/danger/link/chip/icon/step, none = unstyled (feature owns the look: cards, cells, tabs); `type` defaults to `button` | all templates |
 | `app-empty-state` | empty list placeholder | 9 files |
 | `app-skeleton` | loading placeholder | 4 files |
 | `app-date-picker` | date input popup | 4 files |
@@ -47,7 +48,6 @@ Feature views (`app-*-view`, `app-root`, boss art) are pages, not library compon
 
 | New component | Replaces | Scale |
 |---|---|---|
-| `app-button` (variants primary/ghost/danger/link/chip/icon/step) | raw `<button>` with `.button .ghost .danger .link .action .chip .close .step .accept .dismiss …` | 178 buttons, 33 files |
 | `app-field` (label + input/select/textarea + hint/error) | `label.field`, raw `<input text/password>`, `<select>`, `<textarea>` | ~52 labels, 60 inputs, 18 selects |
 | `app-checkbox`, `app-radio` | raw checkbox/radio | 10 + 4 |
 | `app-toggle` (switch) | `label.toggle`, `role="switch"` in `app.html` | 5 |

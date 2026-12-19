@@ -1,6 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { focusSheetOnPhone } from './sheet-focus';
 import { TPipe } from '../i18n/t.pipe';
+import { Button } from '../ui/button';
 
 /**
  * Follows an accepted rule offer: asks whether to move the stored transactions the rule decides
@@ -8,25 +9,13 @@ import { TPipe } from '../i18n/t.pipe';
  */
 @Component({
   selector: 'app-rule-apply',
-  imports: [TPipe],
+  imports: [Button, TPipe],
+  templateUrl: './rule-apply.html',
   styleUrl: './rule-offer.css',
   host: {
     '(click)': 'onBackdrop($event)',
     '(document:keydown.escape)': 'dismissed.emit()',
   },
-  template: `
-    <div class="offer" data-testid="rule-apply" role="dialog" aria-modal="false">
-      <span>{{
-        (count() === 1 ? 'rules.applyAskOne' : 'rules.applyAskMany') | t: { count: count() }
-      }}</span>
-      <button type="button" class="accept" data-testid="apply-existing" (click)="apply.emit()">
-        {{ 'rules.applyButton' | t }}
-      </button>
-      <button type="button" class="ghost" data-testid="apply-dismiss" (click)="dismissed.emit()">
-        {{ 'rules.offerDismiss' | t }}
-      </button>
-    </div>
-  `,
 })
 export class RuleApplyBanner {
   constructor() {

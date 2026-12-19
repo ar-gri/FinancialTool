@@ -47,16 +47,34 @@
           <option [value]="c.id" [selected]="c.id === target()">{{ c.name }}</option>
         }
       </select>
-      <button type="button" class="secondary" data-testid="orphan-move-all" (click)="moveAll()">
+      <button
+        appButton
+        type="button"
+        class="secondary"
+        data-testid="orphan-move-all"
+        (click)="moveAll()"
+      >
         {{ 'keywords.moveAll' | t }}
       </button>
     </div>
 
     <div class="actions">
-      <button type="button" class="danger" data-testid="orphan-remove-all" (click)="removeAll()">
+      <button
+        appButton
+        type="button"
+        class="danger"
+        data-testid="orphan-remove-all"
+        (click)="removeAll()"
+      >
         {{ 'keywords.removeAll' | t }}
       </button>
-      <button type="button" class="secondary" data-testid="orphan-later" (click)="closed.emit()">
+      <button
+        appButton
+        type="button"
+        class="secondary"
+        data-testid="orphan-later"
+        (click)="closed.emit()"
+      >
         {{ 'keywords.later' | t }}
       </button>
     </div>

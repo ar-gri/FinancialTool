@@ -15,6 +15,7 @@ import { Store } from '../data/store';
 import { TPipe } from '../i18n/t.pipe';
 import { Icon } from '../ui/icon';
 import { resolveIcon } from '../ui/icons';
+import { Button } from '../ui/button';
 
 /**
  * The "Category" tab of the budget dialog: name, color and icon of one category with a live
@@ -23,7 +24,7 @@ import { resolveIcon } from '../ui/icons';
  */
 @Component({
   selector: 'app-category-tab',
-  imports: [Icon, KeywordEditor, TPipe],
+  imports: [Button, Icon, KeywordEditor, TPipe],
   styleUrl: './category-tab.css',
   templateUrl: './category-tab.html',
 })

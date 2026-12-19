@@ -3,6 +3,7 @@
 } @else {
   <section class="card" data-testid="filter-form">
     <button
+      appButton
       type="button"
       class="filter-toggle"
       data-testid="filter-toggle"
@@ -104,6 +105,7 @@
           <span class="chip" data-testid="filter-chip">
             {{ chip.label }}
             <button
+              appButton
               type="button"
               class="chip-x"
               data-testid="chip-clear"
@@ -121,7 +123,13 @@
             </button>
           </span>
         }
-        <button type="button" class="clear-all" data-testid="clear-all" (click)="clearAll()">
+        <button
+          appButton
+          type="button"
+          class="clear-all"
+          data-testid="clear-all"
+          (click)="clearAll()"
+        >
           {{ 'transactions.clearAll' | t }}
         </button>
       </div>
@@ -181,6 +189,7 @@
       </select>
       @if (confirming()) {
         <button
+          appButton
           type="button"
           class="danger"
           data-testid="bulk-delete-confirm"
@@ -188,11 +197,18 @@
         >
           {{ 'transactions.deleteConfirm' | t: { count: deletableIds().length } }}
         </button>
-        <button type="button" class="ghost" data-testid="bulk-delete-cancel" (click)="cancel()">
+        <button
+          appButton
+          type="button"
+          class="ghost"
+          data-testid="bulk-delete-cancel"
+          (click)="cancel()"
+        >
           {{ 'transactions.cancel' | t }}
         </button>
       } @else {
         <button
+          appButton
           type="button"
           class="danger"
           data-testid="bulk-delete"
@@ -243,6 +259,7 @@
         <span class="muted" role="cell">{{ t.date }}</span>
         <span class="note" role="cell" [class.expanded]="expanded().has(t.id)">
           <button
+            appButton
             type="button"
             class="note-text"
             data-testid="tx-note-toggle"
@@ -260,6 +277,7 @@
           </button>
           @if (t.receipt && canShowReceipts) {
             <button
+              appButton
               type="button"
               class="receipt-btn"
               data-testid="tx-receipt"
@@ -272,6 +290,7 @@
         <span class="category-cell" role="cell" data-testid="tx-category">
           @if (t.splits; as parts) {
             <button
+              appButton
               type="button"
               class="split-parts"
               data-testid="tx-split-edit"
@@ -313,6 +332,7 @@
             </select>
             @if (t.kind === 'expense') {
               <button
+                appButton
                 type="button"
                 class="split-link"
                 data-testid="tx-split"
@@ -329,6 +349,7 @@
         >
         @if (t.deletable) {
           <button
+            appButton
             type="button"
             class="tx-delete"
             data-testid="tx-delete"
@@ -348,6 +369,7 @@
 
   <nav class="pager" data-testid="pager" [attr.aria-label]="'transactions.pagerAria' | t">
     <button
+      appButton
       type="button"
       class="page-step"
       data-testid="page-prev"
@@ -370,6 +392,7 @@
       {{ 'transactions.pageLabel' | t }}
       <span class="page-picker">
         <button
+          appButton
           type="button"
           class="page-current"
           data-testid="page-current"
@@ -384,6 +407,7 @@
             @for (n of pageNumbers(); track n) {
               <li [class.current]="n === page()">
                 <button
+                  appButton
                   type="button"
                   [attr.data-testid]="'page-option-' + n"
                   [attr.aria-current]="n === page() ? 'page' : null"
@@ -399,6 +423,7 @@
       {{ 'transactions.pageOf' | t: { pages: pageCount() } }}
     </span>
     <button
+      appButton
       type="button"
       class="page-step"
       data-testid="page-next"
@@ -432,6 +457,7 @@
           {{ 'transactions.deleteRowTitle' | t: { note: p.note || ('transactions.noNote' | t) } }}
         </p>
         <button
+          appButton
           type="button"
           class="confirm-yes"
           data-testid="delete-confirm"
@@ -440,6 +466,7 @@
           {{ 'transactions.deleteRowConfirm' | t }}
         </button>
         <button
+          appButton
           type="button"
           class="confirm-no"
           data-testid="delete-cancel"
@@ -500,6 +527,7 @@
               (input)="setPartAmount($index, $any($event.target).value)"
             />
             <button
+              appButton
               type="button"
               class="ghost"
               data-testid="split-remove"
@@ -521,6 +549,7 @@
           }
         </p>
         <button
+          appButton
           type="button"
           class="ghost"
           data-testid="split-add"
@@ -530,6 +559,7 @@
           {{ 'transactions.splitAdd' | t }}
         </button>
         <button
+          appButton
           type="submit"
           class="confirm-save"
           data-testid="split-save"
@@ -538,11 +568,23 @@
           {{ 'transactions.splitSave' | t }}
         </button>
         @if (hasStoredSplit()) {
-          <button type="button" class="confirm-no" data-testid="split-undo" (click)="unsplit()">
+          <button
+            appButton
+            type="button"
+            class="confirm-no"
+            data-testid="split-undo"
+            (click)="unsplit()"
+          >
             {{ 'transactions.splitRemove' | t }}
           </button>
         }
-        <button type="button" class="confirm-no" data-testid="split-cancel" (click)="cancelSplit()">
+        <button
+          appButton
+          type="button"
+          class="confirm-no"
+          data-testid="split-cancel"
+          (click)="cancelSplit()"
+        >
           {{ 'transactions.cancel' | t }}
         </button>
       </form>
@@ -559,7 +601,7 @@
       (click)="closeReceipt()"
     >
       <img [src]="url" [alt]="'transactions.receipt' | t" />
-      <button type="button" class="viewer-close" data-testid="receipt-close">
+      <button appButton type="button" class="viewer-close" data-testid="receipt-close">
         {{ 'transactions.receiptClose' | t }}
       </button>
     </div>
@@ -582,6 +624,7 @@
         </p>
         @if (row.splits; as parts) {
           <button
+            appButton
             type="button"
             class="split-parts"
             data-testid="detail-split-edit"
@@ -615,6 +658,7 @@
           </select>
           @if (row.kind === 'expense') {
             <button
+              appButton
               type="button"
               class="sheet-item"
               data-testid="detail-split"
@@ -626,6 +670,7 @@
         }
         @if (row.deletable) {
           <button
+            appButton
             type="button"
             class="sheet-item danger-item"
             data-testid="detail-delete"
@@ -634,7 +679,13 @@
             {{ 'transactions.detailDelete' | t }}
           </button>
         }
-        <button type="button" class="confirm-no" data-testid="detail-close" (click)="closeDetail()">
+        <button
+          appButton
+          type="button"
+          class="confirm-no"
+          data-testid="detail-close"
+          (click)="closeDetail()"
+        >
           {{ 'transactions.detailClose' | t }}
         </button>
       </div>

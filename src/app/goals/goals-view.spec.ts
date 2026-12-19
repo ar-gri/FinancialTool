@@ -136,7 +136,7 @@ describe('GoalsView', () => {
 
   it('deletes a goal and keeps its transfers as unassigned', async () => {
     const { root, q, store, fixture } = await render(withGoal());
-    root.querySelector<HTMLElement>('.ghost')!.click();
+    q('goal-delete')!.click();
     await fixture.whenStable();
     expect(store.goals()).toEqual([]);
     expect(q('no-goals')).not.toBeNull();

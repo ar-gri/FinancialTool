@@ -3,6 +3,7 @@ import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { AppLock } from './app-lock';
 import { LOCK_TIMEOUTS_MS, LockTimeoutMs, MIN_PASSWORD_LENGTH } from './lock-vault';
+import { Button } from '../ui/button';
 
 type SetupStep = 'password' | 'biometric' | 'timeout';
 
@@ -13,7 +14,7 @@ type SetupStep = 'password' | 'biometric' | 'timeout';
  */
 @Component({
   selector: 'app-lock-screen',
-  imports: [TPipe],
+  imports: [Button, TPipe],
   host: { '(document:visibilitychange)': 'visibilityChanged()' },
   styleUrl: './lock-screen.css',
   templateUrl: './lock-screen.html',

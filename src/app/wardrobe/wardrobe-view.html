@@ -45,6 +45,7 @@
   <div class="grid">
     @for (item of items(); track item.id) {
       <button
+        appButton
         type="button"
         class="card item"
         [class.worn]="item.worn"

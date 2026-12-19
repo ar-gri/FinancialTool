@@ -28,6 +28,7 @@
             </label>
           }
           <button
+            appButton
             type="button"
             data-testid="guide-add-selected"
             [disabled]="selected().size === 0"
@@ -58,7 +59,12 @@
           />
           {{ 'guide.customFixed' | t }}
         </label>
-        <button type="submit" data-testid="guide-add-custom" [disabled]="!customName().trim()">
+        <button
+          appButton
+          type="submit"
+          data-testid="guide-add-custom"
+          [disabled]="!customName().trim()"
+        >
           {{ 'guide.addCustom' | t }}
         </button>
       </form>
@@ -71,22 +77,23 @@
       }
       <ol class="steps">
         <li>
-          <button type="button" data-testid="guide-expense" (click)="addExpense()">
+          <button appButton type="button" data-testid="guide-expense" (click)="addExpense()">
             {{ 'overview.emptyAction' | t }}
           </button>
         </li>
         <li>
-          <button type="button" data-testid="guide-budget" (click)="go('/budgets')">
+          <button appButton type="button" data-testid="guide-budget" (click)="go('/budgets')">
             {{ 'guide.budget' | t }}
           </button>
         </li>
         <li>
-          <button type="button" data-testid="guide-import" (click)="go('/import')">
+          <button appButton type="button" data-testid="guide-import" (click)="go('/import')">
             {{ 'guide.import' | t }}
           </button>
         </li>
       </ol>
       <button
+        appButton
         type="button"
         class="dismiss"
         data-testid="guide-dismiss"

@@ -29,8 +29,9 @@
       [label]="'goals.dateLabel' | t"
     />
     <button
+      appButton
+      variant="primary"
       type="button"
-      class="button primary"
       data-testid="goal-add"
       (click)="add(name.value, target.value, date.value(), form)"
     >
@@ -62,8 +63,10 @@
         }
         <span class="spacer"></span>
         <button
+          appButton
+          variant="ghost"
+          data-testid="goal-delete"
           type="button"
-          class="button ghost"
           [attr.aria-label]="'goals.deleteLabel' | t: { name: card.goal.name }"
           (click)="remove(card.goal)"
         >
@@ -115,6 +118,7 @@
             (keydown.enter)="deposit(card.goal, amount.value, amount)"
           />
           <button
+            appButton
             type="button"
             data-testid="goal-deposit"
             (click)="deposit(card.goal, amount.value, amount)"
