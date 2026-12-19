@@ -33,5 +33,13 @@ export class QuestsView {
       percent: Math.floor((q.current / q.target) * 100),
     })),
   );
+  protected readonly sections = computed(() => {
+    const all = this.quests();
+    return [
+      { id: 'weekly', quests: all.filter((q) => q.period === 'weekly') },
+      { id: 'monthly', quests: all.filter((q) => q.period === 'monthly') },
+      { id: 'once', quests: all.filter((q) => q.period === 'once') },
+    ];
+  });
   protected readonly badges = computed(() => badgeStatuses(this.store.data(), this.clock.today()));
 }

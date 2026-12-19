@@ -138,3 +138,8 @@
     gap: 10px;
   }
 }
+
+.label.section {
+  margin: 14px 0 8px;
+  font-size: 11px;
+}

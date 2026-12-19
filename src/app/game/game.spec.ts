@@ -94,10 +94,22 @@ describe('reconcileGame', () => {
       transactions: [tx('2026-12-10', { amountCents: spentCents, source: 'import' })],
       ...over,
     });
-    // Quest rewards would blur the month XP, so every quest counts as done.
+    // Quest rewards would blur the month XP, so every quest counts as done, also for the
+    // renewing ones in every week and month around the test dates.
+    const periodKeys = [
+      '2026-12',
+      '2027-01',
+      ...Array.from({ length: 12 }, (_, i) => `2026-W${String(45 + i).padStart(2, '0')}`),
+      ...Array.from({ length: 6 }, (_, i) => `2027-W${String(1 + i).padStart(2, '0')}`),
+    ];
     const quiet = (d: StoreData): StoreData => ({
       ...d,
-      game: { ...d.game, completedQuests: QUESTS.map((q) => q.id) },
+      game: {
+        ...d.game,
+        completedQuests: QUESTS.flatMap((q) =>
+          q.period === 'once' ? [q.id] : periodKeys.map((k) => `${q.id}:${k}`),
+        ),
+      },
     });
 
     it('pays XP for a month within the variable budgets once the grace period has passed', () => {

@@ -35,30 +35,50 @@
 </section>
 
 <h2 class="label">{{ 'quests.title' | t }}</h2>
-<div class="list">
-  @for (quest of quests(); track quest.id) {
-    <article class="card" [class.done]="quest.done" [attr.data-testid]="'quest-' + quest.id">
-      <div class="row">
-        <strong>{{ 'quest.' + quest.id + '.name' | t }}</strong>
-        <span class="muted">{{
-          quest.done ? ('quests.done' | t) : ('quests.reward' | t: { xp: quest.rewardXp })
-        }}</span>
-      </div>
-      <p class="muted">{{ 'quest.' + quest.id + '.description' | t }}</p>
-      <div
-        class="bar"
-        role="progressbar"
-        [attr.aria-valuenow]="quest.current"
-        aria-valuemin="0"
-        [attr.aria-valuemax]="quest.target"
-        [attr.aria-label]="'quest.' + quest.id + '.name' | t"
-      >
-        <div class="fill" [style.width.%]="quest.percent"></div>
-      </div>
-      <span class="muted small">{{ quest.current }} / {{ quest.target }}</span>
-    </article>
-  }
-</div>
+@for (section of sections(); track section.id) {
+  <h3 class="label section" [attr.data-testid]="'section-' + section.id">
+    {{ 'quests.section.' + section.id | t }}
+  </h3>
+  <div class="list">
+    @for (quest of section.quests; track quest.id) {
+      <article class="card" [class.done]="quest.done" [attr.data-testid]="'quest-' + quest.id">
+        <div class="row">
+          <strong>{{ 'quest.' + quest.id + '.name' | t }}</strong>
+          <span class="muted">{{
+            quest.done ? ('quests.done' | t) : ('quests.reward' | t: { xp: quest.rewardXp })
+          }}</span>
+        </div>
+        <p class="muted">{{ 'quest.' + quest.id + '.description' | t }}</p>
+        <div
+          class="bar"
+          role="progressbar"
+          [attr.aria-valuenow]="quest.current"
+          aria-valuemin="0"
+          [attr.aria-valuemax]="quest.target"
+          [attr.aria-label]="'quest.' + quest.id + '.name' | t"
+        >
+          <div class="fill" [style.width.%]="quest.percent"></div>
+        </div>
+        <div class="row">
+          <span class="muted small">{{ quest.current }} / {{ quest.target }}</span>
+          @if (quest.daysLeft !== null) {
+            <span class="muted small" [attr.data-testid]="'left-' + quest.id">{{
+              quest.daysLeft === 0
+                ? ('quests.lastDay' | t)
+                : ((quest.daysLeft === 1 ? 'quests.dayLeft' : 'quests.daysLeft')
+                  | t: { days: quest.daysLeft })
+            }}</span>
+          }
+          @if (quest.lastDone) {
+            <span class="muted small" [attr.data-testid]="'last-' + quest.id">{{
+              'quests.lastDone.' + quest.period | t
+            }}</span>
+          }
+        </div>
+      </article>
+    }
+  </div>
+}
 
 <h2 class="label">{{ 'quests.badges' | t }}</h2>
 <div class="badges">

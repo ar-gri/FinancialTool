@@ -41,8 +41,21 @@ describe('QuestsView', () => {
     expect(q('streak-count').textContent).toContain('0 days');
     expect(root.querySelectorAll('.day').length).toBe(7);
     expect(root.querySelectorAll('.day.kept').length).toBe(0);
-    expect(root.querySelectorAll('[role=progressbar]').length).toBe(3);
+    expect(root.querySelectorAll('[role=progressbar]').length).toBe(11);
     expect(root.querySelectorAll('.badge.locked').length).toBe(6);
+  });
+
+  it('groups quests into weekly, monthly and long-term and shows the time left', async () => {
+    const { root, q } = await render(emptyData());
+    const sections = Array.from(root.querySelectorAll('h3.section')).map((h) =>
+      h.textContent?.trim(),
+    );
+    expect(sections).toEqual(['WEEKLY', 'MONTHLY', 'LONG-TERM']);
+    // 2026-11-26 is a Thursday: the week ends in 3 days, the month in 4.
+    expect(q('left-calm-days').textContent).toContain('3 days left');
+    expect(q('left-perfect-month').textContent).toContain('4 days left');
+    expect(root.querySelector('[data-testid="left-hat-trick"]')).toBeNull();
+    expect(q('quest-hat-trick')).toBeTruthy();
   });
 
   it('marks days within the daily pace in the Mon–Sun week, shows quest progress and unlocked badges', async () => {

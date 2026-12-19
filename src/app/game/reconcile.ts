@@ -222,12 +222,10 @@ function reconcileProgress(
   const old = data.game;
   const events: GameEvent[] = [];
 
-  const newQuests = questStatuses(data, today).filter(
-    (q) => q.done && !old.completedQuests.includes(q.id),
-  );
+  const newQuests = questStatuses(data, today).filter((q) => q.earnedKey !== null);
   const months = settleMonths(data, today);
   const xp = old.xp + newQuests.reduce((sum, q) => sum + q.rewardXp, 0) + months.xp;
-  const completedQuests = [...old.completedQuests, ...newQuests.map((q) => q.id)];
+  const completedQuests = [...old.completedQuests, ...newQuests.map((q) => q.earnedKey!)];
   for (const q of newQuests)
     events.push({ kind: 'quest', id: q.id, name: q.name, rewardXp: q.rewardXp });
 
