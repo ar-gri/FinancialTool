@@ -12,13 +12,17 @@
 .text {
   flex: 1 1 200px;
   min-width: 0;
-  padding: 6px 12px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font: inherit;
-  font-size: 13px;
+  --field-direction: row;
+  --field-wrap: wrap;
+  --field-align: center;
+  --field-gap: 12px;
+  --field-label-color: currentColor;
+  --field-label-size: 1em;
+  --field-label-weight: 400;
+  --field-label-spacing: normal;
+  --field-padding: 6px 12px;
+  --field-radius: var(--radius-pill);
+  --field-background: var(--color-surface);
 }
 
 @keyframes fade-in {
@@ -73,7 +77,6 @@
     opacity: 0.25;
   }
 
-  .lead,
   .offer > span {
     font-size: 16px;
     font-weight: 700;
@@ -82,9 +85,11 @@
 
   .text {
     flex: none;
-    min-height: 48px;
-    padding: 10px 16px;
-    font-size: 16px;
+    --field-direction: column;
+    --field-align: stretch;
+    --field-label-size: 16px;
+    --field-label-weight: 700;
+    --field-padding: 10px 16px;
   }
 
   .accept,

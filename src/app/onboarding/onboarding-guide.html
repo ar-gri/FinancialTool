@@ -39,16 +39,15 @@
         </fieldset>
       }
       <form class="custom" (submit)="$event.preventDefault(); addCustom()">
-        <input
-          type="text"
+        <app-field
+          variant="bare"
           inputmode="text"
           autocomplete="off"
-          maxlength="40"
-          data-testid="guide-custom-name"
-          [attr.aria-label]="'guide.customLabel' | t"
+          [maxlength]="40"
+          testId="guide-custom-name"
+          [ariaLabel]="'guide.customLabel' | t"
           [placeholder]="'guide.customPlaceholder' | t"
-          [value]="customName()"
-          (input)="customName.set($any($event.target).value)"
+          [(value)]="customName"
         />
         <label class="fixed-choice">
           <input

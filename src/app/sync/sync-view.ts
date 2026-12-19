@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { TextKey } from '../i18n/en';
 import { TPipe } from '../i18n/t.pipe';
+import { Field } from '../ui/field';
 import { SyncProblem, SyncService } from './sync-service';
 import { Button } from '../ui/button';
 
@@ -34,7 +35,7 @@ const KIND_KEYS: Record<string, TextKey> = {
 /** Switches the device sync on and holds the data it needs: Google client, passphrase, login. */
 @Component({
   selector: 'app-sync-view',
-  imports: [Button, TPipe, DatePipe],
+  imports: [Field, Button, TPipe, DatePipe],
   styleUrl: './sync-view.css',
   templateUrl: './sync-view.html',
 })

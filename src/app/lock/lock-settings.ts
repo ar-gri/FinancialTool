@@ -6,11 +6,12 @@ import { Icon } from '../ui/icon';
 import { AppLock } from './app-lock';
 import { LOCK_TIMEOUTS_MS, LockTimeoutMs, MIN_PASSWORD_LENGTH } from './lock-vault';
 import { Button } from '../ui/button';
+import { Field } from '../ui/field';
 
 /** Sidebar button and dialog for the lock interval, biometrics and the password. Phone only. */
 @Component({
   selector: 'app-lock-settings',
-  imports: [Button, Dialog, Icon, TPipe],
+  imports: [Field, Button, Dialog, Icon, TPipe],
   styleUrl: './lock-settings.css',
   templateUrl: './lock-settings.html',
 })
@@ -45,14 +46,11 @@ export class LockSettings {
     await this.save({ ...this.lock.options(), biometric: on });
   }
 
-  protected async changePassword(
-    event: Event,
-    current: HTMLInputElement,
-    next: HTMLInputElement,
-  ): Promise<void> {
+  protected async changePassword(event: Event, current: Field, next: Field): Promise<void> {
     event.preventDefault();
     if (this.busy()) return;
-    if (next.value.length < MIN_PASSWORD_LENGTH) {
+    const newPassword = next.nativeElement.value;
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
       this.message.set({
         text: this.i18n.t('lock.tooShort', { min: MIN_PASSWORD_LENGTH }),
         ok: false,
@@ -61,8 +59,11 @@ export class LockSettings {
     }
     this.busy.set(true);
     try {
-      const changed = await this.lock.changePassword(current.value, next.value);
-      if (changed) current.value = next.value = '';
+      const changed = await this.lock.changePassword(current.nativeElement.value, newPassword);
+      if (changed) {
+        current.reset();
+        next.reset();
+      }
       this.message.set({
         text: this.i18n.t(changed ? 'lock.passwordChanged' : 'lock.wrongCurrent'),
         ok: changed,

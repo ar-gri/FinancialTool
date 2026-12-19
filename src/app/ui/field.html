@@ -1,0 +1,88 @@
+<div class="field" [class.bare]="variant() === 'bare'">
+  @if (variant() === 'labeled' && label()) {
+    <label class="label" [attr.for]="controlId"
+      >{{ label() }}<ng-content select="[fieldLabelExtra]"
+    /></label>
+  }
+  @switch (type()) {
+    @case ('select') {
+      <select
+        #control
+        [id]="controlId"
+        [disabled]="disabled()"
+        [attr.name]="name()"
+        [attr.data-testid]="testId()"
+        [attr.aria-label]="ariaLabel()"
+        [attr.aria-invalid]="isInvalid() ? 'true' : null"
+        [attr.aria-describedby]="describedByIds()"
+        [attr.aria-required]="required() ? 'true' : null"
+        (input)="onInput($event)"
+        (change)="onChange($event)"
+        (blur)="blurEvent.emit($event)"
+      >
+        <ng-content />
+      </select>
+    }
+    @case ('textarea') {
+      <textarea
+        #control
+        [id]="controlId"
+        [value]="value()"
+        [disabled]="disabled()"
+        [attr.name]="name()"
+        [attr.data-testid]="testId()"
+        [attr.aria-label]="ariaLabel()"
+        [attr.aria-invalid]="isInvalid() ? 'true' : null"
+        [attr.aria-describedby]="describedByIds()"
+        [attr.aria-required]="required() ? 'true' : null"
+        [attr.placeholder]="placeholder() || null"
+        [attr.maxlength]="maxlength()"
+        [attr.rows]="rows()"
+        [attr.enterkeyhint]="enterkeyhint()"
+        [attr.autocomplete]="autocomplete()"
+        [attr.autocapitalize]="autocapitalize()"
+        [attr.spellcheck]="spellcheck()"
+        (input)="onInput($event)"
+        (change)="onChange($event)"
+        (blur)="blurEvent.emit($event)"
+        (keydown.enter)="enter.emit($any($event))"
+        (keydown.escape)="escape.emit($any($event))"
+      ></textarea>
+    }
+    @default {
+      <input
+        #control
+        [id]="controlId"
+        [type]="type()"
+        [value]="value()"
+        [disabled]="disabled()"
+        [attr.name]="name()"
+        [attr.data-testid]="testId()"
+        [attr.aria-label]="ariaLabel()"
+        [attr.aria-invalid]="isInvalid() ? 'true' : null"
+        [attr.aria-describedby]="describedByIds()"
+        [attr.aria-required]="required() ? 'true' : null"
+        [attr.placeholder]="placeholder() || null"
+        [attr.inputmode]="inputmode()"
+        [attr.autocomplete]="autocomplete()"
+        [attr.autocapitalize]="autocapitalize()"
+        [attr.spellcheck]="spellcheck()"
+        [attr.enterkeyhint]="enterkeyhint()"
+        [attr.maxlength]="maxlength()"
+        [attr.min]="min()"
+        [attr.max]="max()"
+        [attr.step]="step()"
+        (input)="onInput($event)"
+        (change)="onChange($event)"
+        (blur)="blurEvent.emit($event)"
+        (keydown.enter)="enter.emit($any($event))"
+        (keydown.escape)="escape.emit($any($event))"
+      />
+    }
+  }
+  @if (error()) {
+    <span class="error" role="alert" [id]="feedbackId">{{ error() }}</span>
+  } @else if (hint()) {
+    <span class="hint" [id]="feedbackId">{{ hint() }}</span>
+  }
+</div>

@@ -49,22 +49,21 @@
         </button>
       </div>
 
-      <label class="amount-row">
-        <span class="visually-hidden">{{ 'expense.amountLabel' | t }}</span>
-        <input
+      <div class="amount-row">
+        <app-field
           class="amount"
-          data-testid="amount"
-          type="text"
+          variant="bare"
+          testId="amount"
           inputmode="decimal"
           enterkeyhint="done"
           autocomplete="off"
           placeholder="0,00"
-          [value]="amount()"
-          [attr.aria-invalid]="amountInvalid()"
-          (input)="amount.set($any($event.target).value)"
+          [ariaLabel]="'expense.amountLabel' | t"
+          [invalid]="amountInvalid()"
+          [(value)]="amount"
         />
         <span class="currency" aria-hidden="true">€</span>
-      </label>
+      </div>
       @if (kind() === 'expense' && lastTransaction()) {
         <button
           appButton
@@ -142,7 +141,7 @@
       </div>
 
       <div class="fields">
-        <label class="field">
+        <label class="date-field">
           <span class="label">
             {{ 'expense.date' | t }}
             @if (dateSuggested()) {
@@ -173,27 +172,23 @@
             </button>
           </span>
         </label>
-        <label class="field">
-          <span class="label">
-            {{ 'expense.note' | t }}
-            @if (noteSuggested()) {
-              <span class="suggestion" data-testid="note-suggested">{{
-                'expense.suggested' | t
-              }}</span>
-            }
-          </span>
-          <input
-            type="text"
-            inputmode="text"
-            enterkeyhint="done"
-            autocomplete="off"
-            data-testid="note"
-            maxlength="120"
-            [placeholder]="'expense.notePlaceholder' | t"
-            [value]="note()"
-            (input)="note.set($any($event.target).value)"
-          />
-        </label>
+        <app-field
+          class="note-field"
+          [label]="'expense.note' | t"
+          testId="note"
+          inputmode="text"
+          enterkeyhint="done"
+          autocomplete="off"
+          [maxlength]="120"
+          [placeholder]="'expense.notePlaceholder' | t"
+          [(value)]="note"
+        >
+          @if (noteSuggested()) {
+            <span fieldLabelExtra class="suggestion" data-testid="note-suggested">{{
+              'expense.suggested' | t
+            }}</span>
+          }
+        </app-field>
       </div>
 
       @if (canAttachReceipt && kind() === 'expense') {

@@ -16,31 +16,29 @@
 <ng-template #editorForm let-d>
   <form class="editor" data-testid="editor" (submit)="$event.preventDefault(); save()">
     <p class="sentence">
-      <label class="field text-field">
-        <span class="label">{{ 'rules.contains' | t }}</span>
-        <input
-          data-testid="field-text"
-          type="text"
-          inputmode="text"
-          autocomplete="off"
-          maxlength="60"
-          [placeholder]="'rules.textPlaceholder' | t"
-          [value]="d.text"
-          (input)="patch({ text: $any($event.target).value })"
-        />
-      </label>
-      <label class="field">
-        <span class="label">{{ 'rules.category' | t }}</span>
-        <select
-          data-testid="field-category"
-          [value]="d.categoryId"
-          (change)="patch({ categoryId: $any($event.target).value })"
-        >
-          @for (c of categories(); track c.id) {
-            <option [value]="c.id" [selected]="c.id === d.categoryId">{{ c.name }}</option>
-          }
-        </select>
-      </label>
+      <app-field
+        class="text-field"
+        [label]="'rules.contains' | t"
+        testId="field-text"
+        inputmode="text"
+        autocomplete="off"
+        [maxlength]="60"
+        [placeholder]="'rules.textPlaceholder' | t"
+        [value]="d.text"
+        (input)="patch({ text: $any($event.target).value })"
+      />
+      <app-field
+        class="category-field"
+        type="select"
+        [label]="'rules.category' | t"
+        testId="field-category"
+        [value]="d.categoryId"
+        (change)="patch({ categoryId: $any($event.target).value })"
+      >
+        @for (c of categories(); track c.id) {
+          <option [value]="c.id" [selected]="c.id === d.categoryId">{{ c.name }}</option>
+        }
+      </app-field>
     </p>
     <p class="match-hint" data-testid="match-hint">{{ 'rules.matchHint' | t }}</p>
     <p class="preview" data-testid="match-preview" aria-live="polite">
@@ -105,21 +103,21 @@
 }
 
 @if (filterOptions().length > 1) {
-  <label class="filter">
-    <span class="label">{{ 'rules.filterLabel' | t }}</span>
-    <select
-      data-testid="rule-filter"
-      [value]="activeFilter()"
-      (change)="setFilter($any($event.target).value)"
-    >
-      <option value="" [selected]="activeFilter() === ''">{{ 'rules.filterAll' | t }}</option>
-      @for (o of filterOptions(); track o.id) {
-        <option [value]="o.id" [selected]="activeFilter() === o.id">
-          {{ o.name }} ({{ o.count }})
-        </option>
-      }
-    </select>
-  </label>
+  <app-field
+    class="filter"
+    type="select"
+    [label]="'rules.filterLabel' | t"
+    testId="rule-filter"
+    [value]="activeFilter()"
+    (change)="setFilter($any($event.target).value)"
+  >
+    <option value="" [selected]="activeFilter() === ''">{{ 'rules.filterAll' | t }}</option>
+    @for (o of filterOptions(); track o.id) {
+      <option [value]="o.id" [selected]="activeFilter() === o.id">
+        {{ o.name }} ({{ o.count }})
+      </option>
+    }
+  </app-field>
 }
 
 <ol class="list">

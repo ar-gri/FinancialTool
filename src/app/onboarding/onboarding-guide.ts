@@ -17,6 +17,7 @@ import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { Mochi } from '../mascot/mochi';
 import { Onboarding } from './onboarding';
+import { Field } from '../ui/field';
 import { Icon } from '../ui/icon';
 import { Button } from '../ui/button';
 
@@ -24,7 +25,7 @@ import { Button } from '../ui/button';
 @Component({
   selector: 'app-onboarding-guide',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Button, Icon, Mochi, TPipe],
+  imports: [Field, Button, Icon, Mochi, TPipe],
   styleUrl: './onboarding-guide.css',
   templateUrl: './onboarding-guide.html',
 })

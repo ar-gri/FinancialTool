@@ -20,21 +20,24 @@
     @if (filterOpen()) {
       <div id="filter-body" class="filter-body">
         <div class="row">
-          <input
-            class="field wide"
-            data-testid="filter-text"
+          <app-field
+            class="wide"
             type="search"
+            variant="bare"
+            testId="filter-text"
             inputmode="search"
             autocomplete="off"
             [placeholder]="'transactions.search' | t"
-            [attr.aria-label]="'transactions.search' | t"
+            [ariaLabel]="'transactions.search' | t"
             [value]="filter().text"
             (input)="setText($any($event.target).value)"
           />
-          <select
-            class="field"
-            data-testid="filter-category"
-            [attr.aria-label]="'transactions.category' | t"
+          <app-field
+            class="category-filter"
+            type="select"
+            variant="bare"
+            testId="filter-category"
+            [ariaLabel]="'transactions.category' | t"
             [value]="filter().categoryId ?? ''"
             (change)="setCategory($any($event.target).value)"
           >
@@ -42,31 +45,29 @@
             @for (c of categories(); track c.id) {
               <option [value]="c.id" [selected]="filter().categoryId === c.id">{{ c.name }}</option>
             }
-          </select>
+          </app-field>
         </div>
         <div class="row">
-          <input
-            class="field"
-            data-testid="filter-min"
-            type="text"
+          <app-field
+            variant="bare"
+            testId="filter-min"
             autocomplete="off"
             inputmode="decimal"
             [placeholder]="'transactions.minPlaceholder' | t"
-            [attr.aria-label]="'transactions.minAria' | t"
+            [ariaLabel]="'transactions.minAria' | t"
             [value]="minText()"
-            [attr.aria-invalid]="invalidAmount() === 'min'"
+            [invalid]="invalidAmount() === 'min'"
             (input)="setAmount('min', $any($event.target).value)"
           />
-          <input
-            class="field"
-            data-testid="filter-max"
-            type="text"
+          <app-field
+            variant="bare"
+            testId="filter-max"
             autocomplete="off"
             inputmode="decimal"
             [placeholder]="'transactions.maxPlaceholder' | t"
-            [attr.aria-label]="'transactions.maxAria' | t"
+            [ariaLabel]="'transactions.maxAria' | t"
             [value]="maxText()"
-            [attr.aria-invalid]="invalidAmount() === 'max'"
+            [invalid]="invalidAmount() === 'max'"
             (input)="setAmount('max', $any($event.target).value)"
           />
           <div class="date-field">
@@ -175,18 +176,20 @@
       <span class="action-count" data-testid="action-count">
         {{ 'transactions.selectedCount' | t: { count: selectedIds().length } }}
       </span>
-      <select
+      <app-field
         #target
-        class="field"
-        data-testid="bulk-category"
-        [attr.aria-label]="'transactions.bulkCategoryAria' | t"
-        (change)="recategorize(target.value, target)"
+        class="bulk-category"
+        type="select"
+        variant="bare"
+        testId="bulk-category"
+        [ariaLabel]="'transactions.bulkCategoryAria' | t"
+        (change)="recategorize(target.nativeElement.value, target)"
       >
         <option value="">{{ 'transactions.bulkCategory' | t }}</option>
         @for (c of categories(); track c.id) {
           <option [value]="c.id">{{ c.name }}</option>
         }
-      </select>
+      </app-field>
       @if (confirming()) {
         <button
           appButton
@@ -311,10 +314,12 @@
                   ? ('transactions.unknown' | t)
                   : ('transactions.noCategory' | t))
             }}</span>
-            <select
-              class="field row-category"
-              data-testid="tx-category-select"
-              [attr.aria-label]="'transactions.rowCategoryAria' | t: { note: t.note }"
+            <app-field
+              class="row-category"
+              type="select"
+              variant="bare"
+              testId="tx-category-select"
+              [ariaLabel]="'transactions.rowCategoryAria' | t: { note: t.note }"
               (change)="setRowCategory(t.id, $any($event.target).value)"
             >
               @if (categoryOf(t.categoryId) === undefined) {
@@ -329,7 +334,7 @@
                   {{ c.name }}
                 </option>
               }
-            </select>
+            </app-field>
             @if (t.kind === 'expense') {
               <button
                 appButton
@@ -499,23 +504,24 @@
         </p>
         @for (part of draft.parts; track $index) {
           <div class="split-line" data-testid="split-line">
-            <select
-              class="field"
-              data-testid="split-category"
-              [attr.aria-label]="'transactions.splitPartCategory' | t: { n: $index + 1 }"
+            <app-field
+              type="select"
+              variant="bare"
+              testId="split-category"
+              [ariaLabel]="'transactions.splitPartCategory' | t: { n: $index + 1 }"
               (change)="setPartCategory($index, $any($event.target).value)"
             >
               @for (c of categories(); track c.id) {
                 <option [value]="c.id" [selected]="part.categoryId === c.id">{{ c.name }}</option>
               }
-            </select>
-            <input
-              class="field split-amount"
-              type="text"
+            </app-field>
+            <app-field
+              class="split-amount"
+              variant="bare"
+              testId="split-amount"
               inputmode="decimal"
               autocomplete="off"
-              data-testid="split-amount"
-              [attr.aria-label]="'transactions.splitPartAmount' | t: { n: $index + 1 }"
+              [ariaLabel]="'transactions.splitPartAmount' | t: { n: $index + 1 }"
               [value]="part.amount"
               (input)="setPartAmount($index, $any($event.target).value)"
             />
@@ -635,10 +641,12 @@
           }
         </button>
       } @else {
-        <select
-          class="field detail-category"
-          data-testid="detail-category-select"
-          [attr.aria-label]="'transactions.rowCategoryAria' | t: { note: row.note }"
+        <app-field
+          class="detail-category"
+          type="select"
+          variant="bare"
+          testId="detail-category-select"
+          [ariaLabel]="'transactions.rowCategoryAria' | t: { note: row.note }"
           (change)="setRowCategory(row.id, $any($event.target).value)"
         >
           @if (categoryOf(row.categoryId) === undefined) {
@@ -651,7 +659,7 @@
           @for (c of categories(); track c.id) {
             <option [value]="c.id" [selected]="row.categoryId === c.id">{{ c.name }}</option>
           }
-        </select>
+        </app-field>
         @if (row.kind === 'expense') {
           <button
             appButton

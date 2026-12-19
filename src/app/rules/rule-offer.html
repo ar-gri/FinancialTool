@@ -1,21 +1,16 @@
-<app-dialog [modal]="false" testid="rule-offer" labelledBy="offer-lead">
+@let lead =
+  (offer().ruleId ? 'rules.offerChange' : 'rules.offerCreate') | t: { category: categoryName() };
+<!-- The field's own label is the visible question; the dialog repeats it as its accessible name. -->
+<app-dialog [modal]="false" testid="rule-offer" [label]="lead">
   <div class="offer">
-    <label id="offer-lead" class="lead" for="offer-text">
-      {{
-        (offer().ruleId ? 'rules.offerChange' : 'rules.offerCreate')
-          | t: { category: categoryName() }
-      }}
-    </label>
-    <input
-      id="offer-text"
+    <app-field
       class="text"
-      type="text"
+      [label]="lead"
       inputmode="text"
       autocomplete="off"
-      data-testid="offer-text"
-      [value]="text()"
-      (input)="text.set($any($event.target).value)"
-      (keydown.enter)="accept()"
+      testId="offer-text"
+      [(value)]="text"
+      (enter)="accept()"
     />
     <button
       appButton

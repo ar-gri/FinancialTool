@@ -35,17 +35,17 @@ label {
   font-weight: 700;
 }
 
-input[type='password'] {
-  box-sizing: border-box;
-  display: block;
-  width: 100%;
-  margin-top: 4px;
-  padding: 10px 12px;
-  border: var(--border-card);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: inherit;
-  font: inherit;
+app-field {
+  margin-bottom: 12px;
+  --field-label-color: currentColor;
+  --field-label-size: 1em;
+  --field-label-weight: 700;
+  --field-label-spacing: normal;
+  --field-padding: 10px 12px;
+  --field-border: var(--border-card);
+  --field-radius: var(--radius-md);
+  --field-background: var(--color-surface);
+  --field-color: currentColor;
 }
 
 .choices {

@@ -11,6 +11,7 @@ import { parseAmount } from '../transactions/amount';
 import { isoDateOf } from '../transactions/add-expense-dialog';
 import { DatePicker } from '../ui/date-picker';
 import { EmptyState } from '../ui/empty-state';
+import { Field } from '../ui/field';
 import { Icon } from '../ui/icon';
 import { Button } from '../ui/button';
 
@@ -29,7 +30,7 @@ interface Draft {
 
 @Component({
   selector: 'app-recurring-view',
-  imports: [Button, DatePicker, Icon, EmptyState, MoneyPipe, TPipe],
+  imports: [Field, Button, DatePicker, Icon, EmptyState, MoneyPipe, TPipe],
   styleUrl: './recurring-view.css',
   templateUrl: './recurring-view.html',
 })
