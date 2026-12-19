@@ -186,16 +186,23 @@
   <header class="main-header">
     <h1 class="view-title">{{ viewTitle() }}</h1>
     <div class="header-mascot" data-testid="header-mascot">
-      <app-mochi
-        [class.hop]="hopping()"
-        [size]="44"
-        [mood]="bubble().mood"
-        [arms]="cheering() ? 'up' : 'down'"
-        [head]="equipped().head"
-        [face]="equipped().face"
-        [neck]="equipped().neck"
-        [body]="equipped().body ?? null"
-      />
+      <a
+        class="header-mascot-link"
+        routerLink="/wardrobe"
+        data-testid="header-mascot-link"
+        [attr.aria-label]="'nav.wardrobe' | t"
+      >
+        <app-mochi
+          [class.hop]="hopping()"
+          [size]="44"
+          [mood]="bubble().mood"
+          [arms]="cheering() ? 'up' : 'down'"
+          [head]="equipped().head"
+          [face]="equipped().face"
+          [neck]="equipped().neck"
+          [body]="equipped().body ?? null"
+        />
+      </a>
       <p class="header-bubble" data-testid="header-mascot-bubble" aria-live="polite">
         {{ bubble().text }}
       </p>

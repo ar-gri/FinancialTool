@@ -437,6 +437,18 @@ describe('App', () => {
       const header = (fixture: { nativeElement: unknown }) =>
         (fixture.nativeElement as HTMLElement).querySelector('[data-testid="header-mascot"]')!;
 
+      it('links the header mascot to the wardrobe from every main page', async () => {
+        for (const url of ['/', '/budget', '/transactions']) {
+          const fixture = TestBed.createComponent(App);
+          await TestBed.inject(Router).navigateByUrl(url);
+          await fixture.whenStable();
+          const link = header(fixture).querySelector('a[data-testid="header-mascot-link"]')!;
+          expect(link.getAttribute('href')).toBe('#/wardrobe');
+          expect(link.getAttribute('aria-label')).toBeTruthy();
+          expect(link.querySelector('app-mochi')).not.toBeNull();
+        }
+      });
+
       it('sits in the page header with the same bubble, mood and items as the sidebar', async () => {
         const fixture = TestBed.createComponent(App);
         await TestBed.inject(Router).navigateByUrl('/wardrobe');

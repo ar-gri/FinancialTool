@@ -471,9 +471,12 @@ app-mochi.hop {
     display: contents;
   }
 
-  .header-mascot app-mochi {
+  .header-mascot-link {
     grid-row: 1;
     grid-column: 3;
+    display: block;
+    border-radius: 50%;
+    line-height: 0;
   }
 
   .header-bubble {
