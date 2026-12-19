@@ -291,25 +291,9 @@
                 </ul>
                 <form
                   class="pocket-form"
-                  (submit)="$event.preventDefault(); addPocketSpend(p.id, spendAmount, spendNote)"
+                  (submit)="$event.preventDefault(); addPocketSpend(p.id, spendNote, spendAmount)"
                 >
                   <h4 class="pocket-form-title">{{ 'overview.pocketSpendTitle' | t }}</h4>
-                  <div class="pocket-amount-row">
-                    <input
-                      class="pocket-input pocket-amount"
-                      data-testid="pocket-spend-amount-input"
-                      type="text"
-                      autocomplete="off"
-                      inputmode="decimal"
-                      [attr.aria-label]="'overview.pocketSpendAmountAria' | t"
-                      [placeholder]="'pocket.amountPlaceholder' | t"
-                      [attr.aria-invalid]="pocketInvalidId() === p.id"
-                      #spendAmount
-                    />
-                    <button type="submit" class="pocket-add" data-testid="pocket-spend-add">
-                      {{ 'overview.pocketSpendAdd' | t }}
-                    </button>
-                  </div>
                   <input
                     class="pocket-input"
                     data-testid="pocket-spend-note-input"
@@ -317,15 +301,61 @@
                     inputmode="text"
                     autocomplete="off"
                     maxlength="80"
+                    aria-required="true"
                     [attr.aria-label]="'overview.pocketSpendNoteAria' | t"
+                    [attr.aria-invalid]="pocketInvalid()?.id === p.id && pocketInvalid()?.note"
+                    [attr.aria-describedby]="
+                      pocketInvalid()?.id === p.id && pocketInvalid()?.note
+                        ? 'pocket-note-error-' + p.id
+                        : null
+                    "
                     [placeholder]="'overview.pocketSpendNotePlaceholder' | t"
                     #spendNote
                   />
+                  <div class="pocket-amount-row">
+                    <input
+                      class="pocket-input pocket-amount"
+                      data-testid="pocket-spend-amount-input"
+                      type="text"
+                      autocomplete="off"
+                      inputmode="decimal"
+                      aria-required="true"
+                      [attr.aria-label]="'overview.pocketSpendAmountAria' | t"
+                      [placeholder]="'pocket.amountPlaceholder' | t"
+                      [attr.aria-invalid]="pocketInvalid()?.id === p.id && pocketInvalid()?.amount"
+                      [attr.aria-describedby]="
+                        pocketInvalid()?.id === p.id && pocketInvalid()?.amount
+                          ? 'pocket-amount-error-' + p.id
+                          : null
+                      "
+                      #spendAmount
+                    />
+                    <button type="submit" class="pocket-add" data-testid="pocket-spend-add">
+                      {{ 'overview.pocketSpendAdd' | t }}
+                    </button>
+                  </div>
                 </form>
-                @if (pocketInvalidId() === p.id) {
-                  <p class="pocket-error" role="alert" data-testid="pocket-spend-error">
-                    {{ 'pocket.errorAmount' | t }}
-                  </p>
+                @if (pocketInvalid()?.id === p.id) {
+                  @if (pocketInvalid()?.note) {
+                    <p
+                      class="pocket-error"
+                      role="alert"
+                      [id]="'pocket-note-error-' + p.id"
+                      data-testid="pocket-spend-note-error"
+                    >
+                      {{ 'overview.pocketSpendErrorNote' | t }}
+                    </p>
+                  }
+                  @if (pocketInvalid()?.amount) {
+                    <p
+                      class="pocket-error"
+                      role="alert"
+                      [id]="'pocket-amount-error-' + p.id"
+                      data-testid="pocket-spend-error"
+                    >
+                      {{ 'pocket.errorAmount' | t }}
+                    </p>
+                  }
                 }
               </div>
             </li>

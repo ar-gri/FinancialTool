@@ -217,6 +217,7 @@ describe('OverviewView', () => {
           ),
         );
       expect(lefts()).toEqual(['Anna 20 €', 'Ben 30 €']);
+      type(root, 'pocket-spend-note-input', 'Game X', 1);
       type(root, 'pocket-spend-amount-input', '7,50', 1);
       root.querySelectorAll<HTMLElement>('[data-testid=pocket-spend-add]')[1].click();
       fixture.detectChanges();
@@ -246,8 +247,38 @@ describe('OverviewView', () => {
       expect(store.transactions().length).toBe(transactionCount);
     });
 
+    it('puts the reason before the amount in the spend form', async () => {
+      const { root } = await render(withData((d) => (d.pocketMoney = pocket)));
+      const form = root.querySelector('.pocket-form')!;
+      const order = Array.from(form.querySelectorAll('input')).map((i) =>
+        i.getAttribute('data-testid'),
+      );
+      expect(order).toEqual(['pocket-spend-note-input', 'pocket-spend-amount-input']);
+    });
+
+    it('rejects a spend without a reason and shows the missing field', async () => {
+      const { store, fixture, root } = await render(withData((d) => (d.pocketMoney = pocket)));
+      type(root, 'pocket-spend-amount-input', '7,50');
+      root.querySelector<HTMLElement>('[data-testid=pocket-spend-add]')!.click();
+      fixture.detectChanges();
+      expect(root.querySelector('[data-testid=pocket-spend-note-error]')).not.toBeNull();
+      expect(root.querySelector('[data-testid=pocket-spend-error]')).toBeNull();
+      expect(store.pocketSpends()).toEqual([]);
+    });
+
+    it('rejects a spend without an amount and shows the missing field', async () => {
+      const { store, fixture, root } = await render(withData((d) => (d.pocketMoney = pocket)));
+      type(root, 'pocket-spend-note-input', 'Game X');
+      root.querySelector<HTMLElement>('[data-testid=pocket-spend-add]')!.click();
+      fixture.detectChanges();
+      expect(root.querySelector('[data-testid=pocket-spend-error]')).not.toBeNull();
+      expect(root.querySelector('[data-testid=pocket-spend-note-error]')).toBeNull();
+      expect(store.pocketSpends()).toEqual([]);
+    });
+
     it('rejects an invalid amount', async () => {
       const { store, fixture, root } = await render(withData((d) => (d.pocketMoney = pocket)));
+      type(root, 'pocket-spend-note-input', 'Game X');
       type(root, 'pocket-spend-amount-input', 'abc');
       root.querySelector<HTMLElement>('[data-testid=pocket-spend-add]')!.click();
       fixture.detectChanges();
