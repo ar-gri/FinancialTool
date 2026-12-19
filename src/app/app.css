@@ -688,6 +688,14 @@ app-mochi.hop {
     }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .tab,
+    .tab.active app-icon {
+      transition: none;
+      animation: none;
+    }
+  }
+
   .tab-gap {
     flex: none;
     width: 58px;
