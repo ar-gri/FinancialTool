@@ -70,16 +70,13 @@
           {{ 'goals.delete' | t }}
         </button>
       </header>
-      <div
-        class="bar"
-        role="progressbar"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        [attr.aria-valuenow]="card.percent"
-        [attr.aria-label]="'goals.progressLabel' | t: { name: card.goal.name }"
-      >
-        <div class="fill" data-testid="goal-fill" [style.width.%]="card.percent"></div>
-      </div>
+      <app-progress-bar
+        bordered
+        fillTestId="goal-fill"
+        [tone]="card.completed ? 'positive' : 'accent'"
+        [value]="card.percent"
+        [label]="'goals.progressLabel' | t: { name: card.goal.name }"
+      />
       <div class="row">
         <span data-testid="goal-saved">{{
           'goals.savedOf'

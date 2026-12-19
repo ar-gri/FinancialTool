@@ -539,7 +539,7 @@ describe('OverviewView', () => {
         setBudget(d, 0);
       }),
     );
-    expect(root.querySelector<HTMLElement>('.bar-fill')?.style.width).toBe('0%');
+    expect(root.querySelector<HTMLElement>('app-progress-bar .fill')?.style.width).toBe('0%');
   });
 
   it('warns about the category closest to its limit', async () => {

@@ -3,15 +3,13 @@
     <a class="part" routerLink="/boss-battle" data-testid="strip-boss">
       <span class="label">{{ 'strip.boss' | t }}</span>
       <b class="name">{{ b.name }}</b>
-      <span
+      <app-progress-bar
         class="meter"
-        role="progressbar"
-        aria-valuemin="0"
-        [attr.aria-valuemax]="b.max"
-        [attr.aria-valuenow]="b.hp"
-        [attr.aria-label]="'boss.hpAria' | t"
-        ><i [style.width.%]="b.percent"></i
-      ></span>
+        tone="over"
+        [value]="b.hp"
+        [max]="b.max"
+        [label]="'boss.hpAria' | t"
+      />
       <span class="sub" data-testid="strip-boss-hp">{{
         'boss.hp' | t: { hp: b.hp, max: b.max }
       }}</span>
@@ -26,7 +24,7 @@
     <a class="part" routerLink="/quests" data-testid="strip-quest">
       <span class="label">{{ 'strip.quest' | t }}</span>
       <b class="name">{{ 'quest.' + q.id + '.name' | t }}</b>
-      <span class="meter" aria-hidden="true"><i [style.width.%]="q.percent"></i></span>
+      <app-progress-bar class="meter" [value]="q.percent" />
       <span class="sub" data-testid="strip-quest-progress">{{
         'strip.questProgress' | t: { current: q.current, target: q.target }
       }}</span>
@@ -41,7 +39,7 @@
     <a class="part" routerLink="/goals" data-testid="strip-goal">
       <span class="label">{{ 'strip.goal' | t }}</span>
       <b class="name">{{ g.name }}</b>
-      <span class="meter" aria-hidden="true"><i [style.width.%]="g.percent"></i></span>
+      <app-progress-bar class="meter" [value]="g.percent" />
       <span class="sub" data-testid="strip-goal-percent">{{ g.percent }}%</span>
     </a>
   } @else {

@@ -59,9 +59,7 @@
         better="up"
       ></b>
     </div>
-    <div class="bar" data-category="total" aria-hidden="true">
-      <div class="bar-fill" [style.width.%]="budgetFill()"></div>
-    </div>
+    <app-progress-bar class="bar" data-category="total" [value]="budgetFill()" />
     @if (forecast(); as f) {
       <div class="forecast" data-testid="forecast">
         <span class="label">{{

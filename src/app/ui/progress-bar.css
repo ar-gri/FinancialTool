@@ -1,0 +1,37 @@
+:host {
+  display: block;
+  width: 100%;
+  height: var(--progress-height, 12px);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-deep);
+  --tone-fill: var(--color-accent);
+}
+
+:host([data-bordered]) {
+  border: var(--border-card);
+}
+
+:host([data-tone='positive']) {
+  --tone-fill: var(--color-positive);
+}
+
+:host([data-tone='warning']) {
+  --tone-fill: var(--color-warning);
+}
+
+:host([data-tone='over']) {
+  --tone-fill: var(--color-over);
+}
+
+.fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--progress-fill, var(--tone-fill));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fill {
+    transition: width 0.45s ease-out;
+  }
+}

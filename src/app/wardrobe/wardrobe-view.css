@@ -135,17 +135,7 @@
 }
 
 .bar {
-  width: 100%;
-  height: 10px;
-  overflow: hidden;
-  border: var(--border-card);
-  border-radius: var(--radius-pill);
-}
-
-.fill {
-  display: block;
-  height: 100%;
-  background: var(--color-accent);
+  --progress-height: 10px;
 }
 
 .item.locked.previewing {

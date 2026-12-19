@@ -21,6 +21,8 @@ import { Skeleton } from '../ui/skeleton';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 
+import { ProgressBar } from '../ui/progress-bar';
+
 @Component({
   selector: 'app-budgets-view',
   imports: [
@@ -33,6 +35,7 @@ import { Card } from '../ui/card';
     Field,
     MoneyPipe,
     OrphanKeywordsDialog,
+    ProgressBar,
     TPipe,
   ],
   styleUrl: './budgets-view.css',

@@ -8,12 +8,13 @@ import { NOW } from '../game/game';
 import { WARDROBE_ITEMS, wearingSummary } from '../game/items';
 import { Mochi } from '../mascot/mochi';
 import { EmptyState } from '../ui/empty-state';
+import { ProgressBar } from '../ui/progress-bar';
 import { Card } from '../ui/card';
 import { Button } from '../ui/button';
 
 @Component({
   selector: 'app-wardrobe-view',
-  imports: [Card, Button, EmptyState, Mochi, TPipe],
+  imports: [Card, Button, EmptyState, Mochi, ProgressBar, TPipe],
   styleUrl: './wardrobe-view.css',
   templateUrl: './wardrobe-view.html',
 })

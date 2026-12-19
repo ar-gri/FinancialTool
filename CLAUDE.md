@@ -39,6 +39,7 @@ Write code so humans can read it easily: clean, simple, easy to understand.
 | `app-month-picker` | month popup | 1 file |
 | `app-pull-refresh` | pull-to-refresh | 1 file |
 | `app-undo-snackbar` | undo toast | 1 file |
+| `app-progress-bar` | progress bar: `value`/`max`, `label` (empty = decorative, `aria-hidden`), `tone` accent/positive/warning/over, `bordered`, `fillTestId`; height via `--progress-height`, fill colour override via `--progress-fill` | boss, goals, budgets, quests, wardrobe, overview, month-strip (annual's `.bar` is a chart column, not a progress bar) |
 | `app-notice` | inline banner: variant info/warning/error, layout toast/inline/sheet/plain, optional close button and spinner, `[noticeActions]` slot; not a dialog, owners wrap it in `app-dialog` when they need a modal | 5 files |
 | `app-sync-indicator` | sync status | 1 file |
 | `[appAnimatedMoney]` + `money` pipe (`data/`) | money display | partly (9 templates use the pipe) |
@@ -56,7 +57,6 @@ Feature views (`app-*-view`, `app-root`, boss art) are pages, not library compon
 |---|---|---|
 | `app-checkbox`, `app-radio` | raw checkbox/radio | 10 + 4 |
 | `app-toggle` (switch) | `label.toggle`, `role="switch"` in `app.html` | 5 |
-| `app-progress-bar` | `.bar`/`.fill` in boss, goals, budgets, annual, quests | 5 views |
 | `app-tabs` | `role="tab"` in budget-options-dialog, `.tab` links/buttons | 3 places |
 | `app-tag` / badge | `span.tag`, `.badge` (goals, recurring, celebration) | ~5 |
 | `app-stat` | `.stat` blocks (annual, overview) | ~3+ |
@@ -65,7 +65,7 @@ Feature views (`app-*-view`, `app-root`, boss art) are pages, not library compon
 | `app-file-picker` | `input[type=file].visually-hidden` | 3 |
 | `app-page-header` | `<header>` blocks, `.pocket-head` | 6 |
 
-Priority order: `app-progress-bar` → rest.
+Priority order: `app-checkbox`/`app-radio` → rest.
 Migrate per component in small PRs; keep `data-testid` attributes so specs keep passing.
 
 _Counts come from a regex scan of `src/app` templates (inventory date 2026-12-19, `app-dialog` rows re-scanned after its migration). Re-scan before large migrations._

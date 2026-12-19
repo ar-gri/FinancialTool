@@ -95,23 +95,8 @@ app-field {
   color: var(--color-positive);
 }
 
-.bar {
-  height: 14px;
-  overflow: hidden;
-  border: var(--border-card);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-deep);
-}
-
-.fill {
-  height: 100%;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  transition: width 0.3s ease;
-}
-
-.completed .fill {
-  background: var(--color-positive);
+app-progress-bar {
+  --progress-height: 14px;
 }
 
 .facts {

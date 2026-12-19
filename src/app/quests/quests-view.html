@@ -60,16 +60,13 @@
           <span class="muted">{{ 'quests.reward' | t: { xp: quest.rewardXp } }}</span>
         </div>
         <p class="muted">{{ 'quest.' + quest.id + '.description' | t }}</p>
-        <div
-          class="bar"
-          role="progressbar"
-          [attr.aria-valuenow]="quest.current"
-          aria-valuemin="0"
-          [attr.aria-valuemax]="quest.target"
-          [attr.aria-label]="'quest.' + quest.id + '.name' | t"
-        >
-          <div class="fill" [style.width.%]="quest.percent"></div>
-        </div>
+        <app-progress-bar
+          bordered
+          tone="positive"
+          [value]="quest.current"
+          [max]="quest.target"
+          [label]="'quest.' + quest.id + '.name' | t"
+        />
         <span class="muted small"
           >{{ quest.current }} / {{ quest.target }} ·
           {{ 'quests.remaining' | t: { n: quest.target - quest.current } }}</span

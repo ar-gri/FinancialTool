@@ -37,6 +37,8 @@ import { Button } from '../ui/button';
 /** Look of the pocket money row and donut segment; it is not a user category. */
 const POCKET_MONEY = { id: 'pocket-money', icon: 'coin', color: '#c9b8e8' };
 
+import { ProgressBar } from '../ui/progress-bar';
+
 @Component({
   selector: 'app-overview-view',
   imports: [
@@ -49,6 +51,7 @@ const POCKET_MONEY = { id: 'pocket-money', icon: 'coin', color: '#c9b8e8' };
     EmptyState,
     Field,
     MoneyPipe,
+    ProgressBar,
     TPipe,
     AnimatedMoney,
   ],
