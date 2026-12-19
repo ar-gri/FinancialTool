@@ -23,10 +23,12 @@ export function isPull(dx: number, dy: number): boolean {
   return dy >= PULL_START_DISTANCE && dy > Math.abs(dx) * 1.5;
 }
 
-/** Whether a touch on `target` may start a pull: not in a control or a dialog. */
+/** Whether a touch on `target` may start a pull: not in a control, a dialog or a scrolled inner scroller. */
 export function canStartPull(target: EventTarget | null, boundary: Element): boolean {
   for (let el = target as Element | null; el && el !== boundary; el = el.parentElement) {
     if (el.matches('input, textarea, select, [contenteditable], [role="dialog"]')) return false;
+    // An inner scroller that is not at its top owns a downward drag: it scrolls, it never pulls.
+    if (el.scrollTop > 0) return false;
   }
   return true;
 }
