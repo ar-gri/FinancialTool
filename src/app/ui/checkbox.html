@@ -1,0 +1,13 @@
+<label>
+  <input
+    #box
+    type="checkbox"
+    [checked]="checked()"
+    [disabled]="disabled()"
+    [attr.name]="name()"
+    [attr.aria-label]="ariaLabel()"
+    [attr.data-testid]="testId()"
+    (change)="changed.emit(box.checked)"
+  />
+  <ng-content />
+</label>

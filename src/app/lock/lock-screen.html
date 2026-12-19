@@ -76,17 +76,15 @@
               <p>{{ 'lock.timeoutBody' | t }}</p>
               <div class="choices" role="radiogroup" [attr.aria-label]="'lock.timeoutTitle' | t">
                 @for (ms of timeouts; track ms) {
-                  <label class="choice">
-                    <input
-                      type="radio"
-                      name="timeout"
-                      [value]="ms"
-                      [checked]="timeout() === ms"
-                      [attr.data-testid]="'lock-timeout-' + ms"
-                      (change)="timeout.set(ms)"
-                    />
+                  <app-radio
+                    class="choice"
+                    name="timeout"
+                    [checked]="timeout() === ms"
+                    [testId]="'lock-timeout-' + ms"
+                    (changed)="timeout.set(ms)"
+                  >
                     {{ 'lock.timeout.' + ms | t }}
-                  </label>
+                  </app-radio>
                 }
               </div>
               @if (message()) {

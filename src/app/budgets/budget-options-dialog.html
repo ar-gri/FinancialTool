@@ -110,16 +110,13 @@
           <p class="hint">{{ 'categories.costTypeHint' | t }}</p>
         </div>
 
-        <label class="toggle">
-          <input
-            type="checkbox"
-            data-testid="rollover-toggle"
-            [checked]="!!c.rollover"
-            (change)="setRollover(rolloverBox.checked)"
-            #rolloverBox
-          />
+        <app-toggle
+          testId="rollover-toggle"
+          [checked]="!!c.rollover"
+          (changed)="setRollover($event)"
+        >
           {{ 'budgets.rolloverToggle' | t }}
-        </label>
+        </app-toggle>
         @if (c.rollover) {
           <button
             appButton
@@ -150,16 +147,9 @@
           </p>
         }
 
-        <label class="toggle">
-          <input
-            type="checkbox"
-            data-testid="pause-toggle"
-            [checked]="!!c.paused"
-            (change)="setPaused(pauseBox.checked)"
-            #pauseBox
-          />
+        <app-toggle testId="pause-toggle" [checked]="!!c.paused" (changed)="setPaused($event)">
           {{ 'budgetOptions.pause' | t }}
-        </label>
+        </app-toggle>
 
         @if (moveTarget(); as target) {
           <div class="move" data-testid="delete-prompt" role="group" aria-labelledby="delete-title">

@@ -129,17 +129,14 @@
 }
 
 .theme-toggle {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
   border: 2px dashed currentColor;
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--color-on-sidebar);
   font-size: 14px;
   font-weight: 700;
-  cursor: pointer;
+  --choice-gap: 12px;
+  --choice-padding: 10px 12px;
 }
 
 .language-select {
@@ -670,10 +667,13 @@ app-mochi.hop {
     border-top: 2px solid currentColor;
   }
 
-  .nav-link,
-  .theme-toggle {
+  .nav-link {
     min-height: 44px;
     box-sizing: border-box;
+  }
+
+  .theme-toggle {
+    --choice-min-height: 44px;
   }
 
   .language-select {

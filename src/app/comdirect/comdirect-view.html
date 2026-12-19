@@ -214,15 +214,13 @@
                 </button>
               </div>
             } @else {
-              <label class="check">
-                <input
-                  type="checkbox"
-                  data-testid="background-toggle"
-                  [checked]="background()"
-                  (change)="setBackground($any($event.target).checked)"
-                />
-                <span class="label">{{ 'comdirect.backgroundToggle' | t }}</span>
-              </label>
+              <app-checkbox
+                testId="background-toggle"
+                [checked]="!!background()"
+                (changed)="setBackground($event)"
+              >
+                {{ 'comdirect.backgroundToggle' | t }}
+              </app-checkbox>
             }
           </section>
         }
@@ -392,16 +390,14 @@
         (input)="patchLogin({ password: $any($event.target).value })"
       />
       @if (canReconnect()) {
-        <label class="check">
-          <input
-            data-testid="remember"
-            type="checkbox"
-            name="remember"
-            [checked]="remember()"
-            (change)="patchLogin({ remember: $any($event.target).checked })"
-          />
-          <span>{{ 'comdirect.remember' | t }}</span>
-        </label>
+        <app-checkbox
+          testId="remember"
+          name="remember"
+          [checked]="remember()"
+          (changed)="patchLogin({ remember: $event })"
+        >
+          {{ 'comdirect.remember' | t }}
+        </app-checkbox>
         <p class="note">{{ 'comdirect.rememberNote' | t }}</p>
       }
       <div class="actions">

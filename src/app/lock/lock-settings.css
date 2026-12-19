@@ -51,11 +51,10 @@ label {
 }
 
 .choice {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  margin: 0;
+  margin-bottom: 12px;
+  font-weight: 700;
+  --choice-gap: 12px;
+  --choice-min-height: 44px;
 }
 
 app-field {

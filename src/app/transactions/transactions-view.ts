@@ -36,6 +36,7 @@ import { Undo } from '../ui/undo';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Field } from '../ui/field';
+import { Checkbox } from '../ui/checkbox';
 
 /** Rows per table page. */
 export const PAGE_SIZE = 20;
@@ -76,6 +77,7 @@ function filterFromQuery(
 @Component({
   selector: 'app-transactions-view',
   imports: [
+    Checkbox,
     Card,
     Field,
     Button,

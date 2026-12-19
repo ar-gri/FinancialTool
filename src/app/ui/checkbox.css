@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+
+label {
+  box-sizing: border-box;
+  display: flex;
+  align-items: var(--choice-align, center);
+  gap: var(--choice-gap, 8px);
+  min-height: var(--choice-min-height, 0);
+  padding: var(--choice-padding, 0);
+  font-size: var(--choice-font-size, inherit);
+  cursor: pointer;
+}
+
+input {
+  margin: 0;
+  flex: none;
+}
+
+input:disabled {
+  cursor: not-allowed;
+}

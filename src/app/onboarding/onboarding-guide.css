@@ -34,10 +34,7 @@ app-mochi {
 }
 
 .option {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 3px 0;
+  --choice-padding: 3px 0;
 }
 
 .tile {
@@ -114,11 +111,9 @@ button {
 }
 
 .fixed-choice {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
   white-space: nowrap;
+  --choice-gap: 6px;
+  --choice-font-size: 13px;
 }
 
 @media (max-width: 1023.98px) {

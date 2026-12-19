@@ -56,11 +56,8 @@ app-field {
 }
 
 .choice {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  margin: 0;
+  --choice-gap: 12px;
+  --choice-min-height: 44px;
 }
 
 .error {

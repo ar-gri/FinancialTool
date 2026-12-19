@@ -23,29 +23,27 @@
     <fieldset>
       <legend>{{ 'lock.timeoutTitle' | t }}</legend>
       @for (ms of timeouts; track ms) {
-        <label class="choice">
-          <input
-            type="radio"
-            name="lock-timeout"
-            [checked]="lock.options().timeoutMs === ms"
-            [attr.data-testid]="'lock-settings-timeout-' + ms"
-            (change)="setTimeout(ms)"
-          />
+        <app-radio
+          class="choice"
+          name="lock-timeout"
+          [checked]="lock.options().timeoutMs === ms"
+          [testId]="'lock-settings-timeout-' + ms"
+          (changed)="setTimeout(ms)"
+        >
           {{ 'lock.timeout.' + ms | t }}
-        </label>
+        </app-radio>
       }
     </fieldset>
 
-    <label class="choice">
-      <input
-        type="checkbox"
-        data-testid="lock-settings-biometric"
-        [checked]="lock.options().biometric"
-        [disabled]="!lock.biometricAvailable()"
-        (change)="setBiometric($any($event.target).checked)"
-      />
+    <app-checkbox
+      class="choice"
+      testId="lock-settings-biometric"
+      [checked]="lock.options().biometric"
+      [disabled]="!lock.biometricAvailable()"
+      (changed)="setBiometric($event)"
+    >
       {{ 'lock.biometricOption' | t }}
-    </label>
+    </app-checkbox>
     @if (!lock.biometricAvailable()) {
       <p class="hint">{{ 'lock.biometricUnavailable' | t }}</p>
     }
