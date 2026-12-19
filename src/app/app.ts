@@ -35,6 +35,7 @@ import {
   swipeDirection,
 } from './swipe';
 import { MonthPicker } from './ui/month-picker';
+import { Field } from './ui/field';
 import { Icon } from './ui/icon';
 import { isHapticTarget, setHapticsEnabled, tapHaptic } from './ui/haptics';
 import { setSoundEnabled } from './ui/sounds';
@@ -64,6 +65,7 @@ const TAB_PATHS = ['overview', 'budgets', 'transactions'];
 
 @Component({
   imports: [
+    Field,
     Button,
     Icon,
     AddExpenseDialog,

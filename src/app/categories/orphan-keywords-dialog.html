@@ -20,10 +20,11 @@
     @for (word of keywords(); track word) {
       <li class="row">
         <span class="word" data-testid="orphan-word">{{ word }}</span>
-        <select
-          class="select"
-          data-testid="orphan-assign"
-          [attr.aria-label]="'keywords.assignFor' | t: { word }"
+        <app-field
+          type="select"
+          variant="bare"
+          testId="orphan-assign"
+          [ariaLabel]="'keywords.assignFor' | t: { word }"
           (change)="assign(word, $any($event.target).value)"
         >
           <option value="" selected>{{ 'keywords.noCategory' | t }}</option>
@@ -31,22 +32,24 @@
             <option [value]="c.id">{{ c.name }}</option>
           }
           <option [value]="removeChoice">{{ 'keywords.removeOne' | t }}</option>
-        </select>
+        </app-field>
       </li>
     }
   </ul>
 
   <div class="move-all">
-    <select
-      class="select"
-      data-testid="orphan-move-target"
-      [attr.aria-label]="'keywords.moveAllTo' | t"
+    <app-field
+      class="move-target"
+      type="select"
+      variant="bare"
+      testId="orphan-move-target"
+      [ariaLabel]="'keywords.moveAllTo' | t"
       (change)="moveTarget.set($any($event.target).value)"
     >
       @for (c of categories(); track c.id) {
         <option [value]="c.id" [selected]="c.id === target()">{{ c.name }}</option>
       }
-    </select>
+    </app-field>
     <button
       appButton
       type="button"

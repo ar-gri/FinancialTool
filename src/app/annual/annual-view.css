@@ -63,10 +63,7 @@
 
 .chart-card {
   margin-top: 20px;
-  padding: 20px;
-  border: var(--border-card);
   border-radius: var(--radius-2xl);
-  background: var(--color-surface);
 }
 
 .chart {
@@ -205,13 +202,11 @@
 }
 
 .compare-month {
-  min-height: 36px;
-  padding: 0 10px;
-  border: var(--border-card);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font: inherit;
+  --field-min-height: 36px;
+  --field-padding: 0 10px;
+  --field-border: var(--border-card);
+  --field-radius: var(--radius-md);
+  --field-background: var(--color-surface);
 }
 
 .segmented {
@@ -243,7 +238,7 @@
 }
 
 .segmented button:focus-visible,
-.compare-month:focus-visible {
+.compare-month:has(select:focus-visible) {
   outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }
@@ -279,7 +274,10 @@
     height: 44px;
   }
 
-  .compare-month,
+  .compare-month {
+    --field-min-height: 44px;
+  }
+
   .segmented button {
     min-height: 44px;
   }

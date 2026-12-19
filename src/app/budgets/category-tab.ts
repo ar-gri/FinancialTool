@@ -13,6 +13,7 @@ import { KeywordEditor } from '../categories/keyword-editor';
 import { isVariableCategory } from '../data/selectors';
 import { Store } from '../data/store';
 import { TPipe } from '../i18n/t.pipe';
+import { Field } from '../ui/field';
 import { Icon } from '../ui/icon';
 import { resolveIcon } from '../ui/icons';
 import { Button } from '../ui/button';
@@ -24,7 +25,7 @@ import { Button } from '../ui/button';
  */
 @Component({
   selector: 'app-category-tab',
-  imports: [Button, Icon, KeywordEditor, TPipe],
+  imports: [Field, Button, Icon, KeywordEditor, TPipe],
   styleUrl: './category-tab.css',
   templateUrl: './category-tab.html',
 })

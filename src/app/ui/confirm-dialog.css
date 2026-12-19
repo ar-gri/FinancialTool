@@ -1,0 +1,33 @@
+/* The shell is narrow: a confirmation is a short question, not a form. */
+app-dialog {
+  --dialog-width: 460px;
+  --dialog-padding: 24px;
+  --dialog-gap: 14px;
+}
+
+.title,
+.message {
+  margin: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* On a phone sheet the buttons are big, full-width touch targets. */
+.actions.stacked {
+  flex-direction: column;
+}
+
+.actions.stacked button {
+  min-height: 48px;
+}

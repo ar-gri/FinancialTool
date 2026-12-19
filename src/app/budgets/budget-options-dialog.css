@@ -9,7 +9,7 @@ app-dialog {
   font-size: 18px;
 }
 
-.field {
+.group {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -21,20 +21,13 @@ app-dialog {
   letter-spacing: 0.04em;
 }
 
-.input {
-  min-height: 44px;
-  box-sizing: border-box;
-  padding: 8px 10px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font: inherit;
-  font-size: 16px;
-}
-
-.input[aria-invalid='true'] {
-  border-color: var(--color-accent-dark);
+app-field {
+  --field-label-color: currentColor;
+  --field-label-weight: 700;
+  --field-label-spacing: 0.04em;
+  --field-gap: 6px;
+  --field-padding: 8px 10px;
+  --field-invalid-color: var(--color-accent-dark);
 }
 
 .choice {

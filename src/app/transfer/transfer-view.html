@@ -1,4 +1,4 @@
-<section class="card">
+<app-card padding="roomy">
   <h2>{{ 'transfer.exportTitle' | t }}</h2>
   <p class="hint">{{ 'transfer.exportHint' | t }}</p>
   <button
@@ -17,9 +17,9 @@
   @if (exportFailed()) {
     <p role="alert" class="error" data-testid="export-error">{{ 'transfer.exportFailed' | t }}</p>
   }
-</section>
+</app-card>
 
-<section class="card">
+<app-card padding="roomy">
   <h2>{{ 'transfer.importTitle' | t }}</h2>
   <p class="hint">{{ 'transfer.importHint' | t }}</p>
   <label class="action pick">
@@ -111,4 +111,4 @@
       }}
     </button>
   }
-</section>
+</app-card>

@@ -7,15 +7,8 @@
   padding: 0 32px 32px;
 }
 
-.card {
-  display: flex;
-  flex-direction: column;
+app-card {
   align-items: flex-start;
-  gap: 10px;
-  padding: 20px;
-  border: var(--border-card);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
 }
 
 h2,

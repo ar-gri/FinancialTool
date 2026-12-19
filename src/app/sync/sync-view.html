@@ -1,4 +1,4 @@
-<section class="card">
+<app-card padding="roomy">
   <h2>{{ 'sync.title' | t }}</h2>
   <p class="hint">{{ 'sync.intro' | t }}</p>
   @if (!sync.available) {
@@ -18,43 +18,36 @@
       <p class="hint" data-testid="sync-needs-login">{{ 'sync.needsLogin' | t }}</p>
     }
   }
-</section>
+</app-card>
 
 @if (sync.available) {
-  <section class="card">
+  <app-card padding="roomy">
     <h2>{{ 'sync.setupTitle' | t }}</h2>
     <p class="hint">{{ 'sync.setupHint' | t }}</p>
-    <label class="field">
-      {{ 'sync.clientId' | t }}
-      <input
-        type="text"
-        inputmode="text"
-        data-testid="sync-client-id"
-        autocomplete="off"
-        [value]="sync.settings().clientId"
-        (change)="onField('clientId', $event)"
-      />
-    </label>
-    <label class="field">
-      {{ 'sync.clientSecret' | t }}
-      <input
-        type="password"
-        data-testid="sync-client-secret"
-        autocomplete="off"
-        [value]="sync.settings().clientSecret"
-        (change)="onField('clientSecret', $event)"
-      />
-    </label>
-    <label class="field">
-      {{ 'sync.passphrase' | t }}
-      <input
-        type="password"
-        data-testid="sync-passphrase"
-        autocomplete="off"
-        [value]="sync.settings().passphrase"
-        (change)="onField('passphrase', $event)"
-      />
-    </label>
+    <app-field
+      [label]="'sync.clientId' | t"
+      type="text"
+      testId="sync-client-id"
+      autocomplete="off"
+      [value]="sync.settings().clientId"
+      (change)="onField('clientId', $event)"
+    />
+    <app-field
+      [label]="'sync.clientSecret' | t"
+      type="password"
+      testId="sync-client-secret"
+      autocomplete="off"
+      [value]="sync.settings().clientSecret"
+      (change)="onField('clientSecret', $event)"
+    />
+    <app-field
+      [label]="'sync.passphrase' | t"
+      type="password"
+      testId="sync-passphrase"
+      autocomplete="off"
+      [value]="sync.settings().passphrase"
+      (change)="onField('passphrase', $event)"
+    />
     <p class="hint">{{ 'sync.passphraseHint' | t }}</p>
 
     @if (sync.login(); as login) {
@@ -109,9 +102,9 @@
         {{ (connected() ? 'sync.reconnect' : 'sync.connect') | t }}
       </button>
     }
-  </section>
+  </app-card>
 
-  <section class="card">
+  <app-card padding="roomy">
     <h2>{{ 'sync.statusTitle' | t }}</h2>
     <p data-testid="sync-status">
       {{ (connected() ? 'sync.connected' : 'sync.notConnected') | t }}
@@ -213,5 +206,5 @@
       {{ 'sync.disconnect' | t }}
     </button>
     <p class="hint">{{ 'sync.disconnectHint' | t }}</p>
-  </section>
+  </app-card>
 }

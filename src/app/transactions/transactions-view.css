@@ -5,15 +5,8 @@
   padding: 0 32px 32px;
 }
 
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+app-card {
   margin-bottom: 12px;
-  padding: 14px 16px;
-  border: var(--border-card);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
 }
 
 .row {
@@ -67,6 +60,17 @@
   flex: 1;
 }
 
+app-field {
+  min-width: 0;
+  flex: 1;
+  --field-padding: 6px 10px;
+  --field-border: var(--border-card);
+  --field-radius: var(--radius-sm);
+  --field-background: var(--color-surface);
+  --field-color: currentColor;
+}
+
+/* The date pickers are not app-fields, so they carry the same look themselves. */
 .field {
   min-width: 0;
   flex: 1;
@@ -101,9 +105,9 @@
   font-weight: 700;
 }
 
-.action-bar .field {
+.action-bar app-field {
   flex: 1 1 160px;
-  border-radius: var(--radius-pill);
+  --field-radius: var(--radius-pill);
 }
 
 .action-bar button {
@@ -118,13 +122,13 @@
   cursor: pointer;
 }
 
-.action-bar button.danger {
+.action-bar button.app-button--danger {
   border-color: var(--color-over);
   color: var(--color-over);
 }
 
-.action-bar button.danger:hover:not(:disabled),
-.action-bar button.danger:focus-visible {
+.action-bar button.app-button--danger:hover:not(:disabled),
+.action-bar button.app-button--danger:focus-visible {
   background: var(--color-over);
   color: var(--color-on-accent);
 }
@@ -388,7 +392,7 @@
 }
 
 .split-amount {
-  text-align: right;
+  --field-text-align: right;
 }
 
 .split-left {
@@ -460,29 +464,6 @@ app-dialog {
   overflow-wrap: anywhere;
 }
 
-.confirm-yes,
-.confirm-no {
-  min-height: 48px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-pill);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.confirm-yes {
-  border-color: var(--color-over);
-  background: var(--color-over);
-  color: var(--color-on-accent);
-}
-
-.confirm-no {
-  border-color: transparent;
-  background: transparent;
-  color: var(--color-ink);
-}
-
 @media (max-width: 1023.98px) {
   .tx-delete {
     display: inline-flex;
@@ -551,16 +532,13 @@ app-dialog {
 }
 
 .row-category {
-  /* The border comes from .field; the cell has none. */
   width: 100%;
   max-width: 100%;
-  text-overflow: ellipsis;
-  padding: 4px 12px;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-surface);
   font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
+  --field-padding: 4px 12px;
+  --field-radius: var(--radius-pill);
+  --field-weight: 700;
+  --field-font-size: 13px;
 }
 
 .row-category option {
@@ -569,13 +547,13 @@ app-dialog {
   font-weight: 500;
 }
 
-.row-category:focus-visible {
-  /* The cell clips overflow, so the ring must stay inside the select. */
-  outline-offset: -2px;
+.row-category {
+  /* The cell clips overflow, so the focus ring must stay inside the select. */
+  --field-focus-offset: -2px;
 }
 
 .row-category:hover {
-  background-color: var(--color-surface-deep);
+  --field-background: var(--color-surface-deep);
 }
 
 .pager {
@@ -723,6 +701,10 @@ app-dialog {
     font-size: 16px;
   }
 
+  app-field {
+    --field-min-height: 44px;
+  }
+
   .action-bar {
     /* Clears the add button, which overhangs the tab bar by 26px. */
     bottom: 34px;
@@ -732,12 +714,13 @@ app-dialog {
     min-height: 44px;
   }
 
-  .row > .field {
+  .row > .field,
+  .row > app-field {
     flex: 1 1 calc(50% - 6px);
   }
 
-  .row > .field.wide,
-  .row > select.field {
+  .row > .wide,
+  .row > .category-filter {
     flex-basis: 100%;
     min-width: 0;
   }

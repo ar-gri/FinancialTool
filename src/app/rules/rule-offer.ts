@@ -1,5 +1,6 @@
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { focusSheetOnPhone } from './sheet-focus';
+import { Field } from '../ui/field';
 import { TPipe } from '../i18n/t.pipe';
 import { Dialog } from '../ui/dialog';
 import { RuleOffer } from '../import/rules';
@@ -12,7 +13,7 @@ import { Notice } from '../ui/notice';
  */
 @Component({
   selector: 'app-rule-offer',
-  imports: [Button, Dialog, Notice, TPipe],
+  imports: [Field, Button, Dialog, Notice, TPipe],
   styleUrl: './rule-offer.css',
   host: {
     '(document:keydown.escape)': 'dismissed.emit()',

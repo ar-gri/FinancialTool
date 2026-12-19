@@ -15,18 +15,22 @@ import {
 import { Store } from '../data/store';
 import { parseEuros } from './parse-euros';
 import { EmptyState } from '../ui/empty-state';
+import { Field } from '../ui/field';
 import { Icon } from '../ui/icon';
 import { Skeleton } from '../ui/skeleton';
 import { Button } from '../ui/button';
+import { Card } from '../ui/card';
 
 @Component({
   selector: 'app-budgets-view',
   imports: [
+    Card,
     Button,
     Skeleton,
     BudgetOptionsDialog,
     Icon,
     EmptyState,
+    Field,
     MoneyPipe,
     OrphanKeywordsDialog,
     TPipe,
@@ -95,15 +99,15 @@ export class BudgetsView {
   protected readonly pocketAddInvalid = signal(false);
 
   /** Adds the typed person and amount; the form is cleared only when the entry was added. */
-  protected addPocket(name: HTMLInputElement, amount: HTMLInputElement): void {
-    const cents = parseEuros(amount.value.trim());
-    if (cents === null || this.store.addPocketMoney(name.value, cents) === null) {
+  protected addPocket(name: Field, amount: Field): void {
+    const cents = parseEuros(amount.nativeElement.value.trim());
+    if (cents === null || this.store.addPocketMoney(name.nativeElement.value, cents) === null) {
       this.pocketAddInvalid.set(true);
       return;
     }
     this.pocketAddInvalid.set(false);
-    name.value = '';
-    amount.value = '';
+    name.reset();
+    amount.reset();
     name.focus();
   }
 

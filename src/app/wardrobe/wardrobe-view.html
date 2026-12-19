@@ -1,4 +1,4 @@
-<section class="preview card">
+<app-card class="preview" padding="compact">
   <app-mochi
     [size]="220"
     [head]="worn('head')"
@@ -28,7 +28,7 @@
   } @else {
     <p class="summary" data-testid="wearing-summary" aria-live="polite">{{ summary() }}</p>
   }
-</section>
+</app-card>
 
 <div class="list" data-testid="wardrobe-list">
   @if (!hasItems()) {
