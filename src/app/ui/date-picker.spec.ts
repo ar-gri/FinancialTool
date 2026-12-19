@@ -94,4 +94,19 @@ describe('DatePicker', () => {
     await fixture.whenStable();
     expect(q('date-popover')).toBeNull();
   });
+
+  it('stops Escape while open so a modal around it stays, but not while closed', async () => {
+    const { fixture, root } = await render('2026-01-10');
+    const outer = vi.fn();
+    document.addEventListener('keydown', outer);
+    const escape = () =>
+      root.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    escape();
+    expect(outer).toHaveBeenCalledTimes(1);
+    root.querySelector<HTMLElement>('.trigger')!.click();
+    await fixture.whenStable();
+    escape();
+    expect(outer).toHaveBeenCalledTimes(1);
+    document.removeEventListener('keydown', outer);
+  });
 });

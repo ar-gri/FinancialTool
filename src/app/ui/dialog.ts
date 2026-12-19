@@ -80,7 +80,12 @@ export class Dialog {
 
   /** Escape anywhere on the page closes the topmost modal dialog, even when focus is outside it. */
   protected onDocumentEscape(): void {
-    if (this.modal() && this.dismissOnEscape() && openDialogs.at(-1) === this) this.closed.emit();
+    if (
+      this.modal() &&
+      this.dismissOnEscape() &&
+      openDialogs.filter((d) => d.modal()).at(-1) === this
+    )
+      this.closed.emit();
   }
 
   protected onKeydown(event: KeyboardEvent): void {
@@ -105,7 +110,7 @@ export class Dialog {
   protected onTouchStart(event: TouchEvent): void {
     if (!this.swipeToClose()) return;
     // A scrolled panel keeps the gesture for scrolling.
-    const canDrag = event.touches.length === 1 && this.panel().nativeElement.scrollTop <= 0;
+    const canDrag = event.touches.length === 1 && !this.isScrolled(event.target);
     this.dragStartY = canDrag ? event.touches[0].clientY : null;
     this.drag.set(0);
   }
@@ -113,7 +118,7 @@ export class Dialog {
   protected onTouchMove(event: TouchEvent): void {
     if (this.dragStartY === null) return;
     const dy = event.touches[0].clientY - this.dragStartY;
-    if (this.panel().nativeElement.scrollTop > 0 || (dy < 0 && !this.dragging())) {
+    if (this.isScrolled(event.target) || (dy < 0 && !this.dragging())) {
       this.resetDrag();
       return;
     }
@@ -125,6 +130,15 @@ export class Dialog {
     const close = this.dragging() && shouldCloseSheet(this.drag());
     this.resetDrag();
     if (close) this.closed.emit();
+  }
+
+  /** Whether the touched element or one of its ancestors up to the panel is scrolled down. */
+  private isScrolled(target: EventTarget | null): boolean {
+    const panel = this.panel().nativeElement;
+    for (let el = target as Element | null; el && panel.contains(el); el = el.parentElement) {
+      if (el.scrollTop > 0) return true;
+    }
+    return false;
   }
 
   private resetDrag(): void {

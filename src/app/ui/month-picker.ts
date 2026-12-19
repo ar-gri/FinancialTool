@@ -23,7 +23,7 @@ import { Dialog } from './dialog';
   templateUrl: './month-picker.html',
   host: {
     '(document:click)': 'closeOnOutsideClick($event)',
-    '(keydown.escape)': 'close()',
+    '(keydown.escape)': 'closeOnEscape($event)',
   },
 })
 export class MonthPicker {
@@ -75,6 +75,13 @@ export class MonthPicker {
 
   protected pick(key: string): void {
     this.store.selectMonth(key);
+    this.close();
+  }
+
+  /** Escape closes an open popover only; a closed picker leaves it to the dialog around it. */
+  protected closeOnEscape(event: Event): void {
+    if (!this.open()) return;
+    event.stopPropagation();
     this.close();
   }
 

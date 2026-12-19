@@ -21,6 +21,9 @@ import { Dialog } from './dialog';
         <button type="button" data-testid="last">last</button>
       </app-dialog>
     }
+    @if (nonModal()) {
+      <app-dialog [modal]="false" testid="loose">loose</app-dialog>
+    }
     @if (nested()) {
       <app-dialog label="Inner" testid="inner" (closed)="nested.set(false)">
         <button type="button" data-testid="inner-button">inner</button>
@@ -31,6 +34,7 @@ import { Dialog } from './dialog';
 class Host {
   readonly open = signal(true);
   readonly nested = signal(false);
+  readonly nonModal = signal(false);
   readonly modal = signal(true);
   readonly dismissOnBackdrop = signal(true);
   readonly dismissOnEscape = signal(true);
@@ -135,6 +139,25 @@ describe('Dialog', () => {
     await fixture.whenStable();
     q('outer-backdrop')!.click();
     expect(host.closes).toBe(0);
+  });
+
+  it('ignores a swipe that starts inside a scrolled child of the panel', async () => {
+    const { q, host } = await setup();
+    const child = q('first')!;
+    Object.defineProperty(child, 'scrollTop', { value: 20 });
+    touch(child, 'touchstart', 100);
+    touch(child, 'touchmove', 260);
+    touch(child, 'touchend', 260);
+    expect(host.closes).toBe(0);
+  });
+
+  it('closes on Escape although a non-modal dialog opened later', async () => {
+    const { fixture, q, host } = await setup();
+    host.nonModal.set(true);
+    await fixture.whenStable();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(host.closes).toBe(1);
+    expect(q('loose')).not.toBeNull();
   });
 
   it('closes after the panel is dragged far enough down, and snaps back otherwise', async () => {
