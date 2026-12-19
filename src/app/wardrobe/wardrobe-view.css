@@ -1,8 +1,20 @@
 :host {
-  display: block;
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  min-height: 0;
   overflow: auto;
   padding: 0 32px 32px;
+}
+
+/* Only the item list scrolls; the preview card stays pinned above it. */
+.preview {
+  flex: none;
+}
+
+.list {
+  flex: 1 0 auto;
+  min-height: 0;
 }
 
 .card {
@@ -87,7 +99,15 @@
 
 @media (max-width: 1023.98px) {
   :host {
+    overflow: hidden;
     padding: 0 16px 16px;
+  }
+
+  .list {
+    flex: 1 1 0;
+    min-height: 140px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .grid {
@@ -141,4 +161,11 @@
   border-radius: 50%;
   background: var(--cat-cherry);
   vertical-align: middle;
+}
+
+/* Short screens: shrink the mascot so the list keeps usable room. */
+@media (max-width: 1023.98px) and (max-height: 700px) {
+  .preview app-mochi {
+    zoom: 0.55;
+  }
 }
