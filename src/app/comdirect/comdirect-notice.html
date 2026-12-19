@@ -1,19 +1,19 @@
 @if (sync.needsSignIn() && !dismissed()) {
   <app-dialog role="alertdialog" testid="comdirect-notice" (closed)="dismiss()">
-    <p class="text">
+    <app-notice layout="plain" announce="none">
       {{ (sync.needsUnlock() ? 'comdirect.noticeLocked' : 'comdirect.notice') | t }}
-    </p>
-    <div class="actions">
       <button
+        noticeActions
         appButton
+        variant="link"
         type="button"
-        class="dismiss"
         data-testid="comdirect-notice-dismiss"
         (click)="dismiss()"
       >
         {{ 'comdirect.noticeDismiss' | t }}
       </button>
       <a
+        noticeActions
         class="action"
         routerLink="/comdirect"
         data-testid="comdirect-notice-action"
@@ -22,6 +22,6 @@
           (sync.needsUnlock() ? 'comdirect.noticeUnlockAction' : 'comdirect.noticeAction') | t
         }}</a
       >
-    </div>
+    </app-notice>
   </app-dialog>
 }

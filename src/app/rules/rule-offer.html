@@ -2,7 +2,7 @@
   (offer().ruleId ? 'rules.offerChange' : 'rules.offerCreate') | t: { category: categoryName() };
 <!-- The field's own label is the visible question; the dialog repeats it as its accessible name. -->
 <app-dialog [modal]="false" testid="rule-offer" [label]="lead">
-  <div class="offer">
+  <app-notice layout="sheet" announce="none" (scrimClick)="dismissed.emit()">
     <app-field
       class="text"
       [label]="lead"
@@ -13,9 +13,9 @@
       (enter)="accept()"
     />
     <button
+      noticeActions
       appButton
       variant="primary"
-      class="accept"
       type="button"
       data-testid="offer-accept"
       [disabled]="!text().trim()"
@@ -24,14 +24,14 @@
       {{ (offer().ruleId ? 'rules.offerChangeButton' : 'rules.offerCreateButton') | t }}
     </button>
     <button
+      noticeActions
       appButton
       variant="ghost"
-      class="ghost"
       type="button"
       data-testid="offer-dismiss"
       (click)="dismissed.emit()"
     >
       {{ 'rules.offerDismiss' | t }}
     </button>
-  </div>
+  </app-notice>
 </app-dialog>

@@ -1,23 +1,5 @@
-.notice {
-  position: fixed;
-  top: calc(env(safe-area-inset-top) + 72px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 31;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: min(440px, calc(100vw - 32px));
-  padding: 10px 16px;
-  box-sizing: border-box;
-  background: var(--color-surface);
-  color: var(--color-ink);
-  border: var(--border-card);
-  border-color: var(--color-over);
-  border-radius: var(--radius-xl);
-}
-
-.text {
-  flex: 1;
-  min-width: 0;
+/* Sits below the update toast (72px = its height plus a gap) and one layer above it. */
+app-notice {
+  --notice-top: 72px;
+  --notice-z: 31;
 }

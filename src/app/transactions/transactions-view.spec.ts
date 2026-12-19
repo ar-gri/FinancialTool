@@ -323,7 +323,7 @@ describe('TransactionsView', () => {
     await fixture.whenStable();
     await click(q('rule-offer'));
     expect(q('rule-offer')).not.toBeNull();
-    await click(fixture.nativeElement.querySelector('app-rule-offer'));
+    await click(fixture.nativeElement.querySelector('app-rule-offer app-notice'));
     expect(q('rule-offer')).toBeNull();
   });
 

@@ -39,11 +39,12 @@ Write code so humans can read it easily: clean, simple, easy to understand.
 | `app-month-picker` | month popup | 1 file |
 | `app-pull-refresh` | pull-to-refresh | 1 file |
 | `app-undo-snackbar` | undo toast | 1 file |
+| `app-notice` | inline banner: variant info/warning/error, layout toast/inline/sheet/plain, optional close button and spinner, `[noticeActions]` slot; not a dialog, owners wrap it in `app-dialog` when they need a modal | 5 files |
 | `app-sync-indicator` | sync status | 1 file |
 | `[appAnimatedMoney]` + `money` pipe (`data/`) | money display | partly (9 templates use the pipe) |
 | `app-mochi` (`mascot/`) | mascot | 6 files |
 | `app-month-strip` (`overview/`), `app-category-tab` (`budgets/`), `app-keyword-editor` (`categories/`) | feature widgets, reusable | 1 file each |
-| Notices: `app-save-error-notice`, `app-update-notice`, `app-comdirect-notice`, `app-rule-offer`, `app-rule-apply` | banner/offer UIs, each hand-rolled | see TODO: merge into `app-notice` |
+| Notices: `app-save-error-notice`, `app-update-notice`, `app-comdirect-notice`, `app-rule-offer`, `app-rule-apply` | banner/offer UIs | done, built on `app-notice` |
 | Dialogs: `app-add-expense-dialog`, `app-budget-options-dialog`, `app-orphan-keywords-dialog`, `app-lock-settings`, `app-reset-control`, `app-celebration`, the delete/split/detail/receipt layers in `app-transactions-view` | built on `app-dialog` | done |
 | `app-lock-screen` | full-screen lock | exception: stays hand-rolled, nothing may close it (see the comment in `lock-screen.html`) |
 
@@ -55,7 +56,6 @@ Feature views (`app-*-view`, `app-root`, boss art) are pages, not library compon
 |---|---|---|
 | `app-checkbox`, `app-radio` | raw checkbox/radio | 10 + 4 |
 | `app-toggle` (switch) | `label.toggle`, `role="switch"` in `app.html` | 5 |
-| `app-notice` | the 5 notice/offer components above | 5 |
 | `app-progress-bar` | `.bar`/`.fill` in boss, goals, budgets, annual, quests | 5 views |
 | `app-tabs` | `role="tab"` in budget-options-dialog, `.tab` links/buttons | 3 places |
 | `app-tag` / badge | `span.tag`, `.badge` (goals, recurring, celebration) | ~5 |

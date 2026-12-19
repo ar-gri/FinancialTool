@@ -5,26 +5,6 @@ app-dialog {
   --dialog-border-color: var(--color-over);
 }
 
-.text {
-  margin: 0 0 20px;
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 16px;
-}
-
-.dismiss {
-  padding: 8px 4px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
 .action {
   color: inherit;
   font-weight: 600;

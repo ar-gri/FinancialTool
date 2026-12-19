@@ -1,0 +1,30 @@
+<div
+  class="notice"
+  [attr.role]="role()"
+  [attr.data-variant]="variant()"
+  [attr.data-layout]="layout()"
+  [attr.data-testid]="testid()"
+>
+  @if (busy()) {
+    <span class="spinner" aria-hidden="true"></span>
+  }
+  <div class="body">
+    <ng-content />
+  </div>
+  <div class="actions">
+    <ng-content select="[noticeActions]" />
+  </div>
+  @if (dismissible()) {
+    <button
+      appButton
+      variant="icon"
+      type="button"
+      class="close"
+      [attr.data-testid]="dismissTestid()"
+      [attr.aria-label]="dismissLabel() || null"
+      (click)="dismissed.emit()"
+    >
+      ×
+    </button>
+  }
+</div>
