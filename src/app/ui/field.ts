@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  afterNextRender,
   afterRenderEffect,
   computed,
   input,
@@ -42,6 +43,12 @@ export class Field {
   /** Set on the native control, because specs and the e2e hooks look for it there. */
   readonly testId = input<string | null>(null);
   readonly ariaLabel = input<string | null>(null);
+  /** Id of an element outside the field that explains the value, such as a shared error. */
+  readonly describedBy = input<string | null>(null);
+  /** Announces the field as required without the browser's own validation popup. */
+  readonly required = input(false);
+  /** Focuses the control once it is on screen, for a field that appears when the user asks for it. */
+  readonly autofocus = input(false);
   readonly placeholder = input('');
   readonly disabled = input(false);
   readonly name = input<string | null>(null);
@@ -69,11 +76,16 @@ export class Field {
 
   protected readonly feedbackId = `app-field-feedback-${nextFieldId++}`;
   protected readonly isInvalid = computed(() => this.invalid() || !!this.error());
-  protected readonly describedBy = computed(() =>
-    this.error() || this.hint() ? this.feedbackId : null,
-  );
+  protected readonly describedByIds = computed(() => {
+    const ownId = this.error() || this.hint() ? this.feedbackId : null;
+    return [ownId, this.describedBy()].filter(Boolean).join(' ') || null;
+  });
 
   constructor() {
+    afterNextRender(() => {
+      if (this.autofocus()) this.focus();
+    });
+
     // Projected options appear after the select itself, so the value is applied after rendering.
     afterRenderEffect(() => {
       const wanted = this.value();

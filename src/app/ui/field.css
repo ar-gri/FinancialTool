@@ -43,6 +43,10 @@ textarea {
   resize: vertical;
 }
 
+::placeholder {
+  color: var(--color-muted);
+}
+
 input:disabled,
 select:disabled,
 textarea:disabled {

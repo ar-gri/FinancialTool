@@ -26,6 +26,7 @@ import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { AnimatedMoney } from '../ui/animated-money';
 import { EmptyState } from '../ui/empty-state';
+import { Field } from '../ui/field';
 import { Icon } from '../ui/icon';
 import { Skeleton } from '../ui/skeleton';
 import { ComdirectSync } from '../comdirect/comdirect-sync';
@@ -44,6 +45,7 @@ const POCKET_MONEY = { id: 'pocket-money', icon: 'coin', color: '#c9b8e8' };
     RouterLink,
     Icon,
     EmptyState,
+    Field,
     MoneyPipe,
     TPipe,
     AnimatedMoney,
@@ -283,13 +285,10 @@ export class OverviewView {
   });
 
   /** Records a pocket money spend of the given person dated today, or the 1st when a past month is shown. */
-  protected addPocketSpend(
-    pocketId: string,
-    note: HTMLInputElement,
-    amount: HTMLInputElement,
-  ): void {
-    const cents = parseEuros(amount.value);
-    const noteMissing = note.value.trim() === '';
+  protected addPocketSpend(pocketId: string, note: Field, amount: Field): void {
+    const cents = parseEuros(amount.nativeElement.value);
+    const noteText = note.nativeElement.value;
+    const noteMissing = noteText.trim() === '';
     const now = new Date();
     const date =
       this.month() === monthKeyOf(now)
@@ -298,15 +297,15 @@ export class OverviewView {
     const saved =
       !noteMissing &&
       cents !== null &&
-      this.store.addPocketSpend(cents, note.value, date, pocketId) !== null;
+      this.store.addPocketSpend(cents, noteText, date, pocketId) !== null;
     if (!saved) {
       this.pocketInvalid.set({ id: pocketId, note: noteMissing, amount: cents === null });
       (noteMissing ? note : amount).focus();
       return;
     }
     this.pocketInvalid.set(null);
-    amount.value = '';
-    note.value = '';
+    amount.reset();
+    note.reset();
   }
 
   protected removePocketSpend(id: string): void {

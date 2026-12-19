@@ -294,41 +294,41 @@
                   (submit)="$event.preventDefault(); addPocketSpend(p.id, spendNote, spendAmount)"
                 >
                   <h4 class="pocket-form-title">{{ 'overview.pocketSpendTitle' | t }}</h4>
-                  <input
+                  <app-field
+                    #spendNote
                     class="pocket-input"
-                    data-testid="pocket-spend-note-input"
-                    type="text"
+                    variant="bare"
+                    testId="pocket-spend-note-input"
                     inputmode="text"
                     autocomplete="off"
-                    maxlength="80"
-                    aria-required="true"
-                    [attr.aria-label]="'overview.pocketSpendNoteAria' | t"
-                    [attr.aria-invalid]="pocketInvalid()?.id === p.id && pocketInvalid()?.note"
-                    [attr.aria-describedby]="
+                    [maxlength]="80"
+                    [required]="true"
+                    [ariaLabel]="'overview.pocketSpendNoteAria' | t"
+                    [invalid]="!!(pocketInvalid()?.id === p.id && pocketInvalid()?.note)"
+                    [describedBy]="
                       pocketInvalid()?.id === p.id && pocketInvalid()?.note
                         ? 'pocket-note-error-' + p.id
                         : null
                     "
                     [placeholder]="'overview.pocketSpendNotePlaceholder' | t"
-                    #spendNote
                   />
                   <div class="pocket-amount-row">
-                    <input
+                    <app-field
+                      #spendAmount
                       class="pocket-input pocket-amount"
-                      data-testid="pocket-spend-amount-input"
-                      type="text"
+                      variant="bare"
+                      testId="pocket-spend-amount-input"
                       autocomplete="off"
                       inputmode="decimal"
-                      aria-required="true"
-                      [attr.aria-label]="'overview.pocketSpendAmountAria' | t"
+                      [required]="true"
+                      [ariaLabel]="'overview.pocketSpendAmountAria' | t"
                       [placeholder]="'pocket.amountPlaceholder' | t"
-                      [attr.aria-invalid]="pocketInvalid()?.id === p.id && pocketInvalid()?.amount"
-                      [attr.aria-describedby]="
+                      [invalid]="!!(pocketInvalid()?.id === p.id && pocketInvalid()?.amount)"
+                      [describedBy]="
                         pocketInvalid()?.id === p.id && pocketInvalid()?.amount
                           ? 'pocket-amount-error-' + p.id
                           : null
                       "
-                      #spendAmount
                     />
                     <button type="submit" class="pocket-add" data-testid="pocket-spend-add">
                       {{ 'overview.pocketSpendAdd' | t }}

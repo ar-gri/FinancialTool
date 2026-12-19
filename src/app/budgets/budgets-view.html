@@ -165,20 +165,19 @@
         <li class="pocket-row" data-testid="pocket-entry">
           <b class="pocket-name" data-testid="pocket-name">{{ entry.name }}</b>
           @if (editingPocketId() === entry.id) {
-            <input
+            <app-field
               class="limit-input"
-              data-testid="pocket-amount-input"
-              type="text"
+              variant="bare"
+              testId="pocket-amount-input"
               autocomplete="off"
               inputmode="decimal"
-              autofocus
-              [attr.aria-label]="'pocket.amountInputAria' | t: { name: entry.name }"
-              [attr.aria-invalid]="pocketAmountInvalid()"
+              [autofocus]="true"
+              [ariaLabel]="'pocket.amountInputAria' | t: { name: entry.name }"
+              [invalid]="pocketAmountInvalid()"
               [value]="editValue(entry.amountCents)"
-              (keydown.enter)="commitPocket(entry.id, pocketField.value)"
-              (keydown.escape)="cancelPocketEdit()"
-              (blur)="commitPocket(entry.id, pocketField.value, true)"
-              #pocketField
+              (enter)="commitPocket(entry.id, $any($event.target).value)"
+              (escape)="cancelPocketEdit()"
+              (blur)="commitPocket(entry.id, $any($event.target).value, true)"
             />
           } @else {
             <button
@@ -213,25 +212,25 @@
       class="pocket-form"
       (submit)="$event.preventDefault(); addPocket(pocketName, pocketAmount)"
     >
-      <input
+      <app-field
+        #pocketName
         class="pocket-input"
-        data-testid="pocket-name-input"
-        type="text"
+        variant="bare"
+        testId="pocket-name-input"
         inputmode="text"
         autocomplete="off"
-        [attr.aria-label]="'pocket.nameLabel' | t"
+        [ariaLabel]="'pocket.nameLabel' | t"
         [placeholder]="'pocket.namePlaceholder' | t"
-        #pocketName
       />
-      <input
+      <app-field
+        #pocketAmount
         class="pocket-input pocket-amount"
-        data-testid="pocket-new-amount"
-        type="text"
+        variant="bare"
+        testId="pocket-new-amount"
         autocomplete="off"
         inputmode="decimal"
-        [attr.aria-label]="'pocket.amountLabel' | t"
+        [ariaLabel]="'pocket.amountLabel' | t"
         [placeholder]="'pocket.amountPlaceholder' | t"
-        #pocketAmount
       />
       <button type="submit" class="pocket-add" data-testid="pocket-add">
         {{ 'pocket.add' | t }}

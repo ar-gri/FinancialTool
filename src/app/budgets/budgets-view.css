@@ -163,17 +163,8 @@
 
 .limit-input {
   width: 100px;
-  padding: 4px 8px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font: inherit;
-  text-align: right;
-}
-
-.limit-input[aria-invalid='true'] {
-  border-color: var(--color-over);
+  --field-padding: 4px 8px;
+  --field-text-align: right;
 }
 
 .error {
@@ -277,17 +268,11 @@
 .pocket-input {
   flex: 1;
   min-width: 140px;
-  padding: 6px 10px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font: inherit;
 }
 
 .pocket-amount {
   flex: 0 1 140px;
-  text-align: right;
+  --field-text-align: right;
 }
 
 @media (max-width: 1023.98px) {
@@ -310,9 +295,7 @@
 
   .limit-input,
   .pocket-input {
-    min-height: 44px;
-    box-sizing: border-box;
-    font-size: 16px;
+    --field-min-height: 44px;
   }
 
   .pocket-input {
