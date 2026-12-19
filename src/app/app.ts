@@ -27,7 +27,13 @@ import { AddExpenseDialog } from './transactions/add-expense-dialog';
 import { UpdateNotice } from './update/update-notice';
 import { Updater } from './update/updater';
 import { ComdirectNotice } from './comdirect/comdirect-notice';
-import { canStartSwipe, sheetDragOffset, shouldCloseSheet, swipeDirection } from './swipe';
+import {
+  canStartSwipe,
+  sheetDragOffset,
+  shouldCloseSheet,
+  shouldOpenSheet,
+  swipeDirection,
+} from './swipe';
 import { MonthPicker } from './ui/month-picker';
 import { Icon } from './ui/icon';
 import { isHapticTarget, setHapticsEnabled, tapHaptic } from './ui/haptics';
@@ -424,6 +430,30 @@ export class App {
     this.sheetDragging.set(false);
     this.sheetDrag.set(0);
     if (close) this.closeMore();
+  }
+
+  private tabBarStart: { x: number; y: number } | null = null;
+
+  protected onTabBarTouchStart(event: TouchEvent): void {
+    const touch = event.touches[0];
+    this.tabBarStart =
+      event.touches.length === 1 && touch ? { x: touch.clientX, y: touch.clientY } : null;
+  }
+
+  protected onTabBarTouchCancel(): void {
+    this.tabBarStart = null;
+  }
+
+  /** A swipe up on the tab bar opens the More sheet; taps and other gestures fall through to the tabs. */
+  protected onTabBarTouchEnd(event: TouchEvent): void {
+    const start = this.tabBarStart;
+    this.tabBarStart = null;
+    const touch = event.changedTouches[0];
+    if (!start || !touch || this.moreOpen()) return;
+    if (shouldOpenSheet(touch.clientX - start.x, touch.clientY - start.y)) {
+      this.settingsOpen.set(false);
+      this.moreOpen.set(true);
+    }
   }
 
   protected closeMore(): void {

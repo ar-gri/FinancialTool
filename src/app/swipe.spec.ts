@@ -1,8 +1,10 @@
 import {
   SHEET_CLOSE_DISTANCE,
   canStartSwipe,
+  SHEET_OPEN_DISTANCE,
   sheetDragOffset,
   shouldCloseSheet,
+  shouldOpenSheet,
   swipeDirection,
 } from './swipe';
 
@@ -48,5 +50,18 @@ describe('sheet drag', () => {
   it('closes only from the threshold on', () => {
     expect(shouldCloseSheet(SHEET_CLOSE_DISTANCE - 1)).toBe(false);
     expect(shouldCloseSheet(SHEET_CLOSE_DISTANCE)).toBe(true);
+  });
+});
+
+describe('shouldOpenSheet', () => {
+  it('opens on a clear swipe up from the threshold on', () => {
+    expect(shouldOpenSheet(0, -SHEET_OPEN_DISTANCE + 1)).toBe(false);
+    expect(shouldOpenSheet(5, -SHEET_OPEN_DISTANCE)).toBe(true);
+  });
+
+  it('ignores taps, downward and sideways drags', () => {
+    expect(shouldOpenSheet(0, 0)).toBe(false);
+    expect(shouldOpenSheet(0, 80)).toBe(false);
+    expect(shouldOpenSheet(100, -50)).toBe(false);
   });
 });

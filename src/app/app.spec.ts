@@ -713,6 +713,41 @@ describe('App', () => {
     });
   });
 
+  describe('swiping up on the tab bar', () => {
+    function touch(el: Element, type: string, y: number): void {
+      const point = [{ clientX: 100, clientY: y }];
+      const event = new Event(type, { bubbles: true });
+      Object.assign(event, { touches: type === 'touchend' ? [] : point, changedTouches: point });
+      el.dispatchEvent(event);
+    }
+
+    async function setup() {
+      const fixture = TestBed.createComponent(App);
+      await TestBed.inject(Router).navigateByUrl('/overview');
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      const bar = el.querySelector<HTMLElement>('[data-testid="tab-bar"]')!;
+      const sheet = el.querySelector<HTMLElement>('[data-testid="more-sheet"]')!;
+      return { fixture, bar, sheet };
+    }
+
+    it('opens the More sheet', async () => {
+      const { fixture, bar, sheet } = await setup();
+      touch(bar, 'touchstart', 600);
+      touch(bar, 'touchend', 520);
+      fixture.detectChanges();
+      expect(sheet.classList.contains('open')).toBe(true);
+    });
+
+    it('leaves a tap alone', async () => {
+      const { fixture, bar, sheet } = await setup();
+      touch(bar, 'touchstart', 600);
+      touch(bar, 'touchend', 598);
+      fixture.detectChanges();
+      expect(sheet.classList.contains('open')).toBe(false);
+    });
+  });
+
   describe('swiping between phone tabs', () => {
     function touch(main: Element, type: string, x: number, y = 0): void {
       const point = [{ clientX: x, clientY: y }];
