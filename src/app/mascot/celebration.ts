@@ -15,6 +15,7 @@ import { I18n } from '../i18n/i18n';
 import { WARDROBE_ITEMS } from '../game/items';
 import { TextKey } from '../i18n/en';
 import { TPipe } from '../i18n/t.pipe';
+import { Dialog } from '../ui/dialog';
 import { momentHaptic } from '../ui/haptics';
 import { playSound } from '../ui/sounds';
 import { CelebrationKind, GameEvents } from './game-events';
@@ -58,11 +59,10 @@ const CONFETTI = Array.from({ length: 28 }, (_, i) => ({
  */
 @Component({
   selector: 'app-celebration',
-  imports: [Mochi, TPipe],
+  imports: [Dialog, Mochi, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './celebration.css',
   templateUrl: './celebration.html',
-  host: { '(document:keydown.escape)': 'close()' },
 })
 export class CelebrationOverlay {
   protected readonly events = inject(GameEvents);

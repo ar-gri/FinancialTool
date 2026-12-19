@@ -23,6 +23,12 @@
   align-items: flex-end;
 }
 
+/* Anything may fall past the edge (confetti) and a tap anywhere dismisses, so it looks tappable. */
+.backdrop[data-variant='fullscreen'] {
+  overflow: hidden;
+  cursor: pointer;
+}
+
 .panel {
   box-sizing: border-box;
   display: flex;

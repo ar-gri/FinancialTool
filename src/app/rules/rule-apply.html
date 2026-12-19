@@ -1,0 +1,13 @@
+<app-dialog [modal]="false" testid="rule-apply" labelledBy="apply-lead">
+  <div class="offer">
+    <span id="apply-lead">{{
+      (count() === 1 ? 'rules.applyAskOne' : 'rules.applyAskMany') | t: { count: count() }
+    }}</span>
+    <button type="button" class="accept" data-testid="apply-existing" (click)="apply.emit()">
+      {{ 'rules.applyButton' | t }}
+    </button>
+    <button type="button" class="ghost" data-testid="apply-dismiss" (click)="dismissed.emit()">
+      {{ 'rules.offerDismiss' | t }}
+    </button>
+  </div>
+</app-dialog>

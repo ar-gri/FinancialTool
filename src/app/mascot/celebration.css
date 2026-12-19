@@ -2,17 +2,10 @@
   display: contents;
 }
 
+/* The dim layer comes from the shared dialog shell; a tap anywhere on it dismisses. */
 .overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--color-bg) 78%, transparent);
-  cursor: pointer;
-  animation: fade-in 0.2s ease-out;
+  --dialog-z: 40;
+  --dialog-backdrop: color-mix(in srgb, var(--color-bg) 78%, transparent);
 }
 
 .card {
@@ -117,12 +110,6 @@
   }
 }
 
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
 @keyframes pop {
   from {
     transform: scale(0.6);
@@ -131,7 +118,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .overlay,
   .card {
     animation: none;
   }
