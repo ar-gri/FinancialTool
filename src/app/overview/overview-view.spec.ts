@@ -320,6 +320,83 @@ describe('OverviewView', () => {
     expect(text('remaining')).not.toContain('-');
   });
 
+  describe('collapsible blocks', () => {
+    const pocket = [{ id: 'a', name: 'Anna', amountCents: 2000 }];
+    const click = (root: HTMLElement, id: string) =>
+      root.querySelector<HTMLElement>(`[data-testid=${id}]`)!.click();
+    const hidden = (root: HTMLElement, id: string) =>
+      root.querySelector<HTMLElement>(`[data-testid=${id}]`)!.closest('[hidden]') !== null;
+
+    it('collapses the pocket card by default, keeps its header, and expands on tap', async () => {
+      const { root, fixture, text } = await render(
+        withData((d) => {
+          d.pocketMoney = pocket;
+          d.pocketSpends = [];
+        }),
+      );
+      const toggle = root.querySelector('[data-testid=pocket-toggle]')!;
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+      expect(hidden(root, 'pocket-summary')).toBe(true);
+      expect(text('pocket-left')).toBe('20 €');
+      click(root, 'pocket-toggle');
+      fixture.detectChanges();
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
+      expect(hidden(root, 'pocket-summary')).toBe(false);
+      expect(toggle.getAttribute('aria-controls')).toBe(
+        root.querySelector('[data-testid=pocket-summary]')!.closest('.pocket-details')!.id,
+      );
+    });
+
+    it('collapses the forecast note but keeps the result and the warning visible', async () => {
+      const { root, fixture } = await render(
+        withData((d) => {
+          setBudget(d, 100);
+          d.recurring = [];
+        }),
+      );
+      const toggle = root.querySelector('[data-testid=forecast-toggle]')!;
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+      expect(hidden(root, 'forecast-note')).toBe(true);
+      expect(hidden(root, 'forecast-value')).toBe(false);
+      expect(hidden(root, 'forecast-warning')).toBe(false);
+      click(root, 'forecast-toggle');
+      fixture.detectChanges();
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
+      expect(hidden(root, 'forecast-note')).toBe(false);
+    });
+
+    it('remembers the expanded state when Home is opened again', async () => {
+      const { root, fixture } = await render(
+        withData((d) => {
+          d.pocketMoney = pocket;
+        }),
+      );
+      click(root, 'pocket-toggle');
+      fixture.detectChanges();
+      fixture.destroy();
+      const again = TestBed.createComponent(OverviewView);
+      await again.whenStable();
+      const root2 = again.nativeElement as HTMLElement;
+      expect(
+        root2.querySelector('[data-testid=pocket-toggle]')!.getAttribute('aria-expanded'),
+      ).toBe('true');
+    });
+
+    it('uses real buttons, so keyboard and screen readers work', async () => {
+      const { root } = await render(
+        withData((d) => {
+          d.pocketMoney = pocket;
+          setBudget(d, 100);
+        }),
+      );
+      for (const id of ['pocket-toggle', 'forecast-toggle']) {
+        const el = root.querySelector(`[data-testid=${id}]`)!;
+        expect(el.tagName).toBe('BUTTON');
+        expect(el.getAttribute('type')).toBe('button');
+      }
+    });
+  });
+
   it('shows the forecast with its explanation and no warning when the budget holds', async () => {
     const { root, text } = await render(
       withData((d) => {

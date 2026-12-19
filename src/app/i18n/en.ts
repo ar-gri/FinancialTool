@@ -689,6 +689,7 @@ export const en = {
     'comdirect could not be reached. The next sync tries again.',
   'overview.forecastOver': 'FORECAST OVER BUDGET',
   'overview.forecastLeft': 'FORECAST LEFT',
+  'overview.details': 'Details',
   'overview.forecastNote':
     '{daily} a day for {days} more days, plus {recurring} recurring still due.',
   'overview.forecastWarning': 'At this pace you will end the month {amount} over budget.',

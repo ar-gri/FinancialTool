@@ -710,6 +710,7 @@ export const de: Record<keyof typeof en, string> = {
     'comdirect war nicht erreichbar. Der nächste Abgleich versucht es erneut.',
   'overview.forecastOver': 'PROGNOSE ÜBER BUDGET',
   'overview.forecastLeft': 'PROGNOSE ÜBRIG',
+  'overview.details': 'Details',
   'overview.forecastNote':
     '{daily} pro Tag für noch {days} Tage, dazu {recurring} wiederkehrend noch fällig.',
   'overview.forecastWarning': 'Bei diesem Tempo liegst du am Monatsende {amount} über dem Budget.',
