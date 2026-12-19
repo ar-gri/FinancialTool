@@ -27,6 +27,7 @@ Write code so humans can read it easily: clean, simple, easy to understand.
 
 | Component | Purpose | Used in |
 |---|---|---|
+| `app-field` | label + text/number/password/select/textarea + hint/error | being rolled out (backlog #54) |
 | `app-icon` | SVG icons | 12 files, 29 uses |
 | `app-empty-state` | empty list placeholder | 9 files |
 | `app-skeleton` | loading placeholder | 4 files |

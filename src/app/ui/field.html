@@ -1,0 +1,66 @@
+<label class="field" [class.bare]="variant() === 'bare'">
+  @if (variant() === 'labeled' && label()) {
+    <span class="label">{{ label() }}</span>
+  }
+  @switch (type()) {
+    @case ('select') {
+      <select
+        #control
+        [value]="value()"
+        [disabled]="disabled()"
+        [attr.name]="name()"
+        [attr.data-testid]="testId()"
+        [attr.aria-label]="ariaLabel()"
+        [attr.aria-invalid]="error() ? 'true' : null"
+        [attr.aria-describedby]="describedBy()"
+        (change)="sync($event)"
+      >
+        <ng-content />
+      </select>
+    }
+    @case ('textarea') {
+      <textarea
+        #control
+        [value]="value()"
+        [disabled]="disabled()"
+        [attr.name]="name()"
+        [attr.data-testid]="testId()"
+        [attr.aria-label]="ariaLabel()"
+        [attr.aria-invalid]="error() ? 'true' : null"
+        [attr.aria-describedby]="describedBy()"
+        [attr.placeholder]="placeholder() || null"
+        [attr.maxlength]="maxlength()"
+        [attr.rows]="rows()"
+        [attr.enterkeyhint]="enterkeyhint()"
+        (input)="sync($event)"
+      ></textarea>
+    }
+    @default {
+      <input
+        #control
+        [type]="type()"
+        [value]="value()"
+        [disabled]="disabled()"
+        [attr.name]="name()"
+        [attr.data-testid]="testId()"
+        [attr.aria-label]="ariaLabel()"
+        [attr.aria-invalid]="error() ? 'true' : null"
+        [attr.aria-describedby]="describedBy()"
+        [attr.placeholder]="placeholder() || null"
+        [attr.inputmode]="inputmode()"
+        [attr.autocomplete]="autocomplete()"
+        [attr.enterkeyhint]="enterkeyhint()"
+        [attr.maxlength]="maxlength()"
+        [attr.min]="min()"
+        [attr.max]="max()"
+        [attr.step]="step()"
+        (input)="sync($event)"
+      />
+    }
+  }
+  @if (error()) {
+    <span class="error" role="alert" [id]="feedbackId">{{ error() }}</span>
+  } @else if (hint()) {
+    <span class="hint" [id]="feedbackId">{{ hint() }}</span>
+  }
+</label>
