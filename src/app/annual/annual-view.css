@@ -63,10 +63,7 @@
 
 .chart-card {
   margin-top: 20px;
-  padding: 20px;
-  border: var(--border-card);
   border-radius: var(--radius-2xl);
-  background: var(--color-surface);
 }
 
 .chart {

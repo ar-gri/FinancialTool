@@ -1,7 +1,7 @@
 @if (loading()) {
   <app-skeleton kind="list" [label]="'loading.label' | t" />
 } @else {
-  <section class="card" data-testid="filter-form">
+  <app-card padding="compact" data-testid="filter-form">
     <button
       appButton
       type="button"
@@ -134,7 +134,7 @@
         </button>
       </div>
     }
-  </section>
+  </app-card>
 
   @if (saved(); as s) {
     <app-rule-apply [count]="s.count" (apply)="applyToStored()" (dismissed)="saved.set(null)" />
@@ -147,7 +147,7 @@
       (dismissed)="offer.set(null)"
     />
   }
-  <section class="card" data-testid="bulk-bar">
+  <app-card padding="compact" data-testid="bulk-bar">
     <div class="row">
       <label class="row">
         <input
@@ -163,7 +163,7 @@
         {{ 'transactions.count' | t: { found: rows().length, selected: selectedIds().length } }}
       </span>
     </div>
-  </section>
+  </app-card>
 
   @if (selectedIds().length > 0) {
     <div
@@ -226,9 +226,10 @@
     </div>
   }
 
-  <section
+  <app-card
+    padding="compact"
     #table
-    class="card table"
+    class="table"
     data-testid="tx-table"
     role="table"
     [attr.aria-label]="'transactions.title' | t"
@@ -365,7 +366,7 @@
         <p class="muted empty">{{ 'transactions.noMatch' | t }}</p>
       </div>
     }
-  </section>
+  </app-card>
 
   <nav class="pager" data-testid="pager" [attr.aria-label]="'transactions.pagerAria' | t">
     <button

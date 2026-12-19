@@ -8,7 +8,7 @@
   />
 }
 
-<section class="card" data-testid="streak-card">
+<app-card padding="compact" data-testid="streak-card">
   <div class="row">
     <span class="label">{{ 'quests.streak' | t }}</span>
     <strong data-testid="streak-count"
@@ -33,18 +33,18 @@
       </div>
     }
   </div>
-</section>
+</app-card>
 
 <h2 class="label">{{ 'quests.title' | t }}</h2>
 @if (closest(); as next) {
-  <section class="card next" data-testid="quest-next">
+  <app-card padding="compact" class="next" data-testid="quest-next">
     <span class="label">{{ 'quests.next' | t }}</span>
     <div class="row">
       <strong>{{ 'quest.' + next.id + '.name' | t }}</strong>
       <span class="muted">{{ 'quests.reward' | t: { xp: next.rewardXp } }}</span>
     </div>
     <span class="muted">{{ 'quests.remaining' | t: { n: next.target - next.current } }}</span>
-  </section>
+  </app-card>
 }
 @for (section of sections(); track section.period) {
   @if (sections().length > 1 || section.period !== 'once') {
@@ -54,7 +54,7 @@
   }
   <div class="list">
     @for (quest of section.open; track quest.id) {
-      <article class="card" [attr.data-testid]="'quest-' + quest.id">
+      <app-card padding="compact" [attr.data-testid]="'quest-' + quest.id">
         <div class="row">
           <strong>{{ 'quest.' + quest.id + '.name' | t }}</strong>
           <span class="muted">{{ 'quests.reward' | t: { xp: quest.rewardXp } }}</span>
@@ -87,7 +87,7 @@
             'quests.lastDone.' + quest.period | t
           }}</span>
         }
-      </article>
+      </app-card>
     }
   </div>
   @if (section.done.length > 0) {
@@ -104,8 +104,9 @@
     @if (expanded().has(section.period)) {
       <div class="list">
         @for (quest of section.done; track quest.id) {
-          <article
-            class="card done"
+          <app-card
+            padding="compact"
+            class="done"
             [class.stamp]="stamped.has(quest.id)"
             [attr.data-testid]="'quest-' + quest.id"
           >
@@ -114,7 +115,7 @@
               <span class="muted stamp-mark">{{ 'quests.done' | t }}</span>
             </div>
             <p class="muted">{{ 'quest.' + quest.id + '.description' | t }}</p>
-          </article>
+          </app-card>
         }
       </div>
     }
@@ -124,8 +125,9 @@
 <h2 class="label">{{ 'quests.badges' | t }}</h2>
 <div class="badges">
   @for (badge of badges(); track badge.id) {
-    <article
-      class="card badge"
+    <app-card
+      padding="compact"
+      class="badge"
       [class.locked]="!badge.isUnlocked"
       [attr.data-testid]="'badge-' + badge.id"
     >
@@ -134,6 +136,6 @@
       <span class="muted small">{{
         badge.isUnlocked ? ('quests.unlocked' | t) : ('badge.' + badge.id + '.description' | t)
       }}</span>
-    </article>
+    </app-card>
   }
 </div>

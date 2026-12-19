@@ -5,16 +5,6 @@
   padding: 0 32px 32px;
 }
 
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px 16px;
-  border: var(--border-card);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-
 .row {
   display: flex;
   align-items: baseline;

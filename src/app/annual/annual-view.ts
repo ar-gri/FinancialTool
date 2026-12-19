@@ -14,13 +14,14 @@ import { HeaderEvents } from '../header-events';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { EmptyState } from '../ui/empty-state';
+import { Card } from '../ui/card';
 import { Icon } from '../ui/icon';
 import { Skeleton } from '../ui/skeleton';
 import { Button } from '../ui/button';
 
 @Component({
   selector: 'app-annual-view',
-  imports: [Button, Skeleton, Icon, EmptyState, MoneyPipe, TPipe],
+  imports: [Card, Button, Skeleton, Icon, EmptyState, MoneyPipe, TPipe],
   styleUrl: './annual-view.css',
   templateUrl: './annual-view.html',
 })

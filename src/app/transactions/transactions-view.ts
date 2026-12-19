@@ -33,6 +33,7 @@ import { Icon } from '../ui/icon';
 import { Skeleton } from '../ui/skeleton';
 import { Undo } from '../ui/undo';
 import { Button } from '../ui/button';
+import { Card } from '../ui/card';
 
 /** Rows per table page. */
 export const PAGE_SIZE = 20;
@@ -73,6 +74,7 @@ function filterFromQuery(
 @Component({
   selector: 'app-transactions-view',
   imports: [
+    Card,
     Button,
     Skeleton,
     DatePicker,
@@ -97,7 +99,7 @@ export class TransactionsView {
   private readonly undo = inject(Undo);
   private readonly storage = inject(STORAGE);
   private readonly injector = inject(Injector);
-  private readonly table = viewChild<ElementRef<HTMLElement>>('table');
+  private readonly table = viewChild('table', { read: ElementRef<HTMLElement> });
 
   /** Whether this platform can display stored receipts; the button is hidden when it cannot. */
   protected readonly canShowReceipts = !!this.storage.receiptUrl;

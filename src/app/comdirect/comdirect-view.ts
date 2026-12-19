@@ -20,13 +20,14 @@ import { TPipe } from '../i18n/t.pipe';
 import { ComdirectSync } from './comdirect-sync';
 import { AppLock } from '../lock/app-lock';
 import { Button } from '../ui/button';
+import { Card } from '../ui/card';
 
 const EMPTY_FORM: ComdirectCredentials = { clientId: '', clientSecret: '' };
 const EMPTY_LOGIN: ComdirectLogin = { username: '', password: '' };
 
 @Component({
   selector: 'app-comdirect-view',
-  imports: [Button, MoneyPipe, NgTemplateOutlet, TPipe],
+  imports: [Card, Button, MoneyPipe, NgTemplateOutlet, TPipe],
   styleUrl: './comdirect-view.css',
   templateUrl: './comdirect-view.html',
 })

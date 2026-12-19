@@ -1,6 +1,6 @@
 <h2 class="label">{{ 'goals.newGoal' | t }}</h2>
-<section #form class="card" data-testid="goal-form">
-  <div class="form">
+<app-card data-testid="goal-form">
+  <div #form class="form">
     <input
       #name
       class="field"
@@ -43,13 +43,12 @@
       {{ 'goals.addError' | t }}
     </p>
   }
-</section>
+</app-card>
 
 <h2 class="label">{{ 'goals.heading' | t }}</h2>
 <div class="grid">
   @for (card of cards(); track card.goal.id) {
-    <section
-      class="card"
+    <app-card
       data-testid="goal-card"
       [class.completed]="card.completed"
       [class.overdue]="card.overdue"
@@ -127,21 +126,21 @@
           </button>
         </div>
       }
-    </section>
+    </app-card>
   } @empty {
-    <section class="card empty" data-testid="no-goals">
+    <app-card class="empty" data-testid="no-goals">
       <app-empty-state
         mood="happy"
         [message]="'goals.empty' | t"
         [actionLabel]="'goals.emptyAction' | t"
         (action)="name.focus()"
       />
-    </section>
+    </app-card>
   }
 </div>
 
 <h2 class="label">{{ 'goals.unassigned' | t }}</h2>
-<section class="card transfers" data-testid="unassigned">
+<app-card class="transfers" data-testid="unassigned">
   @for (t of unassigned(); track t.id) {
     <div class="row" data-testid="unassigned-row">
       <span class="muted">{{ shortDate(t.date) }}</span>
@@ -162,4 +161,4 @@
   } @empty {
     <p class="muted">{{ 'goals.allAssigned' | t }}</p>
   }
-</section>
+</app-card>

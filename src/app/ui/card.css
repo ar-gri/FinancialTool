@@ -1,0 +1,27 @@
+/*
+ * The padding variants only set custom properties; the host reads them below. That way a view's
+ * own rule on the host (`.boss { padding: ... }`) always wins, whatever the selector weights are.
+ */
+:host {
+  --card-padding: 18px;
+  --card-radius: var(--radius-xl);
+  --card-gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  padding: var(--card-padding);
+  border: var(--border-card);
+  border-radius: var(--card-radius);
+  background: var(--color-surface);
+}
+
+:host([data-padding='compact']) {
+  --card-padding: 14px 16px;
+  --card-radius: var(--radius-lg);
+  --card-gap: 8px;
+}
+
+:host([data-padding='roomy']) {
+  --card-padding: 20px;
+  --card-gap: 10px;
+}

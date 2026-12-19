@@ -41,8 +41,8 @@
 
   <div class="grid">
     @for (card of cards(); track card.category.id) {
-      <section
-        class="card"
+      <app-card
+        class="budget-card"
         data-testid="budget-card"
         [attr.data-status]="card.status.kind"
         (click)="openOptions(card.category.id, $any($event.currentTarget))"
@@ -129,7 +129,7 @@
             >
           </p>
         }
-      </section>
+      </app-card>
     }
     <button
       appButton

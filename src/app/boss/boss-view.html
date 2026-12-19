@@ -1,5 +1,5 @@
 @if (boss(); as boss) {
-  <section class="card boss" data-testid="boss-card">
+  <app-card class="boss" padding="compact" data-testid="boss-card">
     <div class="portrait" [class.hit]="hit()" aria-hidden="true">
       <app-boss-art [boss]="boss.name" [month]="boss.month" [wounded]="wounded()" />
     </div>
@@ -58,23 +58,23 @@
       <p class="note" data-testid="lead">{{ leadText() }}</p>
       <p class="note" [class.warn]="!canWin()" data-testid="outlook">{{ outlookText() }}</p>
     </div>
-  </section>
+  </app-card>
 } @else {
-  <section class="card" data-testid="no-boss">
+  <app-card padding="compact" data-testid="no-boss">
     <app-empty-state
       mood="neutral"
       [message]="'boss.none' | t"
       [actionLabel]="'empty.setLimits' | t"
       link="/budgets"
     />
-  </section>
+  </app-card>
 }
 
 <h2 class="label">{{ 'boss.past' | t }}</h2>
 <div class="past" data-testid="past-bosses">
   @for (p of past(); track p.month) {
-    <article
-      class="card past-boss"
+    <app-card padding="compact"
+      class="past-boss"
       [class.lost]="!p.defeated"
       [attr.data-testid]="'past-' + p.month"
     >
@@ -86,13 +86,13 @@
       <span>{{
         p.defeated ? ('boss.defeated' | t) + ' · ' + itemName(p.rewardItem) : ('boss.escaped' | t)
       }}</span>
-    </article>
+    </app-card>
   } @empty {
     <p class="muted">{{ 'boss.noPast' | t }}</p>
   }
   @for (id of unmet(); track id) {
-    <article
-      class="card past-boss unmet"
+    <app-card padding="compact"
+      class="past-boss unmet"
       data-testid="unmet-boss"
       role="img"
       [attr.aria-label]="'boss.unknownAria' | t"
@@ -104,6 +104,6 @@
         <path d="M26 30L18 8L42 22ZM94 30L102 8L78 22Z" />
       </svg>
       <strong aria-hidden="true">{{ 'boss.unknown' | t }}</strong>
-    </article>
+    </app-card>
   }
 </div>
