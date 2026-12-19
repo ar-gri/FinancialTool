@@ -7,11 +7,13 @@ import { AppLock } from './app-lock';
 import { LOCK_TIMEOUTS_MS, LockTimeoutMs, MIN_PASSWORD_LENGTH } from './lock-vault';
 import { Button } from '../ui/button';
 import { Field } from '../ui/field';
+import { Radio } from '../ui/radio';
+import { Checkbox } from '../ui/checkbox';
 
 /** Sidebar button and dialog for the lock interval, biometrics and the password. Phone only. */
 @Component({
   selector: 'app-lock-settings',
-  imports: [Field, Button, Dialog, Icon, TPipe],
+  imports: [Checkbox, Radio, Field, Button, Dialog, Icon, TPipe],
   styleUrl: './lock-settings.css',
   templateUrl: './lock-settings.html',
 })

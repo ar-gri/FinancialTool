@@ -20,12 +20,13 @@ import { Onboarding } from './onboarding';
 import { Field } from '../ui/field';
 import { Icon } from '../ui/icon';
 import { Button } from '../ui/button';
+import { Checkbox } from '../ui/checkbox';
 
 /** The first-run guide: Mochi offers categories, then points to the first expense, budget and import. */
 @Component({
   selector: 'app-onboarding-guide',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Field, Button, Icon, Mochi, TPipe],
+  imports: [Checkbox, Field, Button, Icon, Mochi, TPipe],
   styleUrl: './onboarding-guide.css',
   templateUrl: './onboarding-guide.html',
 })

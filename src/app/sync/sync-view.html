@@ -4,16 +4,14 @@
   @if (!sync.available) {
     <p role="status" data-testid="sync-unavailable">{{ 'sync.unavailable' | t }}</p>
   } @else {
-    <label class="toggle">
-      <input
-        type="checkbox"
-        data-testid="sync-enabled"
-        [checked]="sync.settings().enabled"
-        [disabled]="!connected()"
-        (change)="onToggle($event)"
-      />
+    <app-toggle
+      testId="sync-enabled"
+      [checked]="sync.settings().enabled"
+      [disabled]="!connected()"
+      (changed)="onToggle($event)"
+    >
       {{ 'sync.enable' | t }}
-    </label>
+    </app-toggle>
     @if (!connected()) {
       <p class="hint" data-testid="sync-needs-login">{{ 'sync.needsLogin' | t }}</p>
     }

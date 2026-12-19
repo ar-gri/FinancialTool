@@ -493,7 +493,7 @@ app-dialog {
   }
 
   /* Phones have no multi-select: a row is changed in place. */
-  .tx > input[type='checkbox'],
+  .tx > app-checkbox,
   [data-testid='bulk-bar'],
   .action-bar {
     display: none;

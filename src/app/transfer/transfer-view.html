@@ -44,28 +44,28 @@
 
   @if (plan(); as plan) {
     <fieldset class="modes">
-      <label>
-        <input
-          type="radio"
-          name="mode"
-          data-testid="mode-merge"
-          [checked]="mode() === 'merge'"
-          (change)="setMode('merge')"
-        />
-        <b>{{ 'transfer.modeMerge' | t }}</b>
-        <span class="hint">{{ 'transfer.modeMergeHint' | t }}</span>
-      </label>
-      <label>
-        <input
-          type="radio"
-          name="mode"
-          data-testid="mode-replace"
-          [checked]="mode() === 'replace'"
-          (change)="setMode('replace')"
-        />
-        <b>{{ 'transfer.modeReplace' | t }}</b>
-        <span class="hint">{{ 'transfer.modeReplaceHint' | t }}</span>
-      </label>
+      <app-radio
+        name="mode"
+        testId="mode-merge"
+        [checked]="mode() === 'merge'"
+        (changed)="setMode('merge')"
+      >
+        <span class="mode-text">
+          <b>{{ 'transfer.modeMerge' | t }}</b>
+          <span class="hint">{{ 'transfer.modeMergeHint' | t }}</span>
+        </span>
+      </app-radio>
+      <app-radio
+        name="mode"
+        testId="mode-replace"
+        [checked]="mode() === 'replace'"
+        (changed)="setMode('replace')"
+      >
+        <span class="mode-text">
+          <b>{{ 'transfer.modeReplace' | t }}</b>
+          <span class="hint">{{ 'transfer.modeReplaceHint' | t }}</span>
+        </span>
+      </app-radio>
     </fieldset>
 
     <h3>{{ 'transfer.previewTitle' | t }}</h3>

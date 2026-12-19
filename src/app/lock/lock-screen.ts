@@ -5,6 +5,7 @@ import { Field } from '../ui/field';
 import { AppLock } from './app-lock';
 import { LOCK_TIMEOUTS_MS, LockTimeoutMs, MIN_PASSWORD_LENGTH } from './lock-vault';
 import { Button } from '../ui/button';
+import { Radio } from '../ui/radio';
 
 type SetupStep = 'password' | 'biometric' | 'timeout';
 
@@ -15,7 +16,7 @@ type SetupStep = 'password' | 'biometric' | 'timeout';
  */
 @Component({
   selector: 'app-lock-screen',
-  imports: [Field, Button, TPipe],
+  imports: [Radio, Field, Button, TPipe],
   host: { '(document:visibilitychange)': 'visibilityChanged()' },
   styleUrl: './lock-screen.css',
   templateUrl: './lock-screen.html',

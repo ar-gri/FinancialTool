@@ -40,6 +40,7 @@ Write code so humans can read it easily: clean, simple, easy to understand.
 | `app-pull-refresh` | pull-to-refresh | 1 file |
 | `app-undo-snackbar` | undo toast | 1 file |
 | `app-progress-bar` | progress bar: `value`/`max`, `label` (empty = decorative, `aria-hidden`), `tone` accent/positive/warning/over, `bordered`, `fillTestId`; height via `--progress-height`, fill colour override via `--progress-fill` | boss, goals, budgets, quests, wardrobe, overview, month-strip (annual's `.bar` is a chart column, not a progress bar) |
+| `app-checkbox`, `app-radio`, `app-toggle` | label + real native `input` (checkbox / radio / `role="switch"` checkbox) with projected label text; inputs `checked`, `disabled`, `testId`, `ariaLabel`, `name`; output `changed` (new boolean, radio emits when selected); layout via `--choice-*` custom properties | 9 files: 10 checkbox, 4 radio, 5 toggle uses |
 | `app-notice` | inline banner: variant info/warning/error, layout toast/inline/sheet/plain, optional close button and spinner, `[noticeActions]` slot; not a dialog, owners wrap it in `app-dialog` when they need a modal | 5 files |
 | `app-sync-indicator` | sync status | 1 file |
 | `[appAnimatedMoney]` + `money` pipe (`data/`) | money display | partly (9 templates use the pipe) |
@@ -55,8 +56,6 @@ Feature views (`app-*-view`, `app-root`, boss art) are pages, not library compon
 
 | New component | Replaces | Scale |
 |---|---|---|
-| `app-checkbox`, `app-radio` | raw checkbox/radio | 10 + 4 |
-| `app-toggle` (switch) | `label.toggle`, `role="switch"` in `app.html` | 5 |
 | `app-tabs` | `role="tab"` in budget-options-dialog, `.tab` links/buttons | 3 places |
 | `app-tag` / badge | `span.tag`, `.badge` (goals, recurring, celebration) | ~5 |
 | `app-stat` | `.stat` blocks (annual, overview) | ~3+ |
@@ -65,7 +64,7 @@ Feature views (`app-*-view`, `app-root`, boss art) are pages, not library compon
 | `app-file-picker` | `input[type=file].visually-hidden` | 3 |
 | `app-page-header` | `<header>` blocks, `.pocket-head` | 6 |
 
-Priority order: `app-checkbox`/`app-radio` → rest.
+Priority order: `app-tabs` → rest.
 Migrate per component in small PRs; keep `data-testid` attributes so specs keep passing.
 
 _Counts come from a regex scan of `src/app` templates (inventory date 2026-12-19, `app-dialog` rows re-scanned after its migration). Re-scan before large migrations._

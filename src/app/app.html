@@ -134,31 +134,25 @@
       {{ 'shell.themeLabel' | t: { label: themeLabel() } }}
     </button>
 
-    <button
-      appButton
-      type="button"
+    <app-toggle
       class="theme-toggle"
-      data-testid="haptics-toggle"
-      role="switch"
-      [attr.aria-checked]="hapticsOn()"
-      (click)="toggleHaptics()"
+      testId="haptics-toggle"
+      [checked]="hapticsOn()"
+      (changed)="toggleHaptics()"
     >
       <span class="nav-icon"><app-icon name="phone" /></span>
       {{ (hapticsOn() ? 'shell.hapticsOn' : 'shell.hapticsOff') | t }}
-    </button>
+    </app-toggle>
 
-    <button
-      appButton
-      type="button"
+    <app-toggle
       class="theme-toggle"
-      data-testid="sound-toggle"
-      role="switch"
-      [attr.aria-checked]="soundOn()"
-      (click)="toggleSound()"
+      testId="sound-toggle"
+      [checked]="soundOn()"
+      (changed)="toggleSound()"
     >
       <span class="nav-icon"><app-icon name="phone" /></span>
       {{ (soundOn() ? 'shell.soundOn' : 'shell.soundOff') | t }}
-    </button>
+    </app-toggle>
 
     <app-field
       class="language-select"

@@ -31,12 +31,6 @@
   letter-spacing: 0.1em;
 }
 
-.check {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
 .error {
   max-width: 720px;
   margin: 0 0 12px;

@@ -22,13 +22,14 @@ import { TPipe } from '../i18n/t.pipe';
 import { ComdirectSync } from './comdirect-sync';
 import { AppLock } from '../lock/app-lock';
 import { Button } from '../ui/button';
+import { Checkbox } from '../ui/checkbox';
 
 const EMPTY_FORM: ComdirectCredentials = { clientId: '', clientSecret: '' };
 const EMPTY_LOGIN: ComdirectLogin = { username: '', password: '' };
 
 @Component({
   selector: 'app-comdirect-view',
-  imports: [Card, Field, Button, MoneyPipe, NgTemplateOutlet, TPipe],
+  imports: [Checkbox, Card, Field, Button, MoneyPipe, NgTemplateOutlet, TPipe],
   styleUrl: './comdirect-view.css',
   templateUrl: './comdirect-view.html',
 })

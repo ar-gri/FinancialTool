@@ -35,14 +35,13 @@ p {
   border: 0;
 }
 
-.modes label {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 8px;
+.modes app-radio {
+  --choice-align: start;
 }
 
-.modes .hint {
-  grid-column: 2;
+.mode-text {
+  display: flex;
+  flex-direction: column;
 }
 
 .rows {
