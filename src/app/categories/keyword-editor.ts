@@ -1,11 +1,12 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Store } from '../data/store';
 import { TPipe } from '../i18n/t.pipe';
+import { Field } from '../ui/field';
 
 /** Shows the keywords of one category and lets the user add, edit and remove them. */
 @Component({
   selector: 'app-keyword-editor',
-  imports: [TPipe],
+  imports: [Field, TPipe],
   styleUrl: './keyword-editor.css',
   templateUrl: './keyword-editor.html',
 })
@@ -26,18 +27,20 @@ export class KeywordEditor {
     });
   }
 
-  protected addKeyword(field: HTMLInputElement): void {
-    if (!field.value.trim()) return;
-    const added = this.store.addKeyword(this.categoryId(), field.value);
+  protected addKeyword(field: Field): void {
+    const text = field.nativeElement.value;
+    if (!text.trim()) return;
+    const added = this.store.addKeyword(this.categoryId(), text);
     this.keywordRejected.set(!added);
-    if (added) field.value = '';
+    if (added) field.reset();
   }
 
   /** Renames a keyword; a blank or taken word is rejected and the field shows the old one again. */
-  protected editKeyword(word: string, field: HTMLInputElement): void {
-    const changed = this.store.updateKeyword(this.categoryId(), word, field.value);
-    this.keywordRejected.set(!changed && field.value.trim() !== word);
-    if (!changed) field.value = word;
+  protected editKeyword(word: string, field: Field): void {
+    const text = field.nativeElement.value;
+    const changed = this.store.updateKeyword(this.categoryId(), word, text);
+    this.keywordRejected.set(!changed && text.trim() !== word);
+    if (!changed) field.reset(word);
   }
 
   protected removeKeyword(word: string): void {

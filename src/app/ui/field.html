@@ -1,6 +1,6 @@
 <label class="field" [class.bare]="variant() === 'bare'">
   @if (variant() === 'labeled' && label()) {
-    <span class="label">{{ label() }}</span>
+    <span class="label">{{ label() }}<ng-content select="[fieldLabelExtra]" /></span>
   }
   @switch (type()) {
     @case ('select') {
@@ -11,7 +11,7 @@
         [attr.name]="name()"
         [attr.data-testid]="testId()"
         [attr.aria-label]="ariaLabel()"
-        [attr.aria-invalid]="error() ? 'true' : null"
+        [attr.aria-invalid]="isInvalid() ? 'true' : null"
         [attr.aria-describedby]="describedBy()"
         (change)="onChange($event)"
         (blur)="blurEvent.emit($event)"
@@ -27,7 +27,7 @@
         [attr.name]="name()"
         [attr.data-testid]="testId()"
         [attr.aria-label]="ariaLabel()"
-        [attr.aria-invalid]="error() ? 'true' : null"
+        [attr.aria-invalid]="isInvalid() ? 'true' : null"
         [attr.aria-describedby]="describedBy()"
         [attr.placeholder]="placeholder() || null"
         [attr.maxlength]="maxlength()"
@@ -49,7 +49,7 @@
         [attr.name]="name()"
         [attr.data-testid]="testId()"
         [attr.aria-label]="ariaLabel()"
-        [attr.aria-invalid]="error() ? 'true' : null"
+        [attr.aria-invalid]="isInvalid() ? 'true' : null"
         [attr.aria-describedby]="describedBy()"
         [attr.placeholder]="placeholder() || null"
         [attr.inputmode]="inputmode()"

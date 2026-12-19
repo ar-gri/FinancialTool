@@ -30,13 +30,10 @@
   letter-spacing: 0.1em;
 }
 
-.name-input {
-  padding: 10px 12px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font: inherit;
+.name-field {
+  margin-top: 18px;
+  --field-gap: 8px;
+  --field-padding: 10px 12px;
 }
 
 .swatches {
@@ -134,12 +131,6 @@
 }
 
 @media (max-width: 1023.98px) {
-  .name-input {
-    min-height: 44px;
-    box-sizing: border-box;
-    font-size: 16px;
-  }
-
   .swatch {
     width: 44px;
     height: 44px;

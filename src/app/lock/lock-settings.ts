@@ -60,8 +60,8 @@ export class LockSettings {
     try {
       const changed = await this.lock.changePassword(current.nativeElement.value, newPassword);
       if (changed) {
-        current.clear();
-        next.clear();
+        current.reset();
+        next.reset();
       }
       this.message.set({
         text: this.i18n.t(changed ? 'lock.passwordChanged' : 'lock.wrongCurrent'),

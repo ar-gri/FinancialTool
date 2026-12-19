@@ -2,17 +2,18 @@
 <ul class="keywords" data-testid="keywords">
   @for (word of keywords(); track word) {
     <li class="keyword">
-      <input
+      <app-field
+        #keywordField
         class="keyword-input"
-        data-testid="keyword-input"
-        type="text"
+        variant="bare"
+        testId="keyword-input"
         inputmode="text"
         autocomplete="off"
-        maxlength="60"
+        [maxlength]="60"
         [value]="word"
-        [attr.aria-label]="'keywords.edit' | t: { word }"
-        (change)="editKeyword(word, $any($event.target))"
-        (keydown.enter)="$event.preventDefault(); $any($event.target).blur()"
+        [ariaLabel]="'keywords.edit' | t: { word }"
+        (change)="editKeyword(word, keywordField)"
+        (enter)="$event.preventDefault(); $any($event.target).blur()"
       />
       <button
         type="button"
@@ -29,17 +30,17 @@
   }
 </ul>
 <div class="keyword-add">
-  <input
+  <app-field
     #newKeyword
-    class="name-input"
-    data-testid="keyword-new"
-    type="text"
+    class="keyword-new"
+    variant="bare"
+    testId="keyword-new"
     inputmode="text"
     autocomplete="off"
-    maxlength="60"
+    [maxlength]="60"
     [placeholder]="'keywords.addPlaceholder' | t"
-    [attr.aria-label]="'keywords.addPlaceholder' | t"
-    (keydown.enter)="$event.preventDefault(); addKeyword(newKeyword)"
+    [ariaLabel]="'keywords.addPlaceholder' | t"
+    (enter)="$event.preventDefault(); addKeyword(newKeyword)"
   />
   <button
     type="button"

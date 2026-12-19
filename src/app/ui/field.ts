@@ -20,7 +20,7 @@ let nextFieldId = 0;
  * The native control stays in the light DOM, so `input`, `change`, `blur` and key events bubble to
  * the host and specs can still query the `input`, `select` or `textarea` directly. `input`,
  * `change`, `blur`, `enter` and `escape` are outputs, so they also work for events that do not bubble.
- * Select options are projected: `<app-field type="select"><option>…</option></app-field>`.
+ * An element marked `fieldLabelExtra` is shown next to the label text. Select options are projected: `<app-field type="select"><option>…</option></app-field>`.
  */
 @Component({
   selector: 'app-field',
@@ -37,6 +37,8 @@ export class Field {
   readonly hint = input('');
   /** An error message; also marks the control invalid for assistive technology. */
   readonly error = input('');
+  /** Marks the control invalid when the message is shown elsewhere, outside the field. */
+  readonly invalid = input(false);
   /** Set on the native control, because specs and the e2e hooks look for it there. */
   readonly testId = input<string | null>(null);
   readonly ariaLabel = input<string | null>(null);
@@ -66,6 +68,7 @@ export class Field {
     );
 
   protected readonly feedbackId = `app-field-feedback-${nextFieldId++}`;
+  protected readonly isInvalid = computed(() => this.invalid() || !!this.error());
   protected readonly describedBy = computed(() =>
     this.error() || this.hint() ? this.feedbackId : null,
   );
@@ -87,10 +90,10 @@ export class Field {
     this.nativeElement.focus();
   }
 
-  /** Empties the control, for a form that clears its password fields after submitting. */
-  clear(): void {
-    this.nativeElement.value = '';
-    this.value.set('');
+  /** Replaces the text, for a form that clears or restores a field after handling it. */
+  reset(text = ''): void {
+    this.nativeElement.value = text;
+    this.value.set(text);
   }
 
   /**

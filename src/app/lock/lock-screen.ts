@@ -70,7 +70,7 @@ export class LockScreen {
     this.busy.set(true);
     try {
       const result = await this.lock.unlockWithPassword(password);
-      input.clear();
+      input.reset();
       if (result === 'wrong') this.message.set(this.i18n.t('lock.wrong'));
       else if (result === 'wait') {
         const seconds = Math.ceil((this.lock.lockoutUntil() - Date.now()) / 1000);
@@ -90,8 +90,8 @@ export class LockScreen {
       this.message.set(this.i18n.t('lock.mismatch'));
     } else {
       this.password = password;
-      first.clear();
-      second.clear();
+      first.reset();
+      second.reset();
       this.message.set(null);
       this.step.set(this.lock.biometricAvailable() ? 'biometric' : 'timeout');
     }

@@ -15,6 +15,7 @@ import { HeaderEvents } from '../header-events';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { DatePicker } from '../ui/date-picker';
+import { Field } from '../ui/field';
 import { successHaptic } from '../ui/haptics';
 import { playSound } from '../ui/sounds';
 import { GameEvents } from '../mascot/game-events';
@@ -47,7 +48,7 @@ interface Draft {
 
 @Component({
   selector: 'app-add-expense-dialog',
-  imports: [DatePicker, TPipe],
+  imports: [DatePicker, Field, TPipe],
   host: { '(document:keydown.escape)': 'close()' },
   styleUrl: './add-expense-dialog.css',
   templateUrl: './add-expense-dialog.html',

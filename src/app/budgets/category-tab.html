@@ -8,17 +8,14 @@
     }}</b>
   </div>
 
-  <label class="label" for="category-name">{{ 'categories.name' | t }}</label>
-  <input
-    id="category-name"
-    class="name-input"
-    data-testid="category-name"
-    type="text"
+  <app-field
+    class="name-field"
+    [label]="'categories.name' | t"
+    testId="category-name"
     inputmode="text"
     autocomplete="off"
-    maxlength="40"
-    [value]="name()"
-    (input)="name.set($any($event.target).value)"
+    [maxlength]="40"
+    [(value)]="name"
   />
   @if (nameTaken()) {
     <p class="name-error" role="alert" data-testid="name-taken">

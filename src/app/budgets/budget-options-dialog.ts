@@ -10,6 +10,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { Field } from '../ui/field';
 import { seedIdOf } from '../data/category-dedupe';
 import { MonthKey } from '../data/model';
 import { MoneyPipe } from '../data/money.pipe';
@@ -34,7 +35,7 @@ const WARNING_MAX = 99;
  */
 @Component({
   selector: 'app-budget-options-dialog',
-  imports: [CategoryTab, TPipe],
+  imports: [CategoryTab, Field, TPipe],
   styleUrl: './budget-options-dialog.css',
   templateUrl: './budget-options-dialog.html',
 })

@@ -61,22 +61,17 @@
           (created)="closed.emit()"
         />
         @if (!showCategoryTab() && category(); as c) {
-          <label class="field">
-            <span class="label">{{ 'budgets.limit' | t }}</span>
-            <input
-              class="input"
-              data-testid="limit-input"
-              type="text"
-              autocomplete="off"
-              inputmode="decimal"
-              [placeholder]="'budgets.statusNone' | t"
-              [attr.aria-invalid]="limitInvalid()"
-              [value]="euros(c.monthlyLimitCents)"
-              (keydown.enter)="saveLimit(limitField.value)"
-              (blur)="saveLimit(limitField.value)"
-              #limitField
-            />
-          </label>
+          <app-field
+            [label]="'budgets.limit' | t"
+            testId="limit-input"
+            autocomplete="off"
+            inputmode="decimal"
+            [placeholder]="'budgets.statusNone' | t"
+            [invalid]="limitInvalid()"
+            [value]="euros(c.monthlyLimitCents)"
+            (enter)="saveLimit($any($event.target).value)"
+            (blur)="saveLimit($any($event.target).value)"
+          />
           @if (pastLimitNote(); as note) {
             <p class="hint" data-testid="limit-past-note">
               {{ 'budgetOptions.limitFromNow' | t: note }}
@@ -88,7 +83,7 @@
             </p>
           }
 
-          <div class="field">
+          <div class="group">
             <span class="label">{{ 'categories.costType' | t }}</span>
             <div class="choice">
               <button
@@ -136,22 +131,17 @@
             </button>
           }
 
-          <label class="field">
-            <span class="label">{{ 'budgetOptions.warningLabel' | t }}</span>
-            <input
-              class="input"
-              data-testid="warning-input"
-              type="text"
-              autocomplete="off"
-              inputmode="numeric"
-              [placeholder]="'budgetOptions.warningDefault' | t"
-              [attr.aria-invalid]="warningInvalid()"
-              [value]="c.warningPercent ?? ''"
-              (keydown.enter)="saveWarning(warningField.value)"
-              (blur)="saveWarning(warningField.value)"
-              #warningField
-            />
-          </label>
+          <app-field
+            [label]="'budgetOptions.warningLabel' | t"
+            testId="warning-input"
+            autocomplete="off"
+            inputmode="numeric"
+            [placeholder]="'budgetOptions.warningDefault' | t"
+            [invalid]="warningInvalid()"
+            [value]="'' + (c.warningPercent ?? '')"
+            (enter)="saveWarning($any($event.target).value)"
+            (blur)="saveWarning($any($event.target).value)"
+          />
           @if (warningInvalid()) {
             <p class="error" data-testid="warning-error" role="alert">
               {{ 'budgetOptions.errorWarning' | t: { min: warningMin, max: warningMax } }}
@@ -177,17 +167,17 @@
               aria-labelledby="delete-title"
             >
               <b id="delete-title">{{ 'budgetOptions.deleteTitle' | t: { name: c.name } }}</b>
-              <label class="label" for="delete-target">{{ 'budgetOptions.moveTo' | t }}</label>
-              <select
-                id="delete-target"
-                class="input"
-                data-testid="delete-target"
+              <app-field
+                type="select"
+                [label]="'budgetOptions.moveTo' | t"
+                testId="delete-target"
+                [value]="target"
                 (change)="moveTarget.set($any($event.target).value)"
               >
                 @for (o of moveOptions(); track o.id) {
                   <option [value]="o.id" [selected]="o.id === target">{{ o.name }}</option>
                 }
-              </select>
+              </app-field>
               <div class="choice">
                 <button
                   type="button"

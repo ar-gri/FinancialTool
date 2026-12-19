@@ -26,6 +26,7 @@ input,
 select,
 textarea {
   box-sizing: border-box;
+  min-height: var(--field-min-height, 0);
   min-width: 0;
   padding: var(--field-padding, 6px 10px);
   border: var(--field-border, 2px solid var(--color-ink));
@@ -34,6 +35,8 @@ textarea {
   color: var(--field-color, var(--color-ink));
   font: inherit;
   font-weight: var(--field-weight, inherit);
+  letter-spacing: inherit;
+  text-align: var(--field-text-align, start);
 }
 
 textarea {
@@ -49,7 +52,7 @@ textarea:disabled {
 input[aria-invalid='true'],
 select[aria-invalid='true'],
 textarea[aria-invalid='true'] {
-  border-color: var(--color-over);
+  border-color: var(--field-invalid-color, var(--color-over));
 }
 
 .hint,
@@ -80,13 +83,13 @@ textarea[aria-invalid='true'] {
 @media (max-width: 1023.98px) {
   .field:not(.bare) input,
   .field:not(.bare) select {
-    min-height: 44px;
+    min-height: var(--field-min-height, 44px);
   }
 
   /* 16 px stops iOS from zooming the page when a field gets focus. */
   input,
   select,
   textarea {
-    font-size: 16px;
+    font-size: var(--field-font-size, 16px);
   }
 }
