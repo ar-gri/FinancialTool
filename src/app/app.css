@@ -499,18 +499,33 @@ app-mochi.hop {
     pointer-events: none;
   }
 
+  /* Month group and chips share the full row; on very narrow screens the chips drop to their own full-width line. */
   .header-chips {
     display: flex;
-    margin-left: auto;
+    flex: 1 1 150px;
+    justify-content: flex-end;
     gap: 6px;
+  }
+
+  .header-chips .chip {
+    flex: 1 1 auto;
+    padding: 6px 8px;
+    text-align: center;
   }
 
   .header-month {
     display: flex;
+    flex: 2 1 200px;
     flex-wrap: wrap;
     align-items: center;
     min-width: 0;
     gap: 4px 8px;
+  }
+
+  .header-month .month-switcher {
+    flex: 1 1 auto;
+    justify-content: space-between;
+    min-width: 0;
   }
 
   .month-step {

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Store } from '../data/store';
 import { Mochi } from '../mascot/mochi';
 
 /** Indicator height in px at which letting go starts a sync. */
@@ -45,6 +46,10 @@ export function canStartPull(target: EventTarget | null, boundary: Element): boo
           [size]="40"
           [mood]="'happy'"
           [arms]="state() === 'ready' || state() === 'done' ? 'up' : 'down'"
+          [head]="equipped().head"
+          [face]="equipped().face"
+          [neck]="equipped().neck"
+          [body]="equipped().body ?? null"
         />
         <span class="label" data-testid="pull-label">{{ label() }}</span>
         @if (detail()) {
@@ -59,6 +64,8 @@ export function canStartPull(target: EventTarget | null, boundary: Element): boo
   },
 })
 export class PullRefresh {
+  private readonly store = inject(Store);
+  protected readonly equipped = computed(() => this.store.game().equipped);
   readonly state = input<PullState>('idle');
   readonly offset = input(0);
   readonly dragging = input(false);
