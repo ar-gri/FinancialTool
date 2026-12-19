@@ -392,9 +392,19 @@ a.row:focus-visible .row-name {
 }
 
 .pocket-person-title {
-  flex: 1;
   margin: 0;
   font-size: inherit;
+  font-weight: inherit;
+}
+
+.pocket-toggle {
+  width: 100%;
+  gap: 12px;
+  text-align: left;
+}
+
+.pocket-toggle .pocket-note-text {
+  font-weight: 700;
 }
 
 .pocket-note-text {
