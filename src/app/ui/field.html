@@ -1,11 +1,12 @@
-<label class="field" [class.bare]="variant() === 'bare'">
+<div class="field" [class.bare]="variant() === 'bare'">
   @if (variant() === 'labeled' && label()) {
-    <span class="label">{{ label() }}<ng-content select="[fieldLabelExtra]" /></span>
+    <label class="label" [attr.for]="controlId">{{ label() }}<ng-content select="[fieldLabelExtra]" /></label>
   }
   @switch (type()) {
     @case ('select') {
       <select
         #control
+        [id]="controlId"
         [disabled]="disabled()"
         [attr.name]="name()"
         [attr.data-testid]="testId()"
@@ -13,6 +14,7 @@
         [attr.aria-invalid]="isInvalid() ? 'true' : null"
         [attr.aria-describedby]="describedByIds()"
         [attr.aria-required]="required() ? 'true' : null"
+        (input)="onInput($event)"
         (change)="onChange($event)"
         (blur)="blurEvent.emit($event)"
       >
@@ -22,6 +24,7 @@
     @case ('textarea') {
       <textarea
         #control
+        [id]="controlId"
         [value]="value()"
         [disabled]="disabled()"
         [attr.name]="name()"
@@ -34,6 +37,9 @@
         [attr.maxlength]="maxlength()"
         [attr.rows]="rows()"
         [attr.enterkeyhint]="enterkeyhint()"
+        [attr.autocomplete]="autocomplete()"
+        [attr.autocapitalize]="autocapitalize()"
+        [attr.spellcheck]="spellcheck()"
         (input)="onInput($event)"
         (change)="onChange($event)"
         (blur)="blurEvent.emit($event)"
@@ -44,6 +50,7 @@
     @default {
       <input
         #control
+        [id]="controlId"
         [type]="type()"
         [value]="value()"
         [disabled]="disabled()"
@@ -76,4 +83,4 @@
   } @else if (hint()) {
     <span class="hint" [id]="feedbackId">{{ hint() }}</span>
   }
-</label>
+</div>

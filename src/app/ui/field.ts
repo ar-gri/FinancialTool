@@ -3,8 +3,10 @@ import {
   Component,
   ElementRef,
   afterNextRender,
+  DestroyRef,
   afterRenderEffect,
   computed,
+  inject,
   input,
   model,
   output,
@@ -18,9 +20,10 @@ let nextFieldId = 0;
 /**
  * A labeled text, number, password, select or textarea control with an optional hint and error.
  *
- * The native control stays in the light DOM, so `input`, `change`, `blur` and key events bubble to
- * the host and specs can still query the `input`, `select` or `textarea` directly. `input`,
- * `change`, `blur`, `enter` and `escape` are outputs, so they also work for events that do not bubble.
+ * The native control stays in the light DOM, so specs can still query the `input`, `select` or
+ * `textarea` directly. `input` and `change` are re-emitted as outputs and their native events are
+ * stopped here, so a parent's handler runs once and also hears events that do not bubble. `blur`
+ * does not bubble at all, so it is an output too, as are `enter` and `escape`.
  * An element marked `fieldLabelExtra` is shown next to the label text. Select options are projected: `<app-field type="select"><option>…</option></app-field>`.
  */
 @Component({
@@ -76,7 +79,10 @@ export class Field {
       'control',
     );
 
-  protected readonly feedbackId = `app-field-feedback-${nextFieldId++}`;
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly uid = nextFieldId++;
+  protected readonly controlId = `app-field-control-${this.uid}`;
+  protected readonly feedbackId = `app-field-feedback-${this.uid}`;
   protected readonly isInvalid = computed(() => this.invalid() || !!this.error());
   protected readonly describedByIds = computed(() => {
     const ownId = this.error() || this.hint() ? this.feedbackId : null;
@@ -90,14 +96,36 @@ export class Field {
 
     // Projected options appear after the select itself, so the value is applied after rendering.
     afterRenderEffect(() => {
-      const wanted = this.value();
-      const element = this.control().nativeElement;
-      // An empty value means "not bound": the options' own `selected` state decides then.
-      if (!(element instanceof HTMLSelectElement) || !wanted || element.value === wanted) return;
-      // An unknown value would blank the select; keep what the options say instead.
-      if (Array.from(element.options).some((option) => option.value === wanted))
-        element.value = wanted;
+      this.value();
+      this.syncSelect();
     });
+
+    // Options that arrive or change later (for example from an `@for`) need the value applied again.
+    afterNextRender(() => {
+      const element = this.nativeElement;
+      if (!(element instanceof HTMLSelectElement)) return;
+      const observer = new MutationObserver(() => this.syncSelect());
+      observer.observe(element, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['value'],
+      });
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
+
+  /**
+   * Shows the option that matches the bound value. An unknown value would blank the select, so it
+   * is ignored. An empty value counts only when an option with `value=""` exists; otherwise it
+   * means "not bound" and the options' own `selected` state decides.
+   */
+  private syncSelect(): void {
+    const element = this.nativeElement;
+    const wanted = this.value();
+    if (!(element instanceof HTMLSelectElement) || element.value === wanted) return;
+    if (Array.from(element.options).some((option) => option.value === wanted))
+      element.value = wanted;
   }
 
   /** Moves focus into the native control. */

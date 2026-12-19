@@ -30,6 +30,34 @@ class Host {
   entered = 0;
 }
 
+@Component({
+  imports: [Field],
+  template: `
+    <app-field type="select" [(value)]="kind">
+      <option value="">None</option>
+      <option value="x">X</option>
+    </app-field>
+  `,
+})
+class EmptyOptionHost {
+  readonly kind = signal('x');
+}
+
+@Component({
+  imports: [Field],
+  template: `
+    <app-field type="select" [(value)]="kind">
+      @for (option of options(); track option) {
+        <option [value]="option">{{ option }}</option>
+      }
+    </app-field>
+  `,
+})
+class LateOptionsHost {
+  readonly kind = signal('b');
+  readonly options = signal<string[]>([]);
+}
+
 function render() {
   const fixture = TestBed.createComponent(Host);
   fixture.detectChanges();
@@ -94,6 +122,38 @@ describe('Field', () => {
     select.dispatchEvent(new Event('change', { bubbles: true }));
     fixture.detectChanges();
     expect(host.kind()).toBe('a');
+  });
+
+  it('keeps hint and error outside the label and links the label to the control', () => {
+    const { fixture, host, root } = render();
+    host.error.set('Required');
+    fixture.detectChanges();
+    const input = root.querySelector('[data-testid="name"]')!;
+    const label = root.querySelector('label.label')!;
+    expect(label.getAttribute('for')).toBe(input.id);
+    expect(label.textContent).toBe('Name');
+    expect(label.contains(root.querySelector('.error'))).toBe(false);
+    expect(root.querySelector('.error')?.closest('label')).toBeNull();
+  });
+
+  it('applies an empty bound value when an empty option exists', () => {
+    const fixture = TestBed.createComponent(EmptyOptionHost);
+    fixture.detectChanges();
+    const select = (fixture.nativeElement as HTMLElement).querySelector('select')!;
+    expect(select.value).toBe('x');
+    fixture.componentInstance.kind.set('');
+    fixture.detectChanges();
+    expect(select.value).toBe('');
+  });
+
+  it('applies the bound value to options that arrive later', async () => {
+    const fixture = TestBed.createComponent(LateOptionsHost);
+    fixture.detectChanges();
+    const select = (fixture.nativeElement as HTMLElement).querySelector('select')!;
+    fixture.componentInstance.options.set(['a', 'b']);
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(select.value).toBe('b');
   });
 
   it('renders a textarea with the requested rows', () => {
