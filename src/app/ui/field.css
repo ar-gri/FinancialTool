@@ -41,6 +41,7 @@ textarea {
 
 select {
   cursor: pointer;
+  text-overflow: ellipsis;
 }
 
 textarea {
@@ -49,6 +50,13 @@ textarea {
 
 ::placeholder {
   color: var(--color-muted);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: var(--field-focus-outline, 2px solid var(--color-accent));
+  outline-offset: var(--field-focus-offset, 1px);
 }
 
 input:disabled,

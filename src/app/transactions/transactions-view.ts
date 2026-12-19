@@ -29,6 +29,7 @@ import { RuleApplyBanner } from '../rules/rule-apply';
 import { RuleOfferBanner } from '../rules/rule-offer';
 import { TPipe } from '../i18n/t.pipe';
 import { DatePicker } from '../ui/date-picker';
+import { Field } from '../ui/field';
 import { Icon } from '../ui/icon';
 import { Skeleton } from '../ui/skeleton';
 import { Undo } from '../ui/undo';
@@ -71,7 +72,7 @@ function filterFromQuery(
 
 @Component({
   selector: 'app-transactions-view',
-  imports: [Skeleton, DatePicker, Icon, MoneyPipe, TPipe, RuleOfferBanner, RuleApplyBanner],
+  imports: [Skeleton, DatePicker, Field, Icon, MoneyPipe, TPipe, RuleOfferBanner, RuleApplyBanner],
   styleUrl: './transactions-view.css',
   templateUrl: './transactions-view.html',
   host: {
@@ -263,14 +264,14 @@ export class TransactionsView {
     this.selection.set(this.allSelected() ? new Set() : new Set(this.rows().map((t) => t.id)));
   }
 
-  protected recategorize(categoryId: string, select: HTMLSelectElement): void {
+  protected recategorize(categoryId: string, select: Field): void {
     this.offer.set(null);
     this.saved.set(null);
     if (categoryId)
       this.undo.afterRecategorize(
         this.store.recategorizeReversibly(this.selectedIds(), categoryId),
       );
-    select.value = '';
+    select.reset();
   }
 
   protected async openReceipt(receipt: string): Promise<void> {

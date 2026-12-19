@@ -11,7 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 
-export type FieldType = 'text' | 'number' | 'password' | 'select' | 'textarea';
+export type FieldType = 'text' | 'search' | 'number' | 'password' | 'select' | 'textarea';
 
 let nextFieldId = 0;
 

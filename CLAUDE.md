@@ -27,7 +27,7 @@ Write code so humans can read it easily: clean, simple, easy to understand.
 
 | Component | Purpose | Used in |
 |---|---|---|
-| `app-field` | label + text/number/password/select/textarea + hint/error | being rolled out (backlog #54) |
+| `app-field` | label + text/search/number/password/select/textarea + hint/error; `variant="bare"` for controls inside another layout; look set with `--field-*` custom properties | 20 files, 60 uses |
 | `app-icon` | SVG icons | 12 files, 29 uses |
 | `app-empty-state` | empty list placeholder | 9 files |
 | `app-skeleton` | loading placeholder | 4 files |
@@ -49,7 +49,6 @@ Feature views (`app-*-view`, `app-root`, boss art) are pages, not library compon
 | New component | Replaces | Scale |
 |---|---|---|
 | `app-button` (variants primary/ghost/danger/link/chip/icon/step) | raw `<button>` with `.button .ghost .danger .link .action .chip .close .step .accept .dismiss …` | 178 buttons, 33 files |
-| `app-field` (label + input/select/textarea + hint/error) | `label.field`, raw `<input text/password>`, `<select>`, `<textarea>` | ~52 labels, 60 inputs, 18 selects |
 | `app-checkbox`, `app-radio` | raw checkbox/radio | 10 + 4 |
 | `app-toggle` (switch) | `label.toggle`, `role="switch"` in `app.html` | 5 |
 | `app-dialog` (modal shell: backdrop, focus, Esc, back-navigation, swipe-down) | ~12 hand-rolled `role="dialog"` shells | 12 |
@@ -65,7 +64,7 @@ Feature views (`app-*-view`, `app-root`, boss art) are pages, not library compon
 | `app-file-picker` | `input[type=file].visually-hidden` | 3 |
 | `app-page-header` | `<header>` blocks, `.pocket-head` | 6 |
 
-Priority order: `app-button` → `app-field` → `app-dialog` → `app-card` → `app-progress-bar` → rest.
+Priority order: `app-button` → `app-dialog` → `app-card` → `app-progress-bar` → rest.
 Migrate per component in small PRs; keep `data-testid` attributes so specs keep passing.
 
 _Counts come from a regex scan of `src/app` templates (inventory date 2026-12-19). Re-scan before large migrations._
