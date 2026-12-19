@@ -1090,4 +1090,12 @@ export const de: Record<keyof typeof en, string> = {
     'Das Update auf {version} ist fehlgeschlagen. Beim nächsten Start wird es erneut versucht.',
   'update.checkFailed': 'Die Update-Prüfung ist fehlgeschlagen (HTTP {status}).',
   'update.dismiss': 'Schließen',
+  'strip.title': 'DIESER MONAT',
+  'strip.boss': 'Boss',
+  'strip.quest': 'Quest',
+  'strip.goal': 'Ziel',
+  'strip.noBoss': 'Noch kein Boss',
+  'strip.noQuest': 'Quest starten',
+  'strip.noGoal': 'Ziel setzen',
+  'strip.questProgress': '{current} / {target}',
 };
