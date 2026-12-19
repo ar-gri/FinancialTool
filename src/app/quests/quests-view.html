@@ -74,6 +74,19 @@
           >{{ quest.current }} / {{ quest.target }} ·
           {{ 'quests.remaining' | t: { n: quest.target - quest.current } }}</span
         >
+        @if (quest.daysLeft !== null) {
+          <span class="muted small" [attr.data-testid]="'left-' + quest.id">{{
+            quest.daysLeft === 0
+              ? ('quests.lastDay' | t)
+              : ((quest.daysLeft === 1 ? 'quests.dayLeft' : 'quests.daysLeft')
+                | t: { days: quest.daysLeft })
+          }}</span>
+        }
+        @if (quest.lastDone) {
+          <span class="muted small" [attr.data-testid]="'last-' + quest.id">{{
+            'quests.lastDone.' + quest.period | t
+          }}</span>
+        }
       </article>
     }
   </div>
