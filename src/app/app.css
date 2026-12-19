@@ -812,3 +812,12 @@ app-mochi.hop {
     margin: 0;
   }
 }
+
+/* More sheet, backdrop and add button: instant under reduced motion (also drops the visibility delay). */
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .sidebar,
+  .tab-add {
+    transition: none;
+  }
+}

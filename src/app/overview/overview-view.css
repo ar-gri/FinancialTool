@@ -532,7 +532,8 @@ a.row:focus-visible .row-name {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bar-fill {
+  .bar-fill,
+  .chevron {
     transition: none;
   }
 }

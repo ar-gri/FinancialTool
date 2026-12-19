@@ -128,3 +128,10 @@
     order: 2;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  :host,
+  .offer {
+    animation: none;
+  }
+}
