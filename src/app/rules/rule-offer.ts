@@ -1,5 +1,6 @@
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { focusSheetOnPhone } from './sheet-focus';
+import { Field } from '../ui/field';
 import { TPipe } from '../i18n/t.pipe';
 import { Dialog } from '../ui/dialog';
 import { RuleOffer } from '../import/rules';
@@ -11,7 +12,7 @@ import { Button } from '../ui/button';
  */
 @Component({
   selector: 'app-rule-offer',
-  imports: [Button, Dialog, TPipe],
+  imports: [Field, Button, Dialog, TPipe],
   styleUrl: './rule-offer.css',
   host: {
     '(click)': 'onBackdrop($event)',

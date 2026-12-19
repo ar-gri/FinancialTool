@@ -32,22 +32,16 @@ p {
   font-weight: 700;
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+app-field {
   width: 100%;
   max-width: 420px;
-  font-weight: 700;
-}
-
-.field input {
-  padding: 8px 12px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font: inherit;
+  --field-label-color: currentColor;
+  --field-label-size: 1em;
+  --field-label-weight: 700;
+  --field-label-spacing: normal;
+  --field-padding: 8px 12px;
+  --field-radius: var(--radius-pill);
+  --field-background: var(--color-surface);
 }
 
 .login {

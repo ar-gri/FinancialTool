@@ -14,54 +14,45 @@
       </p>
     }
     @case ('no-credentials') {
-      <app-card class="panel">
-        <form data-testid="credentials-form" (submit)="$event.preventDefault(); saveCredentials()">
+      <app-card class="panel"
+        ><form data-testid="credentials-form" (submit)="$event.preventDefault(); saveCredentials()">
           <p class="note">
             {{ 'comdirect.credentialsNote' | t }}
           </p>
-          <label class="field">
-            <span class="label">{{ 'comdirect.clientId' | t }}</span>
-            <input
-              data-testid="field-client-id"
-              type="text"
-              inputmode="text"
-              autocomplete="off"
-              [value]="form().clientId"
-              (input)="patch({ clientId: $any($event.target).value })"
-            />
-          </label>
-          <label class="field">
-            <span class="label">{{ 'comdirect.clientSecret' | t }}</span>
-            <input
-              data-testid="field-client-secret"
-              type="password"
-              autocomplete="off"
-              [value]="form().clientSecret"
-              (input)="patch({ clientSecret: $any($event.target).value })"
-            />
-          </label>
+          <app-field
+            [label]="'comdirect.clientId' | t"
+            testId="field-client-id"
+            inputmode="text"
+            autocomplete="off"
+            [value]="form().clientId"
+            (input)="patch({ clientId: $any($event.target).value })"
+          />
+          <app-field
+            [label]="'comdirect.clientSecret' | t"
+            testId="field-client-secret"
+            type="password"
+            autocomplete="off"
+            [value]="form().clientSecret"
+            (input)="patch({ clientSecret: $any($event.target).value })"
+          />
           @if (askMaster) {
             <p class="note">{{ 'comdirect.masterPasswordNote' | t }}</p>
-            <label class="field">
-              <span class="label">{{ 'comdirect.masterPassword' | t }}</span>
-              <input
-                data-testid="field-master"
-                type="password"
-                autocomplete="new-password"
-                [value]="master()"
-                (input)="master.set($any($event.target).value)"
-              />
-            </label>
-            <label class="field">
-              <span class="label">{{ 'comdirect.masterPasswordRepeat' | t }}</span>
-              <input
-                data-testid="field-master-repeat"
-                type="password"
-                autocomplete="new-password"
-                [value]="masterRepeat()"
-                (input)="masterRepeat.set($any($event.target).value)"
-              />
-            </label>
+            <app-field
+              [label]="'comdirect.masterPassword' | t"
+              testId="field-master"
+              type="password"
+              autocomplete="new-password"
+              [value]="master()"
+              (input)="master.set($any($event.target).value)"
+            />
+            <app-field
+              [label]="'comdirect.masterPasswordRepeat' | t"
+              testId="field-master-repeat"
+              type="password"
+              autocomplete="new-password"
+              [value]="masterRepeat()"
+              (input)="masterRepeat.set($any($event.target).value)"
+            />
           }
           <div class="actions">
             <button
@@ -74,23 +65,21 @@
               {{ 'comdirect.save' | t }}
             </button>
           </div>
-        </form>
-      </app-card>
+        </form></app-card
+      >
     }
     @case ('locked') {
-      <app-card class="panel">
-        <form data-testid="unlock-form" (submit)="$event.preventDefault(); unlock()">
+      <app-card class="panel"
+        ><form data-testid="unlock-form" (submit)="$event.preventDefault(); unlock()">
           <p class="note">{{ 'comdirect.lockedNote' | t }}</p>
-          <label class="field">
-            <span class="label">{{ 'comdirect.masterPasswordShort' | t }}</span>
-            <input
-              data-testid="field-unlock"
-              type="password"
-              autocomplete="current-password"
-              [value]="unlockPassword()"
-              (input)="unlockPassword.set($any($event.target).value)"
-            />
-          </label>
+          <app-field
+            [label]="'comdirect.masterPasswordShort' | t"
+            testId="field-unlock"
+            type="password"
+            autocomplete="current-password"
+            [value]="unlockPassword()"
+            (input)="unlockPassword.set($any($event.target).value)"
+          />
           <div class="actions">
             <button
               appButton
@@ -102,8 +91,8 @@
               {{ 'comdirect.unlock' | t }}
             </button>
           </div>
-        </form>
-      </app-card>
+        </form></app-card
+      >
     }
     @case ('signed-out') {
       <ng-container
@@ -128,8 +117,8 @@
     @case ('awaiting-tan') {
       @if (status(); as s) {
         @if (s.state === 'awaiting-tan') {
-          <app-card class="panel">
-            <form data-testid="tan-form" (submit)="$event.preventDefault(); confirmTan()">
+          <app-card class="panel"
+            ><form data-testid="tan-form" (submit)="$event.preventDefault(); confirmTan()">
               @if (isPhotoTan(s.challenge.hint)) {
                 <img
                   class="photo-tan"
@@ -143,17 +132,14 @@
               @if (s.challenge.type === 'push') {
                 <p class="note" data-testid="push-note">{{ 'comdirect.pushNote' | t }}</p>
               } @else {
-                <label class="field">
-                  <span class="label">{{ 'comdirect.tan' | t }}</span>
-                  <input
-                    data-testid="field-tan"
-                    type="text"
-                    inputmode="numeric"
-                    autocomplete="off"
-                    [value]="tan()"
-                    (input)="tan.set($any($event.target).value)"
-                  />
-                </label>
+                <app-field
+                  [label]="'comdirect.tan' | t"
+                  testId="field-tan"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  [value]="tan()"
+                  (input)="tan.set($any($event.target).value)"
+                />
               }
               <div class="actions">
                 <button
@@ -179,32 +165,30 @@
                   {{ 'comdirect.cancel' | t }}
                 </button>
               </div>
-            </form>
-          </app-card>
+            </form></app-card
+          >
         }
       }
     }
     @case ('active') {
       <app-card class="panel" data-testid="active">
         <p class="note">{{ 'comdirect.activeNote' | t }}</p>
-        <label class="field">
-          <span class="label">{{ 'comdirect.window' | t }}</span>
-          <select
-            data-testid="window"
-            [value]="windowDays()"
-            [disabled]="busy() || sync.syncing()"
-            (change)="setWindow($any($event.target).value)"
-          >
-            @for (days of windows; track days) {
-              <option [value]="days" [selected]="days === windowDays()">
-                {{
-                  (days === allWindow ? 'comdirect.windowAll' : 'comdirect.windowDays')
-                    | t: { days }
-                }}
-              </option>
-            }
-          </select>
-        </label>
+        <app-field
+          type="select"
+          [label]="'comdirect.window' | t"
+          testId="window"
+          [value]="'' + windowDays()"
+          [disabled]="busy() || sync.syncing()"
+          (change)="setWindow($any($event.target).value)"
+        >
+          @for (days of windows; track days) {
+            <option [value]="days" [selected]="days === windowDays()">
+              {{
+                (days === allWindow ? 'comdirect.windowAll' : 'comdirect.windowDays') | t: { days }
+              }}
+            </option>
+          }
+        </app-field>
         @if (sync.backgroundAvailable()) {
           <section data-testid="background">
             <p class="note">{{ 'comdirect.backgroundNote' | t }}</p>
@@ -230,7 +214,7 @@
                 </button>
               </div>
             } @else {
-              <label class="field">
+              <label class="check">
                 <input
                   type="checkbox"
                   data-testid="background-toggle"
@@ -342,8 +326,8 @@
 }
 
 <ng-template #signInCard let-testId="testId" let-note="note" let-button="button">
-  <app-card class="panel">
-    <form [attr.data-testid]="testId" (submit)="$event.preventDefault(); startLogin()">
+  <app-card class="panel"
+    ><form [attr.data-testid]="testId" (submit)="$event.preventDefault(); startLogin()">
       <p class="note">{{ note | t }}</p>
       @if (canReconnect() && storedLogin()) {
         <section data-testid="reconnect">
@@ -351,18 +335,16 @@
             {{ (askMaster ? 'comdirect.reconnectNote' : 'comdirect.reconnectNotePhone') | t }}
           </p>
           @if (reconnectNeedsPassword()) {
-            <label class="field">
-              <span class="label">{{ reconnectLabel() | t }}</span>
-              <input
-                data-testid="field-reconnect-master"
-                type="password"
-                name="master"
-                autocomplete="current-password"
-                [value]="reconnectPassword()"
-                (input)="reconnectPassword.set($any($event.target).value)"
-                (keydown.enter)="$event.preventDefault(); reconnect()"
-              />
-            </label>
+            <app-field
+              [label]="reconnectLabel() | t"
+              testId="field-reconnect-master"
+              type="password"
+              name="master"
+              autocomplete="current-password"
+              [value]="reconnectPassword()"
+              (input)="reconnectPassword.set($any($event.target).value)"
+              (enter)="$event.preventDefault(); reconnect()"
+            />
           }
           <div class="actions">
             <button
@@ -389,31 +371,26 @@
         </section>
       }
       <p class="note">{{ 'comdirect.signInFieldsNote' | t }}</p>
-      <label class="field">
-        <span class="label">{{ 'comdirect.username' | t }}</span>
-        <input
-          data-testid="field-username"
-          type="text"
-          inputmode="text"
-          name="username"
-          autocomplete="username"
-          autocapitalize="none"
-          spellcheck="false"
-          [value]="login().username"
-          (input)="patchLogin({ username: $any($event.target).value })"
-        />
-      </label>
-      <label class="field">
-        <span class="label">{{ 'comdirect.pin' | t }}</span>
-        <input
-          data-testid="field-password"
-          type="password"
-          name="password"
-          autocomplete="current-password"
-          [value]="login().password"
-          (input)="patchLogin({ password: $any($event.target).value })"
-        />
-      </label>
+      <app-field
+        [label]="'comdirect.username' | t"
+        testId="field-username"
+        inputmode="text"
+        name="username"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+        [value]="login().username"
+        (input)="patchLogin({ username: $any($event.target).value })"
+      />
+      <app-field
+        [label]="'comdirect.pin' | t"
+        testId="field-password"
+        type="password"
+        name="password"
+        autocomplete="current-password"
+        [value]="login().password"
+        (input)="patchLogin({ password: $any($event.target).value })"
+      />
       @if (canReconnect()) {
         <label class="check">
           <input
@@ -442,6 +419,6 @@
           {{ 'comdirect.remove' | t }}
         </button>
       </div>
-    </form>
-  </app-card>
+    </form></app-card
+  >
 </ng-template>

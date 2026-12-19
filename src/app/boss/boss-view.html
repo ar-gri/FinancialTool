@@ -73,7 +73,8 @@
 <h2 class="label">{{ 'boss.past' | t }}</h2>
 <div class="past" data-testid="past-bosses">
   @for (p of past(); track p.month) {
-    <app-card padding="compact"
+    <app-card
+      padding="compact"
       class="past-boss"
       [class.lost]="!p.defeated"
       [attr.data-testid]="'past-' + p.month"
@@ -91,7 +92,8 @@
     <p class="muted">{{ 'boss.noPast' | t }}</p>
   }
   @for (id of unmet(); track id) {
-    <app-card padding="compact"
+    <app-card
+      padding="compact"
       class="past-boss unmet"
       data-testid="unmet-boss"
       role="img"

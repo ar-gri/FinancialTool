@@ -102,10 +102,12 @@
   <section class="compare">
     <h2 class="section-title">{{ 'annual.compare' | t }}</h2>
     <div class="compare-controls">
-      <select
+      <app-field
         class="compare-month"
-        data-testid="compare-month"
-        [attr.aria-label]="'annual.compareMonth' | t"
+        type="select"
+        variant="bare"
+        testId="compare-month"
+        [ariaLabel]="'annual.compareMonth' | t"
         (change)="setCompareMonth($event)"
       >
         @for (option of compareMonthOptions(); track option.value) {
@@ -117,7 +119,7 @@
             {{ option.label }}
           </option>
         }
-      </select>
+      </app-field>
       <div class="segmented" role="group" [attr.aria-label]="'annual.reference' | t">
         <button
           appButton

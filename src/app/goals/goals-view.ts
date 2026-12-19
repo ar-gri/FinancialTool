@@ -16,13 +16,14 @@ import {
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { DatePicker } from '../ui/date-picker';
-import { Card } from '../ui/card';
 import { EmptyState } from '../ui/empty-state';
 import { Button } from '../ui/button';
+import { Card } from '../ui/card';
+import { Field } from '../ui/field';
 
 @Component({
   selector: 'app-goals-view',
-  imports: [Card, Button, DatePicker, EmptyState, MoneyPipe, TPipe],
+  imports: [Card, Field, Button, DatePicker, EmptyState, MoneyPipe, TPipe],
   styleUrl: './goals-view.css',
   templateUrl: './goals-view.html',
 })
@@ -83,14 +84,14 @@ export class GoalsView {
   }
 
   /** Puts the typed euro amount into `goal` as a new savings transfer dated today. */
-  protected deposit(goal: Goal, text: string, field: HTMLInputElement): void {
-    const cents = parseEuros(text);
+  protected deposit(goal: Goal, field: Field): void {
+    const cents = parseEuros(field.nativeElement.value);
     if (cents === null || !this.store.addSavingsTransfer(cents, this.clock.today(), goal.id)) {
       this.invalid.set(goal.id);
       return;
     }
     this.invalid.set(null);
-    field.value = '';
+    field.reset();
   }
 
   protected assign(transferId: string, goalId: string): void {

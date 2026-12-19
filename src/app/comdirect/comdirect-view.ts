@@ -14,20 +14,21 @@ import {
   COMDIRECT_WINDOWS,
   Store,
 } from '../data/store';
+import { Card } from '../ui/card';
+import { Field } from '../ui/field';
 import { MoneyPipe } from '../data/money.pipe';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { ComdirectSync } from './comdirect-sync';
 import { AppLock } from '../lock/app-lock';
 import { Button } from '../ui/button';
-import { Card } from '../ui/card';
 
 const EMPTY_FORM: ComdirectCredentials = { clientId: '', clientSecret: '' };
 const EMPTY_LOGIN: ComdirectLogin = { username: '', password: '' };
 
 @Component({
   selector: 'app-comdirect-view',
-  imports: [Card, Button, MoneyPipe, NgTemplateOutlet, TPipe],
+  imports: [Card, Field, Button, MoneyPipe, NgTemplateOutlet, TPipe],
   styleUrl: './comdirect-view.css',
   templateUrl: './comdirect-view.html',
 })

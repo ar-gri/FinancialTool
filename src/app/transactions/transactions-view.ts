@@ -27,6 +27,7 @@ import { offerFor, RuleOffer } from '../import/rules';
 import { RuleApplyBanner } from '../rules/rule-apply';
 import { RuleOfferBanner } from '../rules/rule-offer';
 import { TPipe } from '../i18n/t.pipe';
+import { ConfirmDialog } from '../ui/confirm-dialog';
 import { DatePicker } from '../ui/date-picker';
 import { Dialog } from '../ui/dialog';
 import { Icon } from '../ui/icon';
@@ -34,6 +35,7 @@ import { Skeleton } from '../ui/skeleton';
 import { Undo } from '../ui/undo';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
+import { Field } from '../ui/field';
 
 /** Rows per table page. */
 export const PAGE_SIZE = 20;
@@ -75,7 +77,9 @@ function filterFromQuery(
   selector: 'app-transactions-view',
   imports: [
     Card,
+    Field,
     Button,
+    ConfirmDialog,
     Skeleton,
     DatePicker,
     Dialog,
@@ -275,14 +279,14 @@ export class TransactionsView {
     this.selection.set(this.allSelected() ? new Set() : new Set(this.rows().map((t) => t.id)));
   }
 
-  protected recategorize(categoryId: string, select: HTMLSelectElement): void {
+  protected recategorize(categoryId: string, select: Field): void {
     this.offer.set(null);
     this.saved.set(null);
     if (categoryId)
       this.undo.afterRecategorize(
         this.store.recategorizeReversibly(this.selectedIds(), categoryId),
       );
-    select.value = '';
+    select.reset();
   }
 
   protected async openReceipt(receipt: string): Promise<void> {

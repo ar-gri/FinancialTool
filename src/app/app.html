@@ -160,10 +160,12 @@
       {{ (soundOn() ? 'shell.soundOn' : 'shell.soundOff') | t }}
     </button>
 
-    <select
+    <app-field
       class="language-select"
-      data-testid="language-select"
-      [attr.aria-label]="'shell.language' | t"
+      type="select"
+      variant="bare"
+      testId="language-select"
+      [ariaLabel]="'shell.language' | t"
       (change)="selectLanguage($event)"
     >
       @for (language of languages; track language) {
@@ -171,7 +173,7 @@
           {{ 'language.' + language | t }}
         </option>
       }
-    </select>
+    </app-field>
 
     <app-lock-settings />
 

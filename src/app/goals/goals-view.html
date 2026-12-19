@@ -1,25 +1,23 @@
 <h2 class="label">{{ 'goals.newGoal' | t }}</h2>
 <app-card data-testid="goal-form">
   <div #form class="form">
-    <input
+    <app-field
       #name
-      class="field"
-      data-testid="goal-name"
-      type="text"
+      variant="bare"
+      testId="goal-name"
       inputmode="text"
       autocomplete="off"
-      [attr.placeholder]="'goals.namePlaceholder' | t"
-      [attr.aria-label]="'goals.nameLabel' | t"
+      [placeholder]="'goals.namePlaceholder' | t"
+      [ariaLabel]="'goals.nameLabel' | t"
     />
-    <input
+    <app-field
       #target
-      class="field"
-      data-testid="goal-target"
-      type="text"
+      variant="bare"
+      testId="goal-target"
       autocomplete="off"
       inputmode="decimal"
-      [attr.placeholder]="'goals.targetPlaceholder' | t"
-      [attr.aria-label]="'goals.targetLabel' | t"
+      [placeholder]="'goals.targetPlaceholder' | t"
+      [ariaLabel]="'goals.targetLabel' | t"
     />
     <app-date-picker
       #date
@@ -33,7 +31,7 @@
       variant="primary"
       type="button"
       data-testid="goal-add"
-      (click)="add(name.value, target.value, date.value(), form)"
+      (click)="add(name.nativeElement.value, target.nativeElement.value, date.value(), form)"
     >
       {{ 'goals.add' | t }}
     </button>
@@ -104,23 +102,22 @@
           }
         </div>
         <div class="row deposit">
-          <input
+          <app-field
             #amount
-            class="field amount"
-            data-testid="goal-deposit-amount"
-            type="text"
+            variant="bare"
+            testId="goal-deposit-amount"
             autocomplete="off"
             inputmode="decimal"
-            [attr.placeholder]="'goals.amountPlaceholder' | t"
-            [attr.aria-label]="'goals.amountLabel' | t: { name: card.goal.name }"
-            [attr.aria-invalid]="invalid() === card.goal.id"
-            (keydown.enter)="deposit(card.goal, amount.value, amount)"
+            [placeholder]="'goals.amountPlaceholder' | t"
+            [ariaLabel]="'goals.amountLabel' | t: { name: card.goal.name }"
+            [invalid]="invalid() === card.goal.id"
+            (enter)="deposit(card.goal, amount)"
           />
           <button
             appButton
             type="button"
             data-testid="goal-deposit"
-            (click)="deposit(card.goal, amount.value, amount)"
+            (click)="deposit(card.goal, amount)"
           >
             {{ 'goals.save' | t }}
           </button>
@@ -146,17 +143,18 @@
       <span class="muted">{{ shortDate(t.date) }}</span>
       <strong>{{ t.amountCents | money }}</strong>
       <span class="spacer"></span>
-      <select
-        class="field"
-        data-testid="assign-select"
-        [attr.aria-label]="'goals.assignLabel' | t"
+      <app-field
+        type="select"
+        variant="bare"
+        testId="assign-select"
+        [ariaLabel]="'goals.assignLabel' | t"
         (change)="assign(t.id, $any($event.target).value)"
       >
         <option value="">{{ 'goals.assignOption' | t }}</option>
         @for (g of goals(); track g.id) {
           <option [value]="g.id">{{ g.name }}</option>
         }
-      </select>
+      </app-field>
     </div>
   } @empty {
     <p class="muted">{{ 'goals.allAssigned' | t }}</p>

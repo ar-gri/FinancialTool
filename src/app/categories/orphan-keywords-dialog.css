@@ -31,13 +31,8 @@ app-dialog {
   overflow-wrap: anywhere;
 }
 
-.select {
-  padding: 8px 10px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font: inherit;
+app-field {
+  --field-padding: 8px 10px;
 }
 
 .move-all {
@@ -46,7 +41,7 @@ app-dialog {
   margin-top: 16px;
 }
 
-.move-all .select {
+.move-target {
   flex: 1;
 }
 

@@ -32,17 +32,21 @@ app-dialog {
 
 .amount {
   width: 8ch;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
   font-size: 60px;
   font-weight: 900;
   letter-spacing: -0.02em;
-  text-align: right;
+  --field-padding: 0;
+  --field-border: 0;
+  --field-radius: 0;
+  --field-background: transparent;
+  --field-color: currentColor;
+  --field-weight: 900;
+  --field-font-size: 1em;
+  --field-text-align: right;
+  --field-min-height: 0;
 }
 
-.amount:focus-visible {
+.amount:has(input:focus-visible) {
   outline: 2px solid var(--color-accent);
   border-radius: var(--radius-md);
 }
@@ -69,7 +73,8 @@ app-dialog {
   color: var(--color-accent-dark);
 }
 
-.label .suggestion {
+.label .suggestion,
+.note-field .suggestion {
   margin: 0 0 0 6px;
   font-weight: 400;
 }
@@ -90,7 +95,8 @@ app-dialog {
   font-size: 13px;
 }
 
-.field {
+.date-field,
+.note-field {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -99,19 +105,22 @@ app-dialog {
   background: var(--color-surface-deep);
 }
 
+.note-field {
+  --field-label-weight: 700;
+  --field-label-spacing: normal;
+  --field-padding: 0;
+  --field-border: 0;
+  --field-radius: 0;
+  --field-background: transparent;
+  --field-color: currentColor;
+  --field-weight: 700;
+  --field-min-height: 0;
+}
+
 .label {
   font-size: 13px;
   font-weight: 700;
   color: var(--color-muted);
-}
-
-.field input {
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: 700;
 }
 
 .drop {
