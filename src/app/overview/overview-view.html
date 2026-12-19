@@ -159,6 +159,20 @@
               [attr.stroke-dashoffset]="25 - seg.offset"
             />
           }
+          @for (seg of segments(); track seg.id) {
+            <circle
+              class="donut-hit"
+              aria-hidden="true"
+              (click)="toggleSegment(seg.id)"
+              (mouseenter)="hoverSegment(seg.id)"
+              (mouseleave)="hoverSegment(null)"
+              cx="21"
+              cy="21"
+              r="15.9155"
+              [attr.stroke-dasharray]="seg.share + ' ' + (100 - seg.share)"
+              [attr.stroke-dashoffset]="25 - seg.offset"
+            />
+          }
         </svg>
         <div class="donut-center" aria-live="polite">
           @for (active of activeSegments(); track active.id) {
