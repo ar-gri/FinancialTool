@@ -216,19 +216,7 @@
     @if (pocketCents() > 0) {
       <section class="pocket" data-testid="pocket-card">
         <header class="pocket-head">
-          <h2 class="pocket-title">
-            <button
-              type="button"
-              class="collapse-toggle pocket-toggle"
-              data-testid="pocket-toggle"
-              aria-controls="pocket-details"
-              [attr.aria-expanded]="sections.pocketOpen()"
-              (click)="sections.pocketOpen.set(!sections.pocketOpen())"
-            >
-              {{ 'pocket.title' | t }}
-              <span class="chevron" aria-hidden="true"></span>
-            </button>
-          </h2>
+          <h2 class="pocket-title">{{ 'pocket.title' | t }}</h2>
           <span class="pocket-left">
             <span class="label">{{
               (pocketLeftCents() < 0 ? 'overview.pocketOver' : 'overview.pocketLeft') | t
@@ -239,117 +227,124 @@
           </span>
         </header>
         <ul class="pocket-list">
-          @for (b of pocketBalances(); track b.id) {
-            <li class="pocket-row" data-testid="pocket-person">
-              <b class="pocket-note-text" data-testid="pocket-person-name">{{ b.name }}</b>
-              <span class="label">{{
-                (b.leftCents < 0 ? 'overview.pocketOver' : 'overview.pocketLeft') | t
-              }}</span>
-              <b [class.negative]="b.leftCents < 0" data-testid="pocket-person-left">{{
-                (b.leftCents < 0 ? -b.leftCents : b.leftCents) | money
-              }}</b>
+          @for (p of pocketPeople(); track p.id) {
+            <li class="pocket-person" data-testid="pocket-person">
+              <div class="pocket-row">
+                <h3 class="pocket-person-title">
+                  <button
+                    type="button"
+                    class="collapse-toggle pocket-toggle"
+                    data-testid="pocket-person-toggle"
+                    [attr.aria-controls]="'pocket-details-' + p.id"
+                    [attr.aria-expanded]="sections.isPocketOpen(p.id)"
+                    (click)="sections.togglePocket(p.id)"
+                  >
+                    <span data-testid="pocket-person-name">{{ p.name }}</span>
+                    <span class="chevron" aria-hidden="true"></span>
+                  </button>
+                </h3>
+                <span class="label">{{
+                  (p.leftCents < 0 ? 'overview.pocketOver' : 'overview.pocketLeft') | t
+                }}</span>
+                <b [class.negative]="p.leftCents < 0" data-testid="pocket-person-left">{{
+                  (p.leftCents < 0 ? -p.leftCents : p.leftCents) | money
+                }}</b>
+              </div>
+              <div
+                class="pocket-details"
+                data-testid="pocket-person-details"
+                [id]="'pocket-details-' + p.id"
+                [hidden]="!sections.isPocketOpen(p.id)"
+              >
+                <p class="pocket-sub" data-testid="pocket-summary">
+                  {{
+                    'overview.pocketSummary'
+                      | t: { spent: (p.spentCents | money), total: (p.availableCents | money) }
+                  }}
+                </p>
+                @if (p.carryCents > 0) {
+                  <p class="pocket-sub" data-testid="pocket-carry">
+                    {{ 'overview.pocketCarry' | t: { amount: (p.carryCents | money) } }}
+                  </p>
+                }
+                <ul class="pocket-list">
+                  @for (s of p.spends; track s.id) {
+                    <ng-container
+                      [ngTemplateOutlet]="spendRow"
+                      [ngTemplateOutletContext]="{ $implicit: s }"
+                    />
+                  }
+                </ul>
+                <form
+                  class="pocket-form"
+                  (submit)="$event.preventDefault(); addPocketSpend(p.id, spendAmount, spendNote)"
+                >
+                  <h4 class="pocket-form-title">{{ 'overview.pocketSpendTitle' | t }}</h4>
+                  <div class="pocket-amount-row">
+                    <input
+                      class="pocket-input pocket-amount"
+                      data-testid="pocket-spend-amount-input"
+                      type="text"
+                      autocomplete="off"
+                      inputmode="decimal"
+                      [attr.aria-label]="'overview.pocketSpendAmountAria' | t"
+                      [placeholder]="'pocket.amountPlaceholder' | t"
+                      [attr.aria-invalid]="pocketInvalidId() === p.id"
+                      #spendAmount
+                    />
+                    <button type="submit" class="pocket-add" data-testid="pocket-spend-add">
+                      {{ 'overview.pocketSpendAdd' | t }}
+                    </button>
+                  </div>
+                  <input
+                    class="pocket-input"
+                    data-testid="pocket-spend-note-input"
+                    type="text"
+                    inputmode="text"
+                    autocomplete="off"
+                    maxlength="80"
+                    [attr.aria-label]="'overview.pocketSpendNoteAria' | t"
+                    [placeholder]="'overview.pocketSpendNotePlaceholder' | t"
+                    #spendNote
+                  />
+                </form>
+                @if (pocketInvalidId() === p.id) {
+                  <p class="pocket-error" role="alert" data-testid="pocket-spend-error">
+                    {{ 'pocket.errorAmount' | t }}
+                  </p>
+                }
+              </div>
             </li>
           }
         </ul>
-        <div class="pocket-details" id="pocket-details" [hidden]="!sections.pocketOpen()">
-          <p class="pocket-sub" data-testid="pocket-summary">
-            {{
-              'overview.pocketSummary'
-                | t
-                  : { spent: (pocketSpentCents() | money), total: (pocketAvailableCents() | money) }
-            }}
-          </p>
-          @if (pocketCarryCents() > 0) {
-            <p class="pocket-sub" data-testid="pocket-carry">
-              {{ 'overview.pocketCarry' | t: { amount: (pocketCarryCents() | money) } }}
-            </p>
-          }
-
-          <ul class="pocket-list">
-            @for (s of pocketSpends(); track s.id) {
-              <li class="pocket-row" data-testid="pocket-spend">
-                <span class="pocket-note-text">
-                  <b data-testid="pocket-spend-note">{{
-                    s.note || ('overview.pocketNoNote' | t)
-                  }}</b>
-                  <span class="tx-meta" data-testid="pocket-spend-meta"
-                    >{{ pocketPerson(s.pocketId) ? pocketPerson(s.pocketId) + ' · ' : ''
-                    }}{{ shortDate(s.date) }}</span
-                  >
-                </span>
-                <b data-testid="pocket-spend-amount">{{ s.amountCents | money }}</b>
-                <button
-                  type="button"
-                  class="pocket-remove"
-                  data-testid="pocket-spend-remove"
-                  [attr.aria-label]="'overview.pocketRemoveAria' | t: { note: s.note }"
-                  (click)="removePocketSpend(s.id)"
-                >
-                  {{ 'pocket.remove' | t }}
-                </button>
-              </li>
+        @if (pocketUnassignedSpends().length > 0) {
+          <ul class="pocket-list" data-testid="pocket-unassigned">
+            @for (s of pocketUnassignedSpends(); track s.id) {
+              <ng-container
+                [ngTemplateOutlet]="spendRow"
+                [ngTemplateOutletContext]="{ $implicit: s }"
+              />
             }
           </ul>
-
-          <form
-            class="pocket-form"
-            (submit)="$event.preventDefault(); addPocketSpend(spendAmount, spendNote)"
-          >
-            <h3 class="pocket-form-title">{{ 'overview.pocketSpendTitle' | t }}</h3>
-            @if (pocketBalances().length > 1) {
-              <div
-                class="pocket-chips"
-                role="radiogroup"
-                [attr.aria-label]="'overview.pocketSpendPersonAria' | t"
-              >
-                @for (b of pocketBalances(); track b.id) {
-                  <button
-                    type="button"
-                    class="pocket-chip"
-                    role="radio"
-                    data-testid="pocket-spend-person-chip"
-                    [attr.aria-checked]="selectedPocketId() === b.id"
-                    (click)="spendPersonId.set(b.id)"
-                  >
-                    {{ b.name }}
-                  </button>
-                }
-              </div>
-            }
-            <div class="pocket-amount-row">
-              <input
-                class="pocket-input pocket-amount"
-                data-testid="pocket-spend-amount-input"
-                type="text"
-                autocomplete="off"
-                inputmode="decimal"
-                [attr.aria-label]="'overview.pocketSpendAmountAria' | t"
-                [placeholder]="'pocket.amountPlaceholder' | t"
-                [attr.aria-invalid]="pocketSpendInvalid()"
-                #spendAmount
-              />
-              <button type="submit" class="pocket-add" data-testid="pocket-spend-add">
-                {{ 'overview.pocketSpendAdd' | t }}
-              </button>
-            </div>
-            <input
-              class="pocket-input"
-              data-testid="pocket-spend-note-input"
-              type="text"
-              inputmode="text"
-              autocomplete="off"
-              maxlength="80"
-              [attr.aria-label]="'overview.pocketSpendNoteAria' | t"
-              [placeholder]="'overview.pocketSpendNotePlaceholder' | t"
-              #spendNote
-            />
-          </form>
-          @if (pocketSpendInvalid()) {
-            <p class="pocket-error" role="alert" data-testid="pocket-spend-error">
-              {{ 'pocket.errorAmount' | t }}
-            </p>
-          }
-        </div>
+        }
+        <ng-template #spendRow let-s>
+          <li class="pocket-row" data-testid="pocket-spend">
+            <span class="pocket-note-text">
+              <b data-testid="pocket-spend-note">{{ s.note || ('overview.pocketNoNote' | t) }}</b>
+              <span class="tx-meta" data-testid="pocket-spend-meta">{{ shortDate(s.date) }}</span>
+            </span>
+            <b data-testid="pocket-spend-amount">{{ s.amountCents | money }}</b>
+            <button
+              type="button"
+              class="pocket-remove"
+              data-testid="pocket-spend-remove"
+              [attr.aria-label]="'overview.pocketRemoveAria' | t: { note: s.note }"
+              (click)="removePocketSpend(s.id)"
+            >
+              {{ 'pocket.remove' | t }}
+            </button>
+          </li>
+        </ng-template>
       </section>
     }
   }

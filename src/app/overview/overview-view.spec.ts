@@ -138,8 +138,8 @@ describe('OverviewView', () => {
 
   describe('pocket money spends', () => {
     const pocket = [{ id: 'a', name: 'Anna', amountCents: 2000 }];
-    const type = (root: HTMLElement, testid: string, value: string) => {
-      const input = root.querySelector<HTMLInputElement>(`[data-testid=${testid}]`)!;
+    const type = (root: HTMLElement, testid: string, value: string, index = 0) => {
+      const input = root.querySelectorAll<HTMLInputElement>(`[data-testid=${testid}]`)[index];
       input.value = value;
     };
 
@@ -161,12 +161,46 @@ describe('OverviewView', () => {
       const people = root.querySelectorAll('[data-testid=pocket-person]');
       expect(people.length).toBe(2);
       expect(people[0].closest('[hidden]')).toBeNull();
-      const form = root.querySelector('.pocket-form')!;
-      expect(form.closest('[hidden]')).not.toBeNull();
+      for (const form of root.querySelectorAll('.pocket-form')) {
+        expect(form.closest('[hidden]')).not.toBeNull();
+      }
+    });
+
+    it('opens each person on their own, with spent amount and spend form inside', async () => {
+      const { root, fixture } = await render(
+        withData((d) => {
+          d.pocketMoney = [
+            { id: 'a', name: 'Anna', amountCents: 2000 },
+            { id: 'b', name: 'Ben', amountCents: 3000 },
+          ];
+          d.pocketSpends = [
+            { id: 's1', amountCents: 500, date: '2026-11-05', pocketId: 'b', note: 'X' },
+          ];
+        }),
+      );
+      const toggles = root.querySelectorAll<HTMLElement>('[data-testid=pocket-person-toggle]');
+      const details = root.querySelectorAll<HTMLElement>('[data-testid=pocket-person-details]');
+      toggles[1].click();
+      fixture.detectChanges();
+      expect(details[0].hidden).toBe(true);
+      expect(details[1].hidden).toBe(false);
+      expect(toggles[0].getAttribute('aria-expanded')).toBe('false');
+      expect(toggles[1].getAttribute('aria-expanded')).toBe('true');
+      expect(details[1].querySelector('[data-testid=pocket-summary]')!.textContent).toMatch(
+        /^\s*5\s€ spent of 30\s€/,
+      );
+      expect(details[1].querySelector('[data-testid=pocket-spend]')).not.toBeNull();
+      expect(details[1].querySelector('.pocket-form')).not.toBeNull();
+      expect(details[0].querySelector('[data-testid=pocket-spend]')).toBeNull();
+      toggles[0].click();
+      toggles[1].click();
+      fixture.detectChanges();
+      expect(details[0].hidden).toBe(false);
+      expect(details[1].hidden).toBe(true);
     });
 
     it('takes a spend from the chosen person only', async () => {
-      const { store, fixture, root, text } = await render(
+      const { store, fixture, root } = await render(
         withData((d) => {
           d.pocketMoney = [
             { id: 'a', name: 'Anna', amountCents: 2000 },
@@ -183,14 +217,14 @@ describe('OverviewView', () => {
           ),
         );
       expect(lefts()).toEqual(['Anna 20 €', 'Ben 30 €']);
-      root.querySelectorAll<HTMLElement>('[data-testid=pocket-spend-person-chip]')[1].click();
-      fixture.detectChanges();
-      type(root, 'pocket-spend-amount-input', '7,50');
-      root.querySelector<HTMLElement>('[data-testid=pocket-spend-add]')!.click();
+      type(root, 'pocket-spend-amount-input', '7,50', 1);
+      root.querySelectorAll<HTMLElement>('[data-testid=pocket-spend-add]')[1].click();
       fixture.detectChanges();
       expect(lefts()).toEqual(['Anna 20 €', 'Ben 22,50 €']);
       expect(store.pocketSpends()[0].pocketId).toBe('b');
-      expect(text('pocket-spend-meta')).toContain('Ben');
+      const details = root.querySelectorAll('[data-testid=pocket-person-details]');
+      expect(details[0].querySelector('[data-testid=pocket-spend]')).toBeNull();
+      expect(details[1].querySelector('[data-testid=pocket-spend]')).not.toBeNull();
     });
 
     it('lowers the pocket money left when a spend is added, without touching transactions', async () => {
@@ -345,18 +379,19 @@ describe('OverviewView', () => {
     const hidden = (root: HTMLElement, id: string) =>
       root.querySelector<HTMLElement>(`[data-testid=${id}]`)!.closest('[hidden]') !== null;
 
-    it('collapses the pocket card by default, keeps its header, and expands on tap', async () => {
+    it('collapses each person by default, keeps the header, and expands on tap', async () => {
       const { root, fixture, text } = await render(
         withData((d) => {
           d.pocketMoney = pocket;
           d.pocketSpends = [];
         }),
       );
-      const toggle = root.querySelector('[data-testid=pocket-toggle]')!;
+      const toggle = root.querySelector('[data-testid=pocket-person-toggle]')!;
       expect(toggle.getAttribute('aria-expanded')).toBe('false');
       expect(hidden(root, 'pocket-summary')).toBe(true);
       expect(text('pocket-left')).toBe('20 €');
-      click(root, 'pocket-toggle');
+      expect(text('pocket-person-left')).toBe('20 €');
+      click(root, 'pocket-person-toggle');
       fixture.detectChanges();
       expect(toggle.getAttribute('aria-expanded')).toBe('true');
       expect(hidden(root, 'pocket-summary')).toBe(false);
@@ -389,14 +424,14 @@ describe('OverviewView', () => {
           d.pocketMoney = pocket;
         }),
       );
-      click(root, 'pocket-toggle');
+      click(root, 'pocket-person-toggle');
       fixture.detectChanges();
       fixture.destroy();
       const again = TestBed.createComponent(OverviewView);
       await again.whenStable();
       const root2 = again.nativeElement as HTMLElement;
       expect(
-        root2.querySelector('[data-testid=pocket-toggle]')!.getAttribute('aria-expanded'),
+        root2.querySelector('[data-testid=pocket-person-toggle]')!.getAttribute('aria-expanded'),
       ).toBe('true');
     });
 
@@ -407,7 +442,7 @@ describe('OverviewView', () => {
           setBudget(d, 100);
         }),
       );
-      for (const id of ['pocket-toggle', 'forecast-toggle']) {
+      for (const id of ['pocket-person-toggle', 'forecast-toggle']) {
         const el = root.querySelector(`[data-testid=${id}]`)!;
         expect(el.tagName).toBe('BUTTON');
         expect(el.getAttribute('type')).toBe('button');
