@@ -566,9 +566,21 @@ app-mochi.hop {
   }
 
   .sidebar.open {
-    transform: none;
+    transform: translateY(var(--sheet-drag, 0px));
     visibility: visible;
     transition-delay: 0s;
+  }
+
+  /* The sheet follows the finger without easing while it is dragged. */
+  .sidebar.dragging {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sidebar,
+    .sidebar.open {
+      transition: none;
+    }
   }
 
   /* Grab handle that marks the panel as a sheet. */

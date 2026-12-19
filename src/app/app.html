@@ -10,6 +10,12 @@
   [class.open]="moreOpen()"
   [class.settings-open]="settingsOpen()"
   [attr.inert]="shellInert() ? '' : null"
+  [class.dragging]="sheetDragging()"
+  [style.--sheet-drag.px]="sheetDrag()"
+  (touchstart)="onSheetTouchStart($event)"
+  (touchmove)="onSheetTouchMove($event)"
+  (touchend)="onSheetTouchEnd()"
+  (touchcancel)="onSheetTouchEnd()"
   data-testid="more-sheet"
 >
   <div class="logo">
