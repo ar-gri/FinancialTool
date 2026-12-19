@@ -291,6 +291,9 @@
 <nav
   class="tab-bar"
   data-testid="tab-bar"
+  (touchstart)="onTabBarTouchStart($event)"
+  (touchend)="onTabBarTouchEnd($event)"
+  (touchcancel)="onTabBarTouchCancel()"
   [attr.inert]="shellInert() ? '' : null"
   [attr.aria-label]="'shell.tabBar' | t"
 >

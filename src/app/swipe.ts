@@ -36,3 +36,11 @@ export function sheetDragOffset(dy: number): number {
 export function shouldCloseSheet(dy: number): boolean {
   return dy >= SHEET_CLOSE_DISTANCE;
 }
+
+/** Upward travel in px on the tab bar that opens the More sheet. */
+export const SHEET_OPEN_DISTANCE = 40;
+
+/** Whether a gesture of `dx`/`dy` px on the tab bar is a clear swipe up (not a tap or a sideways drag). */
+export function shouldOpenSheet(dx: number, dy: number): boolean {
+  return -dy >= SHEET_OPEN_DISTANCE && -dy >= Math.abs(dx) * 1.5;
+}
