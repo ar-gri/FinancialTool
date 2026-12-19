@@ -234,6 +234,8 @@ export interface Settings {
   comdirectBackground?: boolean;
   /** Vibration for taps and game moments; missing means on. */
   haptics?: boolean;
+  /** Reward sounds; missing means off. */
+  sound?: boolean;
 }
 
 /** Legacy: rules look at the payee and the purpose whatever this says. New rules use `any`. */

@@ -16,6 +16,7 @@ import { WARDROBE_ITEMS } from '../game/items';
 import { TextKey } from '../i18n/en';
 import { TPipe } from '../i18n/t.pipe';
 import { momentHaptic } from '../ui/haptics';
+import { playSound } from '../ui/sounds';
 import { CelebrationKind, GameEvents } from './game-events';
 import { Mochi } from './mochi';
 
@@ -81,6 +82,8 @@ export class CelebrationOverlay {
         clearTimeout(this.timer);
         if (!current) return;
         momentHaptic(current.kind);
+        if (current.kind === 'level-up' || current.kind === 'boss-defeated')
+          playSound(current.kind);
         setTimeout(() => this.dismissButton()?.nativeElement.focus());
         // A reveal waits for the user: "Wear now" must not vanish while they look at the item.
         if (!this.canWear(current.rewardItem))

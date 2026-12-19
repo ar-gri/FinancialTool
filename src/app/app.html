@@ -136,6 +136,18 @@
       {{ (hapticsOn() ? 'shell.hapticsOn' : 'shell.hapticsOff') | t }}
     </button>
 
+    <button
+      type="button"
+      class="theme-toggle"
+      data-testid="sound-toggle"
+      role="switch"
+      [attr.aria-checked]="soundOn()"
+      (click)="toggleSound()"
+    >
+      <span class="nav-icon"><app-icon name="phone" /></span>
+      {{ (soundOn() ? 'shell.soundOn' : 'shell.soundOff') | t }}
+    </button>
+
     <select
       class="language-select"
       data-testid="language-select"

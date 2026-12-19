@@ -62,6 +62,8 @@ export const en = {
   'shell.themeAria': 'Theme: {label}. Click to change.',
   'shell.hapticsOn': 'Vibration: on',
   'shell.hapticsOff': 'Vibration: off',
+  'shell.soundOn': 'Sound: on',
+  'shell.soundOff': 'Sound: off',
   'shell.prevMonth': 'Previous month',
   'shell.nextMonth': 'Next month',
   'shell.currentMonth': 'Current month',
