@@ -502,13 +502,14 @@ app-mochi.hop {
   /* Month group and chips share the full row; on very narrow screens the chips drop to their own full-width line. */
   .header-chips {
     display: flex;
-    flex: 1 1 150px;
+    flex: 0 1 auto;
     justify-content: flex-end;
+    margin-left: auto;
     gap: 6px;
   }
 
   .header-chips .chip {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     padding: 6px 8px;
     text-align: center;
   }
