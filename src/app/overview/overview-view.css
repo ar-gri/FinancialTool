@@ -310,6 +310,49 @@ a.row:focus-visible .row-name {
   letter-spacing: 0.1em;
 }
 
+.pocket-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pocket-details[hidden],
+.forecast-note[hidden] {
+  display: none;
+}
+
+.collapse-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.collapse-toggle:focus-visible {
+  outline: 2px solid var(--color-accent-dark);
+  outline-offset: 2px;
+}
+
+.chevron {
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+
+.collapse-toggle[aria-expanded='true'] .chevron {
+  transform: rotate(-135deg);
+}
+
 .pocket-left {
   display: flex;
   flex-direction: column;
