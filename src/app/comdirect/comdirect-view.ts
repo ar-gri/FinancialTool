@@ -23,6 +23,7 @@ import { ComdirectSync } from './comdirect-sync';
 import { AppLock } from '../lock/app-lock';
 import { Button } from '../ui/button';
 import { Checkbox } from '../ui/checkbox';
+import { Toggle } from '../ui/toggle';
 import { List } from '../ui/list';
 import { ListRow } from '../ui/list-row';
 
@@ -31,7 +32,7 @@ const EMPTY_LOGIN: ComdirectLogin = { username: '', password: '' };
 
 @Component({
   selector: 'app-comdirect-view',
-  imports: [Checkbox, Card, Field, Button, MoneyPipe, NgTemplateOutlet, TPipe, List, ListRow],
+  imports: [Checkbox, Toggle, Card, Field, Button, MoneyPipe, NgTemplateOutlet, TPipe, List, ListRow],
   styleUrl: './comdirect-view.css',
   templateUrl: './comdirect-view.html',
 })
