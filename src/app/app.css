@@ -167,11 +167,6 @@
   display: contents;
 }
 
-.theme-toggle:hover {
-  background: var(--color-active-bg);
-  color: var(--color-on-active);
-}
-
 .language-select:hover {
   --field-background: var(--color-active-bg);
   --field-color: var(--color-on-active);
