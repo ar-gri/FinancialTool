@@ -164,6 +164,32 @@ export function expectedSpendCurve(
   );
 }
 
+/**
+ * The expected cumulative spend for every day of a month when a budget is set: it starts on day 1 at
+ * the fixed costs (paid at the start of the month, plus `baseCents` such as pocket money) and climbs
+ * to `budgetCents` on the last day. The climb follows the weekday/weekend weights. A budget below the
+ * fixed costs gives a flat line at the fixed costs.
+ */
+export function budgetSpendCurve(
+  budgetCents: Cents,
+  fixedCents: Cents,
+  year: number,
+  month: number,
+  baseCents: Cents = 0,
+): Cents[] {
+  const lastDay = daysInMonth(year, month);
+  const startCents = baseCents + fixedCents;
+  const climbCents = Math.max(budgetCents - startCents, 0);
+  // Day 1 is the start value, so only the days after it carry weight.
+  const climbWeight = weightBetween(year, month, 2, lastDay);
+  return Array.from(
+    { length: lastDay },
+    (_, i) =>
+      startCents +
+      (i === 0 ? 0 : Math.round((climbCents * weightBetween(year, month, 2, i + 1)) / climbWeight)),
+  );
+}
+
 /** The variable-spend parts of `categoryId` (all variable categories when `null`), as day and cents. */
 function variableParts(
   transactions: readonly Transaction[],

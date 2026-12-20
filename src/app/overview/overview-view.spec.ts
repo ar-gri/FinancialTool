@@ -944,17 +944,12 @@ describe('OverviewView derived budget', () => {
       expect(store.data()).toBe(data);
     });
 
-    it('stores an updated forecast when a transaction is added', async () => {
-      const { store, fixture } = await render(withData((d) => setBudget(d, 200000)));
-      const before = store.forecasts()['2026-11'];
-      store.addTransaction({
-        amountCents: 50000,
-        categoryId: store.categories()[0].id,
-        date: '2026-11-26',
-        note: 'Big one',
-      });
-      await fixture.whenStable();
-      expect(store.forecasts()['2026-11'][29]).toBeGreaterThan(before[29]);
+    it('stores a forecast that ends at the budget and does not drop below its start', async () => {
+      const { store } = await render(withData((d) => setBudget(d, 200000)));
+      const stored = store.forecasts()['2026-11'];
+      expect(stored[29]).toBe(200000);
+      for (let i = 1; i < stored.length; i++)
+        expect(stored[i]).toBeGreaterThanOrEqual(stored[i - 1]);
     });
 
     it('shows the stored forecast next to the actual spend of a past month', async () => {

@@ -2,6 +2,7 @@ import { Category, RecurringItem, Transaction } from './model';
 import { detectRecurring } from './recurring-detect';
 import {
   actualSpendCurve,
+  budgetSpendCurve,
   categoryDailyCumulative,
   categoryForecastChart,
   dayWeight,
@@ -407,5 +408,30 @@ describe('forecastMonthEnd edge cases', () => {
     // Saturday 2026-11-07: Sunday 1st, five weekdays and today weigh 8; 26.5 of 34.5 are left.
     const f = forecastMonthEnd([tx('a', '2026-11-07', 8000)], cats, [], 100000, '2026-11-07');
     expect(f.forecastCents).toBe(100000 - 8000 - 26500);
+  });
+});
+
+describe('budgetSpendCurve', () => {
+  it('starts at the fixed costs on day 1 and ends at the budget', () => {
+    const curve = budgetSpendCurve(100000, 60000, 2026, 11);
+    expect(curve).toHaveLength(30);
+    expect(curve[0]).toBe(60000);
+    expect(curve[29]).toBe(100000);
+  });
+
+  it('counts the base amount (pocket money) into the start and keeps the end at the budget', () => {
+    const curve = budgetSpendCurve(100000, 60000, 2026, 11, 5000);
+    expect(curve[0]).toBe(65000);
+    expect(curve[29]).toBe(100000);
+  });
+
+  it('never decreases', () => {
+    const curve = budgetSpendCurve(100000, 60000, 2026, 11);
+    for (let i = 1; i < curve.length; i++) expect(curve[i]).toBeGreaterThanOrEqual(curve[i - 1]);
+  });
+
+  it('stays flat at the fixed costs when the budget is lower', () => {
+    const curve = budgetSpendCurve(50000, 60000, 2026, 11);
+    expect(new Set(curve)).toEqual(new Set([60000]));
   });
 });
