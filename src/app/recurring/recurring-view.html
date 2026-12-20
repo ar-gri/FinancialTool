@@ -112,9 +112,9 @@
         <span class="schedule" data-testid="recurring-schedule">{{ row.schedule }}</span>
       </span>
       @if (row.item.paused) {
-        <span class="tag" data-testid="recurring-tag">{{ 'recurring.paused' | t }}</span>
+        <app-tag data-testid="recurring-tag">{{ 'recurring.paused' | t }}</app-tag>
       } @else {
-        <span class="tag" data-testid="recurring-tag">{{ 'recurring.auto' | t }}</span>
+        <app-tag tone="success" data-testid="recurring-tag">{{ 'recurring.auto' | t }}</app-tag>
       }
       <b class="amount" data-testid="recurring-amount">{{ row.item.amountCents | money }}</b>
       <span class="row-actions">

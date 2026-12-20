@@ -47,6 +47,7 @@ Write code so humans can read it easily: clean, simple, easy to understand.
 | `app-checkbox`, `app-radio`, `app-toggle` | label + real native `input` (checkbox / radio / `role="switch"` checkbox) with projected label text; inputs `checked`, `disabled`, `testId`, `ariaLabel`, `name`; output `changed` (new boolean, radio emits when selected); layout via `--choice-*` custom properties | 9 files: 10 checkbox, 4 radio, 5 toggle uses |
 | `app-notice` | inline banner: variant info/warning/error, layout toast/inline/sheet/plain, optional close button and spinner, `[noticeActions]` slot; not a dialog, owners wrap it in `app-dialog` when they need a modal | 5 files |
 | `app-tabs` | tab row (`role=tablist`/`tab`), arrow keys/Home/End with roving tabindex; inputs `tabs` (`{id,label,testId}`), `selected` (two-way), `idPrefix`, `panelId`; the owner renders the `tabpanel`. The bottom nav stays `<nav>` links (page navigation, not ARIA tabs) | 1 file (budget-options-dialog) |
+| `app-tag` | state pill: `tone` neutral/success/warning/danger, projected text; place it from the view's CSS | goals, recurring, budgets, wardrobe |
 | `app-sync-indicator` | sync status | 1 file |
 | `[appAnimatedMoney]` + `money` pipe (`data/`) | money display | partly (9 templates use the pipe) |
 | `app-mochi` (`mascot/`) | mascot | 6 files |
@@ -61,7 +62,6 @@ Feature views (`app-*-view`, `app-root`, boss art) are pages, not library compon
 
 | New component | Replaces | Scale |
 |---|---|---|
-| `app-tag` / badge | `span.tag`, `.badge` (goals, recurring, celebration) | ~5 |
 | `app-stat` | `.stat` blocks (annual, overview) | ~3+ |
 | `app-list` / `app-list-row` | `ul.rows`, `.list`, `.pocket-list` | 13 `<ul>`, 13 files |
 | `app-stepper` (prev/next) | `.month-step`, `.year-step`, `.page-step` | 3 |

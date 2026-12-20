@@ -80,14 +80,6 @@
   justify-content: space-between;
 }
 
-.tag {
-  padding: 2px 10px;
-  border: var(--border-card);
-  border-radius: var(--radius-pill);
-  font-size: 13px;
-  font-weight: 900;
-}
-
 .muted {
   color: var(--color-muted);
   font-size: 13px;

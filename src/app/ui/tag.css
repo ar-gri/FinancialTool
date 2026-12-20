@@ -1,0 +1,24 @@
+:host {
+  --tag-color: var(--color-muted);
+  display: inline-block;
+  flex: none;
+  padding: 3px 10px;
+  border: 2px solid var(--tag-color);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--tag-color) 22%, var(--color-surface));
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+:host([data-tone='success']) {
+  --tag-color: var(--color-positive);
+}
+
+:host([data-tone='warning']) {
+  --tag-color: var(--color-warning);
+}
+
+:host([data-tone='danger']) {
+  --tag-color: var(--color-over);
+}

@@ -22,6 +22,7 @@ import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 
 import { ProgressBar } from '../ui/progress-bar';
+import { Tag } from '../ui/tag';
 
 @Component({
   selector: 'app-budgets-view',
@@ -36,6 +37,7 @@ import { ProgressBar } from '../ui/progress-bar';
     MoneyPipe,
     OrphanKeywordsDialog,
     ProgressBar,
+    Tag,
     TPipe,
   ],
   styleUrl: './budgets-view.css',
