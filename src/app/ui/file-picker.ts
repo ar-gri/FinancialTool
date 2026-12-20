@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
-export type FilePickerVariant = 'primary' | 'link';
+export type FilePickerVariant = 'primary' | 'link' | 'chip';
 
 /**
  * A "choose file" control. The native `<input type="file">` stays in the light DOM inside a

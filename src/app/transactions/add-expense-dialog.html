@@ -155,7 +155,7 @@
           <span class="quick-dates">
             <button
               appButton
-              variant="link"
+              variant="chip"
               type="button"
               data-testid="date-today"
               (click)="date.set(openedDate)"
@@ -164,7 +164,7 @@
             </button>
             <button
               appButton
-              variant="link"
+              variant="chip"
               type="button"
               data-testid="date-yesterday"
               (click)="date.set(yesterday())"
@@ -215,7 +215,7 @@
           } @else if (camera) {
             <button
               appButton
-              variant="link"
+              variant="chip"
               type="button"
               data-testid="receipt-camera"
               [disabled]="capturing()"
@@ -225,7 +225,7 @@
             </button>
             <button
               appButton
-              variant="link"
+              variant="chip"
               type="button"
               data-testid="receipt-gallery"
               [disabled]="capturing()"
@@ -236,7 +236,7 @@
           } @else {
             <span class="drop-text">{{ 'expense.dropReceipt' | t }}</span>
             <app-file-picker
-              variant="link"
+              variant="chip"
               testId="receipt-input"
               [accept]="receiptAccept"
               (changed)="onFilePicked($event)"
