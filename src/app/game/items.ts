@@ -37,6 +37,7 @@ export const WARDROBE_ITEMS: readonly WardrobeItem[] = [
     name: 'Hachimaki',
     slot: 'head',
     hint: 'Reach level 3',
+    unlocked: (data) => data.game.level >= 3,
     progress: counting(3, (data) => data.game.level),
   },
   {
@@ -90,6 +91,7 @@ export const WARDROBE_ITEMS: readonly WardrobeItem[] = [
     name: 'Red bow tie',
     slot: 'neck',
     hint: 'Reach level 10',
+    unlocked: (data) => data.game.level >= 10,
     progress: counting(10, (data) => data.game.level),
   },
   {
