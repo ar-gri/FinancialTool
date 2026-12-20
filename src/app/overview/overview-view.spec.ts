@@ -379,6 +379,21 @@ describe('OverviewView', () => {
     expect(chart!.querySelectorAll('[data-testid=line-chart-table] tbody tr')).toHaveLength(30);
   });
 
+  it('chooses the chart category by buttons for up to 10 variable categories', async () => {
+    const { root, fixture } = await render(
+      withData((d) => {
+        setBudget(d, 100000000);
+      }),
+    );
+    expect(root.querySelector('[data-testid=forecast-chart-category]')).toBeNull();
+    const all = root.querySelector('[data-testid=forecast-chart-all]')!;
+    expect(all.getAttribute('aria-pressed')).toBe('true');
+    const button = root.querySelector<HTMLElement>('[data-testid=forecast-chart-category-button]')!;
+    button.click();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('lists the category rows from most to least spent', async () => {
     const { root } = await render(seedData());
     const spent = [
@@ -459,6 +474,20 @@ describe('OverviewView', () => {
       expect(toggle.getAttribute('aria-controls')).toBe(
         root.querySelector('[data-testid=pocket-summary]')!.closest('.pocket-details')!.id,
       );
+    });
+
+    it('toggles when the amount inside the row is tapped, not only the name', async () => {
+      const { root, fixture } = await render(
+        withData((d) => {
+          d.pocketMoney = pocket;
+          d.pocketSpends = [];
+        }),
+      );
+      const toggle = root.querySelector('[data-testid=pocket-person-toggle]')!;
+      expect(toggle.contains(root.querySelector('[data-testid=pocket-person-left]'))).toBe(true);
+      click(root, 'pocket-person-left');
+      fixture.detectChanges();
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
     });
 
     it('collapses the forecast note but keeps the result and the warning visible', async () => {

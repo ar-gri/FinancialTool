@@ -638,6 +638,9 @@ app-mochi.hop {
   }
 
   .tab-bar {
+    /* The bar owns its swipe-up gesture. Without this the browser starts a native pan, fires touchcancel and
+       the More sheet never opens (worst on the long overview page). Taps still work. */
+    touch-action: none;
     position: relative;
     flex: none;
     display: flex;
