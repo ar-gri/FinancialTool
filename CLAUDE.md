@@ -16,7 +16,7 @@ Every time UI is needed:
 
 **Enforced:** `npm run lint` (`scripts/check-raw-ui.mjs`, also run in CI) fails on a raw `<button>` (without `appButton`),
 `<input>`, `<select>`, `<textarea>` or `role="dialog"` outside `src/app/ui/`. Allowed exceptions live in the `ALLOWED`
-list of that script, each with a reason (lock screen; the three file inputs until `app-file-picker` exists).
+list of that script, each with a reason (lock screen).
 
 ## Code style (agents: follow this every time)
 
@@ -50,6 +50,7 @@ Write code so humans can read it easily: clean, simple, easy to understand.
 | `app-stat` | label + value (projected) with optional router `link`, `negative` colour, `[statTrend]` slot; size via `--stat-value-size` | overview, annual |
 | `app-tabs` | tab row (`role=tablist`/`tab`), arrow keys/Home/End with roving tabindex; inputs `tabs` (`{id,label,testId}`), `selected` (two-way), `idPrefix`, `panelId`; the owner renders the `tabpanel`. The bottom nav stays `<nav>` links (page navigation, not ARIA tabs) | 1 file (budget-options-dialog) |
 | `app-tag` | state pill: `tone` neutral/success/warning/danger, projected text; place it from the view's CSS | goals, recurring, budgets, wardrobe |
+| `app-file-picker` | "choose file" label + hidden native `input[type=file]`; inputs `accept`, `multiple`, `variant` primary/link, `testId`; projected label text; output `changed` (`File[]`, not emitted on cancel) | import, transfer, add-expense-dialog |
 | `app-sync-indicator` | sync status | 1 file |
 | `[appAnimatedMoney]` + `money` pipe (`data/`) | money display | partly (9 templates use the pipe) |
 | `app-mochi` (`mascot/`) | mascot | 6 files |
@@ -65,7 +66,6 @@ Feature views (`app-*-view`, `app-root`, boss art) are pages, not library compon
 | New component | Replaces | Scale |
 |---|---|---|
 | `app-stepper` (prev/next) | `.month-step`, `.year-step`, `.page-step` | 3 |
-| `app-file-picker` | `input[type=file].visually-hidden` (import, add-expense, transfer; allow-listed in the lint script, remove the entries when migrated) | 3 |
 | `app-page-header` | `<header>` blocks, `.pocket-head` | 6 |
 
 Priority order: `app-tag` → rest.

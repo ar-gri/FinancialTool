@@ -22,16 +22,13 @@
 <app-card padding="roomy">
   <h2>{{ 'transfer.importTitle' | t }}</h2>
   <p class="hint">{{ 'transfer.importHint' | t }}</p>
-  <label class="action pick">
+  <app-file-picker
+    testId="transfer-file"
+    accept=".json,application/json"
+    (changed)="onPick($event)"
+  >
     {{ 'transfer.chooseFile' | t }}
-    <input
-      class="visually-hidden"
-      data-testid="transfer-file"
-      type="file"
-      accept=".json,application/json"
-      (change)="onPick($event)"
-    />
-  </label>
+  </app-file-picker>
   @if (fileName(); as name) {
     <span class="hint" data-testid="transfer-file-name">{{ name }}</span>
   }
