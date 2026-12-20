@@ -2,12 +2,18 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { parseEuros } from '../budgets/parse-euros';
-import { actualSpendCurve, expectedSpendCurve, forecastMonthEnd } from '../data/forecast';
+import {
+  actualSpendCurve,
+  categoryForecastChart,
+  expectedSpendCurve,
+  forecastMonthEnd,
+} from '../data/forecast';
 import { monthKeyOf, parseMonthKey } from '../data/month';
 import { daysInMonth } from '../data/recurrence';
 import { MoneyPipe } from '../data/money.pipe';
 import {
   budgetWarning,
+  isVariableCategory,
   OVER_RATIO,
   warningRatioOf,
   totalBudget,
@@ -35,7 +41,7 @@ import { HomeSections } from './home-sections';
 import { MonthStrip } from './month-strip';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
-import { LineChart, LineChartSeries } from '../ui/line-chart';
+import { ChartSeries, LineChart } from '../ui/line-chart';
 
 /** Look of the pocket money row and donut segment; it is not a user category. */
 const POCKET_MONEY = { id: 'pocket-money', icon: 'coin', color: '#c9b8e8' };
@@ -171,18 +177,18 @@ export class OverviewView {
     const lastDay = isCurrent ? new Date().getDate() : days;
     const actual = actualSpendCurve(this.store.transactions(), month, lastDay, this.pocketCents());
     if (!expected && !actual.some((cents) => cents > 0)) return null;
-    const series: LineChartSeries[] = [];
+    const series: ChartSeries[] = [];
     if (expected) {
       series.push({
         id: 'expected',
-        label: this.i18n.t('overview.chartExpected'),
+        label: this.i18n.t('overview.monthChartExpected'),
         values: expected,
         dashed: true,
       });
     }
     series.push({
       id: 'actual',
-      label: this.i18n.t('overview.chartActual'),
+      label: this.i18n.t('overview.monthChartActual'),
       // Days still to come have no actual spend yet, so the line stops at today.
       values: [...actual, ...Array<null>(days - lastDay).fill(null)],
     });
@@ -191,6 +197,40 @@ export class OverviewView {
       hasForecast: expected !== null,
       xLabels: Array.from({ length: days }, (_, i) => String(i + 1)),
     };
+  });
+
+  /** Category the forecast chart shows; empty means all variable categories together. */
+  protected readonly chartCategoryId = signal('');
+  protected readonly variableCategories = computed(() =>
+    this.store.categories().filter(isVariableCategory),
+  );
+
+  /** Day numbers of the month shown, the x axis of the forecast chart. */
+  protected readonly chartLabels = computed(() => {
+    const { year, month } = parseMonthKey(this.month());
+    return Array.from({ length: daysInMonth(year, month) }, (_, i) => String(i + 1));
+  });
+
+  /** Cumulative variable spend against the expected pace; `null` when there is no forecast. */
+  protected readonly categoryChart = computed(() => {
+    if (!this.forecast()) return null;
+    const now = new Date();
+    const today = `${this.month()}-${String(now.getDate()).padStart(2, '0')}`;
+    const { actual, expected } = categoryForecastChart(
+      this.store.transactions(),
+      this.store.categories(),
+      this.chartCategoryId() || null,
+      today,
+    );
+    return [
+      { id: 'actual', label: this.i18n.t('overview.chartActual'), values: actual },
+      {
+        id: 'expected',
+        label: this.i18n.t('overview.chartExpected'),
+        values: expected,
+        dashed: true,
+      },
+    ];
   });
 
   /** Link to the expenses of the shown month that feed the forecast, so without fixed-cost categories. Pocket money counts as spent but is no transaction, so the list totals less than the spent amount when it is set. */

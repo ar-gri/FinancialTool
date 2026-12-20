@@ -22,10 +22,6 @@
   --color-warning: #d98f1f;
   --color-over: #c4284f;
 
-  /* Chart series, validated as a pair against --color-surface (CVD, lightness, 3:1 contrast) */
-  --chart-series-1: #d8386a;
-  --chart-series-2: #2f7fb0;
-
   /* Category colors */
   --cat-cherry: #ee7a9b;
   --cat-apricot: #f6b26b;
@@ -35,6 +31,11 @@
   --cat-sky: #9ed6ee;
   --cat-lemon: #f7e08a;
   --cat-mint: #a8e0c8;
+
+  /* Chart series: validated as a pair for colour-blind separation; the dashed line is the second cue. */
+  --chart-series-1: #d8386a;
+  --chart-series-2: #2f6fa8;
+  --chart-grid: #ecd5dd;
 
   /* Borders */
   --border-card: 2px solid var(--color-ink);
@@ -71,10 +72,11 @@
   --color-warning: #f0b84a;
   --color-over: #ff7d9f;
 
-  --chart-series-1: #ee5f87;
-  --chart-series-2: #4a9fd8;
-
   --border-divider: 1px dashed #5a3a4c;
+
+  --chart-series-1: #ee6a90;
+  --chart-series-2: #4a9cea;
+  --chart-grid: #54394a;
 }
 
 html,

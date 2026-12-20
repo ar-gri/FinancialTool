@@ -367,6 +367,18 @@ describe('OverviewView', () => {
     expect(text('forecast-note')).toContain('0 € a day');
   });
 
+  it('draws the forecast chart with the actual and the expected line', async () => {
+    const { root } = await render(
+      withData((d) => {
+        setBudget(d, 100000000);
+      }),
+    );
+    const chart = root.querySelector('[data-testid=forecast-chart]');
+    expect(chart).not.toBeNull();
+    expect(chart!.querySelectorAll('path.line')).toHaveLength(2);
+    expect(chart!.querySelectorAll('[data-testid=line-chart-table] tbody tr')).toHaveLength(30);
+  });
+
   it('lists the category rows from most to least spent', async () => {
     const { root } = await render(seedData());
     const spent = [
@@ -507,7 +519,9 @@ describe('OverviewView', () => {
       }),
     );
     expect(text('forecast')).toContain('FORECAST LEFT');
-    expect(text('forecast-note')).toMatch(/a day for 4 more days, plus .+ recurring still due/);
+    expect(text('forecast-note')).toMatch(
+      /a day so far. The 4 remaining days .+, plus .+ recurring still due/,
+    );
     expect(root.querySelector('[data-testid=forecast-warning]')).toBeNull();
   });
 
@@ -835,26 +849,28 @@ describe('OverviewView derived budget', () => {
 
   describe('forecast chart', () => {
     const lines = (root: HTMLElement) =>
-      [...root.querySelectorAll('[data-testid=chart-line]')].map((l) =>
-        l.getAttribute('data-series'),
+      [...root.querySelectorAll('[data-testid=forecast-month-chart] .legend-item')].map((l) =>
+        l.textContent!.trim(),
       );
     const rows = (root: HTMLElement) =>
-      [...root.querySelectorAll('[data-testid=chart-table] tbody tr')].map((r) =>
-        [...r.children].map((c) => c.textContent!.replace(/\s+/g, ' ').trim()),
-      );
+      [
+        ...root.querySelectorAll(
+          '[data-testid=forecast-month-chart] [data-testid=line-chart-table] tbody tr',
+        ),
+      ].map((r) => [...r.children].map((c) => c.textContent!.replace(/\s+/g, ' ').trim()));
 
     it('draws the expected and the actual spend for every day of the month', async () => {
       const { root } = await render(withData((d) => setBudget(d, 200000)));
-      expect(lines(root)).toEqual(['expected', 'actual']);
+      expect(lines(root)).toEqual(['Expected', 'Actual']);
       expect(rows(root)).toHaveLength(30);
     });
 
     it('stops the actual curve at today', async () => {
       const { root } = await render(withData((d) => setBudget(d, 200000)));
       const table = rows(root);
-      expect(table[25][2]).not.toBe('–');
-      expect(table[26][2]).toBe('–');
-      expect(table[29][1]).not.toBe('–');
+      expect(table[25][2]).not.toBe('');
+      expect(table[26][2]).toBe('');
+      expect(table[29][1]).not.toBe('');
     });
 
     it('stores the forecast of the current month once', async () => {
@@ -892,7 +908,7 @@ describe('OverviewView derived budget', () => {
       );
       store.stepMonth(-2);
       fixture.detectChanges();
-      expect(lines(root)).toEqual(['expected', 'actual']);
+      expect(lines(root)).toEqual(['Expected', 'Actual']);
       expect(rows(root)[29]).toEqual(['30', '30 €', '40 €']);
       expect(root.querySelector('[data-testid=chart-no-forecast]')).toBeNull();
     });
@@ -907,7 +923,7 @@ describe('OverviewView derived budget', () => {
       );
       store.stepMonth(-2);
       fixture.detectChanges();
-      expect(lines(root)).toEqual(['actual']);
+      expect(lines(root)).toEqual(['Actual']);
       expect(root.querySelector('[data-testid=chart-no-forecast]')).not.toBeNull();
     });
 
@@ -922,7 +938,7 @@ describe('OverviewView derived budget', () => {
       );
       store.stepMonth(-2);
       fixture.detectChanges();
-      expect(lines(root)).toEqual(['actual']);
+      expect(lines(root)).toEqual(['Actual']);
     });
 
     it('hides the forecast card for a past month without spend or forecast', async () => {

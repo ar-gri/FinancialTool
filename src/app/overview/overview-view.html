@@ -70,12 +70,11 @@
       <app-page-header class="forecast-head" [heading]="'overview.forecastTitle' | t" [level]="2" />
       @if (chart(); as c) {
         <app-line-chart
-          testId="forecast-chart"
-          [label]="'overview.chartLabel' | t"
-          [xTitle]="'overview.chartDay' | t"
+          data-testid="forecast-month-chart"
+          [ariaLabel]="'overview.chartLabel' | t"
           [series]="c.series"
-          [xLabels]="c.xLabels"
-          [formatValue]="formatMoney"
+          [labels]="c.xLabels"
+          [valueFormat]="formatMoney"
         />
         @if (!c.hasForecast) {
           <p class="forecast-note" data-testid="chart-no-forecast">
@@ -119,6 +118,28 @@
                     }
             }}
           </p>
+          <div class="forecast-chart" [hidden]="!sections.forecastOpen()">
+            <app-field
+              type="select"
+              [label]="'overview.chartCategory' | t"
+              testId="forecast-chart-category"
+              [(value)]="chartCategoryId"
+            >
+              <option value="">{{ 'overview.chartAllVariable' | t }}</option>
+              @for (category of variableCategories(); track category.id) {
+                <option [value]="category.id">{{ category.name }}</option>
+              }
+            </app-field>
+            @if (categoryChart(); as series) {
+              <app-line-chart
+                data-testid="forecast-chart"
+                [series]="series"
+                [labels]="chartLabels()"
+                [ariaLabel]="'overview.chartAria' | t"
+                [valueFormat]="formatMoney"
+              />
+            }
+          </div>
         </div>
         <div role="status">
           @if (f.negative) {

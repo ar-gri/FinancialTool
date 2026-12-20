@@ -1,14 +1,14 @@
-<div class="legend">
-  @for (line of lines(); track line.id) {
-    <span class="legend-item" data-testid="chart-legend-item">
-      <svg class="legend-key" width="24" height="8" viewBox="0 0 24 8" aria-hidden="true">
+<div class="legend" aria-hidden="true">
+  @for (line of series(); track line.id; let i = $index) {
+    <span class="legend-item">
+      <svg class="legend-swatch" viewBox="0 0 24 6" width="24" height="6">
         <line
-          x1="1"
-          x2="23"
-          y1="4"
-          y2="4"
-          [attr.stroke]="line.color"
-          [attr.stroke-dasharray]="line.dashed ? '6 4' : null"
+          x1="0"
+          y1="3"
+          x2="24"
+          y2="3"
+          [attr.stroke]="'var(--chart-series-' + (i + 1) + ')'"
+          [attr.stroke-dasharray]="line.dashed ? '5 4' : null"
         />
       </svg>
       {{ line.label }}
@@ -18,121 +18,98 @@
 
 <div
   class="plot"
-  tabindex="0"
   role="group"
-  [attr.aria-label]="label()"
-  data-testid="chart-plot"
+  tabindex="0"
+  data-testid="line-chart-plot"
+  [attr.aria-label]="ariaLabel()"
   (pointermove)="onPointer($event)"
   (pointerdown)="onPointer($event)"
-  (pointerleave)="onPointerLeave($event)"
-  (focus)="onFocus()"
-  (blur)="activeIndex.set(null)"
+  (pointerleave)="clear()"
+  (blur)="clear()"
   (keydown)="onKey($event)"
 >
-  <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" aria-hidden="true">
-    @for (tick of yTicks(); track tick.y) {
+  <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" aria-hidden="true" focusable="false">
+    @for (tick of ticks(); track $index) {
       <line
         class="grid"
-        [class.baseline]="$first"
-        [attr.x1]="plot.left"
-        [attr.x2]="plot.left + plot.width"
+        [attr.x1]="plotLeft"
+        [attr.x2]="plotRight"
         [attr.y1]="tick.y"
         [attr.y2]="tick.y"
       />
-      <text class="tick" text-anchor="end" [attr.x]="plot.left - 8" [attr.y]="tick.y + 4">
+      <text class="axis-text" text-anchor="end" [attr.x]="plotLeft - 6" [attr.y]="tick.y + 3">
         {{ tick.text }}
       </text>
     }
-    @for (tick of xTicks(); track tick.x) {
-      <text class="tick" text-anchor="middle" [attr.x]="tick.x" [attr.y]="height - 8">
-        {{ tick.text }}
+    @for (label of xLabels(); track label.index) {
+      <text class="axis-text" text-anchor="middle" [attr.x]="label.x" [attr.y]="plotBottom + 15">
+        {{ label.text }}
       </text>
     }
-
-    @if (readout(); as r) {
-      <line
-        class="crosshair"
-        data-testid="chart-crosshair"
-        [attr.x1]="r.x"
-        [attr.x2]="r.x"
-        [attr.y1]="plot.top"
-        [attr.y2]="plot.top + plot.height"
-      />
-    }
-
-    @for (line of lines(); track line.id) {
+    @for (line of drawn(); track line.series.id) {
       <path
         class="line"
-        data-testid="chart-line"
-        [attr.data-series]="line.id"
         [attr.d]="line.path"
-        [attr.stroke]="line.color"
-        [attr.stroke-dasharray]="line.dashed ? '6 4' : null"
+        [attr.stroke]="'var(--chart-series-' + (line.index + 1) + ')'"
+        [attr.stroke-dasharray]="line.series.dashed ? '6 4' : null"
       />
-      @if (line.endLabel; as end) {
-        <text class="end-label" [attr.x]="end.x + 8" [attr.y]="end.y + 4">{{ end.text }}</text>
-      }
+      <text class="end-label" [attr.x]="plotRight + 6" [attr.y]="line.endLabelY + 3">
+        {{ line.endText }}
+      </text>
     }
-
-    @if (readout(); as r) {
-      @for (row of r.rows; track row.id) {
-        @if (row.dot; as dot) {
-          <circle class="dot" [attr.cx]="dot.x" [attr.cy]="dot.y" r="4.5" [attr.fill]="row.color" />
+    @if (crosshair(); as c) {
+      <line class="crosshair" [attr.x1]="c.x" [attr.x2]="c.x" y1="10" [attr.y2]="plotBottom" />
+      @for (row of c.rows; track row.seriesIndex) {
+        @if (row.y !== null) {
+          <circle
+            class="marker"
+            r="4"
+            [attr.cx]="c.x"
+            [attr.cy]="row.y"
+            [attr.stroke]="'var(--chart-series-' + (row.seriesIndex + 1) + ')'"
+          />
         }
       }
     }
   </svg>
-
-  @if (readout(); as r) {
-    <div
-      class="tooltip"
-      data-testid="chart-tooltip"
-      [class.flip]="r.flip"
-      [style.left.%]="r.percent"
-    >
-      <b class="tooltip-title">{{ r.label }}</b>
-      @for (row of r.rows; track row.id) {
-        <div class="tooltip-row">
-          <svg class="legend-key" width="16" height="8" viewBox="0 0 16 8" aria-hidden="true">
-            <line
-              x1="1"
-              x2="15"
-              y1="4"
-              y2="4"
-              [attr.stroke]="row.color"
-              [attr.stroke-dasharray]="row.dashed ? '4 3' : null"
-            />
-          </svg>
-          <b class="tooltip-value">{{ row.text }}</b>
-          <span class="tooltip-name">{{ row.label }}</span>
-        </div>
-      }
-    </div>
-  }
+  <!-- The live region stays in the DOM so a screen reader announces each arrow-key move. -->
+  <div aria-live="polite">
+    @if (crosshair(); as c) {
+      <div
+        class="tooltip"
+        data-testid="line-chart-tooltip"
+        [class.align-right]="c.alignRight"
+        [style.left.%]="c.leftPercent"
+      >
+        <b>{{ c.label }}</b>
+        @for (row of c.rows; track row.seriesIndex) {
+          <span>{{ row.label }}: {{ row.text }}</span>
+        }
+      </div>
+    }
+  </div>
 </div>
 
-<div class="visually-hidden" aria-live="polite" data-testid="chart-live">{{ announcement() }}</div>
-
-<table class="visually-hidden" data-testid="chart-table">
+<table class="visually-hidden" data-testid="line-chart-table">
   <caption>
     {{
-      label()
+      ariaLabel()
     }}
   </caption>
   <thead>
     <tr>
-      <th scope="col">{{ xTitle() }}</th>
-      @for (line of lines(); track line.id) {
+      <th scope="col"></th>
+      @for (line of series(); track line.id) {
         <th scope="col">{{ line.label }}</th>
       }
     </tr>
   </thead>
   <tbody>
-    @for (row of tableRows(); track $index) {
+    @for (label of labels(); track $index; let row = $index) {
       <tr>
-        <th scope="row">{{ row.label }}</th>
-        @for (cell of row.cells; track $index) {
-          <td>{{ cell }}</td>
+        <th scope="row">{{ label }}</th>
+        @for (line of series(); track line.id) {
+          <td>{{ formatCell(line.values[row]) }}</td>
         }
       </tr>
     }

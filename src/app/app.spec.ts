@@ -1,3 +1,4 @@
+import { NAV_GROUPS } from './nav';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { App } from './app';
@@ -806,7 +807,7 @@ describe('App', () => {
 
     it('shows the next tab when swiping left and the previous when swiping right', async () => {
       expect(await swipe('/overview', 300, 100)).toBe('/budgets');
-      expect(await swipe('/transactions', 100, 300)).toBe('/budgets');
+      expect(await swipe('/budgets', 100, 300)).toBe('/overview');
     });
 
     it('moves the view with the finger and releases it when the swipe ends', async () => {
@@ -842,10 +843,17 @@ describe('App', () => {
       );
     });
 
-    it('stays put at the first and last tab and on views behind More', async () => {
+    it('stays put at the first tab and on Transactions in both directions', async () => {
       expect(await swipe('/overview', 100, 300)).toBe('/overview');
       expect(await swipe('/transactions', 300, 100)).toBe('/transactions');
-      expect(await swipe('/rules', 300, 100)).toBe('/rules');
+      expect(await swipe('/transactions', 100, 300)).toBe('/transactions');
+    });
+
+    it('swipes left from every view behind More to Transactions, not right', async () => {
+      for (const path of NAV_GROUPS.flatMap((group) => group.paths)) {
+        expect(await swipe(`/${path}`, 300, 100)).toBe('/transactions');
+      }
+      expect(await swipe('/rules', 100, 300)).toBe('/rules');
     });
   });
 });

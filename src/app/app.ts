@@ -65,6 +65,8 @@ const XP_GAIN_MS = 1800;
 
 /** Entries with their own phone tab; every other entry sits behind More. */
 const TAB_PATHS = ['overview', 'budgets', 'transactions'];
+/** Swiping left on a view behind More leads here. */
+const MORE_SWIPE_TARGET = 'transactions';
 
 @Component({
   imports: [
@@ -345,7 +347,7 @@ export class App {
     this.dragX.set(hasNeighbour ? dx : dx / 4);
   }
 
-  /** Switches between the phone tabs; views behind More have no neighbour to swipe to. */
+  /** Switches between the phone tabs; a swipe left on a view behind More goes to Transactions. */
   protected onTouchEnd(event: TouchEvent): void {
     if (this.endPull()) {
       this.swipeStart = null;
@@ -382,8 +384,12 @@ export class App {
   }
 
   private neighbour(direction: -1 | 1): string | undefined {
-    const index = TAB_PATHS.indexOf(this.entry()?.path ?? '');
-    return index < 0 ? undefined : TAB_PATHS[index + direction];
+    const path = this.entry()?.path ?? '';
+    const index = TAB_PATHS.indexOf(path);
+    if (index < 0) return path && direction === 1 ? MORE_SWIPE_TARGET : undefined;
+    // Transactions is the end of the tab row: it never swipes back to a tab or on to More.
+    if (path === MORE_SWIPE_TARGET) return undefined;
+    return TAB_PATHS[index + direction];
   }
 
   /** A short tick on every tap of an enabled control; a no-op on devices that cannot vibrate. */

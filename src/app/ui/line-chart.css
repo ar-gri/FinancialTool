@@ -1,19 +1,13 @@
-/*
- * The series colours come from the theme (`--chart-series-N` in styles.css, validated against both
- * surfaces); grid and axis are ink mixed into the surface so they stay recessive in light and dark.
- */
 :host {
   display: block;
-  --chart-grid: color-mix(in srgb, var(--color-ink) 10%, var(--color-surface));
-  --chart-axis: color-mix(in srgb, var(--color-ink) 28%, var(--color-surface));
 }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
-  margin-bottom: 8px;
-  color: var(--color-muted);
+  margin-bottom: 4px;
+  color: var(--color-ink);
   font-size: 13px;
   font-weight: 700;
 }
@@ -24,20 +18,15 @@
   gap: 6px;
 }
 
-.legend-key line,
+.legend-swatch line,
 .line {
-  fill: none;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-width: 2px;
 }
 
 .plot {
   position: relative;
-  border-radius: var(--radius-md);
-  /* Vertical swipes still scroll the page; horizontal ones scrub the chart. */
+  border-radius: var(--radius-sm);
   touch-action: pan-y;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .plot:focus-visible {
@@ -45,48 +34,49 @@
   outline-offset: 2px;
 }
 
-.plot > svg {
+svg {
   display: block;
   width: 100%;
   height: auto;
-  overflow: visible;
 }
 
-.grid {
-  stroke: var(--chart-grid);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.grid.baseline {
-  stroke: var(--chart-axis);
+.legend-swatch {
+  width: 24px;
+  height: 6px;
 }
 
 .line {
-  vector-effect: non-scaling-stroke;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
-.tick,
-.end-label {
+/* Recessive: the grid must never compete with the data. */
+.grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1px;
+}
+
+.crosshair {
+  stroke: var(--color-muted);
+  stroke-width: 1px;
+}
+
+.marker {
+  fill: var(--color-surface);
+  stroke-width: 2px;
+}
+
+/* Text uses the text colours, not the series colours, so it stays readable in both themes. */
+.axis-text {
   fill: var(--color-muted);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 10px;
 }
 
 .end-label {
   fill: var(--color-ink);
-}
-
-.crosshair {
-  stroke: var(--chart-axis);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-/* The surface ring keeps the dot readable where it crosses a line. */
-.dot {
-  stroke: var(--color-surface);
-  stroke-width: 2;
+  font-size: 10px;
+  font-weight: 900;
 }
 
 .tooltip {
@@ -94,41 +84,19 @@
   top: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-width: 140px;
-  padding: 8px 10px;
-  border: var(--border-card);
+  padding: 6px 10px;
+  border: 2px solid var(--color-ink);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-ink);
-  font-size: 13px;
-  pointer-events: none;
-  /* Clear of the crosshair, on the side with room. */
-  transform: translateX(12px);
-}
-
-.tooltip.flip {
-  transform: translateX(calc(-100% - 12px));
-}
-
-.tooltip-title {
-  color: var(--color-muted);
   font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(8px);
 }
 
-.tooltip-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.tooltip-value {
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-
-.tooltip-name {
-  color: var(--color-muted);
+.tooltip.align-right {
+  transform: translateX(calc(-100% - 8px));
 }
 
 .visually-hidden {
