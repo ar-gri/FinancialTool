@@ -1123,6 +1123,7 @@ export const de: Record<keyof typeof en, string> = {
   'reflection.spent.income': 'Die Einnahmen waren {amount}.',
   'reflection.biggest.title': 'Größte ungeplante Ausgabe',
   'reflection.biggest.hint': 'Was davon würdest du anders machen?',
+  'reflection.biggest.deleted': 'Ausgabe existiert nicht mehr',
   'reflection.biggest.none': 'Keine davon',
   'reflection.biggest.empty': 'Keine einmaligen Ausgaben in diesem Monat.',
   'reflection.over.title': 'Überschrittene Budgets',

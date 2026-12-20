@@ -8,7 +8,7 @@ import {
   untracked,
 } from '@angular/core';
 import { formatEuros, parseEuros } from '../budgets/parse-euros';
-import { Cents, Reflection } from '../data/model';
+import { Cents, Reflection, Transaction } from '../data/model';
 import { MoneyPipe } from '../data/money.pipe';
 import { parseMonthKey } from '../data/month';
 import { Store } from '../data/store';
@@ -102,9 +102,16 @@ export class ReflectionDialog {
     });
   }
 
-  protected expenseName(id: string): string {
-    const transaction = this.expenses().find((t) => t.id === id);
-    if (!transaction) return '';
+  /** The saved choice when it is no longer among the biggest expenses, e.g. because it was deleted. */
+  protected readonly missingChoice = computed(() => {
+    const id = this.biggestId();
+    if (id === null || this.expenses().some((t) => t.id === id)) return null;
+    const transaction = this.store.transactions().find((t) => t.id === id);
+    if (!transaction) return { id, label: this.i18n.t('reflection.biggest.deleted') };
+    return { id, label: this.expenseName(transaction) };
+  });
+
+  protected expenseName(transaction: Transaction): string {
     const category = this.store.categories().find((c) => c.id === transaction.categoryId);
     return transaction.note || category?.name || '';
   }

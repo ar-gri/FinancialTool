@@ -55,6 +55,10 @@ app-progress-bar {
   gap: 8px;
 }
 
+.chosen {
+  outline: 2px solid var(--color-accent);
+}
+
 .actions {
   display: flex;
   justify-content: space-between;

@@ -1090,6 +1090,7 @@ export const en = {
   'reflection.spent.income': 'Income was {amount}.',
   'reflection.biggest.title': 'Biggest unplanned expense',
   'reflection.biggest.hint': 'Which of these would you do differently?',
+  'reflection.biggest.deleted': 'Expense no longer exists',
   'reflection.biggest.none': 'None of these',
   'reflection.biggest.empty': 'No one-off expenses this month.',
   'reflection.over.title': 'Budgets that went over',

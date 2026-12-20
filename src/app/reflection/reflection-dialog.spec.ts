@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Category, StoreData } from '../data/model';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { emptyData, Store } from '../data/store';
+import { ReflectionFlow } from './reflection-flow';
 import { ReflectionDialog } from './reflection-dialog';
 
 const food: Category = {
@@ -140,5 +141,24 @@ describe('ReflectionDialog', () => {
     await click('reflection-later');
     expect(store.reflections()).toEqual([]);
     expect(el('reflection-dialog')).toBeNull();
+  });
+
+  it('shows a fallback label when the saved biggest expense was deleted', async () => {
+    const data = stored();
+    data.reflections = [
+      { id: '2026-11', status: 'done', biggestExpenseId: 'gone', updatedAt: '2026-12-01' },
+    ];
+    const { store, fixture, el, click } = await render(data);
+    // A done month does not open by itself; the More menu does.
+    expect(store.reflections().length).toBe(1);
+    TestBed.inject(ReflectionFlow).open();
+    await fixture.whenStable();
+    await click('reflection-next');
+    await click('reflection-next');
+    await click('reflection-next');
+    expect(el('reflection-biggest-missing')!.parentElement!.textContent).toContain(
+      'no longer exists',
+    );
+    expect(el('reflection-skip')).toBeNull();
   });
 });

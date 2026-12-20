@@ -78,8 +78,18 @@
                   [checked]="biggestId() === expense.id"
                   (changed)="biggestId.set(expense.id)"
                 >
-                  {{ expenseName(expense.id) }} · {{ shortDate(expense.date) }} ·
+                  {{ expenseName(expense) }} · {{ shortDate(expense.date) }} ·
                   {{ expense.amountCents | money }}
+                </app-radio>
+              }
+              @if (missingChoice(); as missing) {
+                <app-radio
+                  name="reflection-biggest"
+                  testId="reflection-biggest-missing"
+                  [checked]="true"
+                  (changed)="biggestId.set(missing.id)"
+                >
+                  {{ missing.label }}
                 </app-radio>
               }
               <app-radio
@@ -176,15 +186,17 @@
         >
           {{ 'reflection.later' | t }}
         </button>
-        <button
-          appButton
-          variant="link"
-          type="button"
-          data-testid="reflection-skip"
-          (click)="flow.skip()"
-        >
-          {{ 'reflection.skip' | t }}
-        </button>
+        @if (flow.existing()?.status !== 'done') {
+          <button
+            appButton
+            variant="link"
+            type="button"
+            data-testid="reflection-skip"
+            (click)="flow.skip()"
+          >
+            {{ 'reflection.skip' | t }}
+          </button>
+        }
       </div>
     </div>
   </app-dialog>
