@@ -86,6 +86,28 @@
                   }
           }}
         </p>
+        <div class="forecast-chart" [hidden]="!sections.forecastOpen()">
+          <app-field
+            type="select"
+            [label]="'overview.chartCategory' | t"
+            testId="forecast-chart-category"
+            [(value)]="chartCategoryId"
+          >
+            <option value="">{{ 'overview.chartAllVariable' | t }}</option>
+            @for (category of variableCategories(); track category.id) {
+              <option [value]="category.id">{{ category.name }}</option>
+            }
+          </app-field>
+          @if (chart(); as series) {
+            <app-line-chart
+              data-testid="forecast-chart"
+              [series]="series"
+              [labels]="chartLabels()"
+              [ariaLabel]="'overview.chartAria' | t"
+              [valueFormat]="formatCents"
+            />
+          }
+        </div>
       </div>
     }
     <div role="status">

@@ -252,6 +252,18 @@ a.row:focus-visible .row-name {
   gap: 4px 12px;
 }
 
+.forecast-chart {
+  display: flex;
+  flex-direction: column;
+  flex-basis: 100%;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.forecast-chart[hidden] {
+  display: none;
+}
+
 .forecast-note {
   flex-basis: 100%;
   margin: 0;

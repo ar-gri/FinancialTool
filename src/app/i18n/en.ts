@@ -701,7 +701,12 @@ export const en = {
   'overview.forecastLeft': 'FORECAST LEFT',
   'overview.details': 'Details',
   'overview.forecastNote':
-    '{daily} a day for {days} more days, plus {recurring} recurring still due.',
+    '{daily} a day so far. The {days} remaining days are projected from that pace, with weekends counting more than weekdays, plus {recurring} recurring still due.',
+  'overview.chartCategory': 'Chart category',
+  'overview.chartAllVariable': 'All variable costs',
+  'overview.chartActual': 'Spent so far',
+  'overview.chartExpected': 'Expected pace',
+  'overview.chartAria': 'Spending per day of the month against the expected pace',
   'overview.forecastWarning': 'At this pace you will end the month {amount} over budget.',
   'nav.transactions': 'Transactions',
   'shell.help': 'Help: first-run guide',
