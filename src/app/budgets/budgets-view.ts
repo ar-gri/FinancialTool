@@ -13,7 +13,7 @@ import {
   totalBudget,
 } from '../data/selectors';
 import { Store } from '../data/store';
-import { parseEuros } from './parse-euros';
+import { formatEuros, parseEuros } from './parse-euros';
 import { EmptyState } from '../ui/empty-state';
 import { Field } from '../ui/field';
 import { Icon } from '../ui/icon';
@@ -99,7 +99,7 @@ export class BudgetsView {
 
   protected editValue(cents: number | null): string {
     if (cents === null) return '';
-    return (cents / 100).toFixed(cents % 100 === 0 ? 0 : 2).replace('.', ',');
+    return formatEuros(cents);
   }
 
   protected readonly pocketEntries = this.store.pocketMoney;

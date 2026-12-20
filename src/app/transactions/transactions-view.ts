@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
-import { parseEuros } from '../budgets/parse-euros';
+import { formatEuros, parseEuros } from '../budgets/parse-euros';
 import { MoneyPipe } from '../data/money.pipe';
 import { MAX_SPLIT_PARTS, isValidSplit, splitRemainder } from '../data/split';
 import { isVariableCategory } from '../data/selectors';
@@ -53,7 +53,7 @@ interface SplitDraft {
   parts: { categoryId: string; amount: string }[];
 }
 
-const toText = (cents: number) => (cents / 100).toFixed(2).replace('.', ',');
+const toText = (cents: number) => formatEuros(cents, 'always');
 
 /** The filter a link carries as `from`, `to`, `kind`, `fixed` and `category` query parameters; anything invalid is ignored. */
 function filterFromQuery(
