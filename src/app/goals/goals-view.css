@@ -68,23 +68,6 @@ app-field {
   overflow-wrap: anywhere;
 }
 
-.tag {
-  padding: 2px 10px;
-  border: var(--border-card);
-  border-radius: var(--radius-pill);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.completed .tag {
-  background: var(--color-positive);
-  color: var(--color-on-accent);
-}
-
-.overdue .tag {
-  color: var(--color-over);
-}
-
 .percent {
   font-size: 22px;
   font-weight: 900;
