@@ -21,7 +21,7 @@ import { Store } from '../data/store';
 import { TPipe } from '../i18n/t.pipe';
 import { Dialog } from '../ui/dialog';
 import { CategoryTab } from './category-tab';
-import { parseEuros } from './parse-euros';
+import { formatEuros, parseEuros } from './parse-euros';
 import { Button } from '../ui/button';
 import { Tabs, TabItem } from '../ui/tabs';
 import { Toggle } from '../ui/toggle';
@@ -122,7 +122,7 @@ export class BudgetOptionsDialog {
 
   protected euros(cents: number | null | undefined): string {
     if (cents === null || cents === undefined) return '';
-    return (cents / 100).toFixed(cents % 100 === 0 ? 0 : 2).replace('.', ',');
+    return formatEuros(cents);
   }
 
   /** Saves the typed limit; an empty field removes it. Invalid input keeps the dialog open. */
