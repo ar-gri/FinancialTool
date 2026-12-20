@@ -461,6 +461,20 @@ describe('OverviewView', () => {
       );
     });
 
+    it('toggles when the amount inside the row is tapped, not only the name', async () => {
+      const { root, fixture } = await render(
+        withData((d) => {
+          d.pocketMoney = pocket;
+          d.pocketSpends = [];
+        }),
+      );
+      const toggle = root.querySelector('[data-testid=pocket-person-toggle]')!;
+      expect(toggle.contains(root.querySelector('[data-testid=pocket-person-left]'))).toBe(true);
+      click(root, 'pocket-person-left');
+      fixture.detectChanges();
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    });
+
     it('collapses the forecast note but keeps the result and the warning visible', async () => {
       const { root, fixture } = await render(
         withData((d) => {

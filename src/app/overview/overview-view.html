@@ -282,28 +282,29 @@
         <ul appList class="pocket-list">
           @for (p of pocketPeople(); track p.id) {
             <li appListRow class="pocket-person" data-testid="pocket-person">
-              <div class="pocket-row">
-                <h3 class="pocket-person-title">
-                  <button
-                    appButton
-                    type="button"
-                    class="collapse-toggle pocket-toggle"
-                    data-testid="pocket-person-toggle"
-                    [attr.aria-controls]="'pocket-details-' + p.id"
-                    [attr.aria-expanded]="sections.isPocketOpen(p.id)"
-                    (click)="sections.togglePocket(p.id)"
-                  >
-                    <span data-testid="pocket-person-name">{{ p.name }}</span>
-                    <span class="chevron" aria-hidden="true"></span>
-                  </button>
-                </h3>
-                <span class="label">{{
-                  (p.leftCents < 0 ? 'overview.pocketOver' : 'overview.pocketLeft') | t
-                }}</span>
-                <b [class.negative]="p.leftCents < 0" data-testid="pocket-person-left">{{
-                  (p.leftCents < 0 ? -p.leftCents : p.leftCents) | money
-                }}</b>
-              </div>
+              <h3 class="pocket-person-title">
+                <!-- The whole row is the button so the tap target is large, not just the name. -->
+                <button
+                  appButton
+                  type="button"
+                  class="collapse-toggle pocket-toggle"
+                  data-testid="pocket-person-toggle"
+                  [attr.aria-controls]="'pocket-details-' + p.id"
+                  [attr.aria-expanded]="sections.isPocketOpen(p.id)"
+                  (click)="sections.togglePocket(p.id)"
+                >
+                  <span class="pocket-person-name" data-testid="pocket-person-name">{{
+                    p.name
+                  }}</span>
+                  <span class="label">{{
+                    (p.leftCents < 0 ? 'overview.pocketOver' : 'overview.pocketLeft') | t
+                  }}</span>
+                  <b [class.negative]="p.leftCents < 0" data-testid="pocket-person-left">{{
+                    (p.leftCents < 0 ? -p.leftCents : p.leftCents) | money
+                  }}</b>
+                  <span class="chevron" aria-hidden="true"></span>
+                </button>
+              </h3>
               <div
                 class="pocket-details"
                 data-testid="pocket-person-details"
