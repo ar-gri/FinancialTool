@@ -230,9 +230,8 @@ app-mochi.hop {
 
 @media (prefers-reduced-motion: reduce) {
   app-mochi.hop,
-  .xp-fill,
-  .xp-gain,
-  .level-chip.pulse,
+  .gold-gain,
+  .gold-chip.pulse,
   .view-slide,
   .view-slide.slide-from-right,
   .view-slide.slide-from-left {
@@ -308,34 +307,14 @@ app-mochi.hop {
   white-space: nowrap;
 }
 
-.level-chip {
+.gold-chip {
   position: relative;
   color: inherit;
   text-decoration: none;
   cursor: pointer;
 }
 
-/* The bar sits on the chip's bottom edge, so the header gets no extra height. */
-.xp-track {
-  position: absolute;
-  right: 10px;
-  bottom: 2px;
-  left: 10px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--color-active-bg);
-  overflow: hidden;
-}
-
-.xp-fill {
-  display: block;
-  height: 100%;
-  border-radius: 2px;
-  background: var(--color-accent);
-  transition: width 700ms ease-out;
-}
-
-.xp-gain {
+.gold-gain {
   position: absolute;
   top: -6px;
   right: 4px;
@@ -346,20 +325,20 @@ app-mochi.hop {
   font-size: 13px;
   font-weight: 800;
   pointer-events: none;
-  animation: xp-gain-rise 1800ms ease-out forwards;
+  animation: gold-gain-rise 1800ms ease-out forwards;
 }
 
-.level-chip.pulse {
-  animation: xp-pulse 600ms ease-out;
+.gold-chip.pulse {
+  animation: gold-pulse 600ms ease-out;
 }
 
-@keyframes xp-pulse {
+@keyframes gold-pulse {
   40% {
     transform: scale(1.08);
   }
 }
 
-@keyframes xp-gain-rise {
+@keyframes gold-gain-rise {
   0% {
     opacity: 0;
     transform: translateY(6px);

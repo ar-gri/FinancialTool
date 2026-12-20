@@ -1,9 +1,7 @@
 import { BossProgress, GameState, IsoDate, PastBoss, StoreData } from '../data/model';
 import { addMonths } from '../data/month';
 import { badgeStatuses } from './badges';
-import { WARDROBE_ITEMS } from './items';
 import {
-  BOSS_BONUS_XP,
   bossForMonth,
   bossHp,
   bossMaxHp,
@@ -14,25 +12,31 @@ import {
   settleDate,
 } from './boss';
 import { questStatuses } from './quests';
-import { currentStreak, keptDays } from './streak';
-import { levelForXp, XP_MONTH_KEPT } from './xp';
+import { currentStreak, currentStreakStart, keptDays } from './streak';
+import {
+  GOLD_BOSS_BONUS,
+  GOLD_GOAL_COMPLETED,
+  GOLD_MONTH_KEPT,
+  GOLD_STREAK_MILESTONES,
+} from './gold';
+import { isCompleted, savedCents } from './goals';
 
-/** The first month whose result pays XP; earlier months were played under the old rules. */
-export const RESULT_XP_FROM = '2026-12';
+/** The first month whose result pays gold; earlier months were played under the old rules. */
+export const RESULT_GOLD_FROM = '2026-12';
 
 export type GameEvent =
-  | { kind: 'level-up'; level: number }
-  | { kind: 'quest'; id: string; name: string; rewardXp: number }
+  | { kind: 'quest'; id: string; name: string; rewardGold: number }
   | { kind: 'badge'; id: string; name: string }
-  | { kind: 'month-kept'; month: string; xp: number }
+  | { kind: 'month-kept'; month: string; gold: number }
   | { kind: 'boss-defeated'; name: string; rewardItem: string }
   | { kind: 'boss-escaped'; name: string; rewardItem: string }
-  | { kind: 'boss-bonus'; xp: number }
-  | { kind: 'item-unlocked'; id: string };
+  | { kind: 'boss-bonus'; gold: number }
+  | { kind: 'goal-completed'; goalId: string; name: string; gold: number }
+  | { kind: 'streak-milestone'; days: number; gold: number };
 
 /**
  * Brings the persisted game state in line with the data: pays out newly completed quests,
- * unlocks badges, refreshes level and streak and advances the monthly boss. Returns the same
+ * goals and streak milestones in gold, unlocks badges, refreshes the streak and advances the monthly boss. Returns the same
  * `game` object when nothing changed, so the caller can skip the write.
  */
 export function reconcileGame(
@@ -42,26 +46,7 @@ export function reconcileGame(
   const progress = reconcileProgress(data, today);
   const afterProgress = progress.game === data.game ? data : { ...data, game: progress.game };
   const boss = reconcileBoss(afterProgress, today);
-  const items = reconcileItems(
-    boss.game === afterProgress.game ? afterProgress : { ...afterProgress, game: boss.game },
-    today,
-  );
-  return { game: items.game, events: [...progress.events, ...boss.events, ...items.events] };
-}
-
-/** Owns every catalog item whose unlock rule holds; an owned item stays owned. */
-function reconcileItems(data: StoreData, today: IsoDate): { game: GameState; events: GameEvent[] } {
-  const owned = data.game.ownedItems;
-  const added = WARDROBE_ITEMS.filter((i) => !owned.includes(i.id) && i.unlocked?.(data, today));
-  if (added.length === 0) return { game: data.game, events: [] };
-  return {
-    game: {
-      ...data.game,
-      ownedItems: [...owned, ...added.map((i) => i.id)],
-      newItems: [...(data.game.newItems ?? []), ...added.map((i) => i.id)],
-    },
-    events: added.map((i) => ({ kind: 'item-unlocked', id: i.id })),
-  };
+  return { game: boss.game, events: [...progress.events, ...boss.events] };
 }
 
 /**
@@ -89,7 +74,7 @@ function archiveBoss(
   data: StoreData,
   boss: BossProgress,
   today: IsoDate,
-): { past: PastBoss; events: GameEvent[]; bonusXp: number } {
+): { past: PastBoss; events: GameEvent[]; bonusGold: number } {
   const final = settleBoss(data, boss, today);
   const standing = bossStanding(data, boss.month);
   const defeated = budgetKept(standing);
@@ -100,7 +85,7 @@ function archiveBoss(
   } else {
     events.push({ kind: 'boss-escaped', name: boss.name, rewardItem: boss.rewardItem });
   }
-  if (bonus) events.push({ kind: 'boss-bonus', xp: BOSS_BONUS_XP });
+  if (bonus) events.push({ kind: 'boss-bonus', gold: GOLD_BOSS_BONUS });
   return {
     past: {
       month: final.month,
@@ -111,7 +96,7 @@ function archiveBoss(
       ...(bonus ? { bonusPaid: true } : {}),
     },
     events,
-    bonusXp: bonus ? BOSS_BONUS_XP : 0,
+    bonusGold: bonus ? GOLD_BOSS_BONUS : 0,
   };
 }
 
@@ -130,7 +115,7 @@ function reconcileBoss(data: StoreData, today: IsoDate): { game: GameState; even
   let pastBosses = oldPast;
   let ownedItems = old.ownedItems;
   let newItems = old.newItems;
-  let xp = old.xp;
+  let goldEarned = old.goldEarned;
 
   if (boss && boss.month < month) {
     if (today < settleDate(boss.month)) {
@@ -140,7 +125,7 @@ function reconcileBoss(data: StoreData, today: IsoDate): { game: GameState; even
     if (!pastBosses.some((p) => p.month === boss!.month)) {
       const archived = archiveBoss(data, boss, today);
       pastBosses = [...pastBosses, archived.past];
-      xp += archived.bonusXp;
+      goldEarned += archived.bonusGold;
       for (const event of archived.events) {
         if (event.kind === 'boss-defeated' && !ownedItems.includes(event.rewardItem)) {
           ownedItems = [...ownedItems, event.rewardItem];
@@ -170,11 +155,10 @@ function reconcileBoss(data: StoreData, today: IsoDate): { game: GameState; even
       boss === old.boss &&
       pastBosses === oldPast &&
       ownedItems === old.ownedItems &&
-      xp === old.xp
+      goldEarned === old.goldEarned
     ) {
       return { game: old, events };
     }
-    const level = levelForXp(xp);
     return {
       game: {
         ...old,
@@ -182,8 +166,7 @@ function reconcileBoss(data: StoreData, today: IsoDate): { game: GameState; even
         pastBosses,
         ownedItems,
         ...(newItems ? { newItems } : {}),
-        xp,
-        level: Math.max(level, old.level),
+        goldEarned,
       },
       events,
     };
@@ -192,13 +175,13 @@ function reconcileBoss(data: StoreData, today: IsoDate): { game: GameState; even
 
 /**
  * The finished months that are now final (from `settleDate` on, as for the boss), have not
- * been settled yet, and start at `RESULT_XP_FROM`. Months before it are never paid, so existing
+ * been settled yet, and start at `RESULT_GOLD_FROM`. Months before it are never paid, so existing
  * users get no windfall for history.
  */
 function monthsToSettle(game: GameState, today: IsoDate): string[] {
   const months: string[] = [];
   const settled = game.settledMonths ?? [];
-  for (let month = RESULT_XP_FROM; ; month = addMonths(month, 1)) {
+  for (let month = RESULT_GOLD_FROM; ; month = addMonths(month, 1)) {
     if (today < settleDate(month)) break;
     if (!settled.includes(month)) months.push(month);
   }
@@ -206,30 +189,74 @@ function monthsToSettle(game: GameState, today: IsoDate): string[] {
 }
 
 /**
- * Pays the monthly result: XP for a month within the variable budgets (the same test as the
+ * Pays the monthly result: gold for a month within the variable budgets (the same test as the
  * boss win). The bonus for finishing clearly under them is the boss's `boss-bonus`. Every settled month is remembered, so it is evaluated and paid only once.
  */
 function settleMonths(
   data: StoreData,
   today: IsoDate,
-): { xp: number; settledMonths: string[] | undefined; events: GameEvent[] } {
+): { gold: number; settledMonths: string[] | undefined; events: GameEvent[] } {
   const events: GameEvent[] = [];
   const due = monthsToSettle(data.game, today);
-  let xp = 0;
+  let gold = 0;
   for (const month of due) {
     if (
       !budgetKept(bossStanding(data, month)) ||
       !data.transactions.some((t) => t.date.startsWith(month))
     )
       continue;
-    xp += XP_MONTH_KEPT;
-    events.push({ kind: 'month-kept', month, xp: XP_MONTH_KEPT });
+    gold += GOLD_MONTH_KEPT;
+    events.push({ kind: 'month-kept', month, gold: GOLD_MONTH_KEPT });
   }
   return {
-    xp,
+    gold,
     settledMonths: due.length > 0 ? [...(data.game.settledMonths ?? []), ...due] : undefined,
     events,
   };
+}
+
+/** Pays each finished savings goal once; `goldPaid` remembers which. */
+function payGoals(data: StoreData): { gold: number; keys: string[]; events: GameEvent[] } {
+  const transfers = data.savingsTransfers ?? [];
+  const paid = data.game.goldPaid;
+  const keys: string[] = [];
+  const events: GameEvent[] = [];
+  for (const goal of data.goals ?? []) {
+    const key = `goal:${goal.id}`;
+    if (paid.includes(key) || !isCompleted(goal, savedCents(goal, transfers))) continue;
+    keys.push(key);
+    events.push({
+      kind: 'goal-completed',
+      goalId: goal.id,
+      name: goal.name,
+      gold: GOLD_GOAL_COMPLETED,
+    });
+  }
+  return { gold: keys.length * GOLD_GOAL_COMPLETED, keys, events };
+}
+
+/**
+ * Pays the milestones the running streak has reached. The key holds the day the streak started,
+ * so a milestone pays once per streak and a new streak can pay again.
+ */
+function payStreak(
+  data: StoreData,
+  today: IsoDate,
+): { gold: number; keys: string[]; events: GameEvent[] } {
+  const days = keptDays(data, today);
+  const start = currentStreakStart(days, today);
+  const length = currentStreak(days, today);
+  const keys: string[] = [];
+  const events: GameEvent[] = [];
+  let gold = 0;
+  for (const [milestone, reward] of GOLD_STREAK_MILESTONES) {
+    const key = `streak:${start}:${milestone}`;
+    if (start === null || length < milestone || data.game.goldPaid.includes(key)) continue;
+    keys.push(key);
+    gold += reward;
+    events.push({ kind: 'streak-milestone', days: milestone, gold: reward });
+  }
+  return { gold, keys, events };
 }
 
 function reconcileProgress(
@@ -241,18 +268,18 @@ function reconcileProgress(
 
   const newQuests = questStatuses(data, today).filter((q) => q.earnedKey !== null);
   const months = settleMonths(data, today);
-  const xp = old.xp + newQuests.reduce((sum, q) => sum + q.rewardXp, 0) + months.xp;
+  const goals = payGoals(data);
+  const streak = payStreak(data, today);
+  const questGold = newQuests.reduce((sum, q) => sum + q.rewardGold, 0);
+  const goldEarned = old.goldEarned + questGold + months.gold + goals.gold + streak.gold;
+  const goldPaid = [...old.goldPaid, ...goals.keys, ...streak.keys];
   const completedQuests = [...old.completedQuests, ...newQuests.map((q) => q.earnedKey!)];
   for (const q of newQuests)
-    events.push({ kind: 'quest', id: q.id, name: q.name, rewardXp: q.rewardXp });
+    events.push({ kind: 'quest', id: q.id, name: q.name, rewardGold: q.rewardGold });
 
-  events.push(...months.events);
+  events.push(...months.events, ...goals.events, ...streak.events);
 
-  // XP only ever grows, but a level never goes down even if the curve or the XP rules change.
-  const level = Math.max(old.level, levelForXp(xp));
-  if (level > old.level) events.push({ kind: 'level-up', level });
-
-  const afterQuests: StoreData = { ...data, game: { ...old, xp, level, completedQuests } };
+  const afterQuests: StoreData = { ...data, game: { ...old, completedQuests } };
   const newBadges = badgeStatuses(afterQuests, today).filter(
     (b) => b.isUnlocked && !old.badges.includes(b.id),
   );
@@ -260,8 +287,7 @@ function reconcileProgress(
 
   const streakDays = currentStreak(keptDays(data, today), today);
   const unchanged =
-    xp === old.xp &&
-    level === old.level &&
+    goldEarned === old.goldEarned &&
     streakDays === old.streakDays &&
     newBadges.length === 0 &&
     newQuests.length === 0 &&
@@ -273,8 +299,8 @@ function reconcileProgress(
   return {
     game: {
       ...old,
-      xp,
-      level,
+      goldEarned,
+      goldPaid,
       streakDays,
       completedQuests,
       badges,

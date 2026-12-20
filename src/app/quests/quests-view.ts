@@ -5,7 +5,6 @@ import { badgeStatuses } from '../game/badges';
 import { Game } from '../game/game';
 import { closestToDone, questSections, questStatuses } from '../game/quests';
 import { keptDays, weekIndicator } from '../game/streak';
-import { levelProgress } from '../game/xp';
 import { EmptyState } from '../ui/empty-state';
 import { ProgressBar } from '../ui/progress-bar';
 import { Card } from '../ui/card';
@@ -44,7 +43,6 @@ export class QuestsView {
   private readonly clock = inject(Game);
 
   protected readonly game = this.store.game;
-  protected readonly level = computed(() => levelProgress(this.game().xp));
   protected readonly week = computed(() =>
     weekIndicator(keptDays(this.store.data(), this.clock.today()), this.clock.today()),
   );

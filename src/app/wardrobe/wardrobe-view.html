@@ -9,24 +9,34 @@
   @if (preview(); as p) {
     <div class="goal" data-testid="item-preview" aria-live="polite">
       <p class="summary">{{ 'wardrobe.preview' | t: { item: ('item.' + p.id + '.name' | t) } }}</p>
-      <p class="muted">{{ 'item.' + p.id + '.hint' | t }}</p>
-      @if (p.progress; as pr) {
-        <app-progress-bar
-          class="bar"
-          bordered
-          [value]="pr.current"
-          [max]="pr.target"
-          [label]="'item.' + p.id + '.progress' | t: { current: pr.current, target: pr.target }"
-        />
-        <p class="muted" data-testid="item-progress">
-          {{ 'item.' + p.id + '.progress' | t: { current: pr.current, target: pr.target } }}
-        </p>
+      @if (!p.price) {
+        <p class="muted">{{ 'item.' + p.id + '.hint' | t }}</p>
+      }
+      @if (p.price; as price) {
+        @if (missingGold(price) > 0) {
+          <p class="muted" data-testid="item-missing">
+            {{ 'wardrobe.notEnough' | t: { missing: missingGold(price) } }}
+          </p>
+        }
+        <button
+          appButton
+          variant="primary"
+          data-testid="item-buy"
+          [disabled]="missingGold(price) > 0"
+          (click)="buy(p.id)"
+        >
+          {{ 'wardrobe.buy' | t: { price: price } }}
+        </button>
+      } @else {
+        <p class="muted">{{ 'wardrobe.bossOnly' | t }}</p>
       }
     </div>
   } @else {
     <p class="summary" data-testid="wearing-summary" aria-live="polite">{{ summary() }}</p>
   }
 </app-card>
+
+<p class="gold" data-testid="wardrobe-gold">{{ 'wardrobe.balance' | t: { gold: gold() } }}</p>
 
 <div class="list" data-testid="wardrobe-list">
   @if (!hasItems()) {
@@ -35,7 +45,7 @@
       data-testid="wardrobe-empty"
       [message]="'wardrobe.empty' | t"
       [actionLabel]="'wardrobe.emptyAction' | t"
-      link="/boss-battle"
+      link="/quests"
     />
   }
 
@@ -60,11 +70,13 @@
               <span class="new-dot" data-testid="item-new" [attr.title]="'wardrobe.new' | t"></span>
             }
           </strong>
-          <app-tag data-testid="item-tag">{{ item.tag | t }}</app-tag>
+          <app-tag data-testid="item-tag">{{ item.tag | t: { price: item.price ?? 0 } }}</app-tag>
         </span>
-        <span class="muted">{{
-          item.owned ? ('wardrobe.unlocked' | t) : ('item.' + item.id + '.hint' | t)
-        }}</span>
+        @if (item.owned) {
+          <span class="muted">{{ 'wardrobe.unlocked' | t }}</span>
+        } @else if (!item.price) {
+          <span class="muted">{{ 'item.' + item.id + '.hint' | t }}</span>
+        }
       </button>
     }
   </div>

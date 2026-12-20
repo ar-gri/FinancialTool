@@ -6,8 +6,6 @@ export interface GameEvent {
   kind: GameEventKind;
   /** Text for the bubble; without it the bubble picks a generic cheer. */
   text?: string;
-  /** XP the event gave; the add-expense moment floats it up from the add button. */
-  xp?: number;
   /** Category the expense went to; its budget bar pulses. */
   categoryId?: string;
   /** Increases with every event, so two events of the same kind in a row are still distinct. */
@@ -68,7 +66,7 @@ export class GameEvents {
     this.queue.update((q) => q.slice(1));
   }
 
-  emit(kind: GameEventKind, text?: string, extra: Pick<GameEvent, 'xp' | 'categoryId'> = {}): void {
+  emit(kind: GameEventKind, text?: string, extra: Pick<GameEvent, 'categoryId'> = {}): void {
     this.last.set({ kind, text, ...extra, seq: ++this.seq });
   }
 }

@@ -29,6 +29,9 @@ function data(transactions: Transaction[], categories: Category[]): StoreData {
     game: {
       xp: 0,
       level: 1,
+      goldEarned: 0,
+      boughtItems: [],
+      goldPaid: [],
       streakDays: 0,
       completedQuests: [],
       badges: [],

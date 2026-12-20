@@ -51,7 +51,7 @@ describe('reconcileGame', () => {
     expect(events).toEqual([{ kind: 'badge', id: 'first-log', name: 'First log' }]);
   });
 
-  it('gives no XP for synced bookings', () => {
+  it('gives no gold for synced bookings', () => {
     const data = {
       ...emptyData(),
       categories: [food],
@@ -60,7 +60,7 @@ describe('reconcileGame', () => {
     expect(reconcileGame(data, '2026-11-26').game.xp).toBe(0);
   });
 
-  it('pays a quest reward once and levels up', () => {
+  it('pays a quest reward in gold once', () => {
     const days = ['2026-11-22', '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26'];
     const data: StoreData = {
       ...emptyData(),
@@ -68,18 +68,17 @@ describe('reconcileGame', () => {
       transactions: [tx('2026-11-21'), tx('2026-11-25')],
     };
     expect(days).toHaveLength(5);
-    data.game.xp = 50;
+    data.game.goldEarned = 50;
     const first = reconcileGame(data, '2026-11-26');
-    expect(first.game.xp).toBe(100);
-    expect(first.game.level).toBe(3);
+    expect(first.game.goldEarned).toBe(100);
+    expect(first.game.xp).toBe(0);
     expect(first.game.completedQuests).toEqual(['log-5-days']);
     expect(first.events).toContainEqual({
       kind: 'quest',
       id: 'log-5-days',
       name: 'Five in a row',
-      rewardXp: 50,
+      rewardGold: 50,
     });
-    expect(first.events).toContainEqual({ kind: 'level-up', level: 3 });
 
     const second = reconcileGame({ ...data, game: first.game }, '2026-11-26');
     expect(second.game).toBe(first.game);
@@ -94,7 +93,7 @@ describe('reconcileGame', () => {
       transactions: [tx('2026-12-10', { amountCents: spentCents, source: 'import' })],
       ...over,
     });
-    // Quest rewards would blur the month XP, so every quest counts as done, also for the
+    // Quest rewards would blur the month gold, so every quest counts as done, also for the
     // renewing ones in every week and month around the test dates.
     const periodKeys = [
       '2026-12',
@@ -112,34 +111,38 @@ describe('reconcileGame', () => {
       },
     });
 
-    it('pays XP for a month within the variable budgets once the grace period has passed', () => {
+    it('pays gold for a month within the variable budgets once the grace period has passed', () => {
       const data = quiet(play(280000, '2027-01-04'));
-      expect(reconcileGame(data, '2027-01-03').game.xp).toBe(0);
+      expect(reconcileGame(data, '2027-01-03').game.goldEarned).toBe(0);
       const { game, events } = reconcileGame(data, '2027-01-04');
-      expect(game.xp).toBe(100);
+      expect(game.goldEarned).toBe(100);
       expect(game.settledMonths).toEqual(['2026-12']);
-      expect(events).toContainEqual({ kind: 'month-kept', month: '2026-12', xp: 100 });
+      expect(events).toContainEqual({ kind: 'month-kept', month: '2026-12', gold: 100 });
     });
 
     it('adds no second bonus for a clearly-under month; the boss pays that one', () => {
-      expect(reconcileGame(quiet(play(270000, '2027-01-04')), '2027-01-04').game.xp).toBe(100);
+      expect(reconcileGame(quiet(play(270000, '2027-01-04')), '2027-01-04').game.goldEarned).toBe(
+        100,
+      );
     });
 
     it('pays nothing for a month over the variable budgets, and counts only variable spend', () => {
-      expect(reconcileGame(quiet(play(300001, '2027-01-04')), '2027-01-04').game.xp).toBe(0);
+      expect(reconcileGame(quiet(play(300001, '2027-01-04')), '2027-01-04').game.goldEarned).toBe(
+        0,
+      );
       const rent = { ...food, id: 'fixed', name: 'Rent', variable: false };
       const withRent = quiet(play(100000, '2027-01-04', { categories: [food, rent] }));
       withRent.transactions.push(tx('2026-12-11', { amountCents: 900000, categoryId: 'fixed' }));
-      expect(reconcileGame(withRent, '2027-01-04').game.xp).toBe(100);
+      expect(reconcileGame(withRent, '2027-01-04').game.goldEarned).toBe(100);
     });
 
     it('pays each month only once and never pays months before December 2026', () => {
       const data = quiet(play(100000, '2027-01-04'));
       data.transactions.push(tx('2026-11-10', { amountCents: 1000 }));
       const first = reconcileGame(data, '2027-01-04');
-      expect(first.game.xp).toBe(100);
+      expect(first.game.goldEarned).toBe(100);
       const second = reconcileGame({ ...data, game: first.game }, '2027-01-10');
-      expect(second.game.xp).toBe(100);
+      expect(second.game.goldEarned).toBe(100);
       expect(second.events.filter((e) => e.kind === 'month-kept')).toEqual([]);
     });
 
@@ -185,8 +188,8 @@ describe('reconcileGame boss', () => {
     ...over,
   });
 
-  /** XP a settled boss added, ignoring quests that the test transactions complete. */
-  const bossXp = (data: StoreData, today: string): number => {
+  /** Gold a settled boss added, ignoring quests that the test transactions complete. */
+  const bossGold = (data: StoreData, today: string): number => {
     const archived = {
       month: '2026-10',
       name: 'Waste Oni',
@@ -195,7 +198,9 @@ describe('reconcileGame boss', () => {
       rewardItem: 'mask',
     };
     const without = { ...data, game: { ...data.game, pastBosses: [archived] } };
-    return reconcileGame(data, today).game.xp - reconcileGame(without, today).game.xp;
+    return (
+      reconcileGame(data, today).game.goldEarned - reconcileGame(without, today).game.goldEarned
+    );
   };
 
   it('starts no boss without variable limits', () => {
@@ -276,7 +281,7 @@ describe('reconcileGame boss', () => {
     expect(game.boss).toMatchObject({ month: '2026-10', hp: 0 });
     expect(game.pastBosses ?? []).toEqual([]);
     expect(game.ownedItems).not.toContain('mask');
-    expect(bossXp(data, '2026-11-03')).toBe(0);
+    expect(bossGold(data, '2026-11-03')).toBe(0);
     expect(events.filter((e) => e.kind.startsWith('boss'))).toEqual([]);
   });
 
@@ -339,15 +344,15 @@ describe('reconcileGame boss', () => {
     expect(reconcileGame(data, '2026-11-04').game.pastBosses?.[0].defeated).toBe(true);
   });
 
-  it('pays the bonus XP once at 90 % or less and announces it', () => {
+  it('pays the bonus gold once at 90 % or less and announces it', () => {
     const data = withBudget(60000);
     data.game.boss = oldBoss('2026-10');
     spend(data, '2026-10-20', 54000);
     const { game, events } = reconcileGame(data, '2026-11-04');
-    expect(bossXp(data, '2026-11-04')).toBe(50);
+    expect(bossGold(data, '2026-11-04')).toBe(50);
     expect(game.pastBosses?.[0]).toMatchObject({ defeated: true, bonusPaid: true });
-    expect(events).toContainEqual({ kind: 'boss-bonus', xp: 50 });
-    expect(reconcileGame({ ...data, game }, '2026-11-10').game.xp).toBe(game.xp);
+    expect(events).toContainEqual({ kind: 'boss-bonus', gold: 50 });
+    expect(reconcileGame({ ...data, game }, '2026-11-10').game.goldEarned).toBe(game.goldEarned);
   });
 
   it('pays no bonus just above 90 % of the limits', () => {
@@ -355,7 +360,7 @@ describe('reconcileGame boss', () => {
     data.game.boss = oldBoss('2026-10');
     spend(data, '2026-10-20', 54001);
     const { game, events } = reconcileGame(data, '2026-11-04');
-    expect(bossXp(data, '2026-11-04')).toBe(0);
+    expect(bossGold(data, '2026-11-04')).toBe(0);
     expect(game.pastBosses?.[0].bonusPaid).toBeUndefined();
     expect(events.some((e) => e.kind === 'boss-bonus')).toBe(false);
   });
@@ -368,7 +373,7 @@ describe('reconcileGame boss', () => {
     ];
     spend(data, '2026-10-20', 1000);
     const { game, events } = reconcileGame(data, '2026-11-04');
-    expect(bossXp(data, '2026-11-04')).toBe(0);
+    expect(bossGold(data, '2026-11-04')).toBe(0);
     expect(game.pastBosses).toHaveLength(1);
     expect(events.filter((e) => e.kind.startsWith('boss'))).toEqual([]);
   });
@@ -410,7 +415,7 @@ describe('Game', () => {
   const add = (store: Store) =>
     store.addTransaction({ amountCents: 500, categoryId: 'rent', date: '2026-11-26', note: '' });
 
-  it('stays silent on load and announces XP and a badge for a new expense', async () => {
+  it('stays silent on load and announces a badge for a new expense, without XP', async () => {
     const { store, game } = setup({ ...emptyData(), categories: defaultCategories() });
     await store.init();
     TestBed.tick();
@@ -418,55 +423,83 @@ describe('Game', () => {
 
     add(store);
     TestBed.tick();
-    expect(game.message()).toBe('+10 XP Badge unlocked: First log');
-    expect(store.game()).toMatchObject({ xp: 10, streakDays: 0, badges: ['first-log'] });
-  });
-
-  it('does not repeat the XP line when the reconcile write follows', async () => {
-    const { store, game } = setup({ ...emptyData(), categories: defaultCategories() });
-    await store.init();
-    TestBed.tick();
-    add(store);
-    TestBed.tick();
-    TestBed.tick();
-    expect(game.message().match(/XP/g)).toHaveLength(1);
-  });
-
-  it('announces a level-up caused by expense XP once', async () => {
-    const stored = { ...emptyData(), categories: defaultCategories() };
-    stored.game = { ...stored.game, xp: 1450, level: 9 };
-    const { store, game } = setup(stored);
-    await store.init();
-    TestBed.tick();
-    add(store);
-    TestBed.tick();
-    expect(game.message().match(/Level up! You are now level 10\./g)).toHaveLength(1);
+    expect(game.message()).toBe('Badge unlocked: First log');
+    expect(store.game()).toMatchObject({ xp: 0, streakDays: 0, badges: ['first-log'] });
   });
 });
 
 describe('reconcileGame items', () => {
-  it('owns the Christmas hoodie once an expense falls in December and announces it once', () => {
+  it('no longer owns items on its own, not even the Christmas hoodie', () => {
     const data = { ...emptyData(), transactions: [tx('2026-12-01')] };
-    const first = reconcileGame(data, '2026-12-02');
-    expect(first.game.ownedItems).toContain('xmas-hoodie');
-    expect(first.events).toContainEqual({ kind: 'item-unlocked', id: 'xmas-hoodie' });
-    expect(first.game.newItems).toEqual(['xmas-hoodie']);
+    const { game, events } = reconcileGame(data, '2026-12-02');
+    expect(game.ownedItems).toEqual([]);
+    expect(events.filter((e) => e.kind.startsWith('item'))).toEqual([]);
+  });
+});
 
-    const second = reconcileGame({ ...data, game: first.game }, '2027-01-05');
-    expect(second.game.ownedItems).toContain('xmas-hoodie');
-    expect(second.events.filter((e) => e.kind === 'item-unlocked')).toEqual([]);
+describe('reconcileGame gold sources', () => {
+  const goal = { id: 'g1', name: 'Trip', targetCents: 10000, targetDate: null };
+  const saved = (cents: number) => [
+    { id: 't1', goalId: 'g1', amountCents: cents, date: '2026-11-01' },
+  ];
+
+  it('pays a completed savings goal once', () => {
+    const data = { ...emptyData(), goals: [goal], savingsTransfers: saved(10000) } as StoreData;
+    const first = reconcileGame(data, '2026-11-26');
+    expect(first.game.goldEarned).toBe(150);
+    expect(first.game.goldPaid).toEqual(['goal:g1']);
+    expect(first.events).toContainEqual({
+      kind: 'goal-completed',
+      goalId: 'g1',
+      name: 'Trip',
+      gold: 150,
+    });
+    const second = reconcileGame({ ...data, game: first.game }, '2026-11-27');
+    expect(second.game.goldEarned).toBe(150);
+    expect(second.events.filter((e) => e.kind === 'goal-completed')).toEqual([]);
+  });
+
+  it('pays nothing for a goal that is not reached', () => {
+    const data = { ...emptyData(), goals: [goal], savingsTransfers: saved(9999) } as StoreData;
+    expect(reconcileGame(data, '2026-11-26').game.goldEarned).toBe(0);
+  });
+
+  describe('streak milestones', () => {
+    const food = { id: 'rent', name: 'Food', icon: 'x', color: '#fff', monthlyLimitCents: 300000 };
+    // Bookings on 03-01 and 03-14 keep every day in between within the pace.
+    const data = (): StoreData => ({
+      ...emptyData(),
+      categories: [food],
+      transactions: [tx('2026-03-01'), tx('2026-03-14')],
+    });
+    const goldOfStreak = (g: ReturnType<typeof reconcileGame>['game']) =>
+      g.goldPaid.filter((k) => k.startsWith('streak:'));
+
+    it('pays 50 at 7 days and 100 more at 14, each once per streak', () => {
+      const at7 = reconcileGame(data(), '2026-03-08');
+      expect(goldOfStreak(at7.game)).toEqual(['streak:2026-03-01:7']);
+      expect(at7.events).toContainEqual({ kind: 'streak-milestone', days: 7, gold: 50 });
+      expect(at7.game.goldEarned).toBeGreaterThanOrEqual(50);
+
+      const again = reconcileGame({ ...data(), game: at7.game }, '2026-03-08');
+      expect(again.events.filter((e) => e.kind === 'streak-milestone')).toEqual([]);
+
+      const at14 = reconcileGame({ ...data(), game: at7.game }, '2026-03-15');
+      expect(goldOfStreak(at14.game)).toEqual(['streak:2026-03-01:7', 'streak:2026-03-01:14']);
+      expect(at14.events).toContainEqual({ kind: 'streak-milestone', days: 14, gold: 100 });
+    });
+
+    it('pays nothing before 7 days', () => {
+      expect(goldOfStreak(reconcileGame(data(), '2026-03-07').game)).toEqual([]);
+    });
   });
 });
 
 describe('celebrationFor', () => {
-  it('celebrates level-up, quest, boss and item with a badge and a name', () => {
-    expect(celebrationFor({ kind: 'level-up', level: 4 })).toEqual({
-      kind: 'level-up',
-      badge: '4',
-    });
+  it('celebrates quest and boss with a badge and a name', () => {
     expect(
-      celebrationFor({ kind: 'quest', id: 'log-5-days', name: 'Five in a row', rewardXp: 50 }),
-    ).toMatchObject({ kind: 'quest', badge: '+50 XP', detail: 'Five in a row' });
+      celebrationFor({ kind: 'quest', id: 'log-5-days', name: 'Five in a row', rewardGold: 50 }),
+    ).toMatchObject({ kind: 'quest', badge: '+50', detail: 'Five in a row' });
     expect(
       celebrationFor({ kind: 'boss-defeated', name: 'Waste Oni', rewardItem: 'crown' }),
     ).toMatchObject({ kind: 'boss-defeated' });
@@ -480,15 +513,12 @@ describe('celebrationFor', () => {
     });
     expect(escaped).toMatchObject({ kind: 'boss-escaped' });
     expect(escaped?.rewardItem).toBeUndefined();
-    expect(celebrationFor({ kind: 'item-unlocked', id: 'xmas-hoodie' })).toMatchObject({
-      kind: 'item',
-    });
   });
 
   it('leaves small events as a bubble line', () => {
     expect(celebrationFor({ kind: 'badge', id: 'first-log', name: 'First log' })).toBeNull();
-    expect(celebrationFor({ kind: 'month-kept', month: '2026-12', xp: 100 })).toBeNull();
-    expect(celebrationFor({ kind: 'boss-bonus', xp: 50 })).toBeNull();
+    expect(celebrationFor({ kind: 'month-kept', month: '2026-12', gold: 100 })).toBeNull();
+    expect(celebrationFor({ kind: 'boss-bonus', gold: 50 })).toBeNull();
   });
 });
 
@@ -497,25 +527,27 @@ describe('describeEvent', () => {
     interpolate(de[key], params);
 
   it('defaults to English', () => {
-    expect(describeEvent({ kind: 'level-up', level: 4 })).toBe('Level up! You are now level 4.');
     expect(
-      describeEvent({ kind: 'quest', id: 'log-5-days', name: 'Five in a row', rewardXp: 50 }),
-    ).toBe('Quest done: Five in a row (+50 XP)');
+      describeEvent({ kind: 'quest', id: 'log-5-days', name: 'Five in a row', rewardGold: 50 }),
+    ).toBe('Quest done: Five in a row (+50 gold)');
+    expect(describeEvent({ kind: 'goal-completed', goalId: 'g', name: 'Trip', gold: 150 })).toBe(
+      'Goal reached: Trip (+150 gold)',
+    );
+    expect(describeEvent({ kind: 'streak-milestone', days: 7, gold: 50 })).toBe(
+      '7-day streak! (+50 gold)',
+    );
   });
 
   it('describes a kept month', () => {
-    const kept = { kind: 'month-kept', month: '2026-12', xp: 100 } as const;
-    expect(describeEvent(kept)).toBe('Month kept within the budgets! (+100 XP)');
-    expect(describeEvent(kept, t)).toBe('Monat im Budget geblieben! (+100 XP)');
+    const kept = { kind: 'month-kept', month: '2026-12', gold: 100 } as const;
+    expect(describeEvent(kept)).toBe('Month kept within the budgets! (+100 gold)');
+    expect(describeEvent(kept, t)).toBe('Monat im Budget geblieben! (+100 Gold)');
   });
 
   it('writes German lines with translated quest, badge and item names', () => {
-    expect(describeEvent({ kind: 'level-up', level: 4 }, t)).toBe(
-      'Level-up! Du bist jetzt Level 4.',
-    );
     expect(
-      describeEvent({ kind: 'quest', id: 'log-5-days', name: 'Five in a row', rewardXp: 50 }, t),
-    ).toBe('Quest geschafft: Fünf am Stück (+50 XP)');
+      describeEvent({ kind: 'quest', id: 'log-5-days', name: 'Five in a row', rewardGold: 50 }, t),
+    ).toBe('Quest geschafft: Fünf am Stück (+50 Gold)');
     expect(describeEvent({ kind: 'badge', id: 'first-log', name: 'First log' }, t)).toContain(
       'Abzeichen freigeschaltet: ',
     );
@@ -531,9 +563,6 @@ describe('describeEvent', () => {
     expect(
       describeEvent({ kind: 'boss-defeated', name: 'My own boss', rewardItem: 'bell' }, t),
     ).toContain('My own boss besiegt!');
-    expect(describeEvent({ kind: 'boss-bonus', xp: 50 }, t)).toContain('+50 XP');
-    expect(describeEvent({ kind: 'item-unlocked', id: 'xmas-hoodie' }, t)).toBe(
-      'Neues Kleidungsstück freigeschaltet: Weihnachts-Dackel-Hoodie',
-    );
+    expect(describeEvent({ kind: 'boss-bonus', gold: 50 }, t)).toContain('+50 Gold');
   });
 });

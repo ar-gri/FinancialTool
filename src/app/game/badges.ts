@@ -2,7 +2,6 @@ import { Cents, IsoDate, MonthKey, StoreData } from '../data/model';
 import { addMonths } from '../data/month';
 import { keptDays, longestStreak } from './streak';
 import { bossStanding } from './boss';
-import { levelForXp } from './xp';
 
 export interface BadgeDefinition {
   id: string;
@@ -84,13 +83,6 @@ export const BADGES: readonly BadgeDefinition[] = [
     icon: 'plane',
     unlocked: (data) =>
       data.categories.some((c) => TRIP_CATEGORY.test(c.name) && (c.monthlyLimitCents ?? 0) > 0),
-  },
-  {
-    id: 'level-10',
-    name: 'Level 10',
-    description: 'Reach level 10.',
-    icon: 'trophy',
-    unlocked: (data) => levelForXp(data.game.xp) >= 10,
   },
 ];
 

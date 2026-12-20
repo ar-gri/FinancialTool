@@ -148,15 +148,23 @@ export interface PocketMoneySpend {
 export type EquipSlot = 'head' | 'face' | 'neck' | 'body';
 
 export interface GameState {
+  /** Frozen since gold replaced it: kept as a read-only stat, nothing earns or unlocks with it. */
   xp: number;
+  /** Frozen with `xp`. */
   level: number;
+  /** All gold ever earned. The balance is this minus the prices of `boughtItems`. */
+  goldEarned: number;
+  /** Ids of items paid for with gold. Kept apart from `ownedItems` so sync cannot spend twice. */
+  boughtItems: string[];
+  /** Keys of one-time gold payouts already made (`goal:<id>`, `streak:<start>:<days>`). */
+  goldPaid: string[];
   /** Consecutive finished days with the variable spending within the daily pace. */
   streakDays: number;
   /** Ids of quests that were completed; a completed quest stays completed. */
   completedQuests: string[];
   /** Ids of unlocked badges. */
   badges: string[];
-  /** Item ids the user has unlocked. */
+  /** Item ids the user owns: bought, won from a boss, or unlocked under the old rules. */
   ownedItems: string[];
   /** Owned items the user has not looked at yet; they carry a "new" dot. Missing in older files. */
   newItems?: string[];
@@ -165,7 +173,7 @@ export interface GameState {
   boss: BossProgress | null;
   /** Earlier monthly bosses, oldest first; missing in files saved before the boss battle. */
   pastBosses?: PastBoss[];
-  /** Months whose result XP was settled (paid or not earned); missing in older files. */
+  /** Months whose result gold was settled (paid or not earned); missing in older files. */
   settledMonths?: MonthKey[];
 }
 
@@ -177,7 +185,7 @@ export interface PastBoss {
   defeated: boolean;
   /** Item id the boss dropped; only awarded when `defeated`. */
   rewardItem: string;
-  /** The bonus XP for finishing at or below 90 % of the variable limits was paid; missing means no bonus. */
+  /** The bonus gold for finishing at or below 90 % of the variable limits was paid; missing means no bonus. */
   bonusPaid?: boolean;
 }
 

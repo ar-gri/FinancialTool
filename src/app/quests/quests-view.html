@@ -15,9 +15,6 @@
       >{{ game().streakDays }}
       {{ (game().streakDays === 1 ? 'shell.day' : 'shell.days') | t }}</strong
     >
-    <span class="muted" data-testid="level-text">{{
-      'quests.level' | t: { level: level().level, into: level().into, span: level().span }
-    }}</span>
   </div>
   <div class="week" data-testid="week">
     @for (day of week(); track day.date) {
@@ -41,7 +38,7 @@
     <span class="label">{{ 'quests.next' | t }}</span>
     <div class="row">
       <strong>{{ 'quest.' + next.id + '.name' | t }}</strong>
-      <span class="muted">{{ 'quests.reward' | t: { xp: next.rewardXp } }}</span>
+      <span class="muted">{{ 'quests.reward' | t: { gold: next.rewardGold } }}</span>
     </div>
     <span class="muted">{{ 'quests.remaining' | t: { n: next.target - next.current } }}</span>
   </app-card>
@@ -57,7 +54,7 @@
       <app-card padding="compact" [attr.data-testid]="'quest-' + quest.id">
         <div class="row">
           <strong>{{ 'quest.' + quest.id + '.name' | t }}</strong>
-          <span class="muted">{{ 'quests.reward' | t: { xp: quest.rewardXp } }}</span>
+          <span class="muted">{{ 'quests.reward' | t: { gold: quest.rewardGold } }}</span>
         </div>
         <p class="muted">{{ 'quest.' + quest.id + '.description' | t }}</p>
         <app-progress-bar

@@ -18,7 +18,7 @@ import {
   TransactionSplit,
 } from './model';
 import { toggleEquipped, WARDROBE_ITEMS } from '../game/items';
-import { levelForXp, XP_PER_EXPENSE } from '../game/xp';
+import { goldBalance, migrateGame } from '../game/gold';
 import { addMonths, monthKeyOf } from './month';
 import { withLimitFrom } from './selectors';
 import {
@@ -197,6 +197,9 @@ export function emptyGameState(): GameState {
   return {
     xp: 0,
     level: 1,
+    goldEarned: 0,
+    boughtItems: [],
+    goldPaid: [],
     streakDays: 0,
     completedQuests: [],
     badges: [],
@@ -339,7 +342,7 @@ export class Store {
     const loaded = stored ?? emptyData();
     // Files saved before quests and badges existed lack those fields.
     const data: StoreData = stored
-      ? withMigratedRules({ ...loaded, game: { ...emptyGameState(), ...loaded.game } })
+      ? withMigratedRules({ ...loaded, game: migrateGame(emptyGameState(), loaded.game) })
       : loaded;
     // A fresh store stays unpersisted so the effect writes it to disk.
     this.persisted = stored ? data : null;
@@ -378,7 +381,7 @@ export class Store {
    * game state grew lack some of its fields, so they are filled in as `init` does.
    */
   replaceData(data: StoreData): void {
-    this.state.set(withMigratedRules({ ...data, game: { ...emptyGameState(), ...data.game } }));
+    this.state.set(withMigratedRules({ ...data, game: migrateGame(emptyGameState(), data.game) }));
   }
 
   /** Moves the selected month by `delta` months; years roll over (2026-12 + 1 = 2027-01). */
@@ -401,6 +404,27 @@ export class Store {
       const game = toggleEquipped(d.game, id);
       return game === d.game ? d : { ...d, game };
     });
+  }
+
+  /**
+   * Buys a wardrobe item with gold. Returns `false`, changing nothing, for an unknown, boss-only
+   * or already owned item or when the gold does not cover the price.
+   */
+  buyItem(id: string): boolean {
+    const price = WARDROBE_ITEMS.find((i) => i.id === id)?.price;
+    const game = this.state().game;
+    if (price === undefined || game.ownedItems.includes(id) || goldBalance(game) < price) {
+      return false;
+    }
+    this.update((d) => ({
+      ...d,
+      game: {
+        ...d.game,
+        ownedItems: [...d.game.ownedItems, id],
+        boughtItems: [...d.game.boughtItems, id],
+      },
+    }));
+    return true;
   }
 
   /** Wears an owned item; unlike `toggleItem` it never takes the item off. */
@@ -681,7 +705,7 @@ export class Store {
   }
 
   /**
-   * Appends a manual (cash) expense, which earns XP, and returns its id. Returns `null`, adding nothing, when the amount
+   * Appends a manual (cash) expense and returns its id. Returns `null`, adding nothing, when the amount
    * is not a positive whole number of cents or the category does not exist.
    */
   addTransaction(fields: ExpenseFields): string | null {
@@ -690,14 +714,7 @@ export class Store {
     if (!this.state().categories.some((c) => c.id === categoryId)) return null;
     const id = crypto.randomUUID();
     const transaction: Transaction = { ...fields, note: fields.note.trim(), id, source: 'manual' };
-    this.update((d) => {
-      const xp = d.game.xp + XP_PER_EXPENSE;
-      return {
-        ...d,
-        transactions: [...d.transactions, transaction],
-        game: { ...d.game, xp, level: levelForXp(xp) },
-      };
-    });
+    this.update((d) => ({ ...d, transactions: [...d.transactions, transaction] }));
     return id;
   }
 

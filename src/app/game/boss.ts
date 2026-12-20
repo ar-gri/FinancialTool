@@ -13,9 +13,8 @@ export const BOSS_REWARDS: readonly string[] = ['crown', 'mask', 'bell', 'lanter
 /** Day of the next month on which a finished month's boss is settled; later bank bookings still count until then. */
 export const SETTLE_DAY = 4;
 
-/** Bonus XP for finishing at or below this share of the variable limits. */
+/** Bonus gold (`GOLD_BOSS_BONUS`) for finishing at or below this share of the variable limits. */
 export const BONUS_SHARE = 0.9;
-export const BOSS_BONUS_XP = 50;
 
 /** The boss looks wounded once its HP is below this share of its maximum. */
 export const WOUNDED_BELOW = 0.25;

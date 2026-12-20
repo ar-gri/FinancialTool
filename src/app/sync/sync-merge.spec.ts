@@ -367,6 +367,26 @@ describe('mergeSync game state', () => {
     });
   });
 
+  it('keeps the highest earned gold and every purchase and payout from both devices', () => {
+    const a = device(withGame({}));
+    const b = device(withGame({}));
+    const file = sync(a, null, 1000);
+    sync(b, file, 2000);
+    a.data = withGame({
+      goldEarned: 300,
+      ownedItems: ['hachimaki'],
+      boughtItems: ['hachimaki'],
+      goldPaid: ['goal:g1'],
+    });
+    sync(a, file, 3000);
+    b.data = withGame({ goldEarned: 500, boughtItems: ['scarf'], goldPaid: ['goal:g2'] });
+    const newer = sync(b, file, 9000);
+    mergeOf(a, newer, 9500);
+    expect(a.data.game).toMatchObject({ goldEarned: 500, ownedItems: ['hachimaki'] });
+    expect(a.data.game.boughtItems.sort()).toEqual(['hachimaki', 'scarf']);
+    expect(a.data.game.goldPaid.sort()).toEqual(['goal:g1', 'goal:g2']);
+  });
+
   it('converges: both devices end with the united state and no further change', () => {
     const a = device(withGame({ xp: 100, completedQuests: ['comeback'] }));
     const b = device(withGame({ xp: 10, completedQuests: ['other'] }));

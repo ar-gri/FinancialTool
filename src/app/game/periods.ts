@@ -11,7 +11,7 @@ export const BOOKING_DELAY_DAYS = 3;
 
 /**
  * The first day a renewing period may start on to be paid. Earlier periods were played under the
- * old rules, so existing users get no windfall for history (as with `RESULT_XP_FROM`).
+ * old rules, so existing users get no windfall for history (as with `RESULT_GOLD_FROM`).
  */
 export const RENEWING_FROM: IsoDate = '2026-12-01';
 

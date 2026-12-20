@@ -126,10 +126,6 @@
   margin: 0;
 }
 
-.bar {
-  --progress-height: 10px;
-}
-
 .item.locked.previewing {
   opacity: 1;
   outline: 2px solid var(--color-accent);
@@ -150,4 +146,9 @@
   .preview app-mochi {
     zoom: 0.55;
   }
+}
+
+.gold {
+  margin: 14px 0 0;
+  font-weight: 700;
 }

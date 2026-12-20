@@ -18,21 +18,21 @@ export const NOW = new InjectionToken<() => Date>('NOW', {
 /** One bubble line for a game event; known quest, badge and item ids use the dictionary. */
 export function describeEvent(event: GameEvent, t: Translate = englishTranslate): string {
   switch (event.kind) {
-    case 'level-up':
-      return t('game.levelUp', { level: event.level });
     case 'quest':
       return t('game.quest', {
         name: t(`quest.${event.id}.name` as TextKey),
-        xp: event.rewardXp,
+        gold: event.rewardGold,
       });
     case 'badge':
       return t('game.badge', { name: t(`badge.${event.id}.name` as TextKey) });
     case 'month-kept':
-      return t('game.monthKept', { xp: event.xp });
-    case 'item-unlocked':
-      return t('game.itemUnlocked', { item: t(`item.${event.id}.name` as TextKey) });
+      return t('game.monthKept', { gold: event.gold });
+    case 'goal-completed':
+      return t('game.goalCompleted', { name: event.name, gold: event.gold });
+    case 'streak-milestone':
+      return t('game.streakMilestone', { days: event.days, gold: event.gold });
     case 'boss-bonus':
-      return t('game.bossBonus', { xp: event.xp });
+      return t('game.bossBonus', { gold: event.gold });
     case 'boss-escaped':
       return t('game.bossEscaped', { name: bossLabel(event.name, t) });
     case 'boss-defeated': {
@@ -51,12 +51,10 @@ export function celebrationFor(
   t: Translate = englishTranslate,
 ): Celebration | null {
   switch (event.kind) {
-    case 'level-up':
-      return { kind: 'level-up', badge: String(event.level) };
     case 'quest':
       return {
         kind: 'quest',
-        badge: `+${event.rewardXp} XP`,
+        badge: `+${event.rewardGold}`,
         detail: t(`quest.${event.id}.name` as TextKey),
       };
     case 'boss-defeated':
@@ -68,13 +66,6 @@ export function celebrationFor(
       };
     case 'boss-escaped':
       return { kind: 'boss-escaped', badge: '逃', detail: bossLabel(event.name, t) };
-    case 'item-unlocked':
-      return {
-        kind: 'item',
-        badge: '★',
-        detail: t(`item.${event.id}.name` as TextKey),
-        rewardItem: event.id,
-      };
     default:
       return null;
   }
@@ -90,10 +81,6 @@ export class Game {
   private readonly now = inject(NOW);
   private readonly gameEvents = inject(GameEvents);
   private readonly i18n = inject(I18n);
-  /** XP at the end of the last run; `null` before the first run, which must not announce XP. */
-  private lastXp: number | null = null;
-  /** Level at the end of the last run; `null` before the first run. */
-  private lastLevel: number | null = null;
 
   /** Today as `YYYY-MM-DD`; read fresh so a new day shows once anything changes. */
   today(): string {
@@ -108,22 +95,12 @@ export class Game {
         const t: Translate = (key, params) => this.i18n.t(key, params);
         const lines: string[] = [];
         const celebrations: Celebration[] = [];
-        if (this.lastXp !== null && data.game.xp > this.lastXp) {
-          lines.push(t('game.xp', { xp: data.game.xp - this.lastXp }));
-        }
-        // The store already raises the level with expense XP, so level-ups are detected here
-        // against the previous run instead of from the reconcile events.
-        const all: GameEvent[] = [...events.filter((e) => e.kind !== 'level-up')];
-        if (this.lastLevel !== null && game.level > this.lastLevel) {
-          all.push({ kind: 'level-up', level: game.level });
-        }
+        const all: GameEvent[] = events;
         for (const e of all) {
           lines.push(describeEvent(e, t));
           const celebration = celebrationFor(e, t);
           if (celebration) celebrations.push(celebration);
         }
-        this.lastXp = game.xp;
-        this.lastLevel = game.level;
         if (game !== data.game) this.store.update((d) => ({ ...d, game }));
         if (lines.length > 0) this.gameEvents.emit('game-update', lines.join(' '));
         this.gameEvents.celebrate(celebrations);
