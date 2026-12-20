@@ -10,6 +10,15 @@
   --stat-value-size: 40px;
 }
 
+.goal-card {
+  margin-top: 20px;
+  --card-gap: 4px;
+}
+
+.goal-text {
+  font-size: 18px;
+}
+
 .forecast-card {
   margin-top: 20px;
   --card-gap: 14px;

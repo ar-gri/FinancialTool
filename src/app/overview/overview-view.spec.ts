@@ -1029,3 +1029,38 @@ describe('OverviewView derived budget', () => {
     );
   });
 });
+
+describe('OverviewView reflection goal', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-02T12:00:00'));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const reflection = (id: string, status: 'done' | 'skipped', nextGoal?: string) => ({
+    id,
+    status,
+    nextGoal,
+    updatedAt: '2026-12-01',
+  });
+
+  it("shows the goal of last month's reflection", async () => {
+    const { text } = await render(
+      withData((d) => (d.reflections = [reflection('2026-11', 'done', 'Cook more')])),
+    );
+    expect(text('next-goal')).toBe('Cook more');
+  });
+
+  it('shows nothing without a goal, for a skipped month or for an older month', async () => {
+    for (const reflections of [
+      [],
+      [reflection('2026-11', 'skipped')],
+      [reflection('2026-11', 'done')],
+      [reflection('2026-10', 'done', 'Old goal')],
+    ]) {
+      TestBed.resetTestingModule();
+      const { text } = await render(withData((d) => (d.reflections = reflections)));
+      expect(text('next-goal')).toBeUndefined();
+    }
+  });
+});

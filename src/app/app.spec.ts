@@ -312,6 +312,20 @@ describe('App', () => {
       expect(guide(el)).toBeNull();
     });
 
+    it('opens the month reflection from the More menu', async () => {
+      const data = emptyData();
+      data.settings.onboardingDismissed = true;
+      localStorage.setItem('kakeibo', JSON.stringify(data));
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="reflection-dialog"]')).toBeNull();
+
+      click(el, 'reflection-open');
+      await fixture.whenStable();
+      expect(el.querySelector('[data-testid="reflection-dialog"]')).not.toBeNull();
+    });
+
     it('stays hidden when it was dismissed in an earlier session', async () => {
       const data = emptyData();
       data.settings.onboardingDismissed = true;
