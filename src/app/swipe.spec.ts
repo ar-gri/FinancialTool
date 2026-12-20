@@ -47,6 +47,18 @@ describe('canStartSwipe', () => {
   });
 });
 
+describe('canStartSwipe on a modal backdrop', () => {
+  it('refuses a touch on the backdrop of a modal dialog', () => {
+    const main = document.createElement('main');
+    const backdrop = document.createElement('div');
+    backdrop.setAttribute('data-no-swipe', '');
+    main.append(backdrop);
+    document.body.append(main);
+    expect(canStartSwipe(backdrop, main)).toBe(false);
+    main.remove();
+  });
+});
+
 describe('sheet drag', () => {
   it('only follows the finger downwards', () => {
     expect(sheetDragOffset(-20)).toBe(0);

@@ -88,3 +88,14 @@ describe('game state migration', () => {
     expect(store.game().goldEarned).toBe(7);
   });
 });
+
+describe('Store.payReflectionGold', () => {
+  it('pays once per month and raises the balance right away', async () => {
+    const store = await setup({});
+    expect(store.payReflectionGold('2026-11')).toBe(50);
+    expect(store.payReflectionGold('2026-11')).toBe(0);
+    expect(store.payReflectionGold('2026-12')).toBe(50);
+    expect(store.game().goldEarned).toBe(100);
+    expect(store.game().goldPaid).toEqual({ 'reflection:2026-11': 50, 'reflection:2026-12': 50 });
+  });
+});

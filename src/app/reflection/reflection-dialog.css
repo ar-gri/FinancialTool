@@ -75,3 +75,14 @@ app-progress-bar {
   display: flex;
   flex-direction: column;
 }
+
+.finished {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.reward {
+  font-size: 28px;
+  font-weight: 700;
+}
