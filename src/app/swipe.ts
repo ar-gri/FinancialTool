@@ -48,6 +48,9 @@ export const SHEET_SETTLE_DISTANCE = 80;
 /** Speed in px/ms above which a quick flick settles the sheet even over a short distance. */
 export const SHEET_FLICK_SPEED = 0.5;
 
+/** A flick must travel at least this far (px): finger jitter during a tap is fast but tiny and must stay a tap. */
+export const SHEET_FLICK_MIN_DISTANCE = 16;
+
 /** A release this long after the last move counts as a held finger, not a flick. */
 const FLICK_MAX_IDLE_MS = 100;
 
@@ -88,7 +91,7 @@ export function sheetLiftOffset(dy: number): number {
 
 /** Whether travel of `distance` px in the settling direction at `speed` px/ms (same direction) settles the sheet. */
 function settles(distance: number, speed: number): boolean {
-  return distance >= SHEET_SETTLE_DISTANCE || (distance > 0 && speed >= SHEET_FLICK_SPEED);
+  return distance >= SHEET_SETTLE_DISTANCE || (distance >= SHEET_FLICK_MIN_DISTANCE && speed >= SHEET_FLICK_SPEED);
 }
 
 /** Whether releasing the open sheet after dragging it `dy` px down (at `speed` px/ms) closes it. */

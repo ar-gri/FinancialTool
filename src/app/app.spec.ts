@@ -738,6 +738,32 @@ describe('App', () => {
       );
     });
 
+    it('opens a page with one tap, even when the finger jitters down while tapping', async () => {
+      const { fixture, el, sheet } = await openSheet();
+      const link = el.querySelector<HTMLAnchorElement>('.nav-link[href$="quests"]')!;
+      // 3 px in 2 ms is fast, but it is a tap, not a flick.
+      const at = (type: string, y: number, timeStamp: number) => {
+        const point = [{ clientX: 100, clientY: y }];
+        const event = new Event(type, { bubbles: true });
+        Object.assign(event, {
+          touches: type === 'touchend' ? [] : point,
+          changedTouches: point,
+        });
+        Object.defineProperty(event, 'timeStamp', { value: timeStamp });
+        link.dispatchEvent(event);
+      };
+      at('touchstart', 100, 1000);
+      at('touchmove', 103, 1002);
+      at('touchend', 103, 1010);
+      fixture.detectChanges();
+      expect(sheet.classList.contains('open')).toBe(true);
+
+      link.click();
+      await fixture.whenStable();
+      expect(TestBed.inject(Router).url).toBe('/quests');
+      expect(sheet.classList.contains('open')).toBe(false);
+    });
+
     it('snaps back when released early', async () => {
       const { fixture, sheet } = await openSheet();
       touch(sheet, 'touchstart', 100);
