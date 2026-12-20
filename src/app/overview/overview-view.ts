@@ -51,6 +51,9 @@ import { List } from '../ui/list';
 import { ListRow } from '../ui/list-row';
 import { PageHeader } from '../ui/page-header';
 
+/** Up to this many variable categories get one button each; more use a dropdown. */
+const MAX_CATEGORY_BUTTONS = 10;
+
 @Component({
   selector: 'app-overview-view',
   imports: [
@@ -200,6 +203,7 @@ export class OverviewView {
   });
 
   /** Category the forecast chart shows; empty means all variable categories together. */
+  protected readonly MAX_CATEGORY_BUTTONS = MAX_CATEGORY_BUTTONS;
   protected readonly chartCategoryId = signal('');
   protected readonly variableCategories = computed(() =>
     this.store.categories().filter(isVariableCategory),

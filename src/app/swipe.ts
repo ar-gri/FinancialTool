@@ -12,11 +12,16 @@ export function swipeDirection(dx: number, dy: number): -1 | 0 | 1 {
 }
 
 /**
- * Whether a touch starting on `target` may be a swipe: not inside a control or a horizontal scroller.
+ * Whether a touch starting on `target` may be a swipe: not inside a control, a horizontal scroller
+ * or an element marked `data-no-swipe` (a chart owns the horizontal drag).
  */
 export function canStartSwipe(target: EventTarget | null, boundary: Element): boolean {
   for (let el = target as Element | null; el && el !== boundary; el = el.parentElement) {
-    if (el.matches('input, textarea, select, [contenteditable], [role="dialog"]')) return false;
+    if (
+      el.matches('input, textarea, select, [contenteditable], [role="dialog"], [data-no-swipe]')
+    ) {
+      return false;
+    }
     if (el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX.match(/auto|scroll/)) {
       return false;
     }
