@@ -1,10 +1,8 @@
 import {
-  afterNextRender,
   Component,
   computed,
   DestroyRef,
   effect,
-  ElementRef,
   inject,
   input,
   output,
@@ -46,7 +44,6 @@ const WARNING_MAX = 99;
 export class BudgetOptionsDialog {
   private readonly store = inject(Store);
   private readonly i18n = inject(I18n);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** The category to edit; `null` creates a new one and shows only the category tab. */
   readonly categoryId = input.required<string | null>();
@@ -128,7 +125,6 @@ export class BudgetOptionsDialog {
     effect(() => {
       if (this.showCategoryTab()) this.categoryTabVisited.set(true);
     });
-    afterNextRender(() => this.host.querySelector<HTMLElement>('input, button')?.focus());
   }
 
   protected euros(cents: number | null | undefined): string {

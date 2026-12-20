@@ -67,6 +67,11 @@ describe('Dialog', () => {
     expect(panel.getAttribute('aria-label')).toBe('Outer');
   });
 
+  it('keeps swipes on a modal backdrop away from the page behind', async () => {
+    const { q } = await setup();
+    expect(q('outer-backdrop')!.hasAttribute('data-no-swipe')).toBe(true);
+  });
+
   it('moves focus to the first control on open and back to the trigger on close', async () => {
     const { fixture, q, host } = await setup();
     expect(document.activeElement).toBe(q('first'));

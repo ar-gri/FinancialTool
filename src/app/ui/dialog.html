@@ -3,6 +3,7 @@
   [class.modeless]="!modal()"
   [attr.data-variant]="variant()"
   [attr.data-testid]="backdropTestid()"
+  [attr.data-no-swipe]="modal() ? '' : null"
   (click)="onBackdropClick($event)"
 >
   <div
