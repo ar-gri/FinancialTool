@@ -88,6 +88,67 @@
             </app-card>
           }
           @case (3) {
+            @if (quizSpends().length === 0) {
+              <p class="hint" data-testid="reflection-quiz-empty">
+                {{ 'reflection.quiz.empty' | t }}
+              </p>
+            } @else if (!revealed()) {
+              <p class="hint">{{ 'reflection.quiz.hint' | t }}</p>
+              @for (spend of quizSpends(); track spend.category.id) {
+                <app-field
+                  label="{{ spend.category.name }} (€)"
+                  testId="reflection-guess-input"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  [invalid]="isInvalid(guessText(spend.category.id))"
+                  [value]="guessText(spend.category.id)"
+                  (valueChange)="setGuess(spend.category.id, $event)"
+                />
+              }
+              <button
+                appButton
+                variant="primary"
+                type="button"
+                data-testid="reflection-quiz-reveal"
+                [disabled]="!guessesValid()"
+                (click)="reveal()"
+              >
+                {{ 'reflection.quiz.reveal' | t }}
+              </button>
+            } @else {
+              <ul appList data-testid="reflection-quiz-result">
+                @for (row of quizRows(); track row.spend.category.id) {
+                  <li appListRow data-testid="reflection-quiz-row">
+                    <span rowContent>
+                      <b>{{ row.spend.category.name }}</b>
+                      <span class="hint">
+                        {{
+                          'reflection.quiz.actual' | t: { amount: (row.spend.spentCents | money) }
+                        }}
+                        @if (row.guess !== null) {
+                          ·
+                          {{ 'reflection.quiz.guess' | t: { amount: (row.guess | money) } }}
+                        }
+                      </span>
+                    </span>
+                    @if (row.diff === null) {
+                      <app-tag rowTrailing>{{ 'reflection.quiz.noGuess' | t }}</app-tag>
+                    } @else if (row.diff === 0) {
+                      <app-tag rowTrailing tone="success">{{
+                        'reflection.quiz.exact' | t
+                      }}</app-tag>
+                    } @else {
+                      <app-tag rowTrailing tone="warning">{{
+                        (row.diff > 0 ? 'reflection.quiz.high' : 'reflection.quiz.low')
+                          | t: { amount: (row.diff < 0 ? -row.diff : row.diff) | money }
+                      }}</app-tag>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          }
+          @case (4) {
             @if (expenses().length === 0) {
               <p class="hint" data-testid="reflection-no-expenses">
                 {{ 'reflection.biggest.empty' | t }}
@@ -127,7 +188,7 @@
               </div>
             }
           }
-          @case (4) {
+          @case (5) {
             @if (overBudget().length === 0) {
               <p class="hint" data-testid="reflection-no-over">{{ 'reflection.over.none' | t }}</p>
             } @else {
@@ -152,7 +213,22 @@
               />
             }
           }
-          @case (5) {
+          @case (6) {
+            <p class="hint">{{ 'reflection.mood.hint' | t }}</p>
+            <div class="choices" role="radiogroup" [attr.aria-labelledby]="'reflection-title'">
+              @for (option of moods; track option) {
+                <app-radio
+                  name="reflection-mood"
+                  testId="reflection-mood-option"
+                  [checked]="mood() === option"
+                  (changed)="mood.set(option)"
+                >
+                  {{ moodLabel(option) }}
+                </app-radio>
+              }
+            </div>
+          }
+          @case (7) {
             <p class="hint">{{ 'reflection.next.hint' | t }}</p>
             <div class="chips">
               @for (key of suggestions; track key) {

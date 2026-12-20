@@ -8,7 +8,7 @@ import {
   untracked,
 } from '@angular/core';
 import { formatEuros, parseEuros } from '../budgets/parse-euros';
-import { Cents, Reflection, Transaction } from '../data/model';
+import { Cents, Reflection, ReflectionMood, Transaction } from '../data/model';
 import { MoneyPipe } from '../data/money.pipe';
 import { parseMonthKey } from '../data/month';
 import { Store } from '../data/store';
@@ -33,18 +33,22 @@ import {
   monthSpent,
   overBudgetCategories,
 } from './reflection-prefill';
+import { moodKey, MOODS, quizCategories, quizDiff } from './reflection-quiz';
 
-const STEP_COUNT = 6;
+const STEP_COUNT = 8;
+const QUIZ_STEP = 3;
 const STEP_TITLES = [
   'reflection.income.title',
   'reflection.saved.title',
   'reflection.spent.title',
+  'reflection.quiz.title',
   'reflection.biggest.title',
   'reflection.over.title',
+  'reflection.mood.title',
   'reflection.next.title',
 ] as const;
 
-/** The month-end reflection: six short Kakeibo steps, with answers prefilled from the month's data. */
+/** The month-end reflection: eight short Kakeibo steps, with answers prefilled from the month's data. */
 @Component({
   selector: 'app-reflection-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,6 +72,12 @@ export class ReflectionDialog {
   protected readonly biggestId = signal<string | null>(null);
   protected readonly overNote = signal('');
   protected readonly nextGoal = signal('');
+  protected readonly moods = MOODS;
+  protected readonly mood = signal<ReflectionMood | null>(null);
+  /** Field text of each guess, by category id; empty means no guess. */
+  protected readonly guessTexts = signal<Record<string, string>>({});
+  /** Whether the real numbers are shown; Next waits for it so the guess comes first. */
+  protected readonly revealed = signal(false);
 
   protected readonly monthLabel = computed(() => {
     const { year, month } = parseMonthKey(this.flow.month);
@@ -89,8 +99,24 @@ export class ReflectionDialog {
     overBudgetCategories(this.store.categories(), this.store.transactions(), this.flow.month),
   );
 
+  protected readonly quizSpends = computed(() =>
+    quizCategories(this.store.categories(), this.store.transactions(), this.flow.month),
+  );
+  protected readonly quizRows = computed(() =>
+    this.quizSpends().map((spend) => {
+      const guess = amountOf(this.guessTexts()[spend.category.id] ?? '') ?? null;
+      return { spend, guess, diff: guess === null ? null : quizDiff(guess, spend.spentCents) };
+    }),
+  );
+  protected readonly guessesValid = computed(() =>
+    this.quizSpends().every((s) => amountOf(this.guessTexts()[s.category.id] ?? '') !== null),
+  );
+
   /** An amount field is valid when empty (no answer) or a readable amount. */
   protected readonly stepValid = computed(() => {
+    if (this.step() === QUIZ_STEP) {
+      return this.guessesValid() && (this.revealed() || this.quizSpends().length === 0);
+    }
     const texts = [[this.incomeText(), this.goalText()], [this.savedText()]][this.step()];
     return (texts ?? []).every((text) => amountOf(text) !== null);
   });
@@ -124,6 +150,22 @@ export class ReflectionDialog {
     return this.i18n.formatShortDate(date);
   }
 
+  protected moodLabel(mood: ReflectionMood): string {
+    return this.i18n.t(moodKey(mood));
+  }
+
+  protected guessText(categoryId: string): string {
+    return this.guessTexts()[categoryId] ?? '';
+  }
+
+  protected setGuess(categoryId: string, text: string): void {
+    this.guessTexts.update((texts) => ({ ...texts, [categoryId]: text }));
+  }
+
+  protected reveal(): void {
+    if (this.guessesValid()) this.revealed.set(true);
+  }
+
   protected isInvalid(text: string): boolean {
     return amountOf(text) === null;
   }
@@ -152,6 +194,13 @@ export class ReflectionDialog {
     if (note) answers.overBudgetNote = note;
     const nextGoal = this.nextGoal().trim();
     if (nextGoal) answers.nextGoal = nextGoal;
+    const guesses: Record<string, Cents> = {};
+    for (const { spend, guess } of this.quizRows()) {
+      if (guess !== null) guesses[spend.category.id] = guess;
+    }
+    if (Object.keys(guesses).length > 0) answers.guesses = guesses;
+    const mood = this.mood();
+    if (mood !== null) answers.mood = mood;
     this.flow.finish(answers);
   }
 
@@ -174,6 +223,13 @@ export class ReflectionDialog {
     this.biggestId.set(stored?.biggestExpenseId ?? null);
     this.overNote.set(stored?.overBudgetNote ?? '');
     this.nextGoal.set(stored?.nextGoal ?? '');
+    this.mood.set(stored?.mood ?? null);
+    this.revealed.set(false);
+    this.guessTexts.set(
+      Object.fromEntries(
+        Object.entries(stored?.guesses ?? {}).map(([id, cents]) => [id, formatEuros(cents)]),
+      ),
+    );
   }
 }
 

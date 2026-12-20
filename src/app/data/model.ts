@@ -116,8 +116,14 @@ export interface Reflection {
   overBudgetNote?: string;
   /** The one goal for the following month. */
   nextGoal?: string;
+  /** Quiz answers: what the user guessed they spent, by category id. Missing in older reflections. */
+  guesses?: Record<string, Cents>;
+  /** How the user felt about the month, 1 (bad) to 5 (great). Missing in older reflections. */
+  mood?: ReflectionMood;
   updatedAt: IsoDate;
 }
+
+export type ReflectionMood = 1 | 2 | 3 | 4 | 5;
 
 /** `months` repeats every `everyMonths` months; `quarterly` is the same as every 3 months. */
 export type RecurrenceInterval = 'monthly' | 'quarterly' | 'yearly' | 'months';

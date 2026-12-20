@@ -437,6 +437,20 @@ describe('mergeSync reflections', () => {
     expect(b.data.reflections).toEqual([reflection]);
   });
 
+  it('carries quiz guesses and mood to the other device', () => {
+    const reflection = {
+      id: '2026-11',
+      status: 'done' as const,
+      guesses: { food: 12000 },
+      mood: 4 as const,
+      updatedAt: '2026-12-01',
+    };
+    const a = device({ ...data(), reflections: [reflection] });
+    const b = device(data());
+    sync(b, sync(a, null, 1000), 2000);
+    expect(b.data.reflections).toEqual([reflection]);
+  });
+
   it('lets the newer of two finished reflections of the same month win on both devices', () => {
     const base = { id: '2026-11', status: 'done' as const, updatedAt: '2026-12-01' };
     const a = device({ ...data(), reflections: [{ ...base, nextGoal: 'from A' }] });

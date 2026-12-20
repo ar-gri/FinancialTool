@@ -1558,6 +1558,22 @@ describe('Store reflections', () => {
     ]);
   });
 
+  it('keeps an old reflection without quiz and mood readable, and stores them when given', async () => {
+    const old = { id: '2026-10', status: 'done' as const, updatedAt: '2026-11-02' };
+    const { store } = setup({ ...withCategories(), reflections: [old] });
+    await store.init();
+    expect(store.reflections()[0].guesses).toBeUndefined();
+    store.saveReflection({
+      id: '2026-11',
+      status: 'done',
+      guesses: { food: 12000 },
+      mood: 4,
+      updatedAt: '2026-12-02',
+    });
+    expect(store.reflections().map((r) => r.mood)).toEqual([undefined, 4]);
+    expect(store.reflections()[1].guesses).toEqual({ food: 12000 });
+  });
+
   it('stores a skipped month with today as update date', () => {
     const { store } = setup(withCategories());
     store.skipReflection('2026-11');

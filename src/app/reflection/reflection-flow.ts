@@ -49,6 +49,16 @@ export class ReflectionFlow {
       hasActivity(this.store.transactions(), this.store.deposits(), this.month),
   );
 
+  /** The finished reflections, the newest month first; skipped months have nothing to show. */
+  readonly history = computed(() =>
+    this.store
+      .reflections()
+      .filter((r) => r.status === 'done')
+      .sort((a, b) => b.id.localeCompare(a.id)),
+  );
+
+  readonly historyOpen = signal(false);
+
   /** Gold paid by the reflection just finished; set while the finish screen shows, 0 on a repeat. */
   readonly reward = signal<number | null>(null);
 
@@ -56,6 +66,14 @@ export class ReflectionFlow {
 
   open(): void {
     this.manualOpen.set(true);
+  }
+
+  openHistory(): void {
+    this.historyOpen.set(true);
+  }
+
+  closeHistory(): void {
+    this.historyOpen.set(false);
   }
 
   later(): void {

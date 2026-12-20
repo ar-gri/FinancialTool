@@ -146,4 +146,24 @@ describe('ReflectionFlow', () => {
     flow.finish({ nextGoal: 'Cook more' });
     expect(flow.nextGoal()).toBe('Cook more');
   });
+
+  it('lists finished reflections newest first and leaves out skipped ones', async () => {
+    const { flow } = await setup({
+      ...emptyData(),
+      reflections: [
+        { id: '2026-09', status: 'done', updatedAt: '2026-10-01' },
+        { id: '2026-10', status: 'skipped', updatedAt: '2026-11-01' },
+        { id: '2026-11', status: 'done', updatedAt: '2026-12-01' },
+      ],
+    });
+    expect(flow.history().map((r) => r.id)).toEqual(['2026-11', '2026-09']);
+  });
+
+  it('opens and closes the history', async () => {
+    const { flow } = await setup(emptyData());
+    flow.openHistory();
+    expect(flow.historyOpen()).toBe(true);
+    flow.closeHistory();
+    expect(flow.historyOpen()).toBe(false);
+  });
 });

@@ -71,6 +71,11 @@ app-progress-bar {
   gap: 16px;
 }
 
+[rowContent] {
+  display: flex;
+  flex-direction: column;
+}
+
 .finished {
   display: flex;
   flex-direction: column;

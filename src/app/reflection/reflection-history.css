@@ -1,0 +1,25 @@
+app-dialog {
+  --dialog-width: 520px;
+  --dialog-padding: 24px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.title {
+  font-size: 18px;
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+[rowContent] {
+  display: flex;
+  flex-direction: column;
+}
