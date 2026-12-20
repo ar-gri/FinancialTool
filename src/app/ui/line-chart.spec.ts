@@ -84,4 +84,21 @@ describe('LineChart', () => {
     expect(plot.getAttribute('aria-label')).toBe('Spend per day');
     expect(plot.tabIndex).toBe(0);
   });
+
+  it('keeps a readable scale when every value is zero', () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.series = [{ id: 'a', label: 'A', values: [0, 0, 0, 0] }];
+    fixture.detectChanges();
+    const ticks = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('text.axis-text'),
+    )
+      .map((t) => t.textContent!.trim())
+      .filter((text) => text.endsWith('EUR'));
+    expect(new Set(ticks).size).toBe(ticks.length);
+  });
+
+  it('announces the tooltip through a polite live region', () => {
+    const { el } = render();
+    expect(el.querySelector('[aria-live="polite"]')).not.toBeNull();
+  });
 });

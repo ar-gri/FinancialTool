@@ -16,6 +16,8 @@ const TICK_COUNT = 4;
 /** Room an end label needs; closer labels are pushed apart so they stay readable. */
 const END_LABEL_GAP = 12;
 const X_LABEL_EVERY = 5;
+/** Smallest axis maximum, so all-zero data still gets a sensible scale instead of a tiny step. */
+const MIN_AXIS_MAX = 100;
 /** An x label this close to the last one would overprint it, so it is skipped. */
 const X_LABEL_MIN_GAP = 2;
 
@@ -66,7 +68,7 @@ export class LineChart {
 
   private readonly maxValue = computed(() => {
     const values = this.series().flatMap((s) => s.values.filter((v): v is number => v !== null));
-    return Math.max(1, ...values);
+    return Math.max(MIN_AXIS_MAX, ...values);
   });
   private readonly step = computed(() => niceStep(this.maxValue()));
   private readonly top = computed(() => this.step() * TICK_COUNT);

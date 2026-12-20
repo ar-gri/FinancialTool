@@ -301,3 +301,42 @@ describe('categoryForecastChart', () => {
     expect(chart.expected[29]).toBe(3000);
   });
 });
+
+describe('forecastMonthEnd edge cases', () => {
+  it('projects no variable spend when none was booked', () => {
+    const f = forecastMonthEnd(
+      [tx('a', '2026-11-03', 5000, 'recurring')],
+      cats,
+      [],
+      20000,
+      '2026-11-10',
+    );
+    expect(f.dailyAverageCents).toBe(0);
+    expect(f.forecastCents).toBe(20000 - 5000);
+  });
+
+  it('reads on the 1st (a Sunday) from that single day', () => {
+    const f = forecastMonthEnd([tx('a', '2026-11-01', 1500)], cats, [], 100000, '2026-11-01');
+    expect(f.remainingDays).toBe(29);
+    expect(f.forecastCents).toBe(100000 - 1500 - 1000 * 33);
+  });
+
+  it('has no remaining days on the last day of a 31-day month', () => {
+    const f = forecastMonthEnd([tx('a', '2026-12-31', 700)], cats, [], 5000, '2026-12-31');
+    expect(f.remainingDays).toBe(0);
+    expect(f.forecastCents).toBe(4300);
+  });
+
+  it('uses 28 days in a common February', () => {
+    // Feb 2027 starts on a Monday and has 28 days: days 1-14 hold two weekends, so 16 of 32 weight units are left, equal to the 16 so far.
+    const f = forecastMonthEnd([tx('a', '2027-02-14', 1600)], cats, [], 10000, '2027-02-14');
+    expect(f.remainingDays).toBe(14);
+    expect(f.forecastCents).toBe(10000 - 1600 - 1600);
+  });
+
+  it('counts a weekend today at its heavier weight', () => {
+    // Saturday 2026-11-07: Sunday 1st, five weekdays and today weigh 8; 26.5 of 34.5 are left.
+    const f = forecastMonthEnd([tx('a', '2026-11-07', 8000)], cats, [], 100000, '2026-11-07');
+    expect(f.forecastCents).toBe(100000 - 8000 - 26500);
+  });
+});

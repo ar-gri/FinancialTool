@@ -174,6 +174,7 @@ export function categoryForecastChart(
     categoryId === null ? isVariableCategory(c) : c.id === categoryId,
   );
   const limitCents = chosen.reduce((sum, c) => sum + (limitInMonth(c, monthOf(today)) ?? 0), 0);
+  // Without a category pick this is the sum of the variable limits; pocket money is not part of it.
   const hasLimit = limitCents > 0;
   const spentCents = actual[day - 1] ?? 0;
   const projectedCents = Math.round(
