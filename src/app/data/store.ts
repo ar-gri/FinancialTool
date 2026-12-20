@@ -20,7 +20,7 @@ import {
 } from './model';
 import { toggleEquipped, WARDROBE_ITEMS } from '../game/items';
 import { isoDay } from '../game/days';
-import { goldBalance, migrateGame } from '../game/gold';
+import { GOLD_REFLECTION, goldBalance, migrateGame, reflectionKey } from '../game/gold';
 import { addMonths, monthKeyOf } from './month';
 import { withLimitFrom } from './selectors';
 import {
@@ -1032,6 +1032,24 @@ export class Store {
       ...d,
       reflections: [...(d.reflections ?? []).filter((r) => r.id !== reflection.id), reflection],
     }));
+  }
+
+  /**
+   * Pays the gold for a finished reflection once per month; `goldPaid` remembers the month, so
+   * reopening the reflection never pays again. Returns the gold paid now (0 when already paid).
+   */
+  payReflectionGold(month: MonthKey): number {
+    const key = reflectionKey(month);
+    if (key in this.state().game.goldPaid) return 0;
+    this.update((d) => ({
+      ...d,
+      game: {
+        ...d.game,
+        goldPaid: { ...d.game.goldPaid, [key]: GOLD_REFLECTION },
+        goldEarned: d.game.goldEarned + GOLD_REFLECTION,
+      },
+    }));
+    return GOLD_REFLECTION;
   }
 
   /** Marks a month's reflection as skipped, so it is not offered again. */

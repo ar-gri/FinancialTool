@@ -18,14 +18,19 @@ export const GOLD_STREAK_MILESTONES: ReadonlyMap<number, number> = new Map([
   [14, 100],
 ]);
 
+/** Gold for finishing (not skipping) a month's reflection, paid once per month. */
+export const GOLD_REFLECTION = 50;
+
 /** Share of the old XP that old saves get as starting gold. */
 const GOLD_PER_XP = 0.5;
 
-/** One-time gold payouts by key (`quest:`, `month:`, `boss:`, `goal:`, `streak:`) with their amount. */
+/** One-time gold payouts by key (`quest:`, `month:`, `boss:`, `goal:`, `streak:`, `reflection:`) with their amount. */
 export type Payouts = Record<string, number>;
 
 export const sumPayouts = (payouts: Payouts): number =>
   Object.values(payouts).reduce((sum, amount) => sum + amount, 0);
+
+export const reflectionKey = (month: string): string => `reflection:${month}`;
 
 export const goalKey = (goalId: string): string => `goal:${goalId}`;
 
