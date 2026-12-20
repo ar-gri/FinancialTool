@@ -458,7 +458,9 @@ export class App {
 
   protected onTabBarTouchStart(event: TouchEvent): void {
     const touch = event.touches[0];
-    const single = event.touches.length === 1 && !!touch && !this.moreOpen();
+    // The add button pokes out above the bar: a slightly upward tap on it must not open the sheet.
+    const onAddButton = (event.target as Element | null)?.closest('[data-testid="tab-add-expense"]');
+    const single = event.touches.length === 1 && !!touch && !this.moreOpen() && !onAddButton;
     this.tabBarStart = single ? { x: touch.clientX, y: touch.clientY } : null;
     if (single) this.tabBarSpeed.start(touch.clientY, event.timeStamp);
   }
