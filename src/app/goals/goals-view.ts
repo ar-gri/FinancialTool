@@ -22,10 +22,22 @@ import { Tag } from '../ui/tag';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Field } from '../ui/field';
+import { PageHeader } from '../ui/page-header';
 
 @Component({
   selector: 'app-goals-view',
-  imports: [Card, Field, Button, DatePicker, EmptyState, MoneyPipe, ProgressBar, Tag, TPipe],
+  imports: [
+    PageHeader,
+    Card,
+    Field,
+    Button,
+    DatePicker,
+    EmptyState,
+    MoneyPipe,
+    ProgressBar,
+    Tag,
+    TPipe,
+  ],
   styleUrl: './goals-view.css',
   templateUrl: './goals-view.html',
 })

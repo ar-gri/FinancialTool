@@ -47,7 +47,7 @@
         [attr.data-status]="card.status.kind"
         (click)="openOptions(card.category.id, $any($event.currentTarget))"
       >
-        <header class="card-head">
+        <app-page-header class="card-head">
           <span class="tile" [style.background]="card.category.color"
             ><app-icon [name]="card.category.icon"
           /></span>
@@ -92,7 +92,7 @@
               }
             }
           }
-        </header>
+        </app-page-header>
 
         <app-progress-bar
           class="bar"
@@ -151,13 +151,12 @@
   }
 
   <section class="pocket" data-testid="pocket-section">
-    <header class="pocket-head">
-      <h2 class="pocket-title">{{ 'pocket.title' | t }}</h2>
-      <span class="pocket-total" data-testid="pocket-total">
+    <app-page-header class="pocket-head" [heading]="'pocket.title' | t">
+      <span class="pocket-total" headerActions data-testid="pocket-total">
         <span class="label">{{ 'pocket.total' | t }}</span>
         <b>{{ pocketTotal() | money }}</b>
       </span>
-    </header>
+    </app-page-header>
     <p class="pocket-note">{{ 'pocket.note' | t }}</p>
 
     @if (pocketEntries().length === 0) {

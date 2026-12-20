@@ -41,10 +41,12 @@ const POCKET_MONEY = { id: 'pocket-money', icon: 'coin', color: '#c9b8e8' };
 import { ProgressBar } from '../ui/progress-bar';
 import { List } from '../ui/list';
 import { ListRow } from '../ui/list-row';
+import { PageHeader } from '../ui/page-header';
 
 @Component({
   selector: 'app-overview-view',
   imports: [
+    PageHeader,
     Button,
     NgTemplateOutlet,
     MonthStrip,

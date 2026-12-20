@@ -274,13 +274,9 @@ a.row:focus-visible .row-name {
   align-items: baseline;
   justify-content: space-between;
   gap: 14px;
-}
-
-.pocket-title {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 0.1em;
+  --page-header-size: 13px;
+  --page-header-weight: 900;
+  --page-header-spacing: 0.1em;
 }
 
 .pocket-details {
