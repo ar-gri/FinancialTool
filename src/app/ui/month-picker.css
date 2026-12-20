@@ -60,10 +60,17 @@
   font-size: 13px;
 }
 
-.trigger:hover,
 .trigger[aria-expanded='true'] {
   background: var(--color-active-bg);
   color: var(--color-on-active);
+}
+
+/* Touch screens keep :hover after a tap, which left the trigger highlighted after the arrows. */
+@media (hover: hover) {
+  .trigger:hover {
+    background: var(--color-active-bg);
+    color: var(--color-on-active);
+  }
 }
 
 .popover {
