@@ -5,6 +5,7 @@ import { parseEuros } from '../budgets/parse-euros';
 import {
   actualSpendCurve,
   categoryForecastChart,
+  budgetSpendCurve,
   expectedSpendCurve,
   forecastMonthEnd,
 } from '../data/forecast';
@@ -16,6 +17,7 @@ import {
   isVariableCategory,
   OVER_RATIO,
   warningRatioOf,
+  limitInMonth,
   totalBudget,
   categorySpend,
   sortBySpent,
@@ -156,15 +158,35 @@ export class OverviewView {
     const now = new Date();
     if (this.loading()) return null;
     const today = `${monthKeyOf(now)}-${String(now.getDate()).padStart(2, '0')}`;
-    const curve = expectedSpendCurve(
-      this.store.transactions(),
-      this.store.categories(),
-      this.store.recurring(),
-      today,
-      this.pocketCents(),
-    );
+    const budgetCents = totalBudget(this.store.categories(), monthKeyOf(now));
+    const curve =
+      budgetCents > 0
+        ? this.budgetCurve(budgetCents, now)
+        : expectedSpendCurve(
+            this.store.transactions(),
+            this.store.categories(),
+            this.store.recurring(),
+            today,
+            this.pocketCents(),
+          );
     return curve[curve.length - 1] > 0 ? curve : null;
   });
+
+  /** With a budget the curve starts at the fixed-cost limits (paid early in the month) and climbs to the budget. */
+  private budgetCurve(budgetCents: number, now: Date): number[] {
+    const month = monthKeyOf(now);
+    const fixedCents = this.store
+      .categories()
+      .filter((c) => !isVariableCategory(c))
+      .reduce((sum, c) => sum + (limitInMonth(c, month) ?? 0), 0);
+    return budgetSpendCurve(
+      budgetCents,
+      fixedCents,
+      now.getFullYear(),
+      now.getMonth() + 1,
+      this.pocketCents(),
+    );
+  }
 
   /**
    * The forecast of a month is stored while it is current, so a past month can still show it. The
