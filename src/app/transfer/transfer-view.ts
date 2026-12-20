@@ -6,6 +6,7 @@ import { TextKey } from '../i18n/en';
 import { TPipe } from '../i18n/t.pipe';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
+import { FilePicker } from '../ui/file-picker';
 import { Radio } from '../ui/radio';
 import { List } from '../ui/list';
 import { ListRow } from '../ui/list-row';
@@ -26,7 +27,7 @@ interface Message {
 /** Export everything to one file, and import such a file after a preview. */
 @Component({
   selector: 'app-transfer-view',
-  imports: [Radio, Card, Button, TPipe, List, ListRow],
+  imports: [Radio, Card, FilePicker, Button, TPipe, List, ListRow],
   styleUrl: './transfer-view.css',
   templateUrl: './transfer-view.html',
 })
@@ -74,12 +75,8 @@ export class TransferView {
     }
   }
 
-  protected onPick(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (file) void this.load(file);
-    // Allows picking the same file again.
-    input.value = '';
+  protected onPick(files: File[]): void {
+    void this.load(files[0]);
   }
 
   private async load(file: File): Promise<void> {

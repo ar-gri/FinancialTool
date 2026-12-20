@@ -17,6 +17,7 @@ import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { DatePicker } from '../ui/date-picker';
 import { Dialog } from '../ui/dialog';
+import { FilePicker } from '../ui/file-picker';
 import { successHaptic } from '../ui/haptics';
 import { playSound } from '../ui/sounds';
 import { GameEvents } from '../mascot/game-events';
@@ -51,7 +52,7 @@ interface Draft {
 
 @Component({
   selector: 'app-add-expense-dialog',
-  imports: [Field, Button, DatePicker, Dialog, TPipe],
+  imports: [Field, FilePicker, Button, DatePicker, Dialog, TPipe],
   styleUrl: './add-expense-dialog.css',
   templateUrl: './add-expense-dialog.html',
 })
@@ -263,10 +264,8 @@ export class AddExpenseDialog {
     this.attach(event.dataTransfer?.files[0]);
   }
 
-  protected onFilePicked(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.attach(input.files?.[0]);
-    input.value = '';
+  protected onFilePicked(files: File[]): void {
+    this.attach(files[0]);
   }
 
   protected removeReceipt(): void {
