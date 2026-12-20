@@ -16,19 +16,8 @@
   }
 </div>
 
-<div
-  class="plot"
-  role="group"
-  tabindex="0"
-  data-testid="line-chart-plot"
-  data-no-swipe
-  [attr.aria-label]="ariaLabel()"
-  (pointermove)="onPointer($event)"
-  (pointerdown)="onPointer($event)"
-  (pointerleave)="clear()"
-  (blur)="clear()"
-  (keydown)="onKey($event)"
->
+<!-- The numbers live in the hidden table below, so the drawing itself is one labelled image. -->
+<div class="plot" role="img" data-testid="line-chart-plot" [attr.aria-label]="ariaLabel()">
   <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" aria-hidden="true" focusable="false">
     @for (tick of ticks(); track $index) {
       <line
@@ -58,37 +47,7 @@
         {{ line.endText }}
       </text>
     }
-    @if (crosshair(); as c) {
-      <line class="crosshair" [attr.x1]="c.x" [attr.x2]="c.x" y1="10" [attr.y2]="plotBottom" />
-      @for (row of c.rows; track row.seriesIndex) {
-        @if (row.y !== null) {
-          <circle
-            class="marker"
-            r="4"
-            [attr.cx]="c.x"
-            [attr.cy]="row.y"
-            [attr.stroke]="'var(--chart-series-' + (row.seriesIndex + 1) + ')'"
-          />
-        }
-      }
-    }
   </svg>
-  <!-- The live region stays in the DOM so a screen reader announces each arrow-key move. -->
-  <div aria-live="polite">
-    @if (crosshair(); as c) {
-      <div
-        class="tooltip"
-        data-testid="line-chart-tooltip"
-        [class.align-right]="c.alignRight"
-        [style.left.%]="c.leftPercent"
-      >
-        <b>{{ c.label }}</b>
-        @for (row of c.rows; track row.seriesIndex) {
-          <span>{{ row.label }}: {{ row.text }}</span>
-        }
-      </div>
-    }
-  </div>
 </div>
 
 <table class="visually-hidden" data-testid="line-chart-table">

@@ -56,33 +56,29 @@ describe('LineChart', () => {
     expect(el.querySelector('text.axis-text')!.textContent!.trim()).toBe('0 EUR');
   });
 
-  it('shows a tooltip for the point the arrow keys select', () => {
-    const { fixture, el, plot } = render();
-    plot.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
-    plot.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
-    fixture.detectChanges();
-    const tooltip = el.querySelector('[data-testid="line-chart-tooltip"]')!;
-    expect(tooltip.textContent).toContain('2');
-    expect(tooltip.textContent).toContain('Actual: 20 EUR');
-    expect(tooltip.textContent).toContain('Expected: 30 EUR');
-  });
-
-  it('shows a dash for a series without a value at that point and hides on Escape', () => {
-    const { fixture, el, plot } = render();
-    plot.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }));
-    fixture.detectChanges();
-    expect(el.querySelector('[data-testid="line-chart-tooltip"]')!.textContent).toContain(
-      'Actual: –',
-    );
-    plot.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    fixture.detectChanges();
-    expect(el.querySelector('[data-testid="line-chart-tooltip"]')).toBeNull();
-  });
-
-  it('gives the plot an accessible name and keyboard focus', () => {
+  it('gives the plot an accessible name and no keyboard stop', () => {
     const { plot } = render();
     expect(plot.getAttribute('aria-label')).toBe('Spend per day');
-    expect(plot.tabIndex).toBe(0);
+    expect(plot.hasAttribute('tabindex')).toBe(false);
+  });
+
+  it('shows no crosshair or tooltip on pointer or key input', () => {
+    const { fixture, el, plot } = render();
+    plot.dispatchEvent(new PointerEvent('pointermove', { clientX: 100, bubbles: true }));
+    plot.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    fixture.detectChanges();
+    expect(el.querySelector('.crosshair, .marker, .tooltip')).toBeNull();
+  });
+
+  it('lets the page swipe over the chart', () => {
+    const { el } = render();
+    expect(el.querySelector('[data-no-swipe]')).toBeNull();
+  });
+
+  it('shows the legend and an end label per series', () => {
+    const { el } = render();
+    expect(el.querySelectorAll('.legend-item')).toHaveLength(2);
+    expect(el.querySelectorAll('.end-label')).toHaveLength(2);
   });
 
   it('keeps a readable scale when every value is zero', () => {
@@ -95,10 +91,5 @@ describe('LineChart', () => {
       .map((t) => t.textContent!.trim())
       .filter((text) => text.endsWith('EUR'));
     expect(new Set(ticks).size).toBe(ticks.length);
-  });
-
-  it('announces the tooltip through a polite live region', () => {
-    const { el } = render();
-    expect(el.querySelector('[aria-live="polite"]')).not.toBeNull();
   });
 });
