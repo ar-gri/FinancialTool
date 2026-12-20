@@ -69,10 +69,10 @@
     </fieldset>
 
     <h3>{{ 'transfer.previewTitle' | t }}</h3>
-    <ul class="rows" data-testid="preview">
+    <ul appList class="rows" data-testid="preview">
       @for (row of plan.rows; track row.kind) {
         @if (row.added || row.removed || row.skipped) {
-          <li [attr.data-testid]="'preview-' + row.kind">
+          <li appListRow [attr.data-testid]="'preview-' + row.kind">
             <span class="kind">{{ kindKey(row.kind) | t }}</span>
             @if (row.added) {
               <span class="added">{{ 'transfer.added' | t: { count: row.added } }}</span>

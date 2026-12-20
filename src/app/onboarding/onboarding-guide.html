@@ -66,9 +66,11 @@
         </button>
       </form>
       @if (categories().length > 0) {
-        <ul class="mine" data-testid="guide-mine" [attr.aria-label]="'guide.yours' | t">
+        <ul appList class="mine" data-testid="guide-mine" [attr.aria-label]="'guide.yours' | t">
           @for (c of categories(); track c.id) {
-            <li [style.background]="c.color"><app-icon [name]="c.icon" /> {{ c.name }}</li>
+            <li appListRow [style.background]="c.color">
+              <app-icon [name]="c.icon" /> {{ c.name }}
+            </li>
           }
         </ul>
       }

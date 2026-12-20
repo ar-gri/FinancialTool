@@ -63,9 +63,9 @@
       }
     </p>
     @if (sampleOpen() && sample().length > 0) {
-      <ul class="sample" data-testid="preview-sample">
+      <ul appList class="sample" data-testid="preview-sample">
         @for (e of sample(); track e.id) {
-          <li data-testid="preview-entry">
+          <li appListRow data-testid="preview-entry">
             <span class="sample-text"
               ><b>{{ e.payee }}</b>
               @if (e.purpose) {
@@ -76,7 +76,7 @@
           </li>
         }
         @if (preview().length > sample().length) {
-          <li class="sample-more" data-testid="preview-more">
+          <li appListRow class="sample-more" data-testid="preview-more">
             {{ 'rules.previewMore' | t: { count: preview().length - sample().length } }}
           </li>
         }

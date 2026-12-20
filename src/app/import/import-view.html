@@ -92,9 +92,9 @@
     />
   }
 
-  <ul class="rows">
+  <ul appList variant="boxed">
     @for (row of rows(); track $index) {
-      <li class="row" data-testid="preview-row">
+      <li appListRow variant="divided" class="row" data-testid="preview-row">
         <span class="date">{{ row.date }}</span>
         <span class="payee">{{ row.payee || '—' }}</span>
         <b class="amount">{{ row.amountCents | money: 'always' }}</b>

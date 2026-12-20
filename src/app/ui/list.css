@@ -13,3 +13,13 @@ ul[appList][data-variant='boxed'] {
   border-radius: var(--radius-xl);
   background: var(--color-surface);
 }
+
+ul[appList][data-variant='bulleted'] {
+  gap: 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+ul[appList][data-variant='bulleted'] > li[appListRow] {
+  display: list-item;
+}

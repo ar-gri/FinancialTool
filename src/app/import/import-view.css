@@ -71,28 +71,11 @@
   font-size: 18px;
 }
 
-.rows {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border: var(--border-card);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
-}
-
 .row {
   display: grid;
   grid-template-columns: 110px 1fr 100px 200px;
   align-items: center;
   gap: 12px;
-  padding: 10px 16px;
-  border-bottom: var(--border-divider);
-}
-
-.row:last-child {
-  border-bottom: 0;
 }
 
 .payee {

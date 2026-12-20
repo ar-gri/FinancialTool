@@ -14,6 +14,8 @@ import { EmptyState } from '../ui/empty-state';
 import { Field } from '../ui/field';
 import { Icon } from '../ui/icon';
 import { Button } from '../ui/button';
+import { List } from '../ui/list';
+import { ListRow } from '../ui/list-row';
 
 type Repeat = 'monthly' | 'months' | 'yearly';
 
@@ -30,7 +32,7 @@ interface Draft {
 
 @Component({
   selector: 'app-recurring-view',
-  imports: [Field, Button, DatePicker, Icon, EmptyState, MoneyPipe, TPipe],
+  imports: [Field, Button, DatePicker, Icon, EmptyState, MoneyPipe, TPipe, List, ListRow],
   styleUrl: './recurring-view.css',
   templateUrl: './recurring-view.html',
 })

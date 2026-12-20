@@ -617,6 +617,7 @@ app-dialog {
 }
 
 .page-list {
+  --list-gap: 0;
   position: absolute;
   bottom: calc(100% + 6px);
   left: 50%;
@@ -624,10 +625,8 @@ app-dialog {
   transform: translateX(-50%);
   max-height: 240px;
   min-width: 72px;
-  margin: 0;
   padding: 4px;
   overflow-y: auto;
-  list-style: none;
   border: var(--border-card);
   border-radius: var(--radius-md);
   background: var(--color-surface);

@@ -22,6 +22,8 @@ import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 
 import { ProgressBar } from '../ui/progress-bar';
+import { List } from '../ui/list';
+import { ListRow } from '../ui/list-row';
 
 @Component({
   selector: 'app-budgets-view',
@@ -37,6 +39,8 @@ import { ProgressBar } from '../ui/progress-bar';
     OrphanKeywordsDialog,
     ProgressBar,
     TPipe,
+    List,
+    ListRow,
   ],
   styleUrl: './budgets-view.css',
   templateUrl: './budgets-view.html',

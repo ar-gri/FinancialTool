@@ -31,23 +31,8 @@
   letter-spacing: 0.1em;
 }
 
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 18px;
-  border: var(--border-card);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
+  --row-gap: 14px;
 }
 
 .row.paused {
@@ -55,7 +40,6 @@
 }
 
 .tile {
-  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -68,10 +52,8 @@
 }
 
 .text {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  min-width: 0;
 }
 
 .name {
@@ -86,7 +68,6 @@
 }
 
 .tag {
-  flex: none;
   padding: 3px 10px;
   border: 2px solid var(--color-positive);
   border-radius: var(--radius-pill);
@@ -102,19 +83,12 @@
 }
 
 .amount {
-  flex: none;
   min-width: 80px;
   text-align: right;
 }
 
 .empty {
   color: var(--color-muted);
-}
-
-.row-actions {
-  flex: none;
-  display: flex;
-  gap: 6px;
 }
 
 .editor {

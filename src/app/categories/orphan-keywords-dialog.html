@@ -16,9 +16,9 @@
     }}
   </p>
 
-  <ul class="list" data-testid="orphan-list">
+  <ul appList class="list" data-testid="orphan-list">
     @for (word of keywords(); track word) {
-      <li class="row">
+      <li appListRow class="row">
         <span class="word" data-testid="orphan-word">{{ word }}</span>
         <app-field
           type="select"

@@ -183,10 +183,11 @@
         </div>
       </div>
 
-      <ul class="rows">
+      <ul appList class="rows">
         @for (row of rows(); track row.category.id) {
-          <li>
+          <li appListRow>
             <a
+              rowContent
               class="row"
               routerLink="/transactions"
               [queryParams]="categoryQuery(row.category.id)"
@@ -239,9 +240,9 @@
             }}</b>
           </span>
         </header>
-        <ul class="pocket-list">
+        <ul appList class="pocket-list">
           @for (p of pocketPeople(); track p.id) {
-            <li class="pocket-person" data-testid="pocket-person">
+            <li appListRow class="pocket-person" data-testid="pocket-person">
               <div class="pocket-row">
                 <h3 class="pocket-person-title">
                   <button
@@ -281,7 +282,7 @@
                     {{ 'overview.pocketCarry' | t: { amount: (p.carryCents | money) } }}
                   </p>
                 }
-                <ul class="pocket-list">
+                <ul appList class="pocket-list">
                   @for (s of p.spends; track s.id) {
                     <ng-container
                       [ngTemplateOutlet]="spendRow"
@@ -367,7 +368,7 @@
           }
         </ul>
         @if (pocketUnassignedSpends().length > 0) {
-          <ul class="pocket-list" data-testid="pocket-unassigned">
+          <ul appList class="pocket-list" data-testid="pocket-unassigned">
             @for (s of pocketUnassignedSpends(); track s.id) {
               <ng-container
                 [ngTemplateOutlet]="spendRow"
@@ -377,7 +378,7 @@
           </ul>
         }
         <ng-template #spendRow let-s>
-          <li class="pocket-row" data-testid="pocket-spend">
+          <li appListRow class="pocket-row" data-testid="pocket-spend">
             <span class="pocket-note-text">
               <b data-testid="pocket-spend-note">{{ s.note || ('overview.pocketNoNote' | t) }}</b>
               <span class="tx-meta" data-testid="pocket-spend-meta">{{ shortDate(s.date) }}</span>

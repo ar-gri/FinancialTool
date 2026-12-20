@@ -4,6 +4,8 @@ import { TPipe } from '../i18n/t.pipe';
 import { Dialog } from '../ui/dialog';
 import { Button } from '../ui/button';
 import { Field } from '../ui/field';
+import { List } from '../ui/list';
+import { ListRow } from '../ui/list-row';
 
 /** Marks the "remove this keyword" choice in a keyword's category select. */
 const REMOVE = '__remove__';
@@ -14,7 +16,7 @@ const REMOVE = '__remove__';
  */
 @Component({
   selector: 'app-orphan-keywords-dialog',
-  imports: [Field, Button, Dialog, TPipe],
+  imports: [Field, Button, Dialog, TPipe, List, ListRow],
   styleUrl: './orphan-keywords-dialog.css',
   templateUrl: './orphan-keywords-dialog.html',
 })

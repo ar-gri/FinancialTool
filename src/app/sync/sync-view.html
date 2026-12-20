@@ -109,9 +109,9 @@
     </p>
     @if (sync.report().devices.length > 0) {
       <h3>{{ 'sync.devicesTitle' | t }}</h3>
-      <ul class="devices" data-testid="sync-devices">
+      <ul appList variant="bulleted" data-testid="sync-devices">
         @for (device of sync.report().devices; track device.id) {
-          <li>
+          <li appListRow>
             {{
               (device.id === sync.ownDeviceId() ? 'sync.deviceThis' : 'sync.deviceOther')
                 | t: { name: device.name, time: (device.at | date: 'short') ?? '' }
@@ -158,9 +158,9 @@
           {{ 'sync.overwrittenClear' | t }}
         </button>
         @if (listOpen()) {
-          <ul data-testid="sync-overwritten-list">
+          <ul appList variant="bulleted" data-testid="sync-overwritten-list">
             @for (row of overwrittenRows(); track $index) {
-              <li>
+              <li appListRow>
                 {{
                   'sync.overwrittenRow'
                     | t

@@ -1,7 +1,7 @@
 <p class="hint">{{ 'keywords.hint' | t }}</p>
-<ul class="keywords" data-testid="keywords">
+<ul appList class="keywords" data-testid="keywords">
   @for (word of keywords(); track word) {
-    <li class="keyword">
+    <li appListRow class="keyword">
       <app-field
         #keywordField
         class="keyword-input"
@@ -27,7 +27,7 @@
       </button>
     </li>
   } @empty {
-    <li class="hint">{{ 'keywords.empty' | t }}</li>
+    <li appListRow class="hint">{{ 'keywords.empty' | t }}</li>
   }
 </ul>
 <div class="keyword-add">
