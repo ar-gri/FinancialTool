@@ -160,16 +160,11 @@ describe('TransactionsView', () => {
     expect(cats[4]).toBe('No category');
   });
 
-  it('expands and collapses the full note of a row on tap', async () => {
-    const { all, click } = await render();
-    const toggle = () => all('tx-note-toggle')[0];
-    expect(toggle().getAttribute('aria-expanded')).toBe('false');
-    await click(toggle());
-    expect(toggle().getAttribute('aria-expanded')).toBe('true');
-    expect(toggle().closest('.note')!.classList.contains('expanded')).toBe(true);
-    expect(all('tx-note-toggle')[1].getAttribute('aria-expanded')).toBe('false');
-    await click(toggle());
-    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+  it('opens the detail menu with the full text when the note is tapped', async () => {
+    const { all, click, q } = await render();
+    await click(all('tx-note-toggle')[0]);
+    expect(q('row-detail')).not.toBeNull();
+    expect(q('detail-note')).not.toBeNull();
   });
 
   it('shows the purpose text below the name and only where there is one', async () => {
@@ -1005,10 +1000,17 @@ describe('TransactionsView row detail', () => {
     expect(r.store.transactions()).toHaveLength(3);
   });
 
-  it('does not open the detail on wide screens', async () => {
+  it('opens the detail on wide screens too', async () => {
     phone(false);
     const r = await render();
     await r.click(r.all('tx-row')[0]);
+    expect(r.q('row-detail')).not.toBeNull();
+  });
+
+  it('does not open the detail when a control inside the row is used', async () => {
+    phone(false);
+    const r = await render();
+    await r.click(r.all('tx-select')[0]);
     expect(r.q('row-detail')).toBeNull();
   });
 });

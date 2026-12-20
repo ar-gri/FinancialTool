@@ -318,13 +318,6 @@ app-field {
   font-size: 13px;
 }
 
-.note.expanded .note-name,
-.note.expanded .note-purpose {
-  overflow: visible;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
 .tx .category-cell {
   justify-self: stretch;
   max-width: 100%;
