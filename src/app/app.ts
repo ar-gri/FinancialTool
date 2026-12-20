@@ -22,6 +22,8 @@ import { LockSettings } from './lock/lock-settings';
 import { AppLock } from './lock/app-lock';
 import { Onboarding } from './onboarding/onboarding';
 import { OnboardingGuide } from './onboarding/onboarding-guide';
+import { ReflectionDialog } from './reflection/reflection-dialog';
+import { ReflectionFlow } from './reflection/reflection-flow';
 import { ResetControl } from './reset/reset-control';
 import { AddExpenseDialog } from './transactions/add-expense-dialog';
 import { UpdateNotice } from './update/update-notice';
@@ -83,6 +85,7 @@ const MORE_SWIPE_TARGET = 'transactions';
     MonthPicker,
     PageHeader,
     OnboardingGuide,
+    ReflectionDialog,
     RouterLink,
     RouterLinkActive,
     ResetControl,
@@ -121,6 +124,7 @@ export class App {
   protected readonly languages: readonly Language[] = ['en', 'de'];
   protected readonly themeLabel = computed(() => this.i18n.t(`theme.${this.theme.preference()}`));
   protected readonly onboarding = inject(Onboarding);
+  protected readonly reflection = inject(ReflectionFlow);
   protected readonly lock = inject(AppLock);
   private readonly updater = inject(Updater);
   /** The lock screen or a running update: the app behind must not react to taps or focus. */

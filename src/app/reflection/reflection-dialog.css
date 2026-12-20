@@ -1,0 +1,68 @@
+/* Size of the shared dialog shell; on the phone it becomes a bottom sheet. */
+app-dialog {
+  --dialog-width: 520px;
+  --dialog-padding: 24px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title {
+  font-size: 18px;
+}
+
+.month,
+.hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.step-title {
+  margin: 4px 0 0;
+  font-size: 20px;
+}
+
+app-progress-bar {
+  --progress-height: 8px;
+}
+
+.spent {
+  display: block;
+  margin: 4px 0;
+  font-size: 40px;
+  font-weight: 900;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.later-row {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
