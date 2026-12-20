@@ -1,0 +1,48 @@
+<p class="gold" data-testid="shop-gold">{{ 'shop.balance' | t: { gold: gold() } }}</p>
+
+<div class="grid" data-testid="shop-list">
+  @for (item of items(); track item.id) {
+    <app-card class="item" padding="compact" [attr.data-testid]="'shop-item-' + item.id">
+      <app-mochi
+        [size]="96"
+        [head]="item.slot === 'head' ? item.id : null"
+        [face]="item.slot === 'face' ? item.id : null"
+        [neck]="item.slot === 'neck' ? item.id : null"
+        [body]="item.slot === 'body' ? item.id : null"
+      />
+      <strong>{{ 'item.' + item.id + '.name' | t }}</strong>
+      @if (item.owned) {
+        <app-tag tone="success" data-testid="shop-owned">{{ 'shop.owned' | t }}</app-tag>
+      } @else {
+        <button
+          appButton
+          variant="primary"
+          [attr.data-testid]="'shop-buy-' + item.id"
+          [disabled]="!item.affordable"
+          (click)="pending.set(item)"
+        >
+          {{ 'wardrobe.buy' | t: { price: item.price } }}
+        </button>
+        @if (!item.affordable) {
+          <span class="muted" data-testid="shop-missing">
+            {{ 'wardrobe.notEnough' | t: { missing: item.price - gold() } }}
+          </span>
+        }
+      }
+    </app-card>
+  }
+</div>
+
+@if (pending(); as item) {
+  <app-confirm-dialog
+    testid="shop-confirm"
+    confirmTestid="shop-confirm-yes"
+    cancelTestid="shop-confirm-no"
+    [title]="'shop.confirmTitle' | t: { item: 'item.' + item.id + '.name' | t }"
+    [message]="'shop.confirmMessage' | t: { price: item.price }"
+    [confirmLabel]="'shop.confirmYes' | t"
+    [cancelLabel]="'shop.confirmNo' | t"
+    (confirmed)="confirm()"
+    (cancelled)="pending.set(null)"
+  />
+}

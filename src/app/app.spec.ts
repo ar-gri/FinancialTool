@@ -37,12 +37,12 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('renders the logo, fourteen nav links and the mascot slot', async () => {
+  it('renders the logo, fifteen nav links and the mascot slot', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.logo-name')?.textContent).toContain('Kakeibo');
-    expect(el.querySelectorAll('.nav-link').length).toBe(13);
+    expect(el.querySelectorAll('.nav-link').length).toBe(14);
     expect(el.querySelector('[data-testid="mascot-slot"]')).toBeTruthy();
   });
 
@@ -131,7 +131,7 @@ describe('App', () => {
         links: ['#/recurring', '#/annual', '#/transfer', '#/goals'],
       },
       { heading: 'Bank', links: ['#/import', '#/comdirect', '#/rules'] },
-      { heading: 'Play', links: ['#/quests', '#/boss-battle', '#/wardrobe'] },
+      { heading: 'Play', links: ['#/quests', '#/boss-battle', '#/wardrobe', '#/shop'] },
     ]);
   });
 
@@ -1044,7 +1044,7 @@ describe('App navigation with sync', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelectorAll('.nav-link').length).toBe(14);
+    expect(el.querySelectorAll('.nav-link').length).toBe(15);
     const bank = el.querySelectorAll('[data-testid="nav-group"]')[1];
     const hrefs = [...bank.querySelectorAll('.nav-link')].map((l) => l.getAttribute('href'));
     expect(hrefs).toEqual(['#/import', '#/comdirect', '#/sync', '#/rules']);

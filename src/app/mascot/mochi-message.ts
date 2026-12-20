@@ -108,6 +108,8 @@ export function mochiMessage(
         text: plural(data.game.ownedItems.length, 'mochi.ownedOne', 'mochi.ownedMany', t),
         mood: 'happy',
       };
+    case 'shop':
+      return { text: t('mochi.shop'), mood: 'happy' };
     default:
       return { text: t('mochi.default'), mood: 'happy' };
   }
