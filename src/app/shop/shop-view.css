@@ -1,0 +1,25 @@
+:host {
+  display: block;
+  padding: 0 32px 32px;
+}
+
+.gold {
+  margin: 0 0 14px;
+  font-weight: 700;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.item {
+  align-items: center;
+  text-align: center;
+}
+
+.muted {
+  color: var(--color-muted);
+  font-size: 13px;
+}

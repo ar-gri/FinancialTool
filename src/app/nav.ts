@@ -4,7 +4,7 @@ export type NavGroup = 'money' | 'bank' | 'play';
 export const NAV_GROUPS: readonly { id: NavGroup; label: string; paths: readonly string[] }[] = [
   { id: 'money', label: 'nav.group.money', paths: ['recurring', 'annual', 'transfer', 'goals'] },
   { id: 'bank', label: 'nav.group.bank', paths: ['import', 'comdirect', 'sync', 'rules'] },
-  { id: 'play', label: 'nav.group.play', paths: ['quests', 'boss-battle', 'wardrobe'] },
+  { id: 'play', label: 'nav.group.play', paths: ['quests', 'boss-battle', 'wardrobe', 'shop'] },
 ];
 
 export interface NavEntry {
@@ -69,6 +69,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     title: 'nav.wardrobe',
     usesMonth: false,
   },
+  { path: 'shop', label: 'nav.shop', icon: 'cart', title: 'nav.shop', usesMonth: false },
   {
     path: 'transfer',
     label: 'nav.transfer',

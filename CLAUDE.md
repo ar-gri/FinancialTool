@@ -61,6 +61,7 @@ Write code so humans can read it easily: clean, simple, easy to understand.
 | `app-month-strip` (`overview/`), `app-category-tab` (`budgets/`), `app-keyword-editor` (`categories/`) | feature widgets, reusable | 1 file each |
 | Notices: `app-save-error-notice`, `app-update-notice`, `app-comdirect-notice`, `app-rule-offer`, `app-rule-apply` | banner/offer UIs | done, built on `app-notice` |
 | Dialogs: `app-add-expense-dialog`, `app-budget-options-dialog`, `app-orphan-keywords-dialog`, `app-lock-settings`, `app-reset-control`, `app-celebration`, the delete/split/detail/receipt layers in `app-transactions-view` | built on `app-dialog` | done |
+| `app-shop-view` (`shop/`) | page: buyable skins as `app-card`s with gold price, buy asked via `app-confirm-dialog` | route `/shop`, More > Play |
 | `app-lock-screen` | full-screen lock | exception: stays hand-rolled, nothing may close it (see the comment in `lock-screen.html`) |
 
 ## Money display rule
