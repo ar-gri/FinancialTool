@@ -895,6 +895,24 @@ describe('App', () => {
       expect(slide.classList).toContain('slide-from-right');
     });
 
+    it('does not move or switch the view when a downward drag turns left', async () => {
+      const fixture = TestBed.createComponent(App);
+      const router = TestBed.inject(Router);
+      await router.navigateByUrl('/budgets');
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      const main = el.querySelector('main')!;
+      vi.stubGlobal('matchMedia', () => ({ matches: true }));
+      touch(main, 'touchstart', 300, 100);
+      touch(main, 'touchmove', 300, 160);
+      touch(main, 'touchmove', 150, 170);
+      fixture.detectChanges();
+      expect(el.querySelector<HTMLElement>('.view-slide')!.style.transform).toBe('');
+      touch(main, 'touchend', 100, 170);
+      await fixture.whenStable();
+      expect(router.url).toBe('/budgets');
+    });
+
     it('dampens the drag where no neighbouring tab exists', async () => {
       const fixture = TestBed.createComponent(App);
       await TestBed.inject(Router).navigateByUrl('/overview');
