@@ -384,8 +384,7 @@ export class App {
     const path = this.entry()?.path ?? '';
     const index = TAB_PATHS.indexOf(path);
     if (index < 0) return path && direction === 1 ? MORE_SWIPE_TARGET : undefined;
-    // Transactions is the end of the tab row: it never swipes back to a tab or on to More.
-    if (path === MORE_SWIPE_TARGET) return undefined;
+    // Transactions ends the tab row: swiping left there leads nowhere, swiping right goes back.
     return TAB_PATHS[index + direction];
   }
 

@@ -844,10 +844,16 @@ describe('App', () => {
       );
     });
 
-    it('stays put at the first tab and on Transactions in both directions', async () => {
+    it('stays put at the first tab and swipes left nowhere from Transactions', async () => {
       expect(await swipe('/overview', 100, 300)).toBe('/overview');
       expect(await swipe('/transactions', 300, 100)).toBe('/transactions');
-      expect(await swipe('/transactions', 100, 300)).toBe('/transactions');
+    });
+
+    it('follows the bottom tab bar order: overview, budgets, transactions', async () => {
+      expect(await swipe('/overview', 300, 100)).toBe('/budgets');
+      expect(await swipe('/budgets', 300, 100)).toBe('/transactions');
+      expect(await swipe('/transactions', 100, 300)).toBe('/budgets');
+      expect(await swipe('/budgets', 100, 300)).toBe('/overview');
     });
 
     it('swipes left from every view behind More to Transactions, not right', async () => {
