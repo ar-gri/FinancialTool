@@ -12,12 +12,16 @@ import {
   settleDate,
 } from './boss';
 import { questStatuses } from './quests';
-import { currentStreak, currentStreakStart, keptDays } from './streak';
+import { currentStreak, keptDays } from './streak';
 import {
   GOLD_BOSS_BONUS,
   GOLD_GOAL_COMPLETED,
   GOLD_MONTH_KEPT,
   GOLD_STREAK_MILESTONES,
+  goalKey,
+  Payouts,
+  reachedStreakKeys,
+  sumPayouts,
 } from './gold';
 import { isCompleted, savedCents } from './goals';
 
@@ -116,6 +120,7 @@ function reconcileBoss(data: StoreData, today: IsoDate): { game: GameState; even
   let ownedItems = old.ownedItems;
   let newItems = old.newItems;
   let goldEarned = old.goldEarned;
+  let goldPaid = old.goldPaid;
 
   if (boss && boss.month < month) {
     if (today < settleDate(boss.month)) {
@@ -125,7 +130,10 @@ function reconcileBoss(data: StoreData, today: IsoDate): { game: GameState; even
     if (!pastBosses.some((p) => p.month === boss!.month)) {
       const archived = archiveBoss(data, boss, today);
       pastBosses = [...pastBosses, archived.past];
-      goldEarned += archived.bonusGold;
+      if (archived.bonusGold > 0) {
+        goldEarned += archived.bonusGold;
+        goldPaid = { ...goldPaid, [`boss:${boss.month}`]: archived.bonusGold };
+      }
       for (const event of archived.events) {
         if (event.kind === 'boss-defeated' && !ownedItems.includes(event.rewardItem)) {
           ownedItems = [...ownedItems, event.rewardItem];
@@ -167,6 +175,7 @@ function reconcileBoss(data: StoreData, today: IsoDate): { game: GameState; even
         ownedItems,
         ...(newItems ? { newItems } : {}),
         goldEarned,
+        goldPaid,
       },
       events,
     };
@@ -195,36 +204,35 @@ function monthsToSettle(game: GameState, today: IsoDate): string[] {
 function settleMonths(
   data: StoreData,
   today: IsoDate,
-): { gold: number; settledMonths: string[] | undefined; events: GameEvent[] } {
+): { payouts: Payouts; settledMonths: string[] | undefined; events: GameEvent[] } {
   const events: GameEvent[] = [];
   const due = monthsToSettle(data.game, today);
-  let gold = 0;
+  const payouts: Payouts = {};
   for (const month of due) {
     if (
       !budgetKept(bossStanding(data, month)) ||
       !data.transactions.some((t) => t.date.startsWith(month))
     )
       continue;
-    gold += GOLD_MONTH_KEPT;
+    payouts[`month:${month}`] = GOLD_MONTH_KEPT;
     events.push({ kind: 'month-kept', month, gold: GOLD_MONTH_KEPT });
   }
   return {
-    gold,
+    payouts,
     settledMonths: due.length > 0 ? [...(data.game.settledMonths ?? []), ...due] : undefined,
     events,
   };
 }
 
 /** Pays each finished savings goal once; `goldPaid` remembers which. */
-function payGoals(data: StoreData): { gold: number; keys: string[]; events: GameEvent[] } {
+function payGoals(data: StoreData): { payouts: Payouts; events: GameEvent[] } {
   const transfers = data.savingsTransfers ?? [];
-  const paid = data.game.goldPaid;
-  const keys: string[] = [];
+  const payouts: Payouts = {};
   const events: GameEvent[] = [];
   for (const goal of data.goals ?? []) {
-    const key = `goal:${goal.id}`;
-    if (paid.includes(key) || !isCompleted(goal, savedCents(goal, transfers))) continue;
-    keys.push(key);
+    const key = goalKey(goal.id);
+    if (key in data.game.goldPaid || !isCompleted(goal, savedCents(goal, transfers))) continue;
+    payouts[key] = GOLD_GOAL_COMPLETED;
     events.push({
       kind: 'goal-completed',
       goalId: goal.id,
@@ -232,31 +240,23 @@ function payGoals(data: StoreData): { gold: number; keys: string[]; events: Game
       gold: GOLD_GOAL_COMPLETED,
     });
   }
-  return { gold: keys.length * GOLD_GOAL_COMPLETED, keys, events };
+  return { payouts, events };
 }
 
 /**
  * Pays the milestones the running streak has reached. The key holds the day the streak started,
  * so a milestone pays once per streak and a new streak can pay again.
  */
-function payStreak(
-  data: StoreData,
-  today: IsoDate,
-): { gold: number; keys: string[]; events: GameEvent[] } {
-  const days = keptDays(data, today);
-  const start = currentStreakStart(days, today);
-  const length = currentStreak(days, today);
-  const keys: string[] = [];
+function payStreak(data: StoreData, today: IsoDate): { payouts: Payouts; events: GameEvent[] } {
+  const payouts: Payouts = {};
   const events: GameEvent[] = [];
-  let gold = 0;
-  for (const [milestone, reward] of GOLD_STREAK_MILESTONES) {
-    const key = `streak:${start}:${milestone}`;
-    if (start === null || length < milestone || data.game.goldPaid.includes(key)) continue;
-    keys.push(key);
-    gold += reward;
+  for (const [key, milestone] of reachedStreakKeys(data, today)) {
+    if (key in data.game.goldPaid) continue;
+    const reward = GOLD_STREAK_MILESTONES.get(milestone)!;
+    payouts[key] = reward;
     events.push({ kind: 'streak-milestone', days: milestone, gold: reward });
   }
-  return { gold, keys, events };
+  return { payouts, events };
 }
 
 function reconcileProgress(
@@ -270,9 +270,12 @@ function reconcileProgress(
   const months = settleMonths(data, today);
   const goals = payGoals(data);
   const streak = payStreak(data, today);
-  const questGold = newQuests.reduce((sum, q) => sum + q.rewardGold, 0);
-  const goldEarned = old.goldEarned + questGold + months.gold + goals.gold + streak.gold;
-  const goldPaid = [...old.goldPaid, ...goals.keys, ...streak.keys];
+  const questPayouts: Payouts = Object.fromEntries(
+    newQuests.map((q) => [`quest:${q.earnedKey}`, q.rewardGold]),
+  );
+  const payouts = { ...questPayouts, ...months.payouts, ...goals.payouts, ...streak.payouts };
+  const goldEarned = old.goldEarned + sumPayouts(payouts);
+  const goldPaid = { ...old.goldPaid, ...payouts };
   const completedQuests = [...old.completedQuests, ...newQuests.map((q) => q.earnedKey!)];
   for (const q of newQuests)
     events.push({ kind: 'quest', id: q.id, name: q.name, rewardGold: q.rewardGold });

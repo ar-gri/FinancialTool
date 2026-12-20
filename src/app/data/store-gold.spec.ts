@@ -74,7 +74,8 @@ describe('game state migration', () => {
     expect(store.game()).toMatchObject({
       goldEarned: 620,
       boughtItems: [],
-      goldPaid: [],
+      goldBase: 620,
+      goldPaid: {},
       xp: 1241,
       level: 9,
       ownedItems: ['hachimaki', 'crown'],

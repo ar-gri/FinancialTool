@@ -152,12 +152,18 @@ export interface GameState {
   xp: number;
   /** Frozen with `xp`. */
   level: number;
-  /** All gold ever earned. The balance is this minus the prices of `boughtItems`. */
+  /** Gold from before gold payouts were logged: half the old XP. Set once, never changes. */
+  goldBase: number;
+  /** All gold ever earned: `goldBase` plus every amount in `goldPaid`. The balance is this minus the prices of `boughtItems`. */
   goldEarned: number;
   /** Ids of items paid for with gold. Kept apart from `ownedItems` so sync cannot spend twice. */
   boughtItems: string[];
-  /** Keys of one-time gold payouts already made (`goal:<id>`, `streak:<start>:<days>`). */
-  goldPaid: string[];
+  /**
+   * One-time gold payouts already made, key to amount (`quest:<key>`, `month:<month>`,
+   * `boss:<month>`, `goal:<id>`, `streak:<start>:<days>`). Sync unites these by key, so gold earned
+   * on two devices adds up and never pays twice.
+   */
+  goldPaid: Record<string, number>;
   /** Consecutive finished days with the variable spending within the daily pace. */
   streakDays: number;
   /** Ids of quests that were completed; a completed quest stays completed. */

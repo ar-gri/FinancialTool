@@ -367,24 +367,43 @@ describe('mergeSync game state', () => {
     });
   });
 
-  it('keeps the highest earned gold and every purchase and payout from both devices', () => {
-    const a = device(withGame({}));
-    const b = device(withGame({}));
+  it('adds up gold both devices earned in parallel and keeps every purchase', () => {
+    const shared = { goldBase: 100, goldEarned: 100 };
+    const a = device(withGame(shared));
+    const b = device(withGame(shared));
     const file = sync(a, null, 1000);
     sync(b, file, 2000);
     a.data = withGame({
-      goldEarned: 300,
+      ...shared,
+      goldEarned: 150,
+      goldPaid: { 'quest:a': 50 },
       ownedItems: ['hachimaki'],
       boughtItems: ['hachimaki'],
-      goldPaid: ['goal:g1'],
     });
     sync(a, file, 3000);
-    b.data = withGame({ goldEarned: 500, boughtItems: ['scarf'], goldPaid: ['goal:g2'] });
+    b.data = withGame({
+      ...shared,
+      goldEarned: 200,
+      goldPaid: { 'goal:g1': 100 },
+      boughtItems: ['scarf'],
+    });
     const newer = sync(b, file, 9000);
     mergeOf(a, newer, 9500);
-    expect(a.data.game).toMatchObject({ goldEarned: 500, ownedItems: ['hachimaki'] });
-    expect(a.data.game.boughtItems.sort()).toEqual(['hachimaki', 'scarf']);
-    expect(a.data.game.goldPaid.sort()).toEqual(['goal:g1', 'goal:g2']);
+    expect(a.data.game).toMatchObject({
+      goldBase: 100,
+      goldEarned: 250,
+      ownedItems: ['hachimaki'],
+    });
+    expect(a.data.game.goldPaid).toEqual({ 'quest:a': 50, 'goal:g1': 100 });
+    expect([...a.data.game.boughtItems].sort()).toEqual(['hachimaki', 'scarf']);
+  });
+
+  it('counts a payout both devices made once', () => {
+    const a = device(withGame({ goldEarned: 50, goldPaid: { 'quest:a': 50 } }));
+    const b = device(withGame({ goldEarned: 50, goldPaid: { 'quest:a': 50 } }));
+    const file = sync(a, null, 1000);
+    mergeOf(b, sync(b, file, 2000), 2500);
+    expect(b.data.game.goldEarned).toBe(50);
   });
 
   it('converges: both devices end with the united state and no further change', () => {

@@ -18,6 +18,7 @@ import {
   TransactionSplit,
 } from './model';
 import { toggleEquipped, WARDROBE_ITEMS } from '../game/items';
+import { isoDay } from '../game/days';
 import { goldBalance, migrateGame } from '../game/gold';
 import { addMonths, monthKeyOf } from './month';
 import { withLimitFrom } from './selectors';
@@ -197,9 +198,10 @@ export function emptyGameState(): GameState {
   return {
     xp: 0,
     level: 1,
+    goldBase: 0,
     goldEarned: 0,
     boughtItems: [],
-    goldPaid: [],
+    goldPaid: {},
     streakDays: 0,
     completedQuests: [],
     badges: [],
@@ -342,7 +344,10 @@ export class Store {
     const loaded = stored ?? emptyData();
     // Files saved before quests and badges existed lack those fields.
     const data: StoreData = stored
-      ? withMigratedRules({ ...loaded, game: migrateGame(emptyGameState(), loaded.game) })
+      ? withMigratedRules({
+          ...loaded,
+          game: migrateGame(emptyGameState(), loaded, isoDay(new Date())),
+        })
       : loaded;
     // A fresh store stays unpersisted so the effect writes it to disk.
     this.persisted = stored ? data : null;
@@ -381,7 +386,9 @@ export class Store {
    * game state grew lack some of its fields, so they are filled in as `init` does.
    */
   replaceData(data: StoreData): void {
-    this.state.set(withMigratedRules({ ...data, game: migrateGame(emptyGameState(), data.game) }));
+    this.state.set(
+      withMigratedRules({ ...data, game: migrateGame(emptyGameState(), data, isoDay(new Date())) }),
+    );
   }
 
   /** Moves the selected month by `delta` months; years roll over (2026-12 + 1 = 2027-01). */

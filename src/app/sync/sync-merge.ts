@@ -1,5 +1,6 @@
 import { mergeDuplicateCategories } from '../data/category-dedupe';
 import { StoreData } from '../data/model';
+import { sumPayouts } from '../game/gold';
 import { mergeDuplicateTransactions } from '../data/transaction-dedupe';
 import {
   DEVICE_SETTINGS,
@@ -274,7 +275,7 @@ const union = <T>(a: readonly T[] | undefined, b: readonly T[] | undefined): T[]
 /**
  * The game state is one record, so a plain replace by the newer copy would drop what the other
  * device earned in the meantime, and the dropped reward would be paid and celebrated again. The
- * lists of what was earned or bought are therefore united and earned gold only grows; everything else
+ * lists of what was earned or bought are therefore united and earned gold is rebuilt from the united payout log; everything else
  * (equipment, the running boss, streak) follows the adopted copy.
  */
 function mergeGame(local: StoreData['game'], remote: StoreData['game']): StoreData['game'] {
@@ -284,13 +285,17 @@ function mergeGame(local: StoreData['game'], remote: StoreData['game']): StoreDa
   }
   pastBosses.sort((a, b) => a.month.localeCompare(b.month));
   const settledMonths = union(local.settledMonths, remote.settledMonths);
+  // Earned gold is rebuilt from the united payout log, so what two devices earned in parallel adds up.
+  const goldBase = Math.max(local.goldBase ?? 0, remote.goldBase ?? 0);
+  const goldPaid = { ...local.goldPaid, ...remote.goldPaid };
   const merged: StoreData['game'] = {
     ...remote,
     xp: Math.max(local.xp, remote.xp),
     level: Math.max(local.level, remote.level),
-    goldEarned: Math.max(local.goldEarned ?? 0, remote.goldEarned ?? 0),
+    goldBase,
+    goldEarned: goldBase + sumPayouts(goldPaid),
     boughtItems: union(local.boughtItems, remote.boughtItems),
-    goldPaid: union(local.goldPaid, remote.goldPaid),
+    goldPaid,
     completedQuests: union(local.completedQuests, remote.completedQuests),
     badges: union(local.badges, remote.badges),
     ownedItems: union(local.ownedItems, remote.ownedItems),

@@ -73,6 +73,7 @@ describe('reconcileGame', () => {
     expect(first.game.goldEarned).toBe(100);
     expect(first.game.xp).toBe(0);
     expect(first.game.completedQuests).toEqual(['log-5-days']);
+    expect(first.game.goldPaid).toMatchObject({ 'quest:log-5-days': 50 });
     expect(first.events).toContainEqual({
       kind: 'quest',
       id: 'log-5-days',
@@ -447,7 +448,7 @@ describe('reconcileGame gold sources', () => {
     const data = { ...emptyData(), goals: [goal], savingsTransfers: saved(10000) } as StoreData;
     const first = reconcileGame(data, '2026-11-26');
     expect(first.game.goldEarned).toBe(150);
-    expect(first.game.goldPaid).toEqual(['goal:g1']);
+    expect(first.game.goldPaid).toEqual({ 'goal:g1': 150 });
     expect(first.events).toContainEqual({
       kind: 'goal-completed',
       goalId: 'g1',
@@ -473,7 +474,7 @@ describe('reconcileGame gold sources', () => {
       transactions: [tx('2026-03-01'), tx('2026-03-14')],
     });
     const goldOfStreak = (g: ReturnType<typeof reconcileGame>['game']) =>
-      g.goldPaid.filter((k) => k.startsWith('streak:'));
+      Object.keys(g.goldPaid).filter((k) => k.startsWith('streak:'));
 
     it('pays 50 at 7 days and 100 more at 14, each once per streak', () => {
       const at7 = reconcileGame(data(), '2026-03-08');
