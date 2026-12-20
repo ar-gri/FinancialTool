@@ -1,6 +1,14 @@
 import { Category, RecurringItem, Transaction } from './model';
 import { detectRecurring } from './recurring-detect';
-import { forecastMonthEnd, upcomingRecurring } from './forecast';
+import {
+  categoryDailyCumulative,
+  categoryForecastChart,
+  dayWeight,
+  expectedCumulative,
+  forecastMonthEnd,
+  upcomingRecurring,
+  WEEKEND_WEIGHT,
+} from './forecast';
 
 function tx(
   id: string,
@@ -167,5 +175,129 @@ describe('forecast with a split transaction', () => {
     expect(f.spentCents).toBe(10000);
     expect(f.dailyAverageCents).toBe(400);
     expect(f.forecastCents).toBe(100000 - 10000 - 400 * 20);
+  });
+});
+
+describe('dayWeight', () => {
+  it('weighs Saturday and Sunday heavier than weekdays', () => {
+    expect(dayWeight(2026, 11, 1)).toBe(WEEKEND_WEIGHT); // Sunday
+    expect(dayWeight(2026, 11, 7)).toBe(WEEKEND_WEIGHT); // Saturday
+    expect(dayWeight(2026, 11, 2)).toBe(1); // Monday
+    expect(dayWeight(2026, 11, 6)).toBe(1); // Friday
+  });
+});
+
+describe('weekday-weighted forecast', () => {
+  it('projects a weekend-heavy past with a higher rate per weight unit', () => {
+    // Day 1 is a Sunday (1.5 weight): 3000 spent there means 2000 per unit and 66000 for the rest of the 33 units.
+    const f = forecastMonthEnd([tx('a', '2026-11-01', 3000)], cats, [], 100000, '2026-11-01');
+    expect(f.forecastCents).toBe(100000 - 3000 - 2000 * 33);
+  });
+
+  it('projects the rest of the month by remaining weight, not by remaining days', () => {
+    // 11.5 weight units up to Nov 10, 23 left: exactly twice the spend so far.
+    const f = forecastMonthEnd([tx('a', '2026-11-05', 11500)], cats, [], 100000, '2026-11-10');
+    expect(f.forecastCents).toBe(100000 - 11500 - 23000);
+  });
+
+  it('handles the first day of the month and a leap February', () => {
+    expect(forecastMonthEnd([], cats, [], 1000, '2026-11-01').forecastCents).toBe(1000);
+    const leap = forecastMonthEnd([tx('a', '2028-02-29', 500)], cats, [], 10000, '2028-02-29');
+    expect(leap.remainingDays).toBe(0);
+    expect(leap.forecastCents).toBe(9500);
+  });
+});
+
+describe('expectedCumulative', () => {
+  it('rises monotonically and reaches the target on the last day', () => {
+    const line = expectedCumulative(30000, 2026, 11);
+    expect(line).toHaveLength(30);
+    expect(line[29]).toBe(30000);
+    line.slice(1).forEach((value, i) => expect(value).toBeGreaterThanOrEqual(line[i]));
+  });
+
+  it('adds more on a weekend day than on the weekday before it', () => {
+    const line = expectedCumulative(34500, 2026, 11);
+    expect(line[0]).toBe(1500); // Sunday
+    expect(line[1] - line[0]).toBe(1000); // Monday
+  });
+
+  it('has 29 points in a leap February', () => {
+    expect(expectedCumulative(100, 2028, 2)).toHaveLength(29);
+  });
+});
+
+describe('categoryDailyCumulative', () => {
+  const rent = { ...tx('r', '2026-11-01', 100000), categoryId: 'rent' };
+
+  it('accumulates per day and is null after today', () => {
+    const line = categoryDailyCumulative(
+      [tx('a', '2026-11-02', 300), tx('b', '2026-11-02', 200), tx('c', '2026-11-04', 100)],
+      cats,
+      null,
+      '2026-11-05',
+    );
+    expect(line.slice(0, 6)).toEqual([0, 500, 500, 600, 600, null]);
+    expect(line).toHaveLength(30);
+  });
+
+  it('leaves fixed categories out of the total but allows picking one', () => {
+    const all = categoryDailyCumulative(
+      [rent, tx('b', '2026-11-02', 100)],
+      cats,
+      null,
+      '2026-11-03',
+    );
+    expect(all[2]).toBe(100);
+    const rentOnly = categoryDailyCumulative(
+      [rent, tx('b', '2026-11-02', 100)],
+      cats,
+      'rent',
+      '2026-11-03',
+    );
+    expect(rentOnly[2]).toBe(100000);
+  });
+
+  it('skips booked recurring items and other months', () => {
+    const line = categoryDailyCumulative(
+      [tx('a', '2026-11-02', 300, 'recurring'), tx('b', '2026-10-30', 900)],
+      cats,
+      null,
+      '2026-11-03',
+    );
+    expect(line[2]).toBe(0);
+  });
+
+  it('counts only the matching part of a split', () => {
+    const split: Transaction = {
+      ...tx('s', '2026-11-02', 1000),
+      splits: [
+        { categoryId: 'food', amountCents: 400 },
+        { categoryId: 'rent', amountCents: 600 },
+      ],
+    };
+    expect(categoryDailyCumulative([split], cats, 'food', '2026-11-03')[2]).toBe(400);
+  });
+});
+
+describe('categoryForecastChart', () => {
+  it('aims the expected line at the limit when one is set', () => {
+    const limited = [{ ...cats[0], monthlyLimitCents: 30000 }, cats[1]];
+    const chart = categoryForecastChart(
+      [tx('a', '2026-11-02', 100)],
+      limited,
+      'food',
+      '2026-11-05',
+    );
+    expect(chart.hasLimit).toBe(true);
+    expect(chart.expected[29]).toBe(30000);
+  });
+
+  it('projects the month-end spend without a limit', () => {
+    // 11.5 weight units so far, 34.5 in the month: three times the spend so far.
+    const chart = categoryForecastChart([tx('a', '2026-11-05', 1000)], cats, null, '2026-11-10');
+    expect(chart.hasLimit).toBe(false);
+    expect(chart.targetCents).toBe(3000);
+    expect(chart.expected[29]).toBe(3000);
   });
 });
