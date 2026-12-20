@@ -36,7 +36,6 @@
   letter-spacing: 0.1em;
 }
 
-.pick,
 .import {
   padding: 8px 18px;
   border: 2px solid var(--color-ink);
@@ -100,15 +99,6 @@
   color: var(--color-over);
   font-size: 13px;
   font-weight: 700;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 @media (max-width: 1023.98px) {

@@ -16,7 +16,7 @@ Every time UI is needed:
 
 **Enforced:** `npm run lint` (`scripts/check-raw-ui.mjs`, also run in CI) fails on a raw `<button>` (without `appButton`),
 `<input>`, `<select>`, `<textarea>` or `role="dialog"` outside `src/app/ui/`. Allowed exceptions live in the `ALLOWED`
-list of that script, each with a reason (lock screen; the three file inputs until `app-file-picker` exists).
+list of that script, each with a reason (lock screen).
 
 ## Code style (agents: follow this every time)
 
@@ -51,22 +51,29 @@ Write code so humans can read it easily: clean, simple, easy to understand.
 | `app-tabs` | tab row (`role=tablist`/`tab`), arrow keys/Home/End with roving tabindex; inputs `tabs` (`{id,label,testId}`), `selected` (two-way), `idPrefix`, `panelId`; the owner renders the `tabpanel`. The bottom nav stays `<nav>` links (page navigation, not ARIA tabs) | 1 file (budget-options-dialog) |
 | `app-stepper` | prev/next buttons around projected content (month, year, page); `prevLabel`/`nextLabel` (aria), `prevText`/`nextText` (pill look with text), `prevDisabled`/`nextDisabled`, `prevTestId`/`nextTestId`; outputs `prev`/`next`; host is `display: contents` | app header, month-picker, transactions pager |
 | `app-tag` | state pill: `tone` neutral/success/warning/danger, projected text; place it from the view's CSS | goals, recurring, budgets, wardrobe |
+| `app-file-picker` | "choose file" label + hidden native `input[type=file]`; inputs `accept`, `multiple`, `variant` primary/link, `testId`; projected label text; output `changed` (`File[]`, not emitted on cancel) | import, transfer, add-expense-dialog |
+| `app-page-header` | `<header>` of a page, card or section: `heading` (+ `level` 1-3, `headingTestId`), `subtitle`, slots `[headerLeading]`, default content, `[headerActions]`; the view lays out the host (set `display` on its class), heading look via `--page-header-*` properties | app shell, annual, budgets, goals, overview |
 | `app-sync-indicator` | sync status | 1 file |
-| `[appAnimatedMoney]` + `money` pipe (`data/`) | money display | partly (9 templates use the pipe) |
+| `[appAnimatedMoney]` + `money` pipe (`data/`) | money display, see "Money display rule" below | pipe in every money template; animated on overview |
+| `formatEuros` (`budgets/parse-euros.ts`) | cents -> text for an **edit field** (inverse of `parseEuros`) | budgets, recurring, transactions, add-expense |
 | `app-mochi` (`mascot/`) | mascot | 6 files |
 | `app-month-strip` (`overview/`), `app-category-tab` (`budgets/`), `app-keyword-editor` (`categories/`) | feature widgets, reusable | 1 file each |
 | Notices: `app-save-error-notice`, `app-update-notice`, `app-comdirect-notice`, `app-rule-offer`, `app-rule-apply` | banner/offer UIs | done, built on `app-notice` |
 | Dialogs: `app-add-expense-dialog`, `app-budget-options-dialog`, `app-orphan-keywords-dialog`, `app-lock-settings`, `app-reset-control`, `app-celebration`, the delete/split/detail/receipt layers in `app-transactions-view` | built on `app-dialog` | done |
 | `app-lock-screen` | full-screen lock | exception: stays hand-rolled, nothing may close it (see the comment in `lock-screen.html`) |
 
+## Money display rule
+
+Never format cents by hand (`toFixed`, `/ 100`, `Intl`) to **show** an amount.
+- **Static (default):** `{{ cents | money }}` (in TS: `new MoneyPipe().transform(cents)`). Lists, rows, dialogs, history, anything that does not change while the user watches.
+- **Animated:** `<b appAnimatedMoney [cents]="x()">` only for the few headline numbers that change live from the user's own action (overview balance, spent, budget). It counts and flashes better/worse, so use it sparingly.
+- **Edit field text:** `formatEuros()` / `parseEuros()` in `budgets/parse-euros.ts` (no `€`, no thousands dots).
+
 Feature views (`app-*-view`, `app-root`, boss art) are pages, not library components.
 
 ## Components still to create (found by template scan, counts = raw usages)
 
-| New component | Replaces | Scale |
-|---|---|---|
-| `app-file-picker` | `input[type=file].visually-hidden` (import, add-expense, transfer; allow-listed in the lint script, remove the entries when migrated) | 3 |
-| `app-page-header` | `<header>` blocks, `.pocket-head` | 6 |
+None left: every component from the scan exists.
 
 Priority order: `app-tag` → rest.
 Migrate per component in small PRs; keep `data-testid` attributes so specs keep passing.

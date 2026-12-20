@@ -1,9 +1,10 @@
 @if (loading()) {
   <app-skeleton kind="annual" [label]="'loading.label' | t" />
 } @else {
-  <header class="year-switch">
+  <app-page-header class="year-switch" [heading]="'' + year()" headingTestId="year">
     <button
       appButton
+      headerLeading
       type="button"
       [attr.aria-label]="'annual.prevYear' | t"
       data-testid="prev-year"
@@ -11,9 +12,9 @@
     >
       ‹
     </button>
-    <h2 class="year" data-testid="year">{{ year() }}</h2>
     <button
       appButton
+      headerActions
       type="button"
       [attr.aria-label]="'annual.nextYear' | t"
       data-testid="next-year"
@@ -21,7 +22,7 @@
     >
       ›
     </button>
-  </header>
+  </app-page-header>
 
   <section class="summary" data-testid="summary">
     <app-stat [label]="'annual.total' | t"

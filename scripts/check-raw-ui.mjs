@@ -11,15 +11,11 @@ const UI_DIR = join(ROOT, 'ui') + sep;
 const ALLOWED = {
   // Nothing may close the lock screen, so it cannot be built on app-dialog.
   'lock/lock-screen.html': ['role="dialog"'],
-  // TODO: remove once `app-file-picker` exists (listed under "Components still to create" in CLAUDE.md).
-  'import/import-view.html': ['raw <input>'],
-  'transactions/add-expense-dialog.html': ['raw <input>'],
-  'transfer/transfer-view.html': ['raw <input>'],
 };
 
 // Tag name -> short hint shown in the error message.
 const RAW_TAGS = {
-  input: 'use <app-field>, <app-checkbox>, <app-radio>, <app-toggle> or a file picker component',
+  input: 'use <app-field>, <app-checkbox>, <app-radio>, <app-toggle> or <app-file-picker>',
   select: 'use <app-field type="select">',
   textarea: 'use <app-field type="textarea">',
 };

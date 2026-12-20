@@ -6,6 +6,7 @@ import { TextKey } from '../i18n/en';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { Field } from '../ui/field';
+import { FilePicker } from '../ui/file-picker';
 import { Undo } from '../ui/undo';
 import { RuleApplyBanner } from '../rules/rule-apply';
 import { RuleOfferBanner } from '../rules/rule-offer';
@@ -32,6 +33,7 @@ function errorText(err: unknown): ErrorText | null {
   selector: 'app-import-view',
   imports: [
     Field,
+    FilePicker,
     Button,
     MoneyPipe,
     TPipe,
@@ -102,12 +104,8 @@ export class ImportView {
     if (file) void this.loadFile(file);
   }
 
-  protected onPick(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (file) void this.loadFile(file);
-    // Allows picking the same file again after an import.
-    input.value = '';
+  protected onPick(files: File[]): void {
+    void this.loadFile(files[0]);
   }
 
   /** Reads a file and shows its preview, or an error. Nothing is written to the store. */

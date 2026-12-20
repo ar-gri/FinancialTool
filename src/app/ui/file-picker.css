@@ -1,0 +1,40 @@
+:host {
+  display: inline-block;
+}
+
+.picker {
+  display: inline-block;
+  cursor: pointer;
+}
+
+.picker--primary {
+  padding: 8px 18px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-weight: 900;
+}
+
+.picker--link {
+  color: var(--color-accent-dark);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* Keeps the focus ring on the visible label while the input stays hidden. */
+.picker:focus-within {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

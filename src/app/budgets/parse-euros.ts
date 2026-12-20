@@ -15,3 +15,13 @@ export function parseEuros(text: string): Cents | null {
   const total = euros * 100 + cents;
   return Number.isSafeInteger(total) ? total : null;
 }
+
+/**
+ * The inverse of `parseEuros`: cents as text for an edit field, e.g. `1250` -> `12,50`.
+ * No thousands dots and no `€`, so `parseEuros` reads it back. For display use the `money` pipe.
+ * `auto` drops the decimals for whole euros, `always` keeps two.
+ */
+export function formatEuros(cents: Cents, fractions: 'auto' | 'always' = 'auto'): string {
+  const digits = fractions === 'always' || cents % 100 !== 0 ? 2 : 0;
+  return (cents / 100).toFixed(digits).replace('.', ',');
+}

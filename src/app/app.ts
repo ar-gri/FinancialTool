@@ -35,6 +35,7 @@ import {
   swipeDirection,
 } from './swipe';
 import { MonthPicker } from './ui/month-picker';
+import { PageHeader } from './ui/page-header';
 import { Field } from './ui/field';
 import { Icon } from './ui/icon';
 import { isHapticTarget, setHapticsEnabled, tapHaptic } from './ui/haptics';
@@ -78,6 +79,7 @@ const TAB_PATHS = ['overview', 'budgets', 'transactions'];
     LockSettings,
     Mochi,
     MonthPicker,
+    PageHeader,
     OnboardingGuide,
     RouterLink,
     RouterLinkActive,

@@ -1,0 +1,12 @@
+<label [class]="'picker picker--' + variant()">
+  <ng-content />
+  <input
+    #field
+    class="visually-hidden"
+    type="file"
+    [attr.accept]="accept() || null"
+    [multiple]="multiple()"
+    [attr.data-testid]="testId()"
+    (change)="onChange(field)"
+  />
+</label>

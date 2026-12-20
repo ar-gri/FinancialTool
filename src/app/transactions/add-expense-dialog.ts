@@ -1,3 +1,4 @@
+import { formatEuros } from '../budgets/parse-euros';
 import {
   afterNextRender,
   Component,
@@ -16,6 +17,7 @@ import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { DatePicker } from '../ui/date-picker';
 import { Dialog } from '../ui/dialog';
+import { FilePicker } from '../ui/file-picker';
 import { successHaptic } from '../ui/haptics';
 import { playSound } from '../ui/sounds';
 import { GameEvents } from '../mascot/game-events';
@@ -50,7 +52,7 @@ interface Draft {
 
 @Component({
   selector: 'app-add-expense-dialog',
-  imports: [Field, Button, DatePicker, Dialog, TPipe],
+  imports: [Field, FilePicker, Button, DatePicker, Dialog, TPipe],
   styleUrl: './add-expense-dialog.css',
   templateUrl: './add-expense-dialog.html',
 })
@@ -143,7 +145,7 @@ export class AddExpenseDialog {
     const last = this.lastTransaction();
     if (!last || !this.store.categories().some((c) => c.id === last.categoryId)) return;
     this.kind.set('expense');
-    this.amount.set((last.amountCents / 100).toFixed(2).replace('.', ','));
+    this.amount.set(formatEuros(last.amountCents, 'always'));
     this.categoryId.set(last.categoryId);
     this.note.set(last.note.slice(0, NOTE_MAX_LENGTH));
   }
@@ -262,10 +264,8 @@ export class AddExpenseDialog {
     this.attach(event.dataTransfer?.files[0]);
   }
 
-  protected onFilePicked(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.attach(input.files?.[0]);
-    input.value = '';
+  protected onFilePicked(files: File[]): void {
+    this.attach(files[0]);
   }
 
   protected removeReceipt(): void {
@@ -317,7 +317,7 @@ export class AddExpenseDialog {
     const found = parseReceipt(lines);
     const next: { amount?: string; date?: string; note?: string } = {};
     if (found.amountCents !== undefined && this.amount() === '') {
-      next.amount = (found.amountCents / 100).toFixed(2).replace('.', ',');
+      next.amount = formatEuros(found.amountCents, 'always');
       this.amount.set(next.amount);
     }
     if (

@@ -1,3 +1,4 @@
+import { formatEuros } from '../budgets/parse-euros';
 import { Component, computed, inject, signal } from '@angular/core';
 import { MoneyPipe } from '../data/money.pipe';
 import { I18n } from '../i18n/i18n';
@@ -112,7 +113,7 @@ export class RecurringView {
     this.draft.set({
       id: item.id,
       name: item.name,
-      amount: (item.amountCents / 100).toFixed(2).replace('.', ','),
+      amount: formatEuros(item.amountCents, 'always'),
       categoryId: item.categoryId,
       repeat: months === 1 ? 'monthly' : months === 12 ? 'yearly' : 'months',
       everyMonths: String(months >= 2 && months !== 12 ? months : 2),

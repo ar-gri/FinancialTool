@@ -10,12 +10,10 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 14px;
-}
-
-.year-switch h2 {
-  margin: 0;
-  min-width: 4ch;
-  text-align: center;
+  --page-header-size: 1.5em;
+  --page-header-weight: 700;
+  --page-header-align: center;
+  --page-header-min-width: 4ch;
 }
 
 .year-switch button {

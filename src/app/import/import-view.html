@@ -8,16 +8,9 @@
 >
   <b>{{ 'import.dropTitle' | t }}</b>
   <span class="hint">{{ 'import.dropHint' | t }}</span>
-  <label class="pick">
+  <app-file-picker testId="file-input" accept=".csv,.sta,.mt940,.940" (changed)="onPick($event)">
     {{ 'import.chooseFile' | t }}
-    <input
-      class="visually-hidden"
-      data-testid="file-input"
-      type="file"
-      accept=".csv,.sta,.mt940,.940"
-      (change)="onPick($event)"
-    />
-  </label>
+  </app-file-picker>
   @if (fileName(); as name) {
     <span class="file" data-testid="file-name">{{ name }}</span>
   }
