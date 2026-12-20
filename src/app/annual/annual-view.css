@@ -44,23 +44,6 @@
   background: var(--color-surface);
 }
 
-.stat {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.label {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--color-muted);
-}
-
-.value {
-  font-size: 28px;
-}
-
 .chart-card {
   margin-top: 20px;
   border-radius: var(--radius-2xl);
@@ -303,17 +286,10 @@
   }
 
   .summary {
+    --stat-value-size: 18px;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px 8px;
     padding: 16px;
-  }
-
-  .value {
-    font-size: 18px;
-  }
-
-  .label {
-    letter-spacing: 0.04em;
   }
 
   .chart-card,

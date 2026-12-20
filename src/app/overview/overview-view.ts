@@ -29,6 +29,7 @@ import { EmptyState } from '../ui/empty-state';
 import { Field } from '../ui/field';
 import { Icon } from '../ui/icon';
 import { Skeleton } from '../ui/skeleton';
+import { Stat } from '../ui/stat';
 import { ComdirectSync } from '../comdirect/comdirect-sync';
 import { HomeSections } from './home-sections';
 import { MonthStrip } from './month-strip';
@@ -46,12 +47,13 @@ import { ProgressBar } from '../ui/progress-bar';
     NgTemplateOutlet,
     MonthStrip,
     Skeleton,
-    RouterLink,
     Icon,
     EmptyState,
     Field,
     MoneyPipe,
     ProgressBar,
+    RouterLink,
+    Stat,
     TPipe,
     AnimatedMoney,
   ],

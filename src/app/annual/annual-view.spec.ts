@@ -66,7 +66,7 @@ describe('AnnualView', () => {
   it('shows German texts and month labels when the language is German', async () => {
     const { root, text } = await render(data([], [cat('food', 1000)]), 'de');
     expect(root.querySelector('.section-title')!.textContent).toBe('Nach Kategorie');
-    expect(root.querySelector('.stat .label')!.textContent).toBe('GESAMT');
+    expect(root.querySelector('app-stat .label')!.textContent).toBe('GESAMT');
     expect(text('empty')).toMatch(
       /^\d{4} wurde nichts gebucht\. Hier ist es ganz still\. ?Ausgabe hinzufügen$/,
     );

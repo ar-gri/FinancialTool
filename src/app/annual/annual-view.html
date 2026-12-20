@@ -24,18 +24,15 @@
   </header>
 
   <section class="summary" data-testid="summary">
-    <div class="stat">
-      <span class="label">{{ 'annual.total' | t }}</span>
-      <b class="value" data-testid="total">{{ totalCents() | money }}</b>
-    </div>
-    <div class="stat">
-      <span class="label">{{ 'annual.average' | t }}</span>
-      <b class="value" data-testid="average">{{ averageCents() | money }}</b>
-    </div>
-    <div class="stat">
-      <span class="label">{{ 'annual.budget' | t }}</span>
-      <b class="value" data-testid="budget">{{ budgetCents() | money }}</b>
-    </div>
+    <app-stat [label]="'annual.total' | t"
+      ><span data-testid="total">{{ totalCents() | money }}</span></app-stat
+    >
+    <app-stat [label]="'annual.average' | t"
+      ><span data-testid="average">{{ averageCents() | money }}</span></app-stat
+    >
+    <app-stat [label]="'annual.budget' | t"
+      ><span data-testid="budget">{{ budgetCents() | money }}</span></app-stat
+    >
   </section>
 
   <app-card class="chart-card" padding="roomy">
