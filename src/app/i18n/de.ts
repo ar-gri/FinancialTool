@@ -1153,7 +1153,8 @@ export const de: Record<keyof typeof en, string> = {
   'reflection.open': 'Monatsrückblick (letzter Monat)',
   'reflection.goalCard': 'Dein Ziel in diesem Monat',
   'reflection.quiz.title': 'Erst schätzen, dann prüfen',
-  'reflection.quiz.hint': 'Was hast du pro Kategorie ausgegeben? Lass ein Feld leer, um es zu überspringen.',
+  'reflection.quiz.hint':
+    'Was hast du pro Kategorie ausgegeben? Lass ein Feld leer, um es zu überspringen.',
   'reflection.quiz.reveal': 'Echte Zahlen zeigen',
   'reflection.quiz.empty': 'Diesen Monat wurde nichts ausgegeben, also gibt es nichts zu schätzen.',
   'reflection.quiz.actual': 'Ausgegeben {amount}',

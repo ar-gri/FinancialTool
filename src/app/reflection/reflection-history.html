@@ -1,0 +1,59 @@
+@if (flow.historyOpen()) {
+  <app-dialog
+    variant="adaptive"
+    labelledBy="reflection-history-title"
+    testid="reflection-history"
+    (closed)="flow.closeHistory()"
+  >
+    <div class="body">
+      <b id="reflection-history-title" class="title">{{ 'reflection.history.title' | t }}</b>
+
+      @if (rows().length === 0) {
+        <p class="hint" data-testid="reflection-history-empty">
+          {{ 'reflection.history.empty' | t }}
+        </p>
+      } @else {
+        <ul appList>
+          @for (row of rows(); track row.reflection.id) {
+            <li appListRow data-testid="reflection-history-row">
+              <span rowContent>
+                <b>{{ row.monthLabel }}</b>
+                @if (row.reflection.savedCents !== undefined) {
+                  <span class="hint">
+                    {{
+                      'reflection.history.saved'
+                        | t: { amount: (row.reflection.savedCents | money) }
+                    }}
+                  </span>
+                }
+                @if (row.reflection.nextGoal) {
+                  <span class="hint">
+                    {{ 'reflection.history.goal' | t: { goal: row.reflection.nextGoal } }}
+                  </span>
+                }
+                @if (row.quiz; as quiz) {
+                  <span class="hint">
+                    {{ 'reflection.history.quiz' | t: { hits: quiz.hits, total: quiz.total } }}
+                  </span>
+                }
+              </span>
+              @if (row.moodKey; as key) {
+                <app-tag rowTrailing tone="success">{{ key | t }}</app-tag>
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      <button
+        appButton
+        variant="ghost"
+        type="button"
+        data-testid="reflection-history-close"
+        (click)="flow.closeHistory()"
+      >
+        {{ 'reflection.history.close' | t }}
+      </button>
+    </div>
+  </app-dialog>
+}

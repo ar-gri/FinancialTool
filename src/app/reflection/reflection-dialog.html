@@ -65,7 +65,9 @@
         }
         @case (3) {
           @if (quizSpends().length === 0) {
-            <p class="hint" data-testid="reflection-quiz-empty">{{ 'reflection.quiz.empty' | t }}</p>
+            <p class="hint" data-testid="reflection-quiz-empty">
+              {{ 'reflection.quiz.empty' | t }}
+            </p>
           } @else if (!revealed()) {
             <p class="hint">{{ 'reflection.quiz.hint' | t }}</p>
             @for (spend of quizSpends(); track spend.category.id) {

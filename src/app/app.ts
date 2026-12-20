@@ -23,6 +23,7 @@ import { AppLock } from './lock/app-lock';
 import { Onboarding } from './onboarding/onboarding';
 import { OnboardingGuide } from './onboarding/onboarding-guide';
 import { ReflectionDialog } from './reflection/reflection-dialog';
+import { ReflectionHistory } from './reflection/reflection-history';
 import { ReflectionFlow } from './reflection/reflection-flow';
 import { ResetControl } from './reset/reset-control';
 import { AddExpenseDialog } from './transactions/add-expense-dialog';
@@ -83,6 +84,7 @@ const GOLD_GAIN_MS = 1800;
     PageHeader,
     OnboardingGuide,
     ReflectionDialog,
+    ReflectionHistory,
     RouterLink,
     RouterLinkActive,
     ResetControl,

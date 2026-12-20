@@ -326,6 +326,20 @@ describe('App', () => {
       expect(el.querySelector('[data-testid="reflection-dialog"]')).not.toBeNull();
     });
 
+    it('opens the past reflections from the More menu', async () => {
+      const data = emptyData();
+      data.settings.onboardingDismissed = true;
+      localStorage.setItem('kakeibo', JSON.stringify(data));
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="reflection-history"]')).toBeNull();
+
+      click(el, 'reflection-history-open');
+      await fixture.whenStable();
+      expect(el.querySelector('[data-testid="reflection-history"]')).not.toBeNull();
+    });
+
     it('stays hidden when it was dismissed in an earlier session', async () => {
       const data = emptyData();
       data.settings.onboardingDismissed = true;
