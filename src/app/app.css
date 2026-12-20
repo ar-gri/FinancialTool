@@ -380,7 +380,11 @@ app-mochi.hop {
   .main {
     flex: 1;
     min-height: 0;
+    overflow-x: hidden;
     overflow-y: auto;
+    /* Only vertical scrolling: a sideways drag after a down drag must never pan the page (view swipes are handled in code). */
+    overscroll-behavior-x: none;
+    touch-action: pan-y;
   }
 
   /* Two compact rows, sticky inside the scrolling .main: title + Mochi on top, month switcher + chips below. */
