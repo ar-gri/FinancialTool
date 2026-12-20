@@ -447,10 +447,10 @@ app-mochi.hop {
     --page-header-grid-column: 1;
   }
 
-  /* Row 2 wraps: when the month group and the chips do not fit side by side, the chips drop to their own line. */
+  /* Row 2 never wraps: month switcher and chips (or the current-month button) share one line. */
   .header-actions {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     grid-row: 2;
     grid-column: 1 / -1;
@@ -495,10 +495,10 @@ app-mochi.hop {
     pointer-events: none;
   }
 
-  /* Month group and chips share the full row; on very narrow screens the chips drop to their own full-width line. */
+  /* The switcher takes the free space and shrinks first; the chips keep their size. */
   .header-chips {
     display: flex;
-    flex: 0 1 auto;
+    flex: 0 0 auto;
     justify-content: flex-end;
     margin-left: auto;
     gap: 6px;
@@ -512,11 +512,9 @@ app-mochi.hop {
 
   .header-month {
     display: flex;
-    flex: 2 1 200px;
-    flex-wrap: wrap;
+    flex: 1 1 0;
     align-items: center;
     min-width: 0;
-    gap: 4px 8px;
   }
 
   .header-month .month-switcher {
@@ -526,12 +524,27 @@ app-mochi.hop {
   }
 
   .month-step {
-    width: 44px;
+    flex: none;
+    width: 40px;
     height: 44px;
+  }
+
+  .chip {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  /* On phones the streak shows just the flame and the number; the level chip keeps its text. */
+  @media (max-width: 479.98px) {
+    .chip-unit {
+      display: none;
+    }
   }
 
   .month-today {
     min-height: 44px;
+    padding: 8px;
+    font-size: 13px;
   }
 
   .header-actions .add-expense {

@@ -23,6 +23,14 @@
 @media (max-width: 1023.98px) {
   .trigger {
     height: 44px;
+    min-width: 0;
+    /* Lets the label shrink inside the one-line header on narrow phones. */
+    overflow: hidden;
+  }
+
+  .month-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /*
