@@ -76,6 +76,21 @@ describe('App', () => {
     expect(more().classList).toContain('active');
   });
 
+  it('opens the More sheet on the overview with every section: money, bank, play and settings', async () => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/overview');
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    el.querySelector<HTMLElement>('[data-testid="tab-more"]')!.click();
+    await fixture.whenStable();
+
+    const sheet = el.querySelector<HTMLElement>('[data-testid="more-sheet"]')!;
+    expect(sheet.classList).toContain('open');
+    expect(sheet.querySelectorAll('[data-testid="nav-group"]').length).toBe(3);
+    expect(sheet.querySelector('[data-testid="settings-open"]')).toBeTruthy();
+  });
+
   it('splits the More sheet into navigation and settings with Reset only inside settings', async () => {
     const fixture = TestBed.createComponent(App);
     const el = fixture.nativeElement as HTMLElement;

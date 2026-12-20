@@ -533,7 +533,8 @@ app-mochi.hop {
     overscroll-behavior: contain;
     /* The sheet owns vertical drags, so the long page behind (home) never takes the scroll. */
     touch-action: pan-y;
-    padding: 24px calc(env(safe-area-inset-right) + 14px) 16px
+    /* The bottom padding keeps the last row clear of the add button, which overhangs the tab bar by 26 px. */
+    padding: 24px calc(env(safe-area-inset-right) + 14px) 40px
       calc(env(safe-area-inset-left) + 14px);
     border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
     transform: translateY(calc(100% + 64px + env(safe-area-inset-bottom)));
@@ -592,7 +593,9 @@ app-mochi.hop {
     display: none;
   }
 
-  /* Groups keep their full height; a short sheet scrolls instead of squeezing them. */
+  /* Every part keeps its full height; a short sheet scrolls instead of squeezing them.
+     Without this the Settings button shrank to a sliver and the sheet never scrolled. */
+  .sidebar > *,
   .nav,
   .nav-group {
     flex: none;
