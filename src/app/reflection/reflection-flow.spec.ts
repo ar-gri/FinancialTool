@@ -77,7 +77,27 @@ describe('ReflectionFlow', () => {
     expect(store.reflections()).toEqual([
       { id: '2026-11', status: 'done', nextGoal: 'Cook more', updatedAt: '2026-12-02' },
     ]);
+    // The finish screen keeps the dialog open until it is closed.
+    expect(flow.visible()).toBe(true);
+    flow.close();
     expect(flow.visible()).toBe(false);
+  });
+
+  it('pays gold on finish, once per month, and never on skip', async () => {
+    const { flow, store } = await setup({ ...emptyData(), transactions: [expense('2026-11-30')] });
+    flow.finish({});
+    expect(flow.reward()).toBe(50);
+    expect(store.game().goldEarned).toBe(50);
+    flow.finish({});
+    expect(flow.reward()).toBe(0);
+    expect(store.game().goldEarned).toBe(50);
+  });
+
+  it('pays nothing for a skipped month', async () => {
+    const { flow, store } = await setup({ ...emptyData(), transactions: [expense('2026-11-30')] });
+    flow.skip();
+    expect(flow.reward()).toBeNull();
+    expect(store.game().goldEarned).toBe(0);
   });
 
   it('stores a skipped month on skip', async () => {
@@ -92,6 +112,7 @@ describe('ReflectionFlow', () => {
     flow.open();
     expect(flow.visible()).toBe(true);
     flow.finish({});
+    flow.close();
     expect(flow.visible()).toBe(false);
     flow.open();
     expect(flow.visible()).toBe(true);

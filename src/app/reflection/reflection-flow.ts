@@ -49,7 +49,10 @@ export class ReflectionFlow {
       hasActivity(this.store.transactions(), this.store.deposits(), this.month),
   );
 
-  readonly visible = computed(() => this.manualOpen() || this.due());
+  /** Gold paid by the reflection just finished; set while the finish screen shows, 0 on a repeat. */
+  readonly reward = signal<number | null>(null);
+
+  readonly visible = computed(() => this.manualOpen() || this.due() || this.reward() !== null);
 
   open(): void {
     this.manualOpen.set(true);
@@ -58,6 +61,7 @@ export class ReflectionFlow {
   later(): void {
     this.laterMonth.set(this.month);
     this.manualOpen.set(false);
+    this.reward.set(null);
   }
 
   /** Skipping never replaces finished answers, which the More menu can reopen. */
@@ -74,6 +78,13 @@ export class ReflectionFlow {
       status: 'done',
       updatedAt: isoDay(new Date()),
     });
+    // Only a finished reflection pays; skipping goes through `skip()` and never gets here.
+    this.reward.set(this.store.payReflectionGold(this.month));
     this.manualOpen.set(false);
+  }
+
+  /** Closes the finish screen. */
+  close(): void {
+    this.reward.set(null);
   }
 }

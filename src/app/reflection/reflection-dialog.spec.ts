@@ -112,7 +112,30 @@ describe('ReflectionDialog', () => {
         updatedAt: '2026-12-02',
       },
     ]);
+    // The dialog stays open on the finish screen, which shows the reward.
+    expect(el('reflection-finished')).not.toBeNull();
+    expect(el('reflection-reward')!.textContent).toContain('+50 gold');
+    expect(store.game().goldEarned).toBe(50);
+    await click('reflection-close');
     expect(el('reflection-dialog')).toBeNull();
+  });
+
+  it('pays nothing on Skip', async () => {
+    const { store, click } = await render();
+    await click('reflection-skip');
+    expect(store.game().goldEarned).toBe(0);
+  });
+
+  it('does not pay twice when the finished month is reflected on again', async () => {
+    const { store, fixture, el, click } = await render();
+    for (let i = 0; i < 6; i++) await click('reflection-next');
+    await click('reflection-close');
+    TestBed.inject(ReflectionFlow).open();
+    await fixture.whenStable();
+    for (let i = 0; i < 6; i++) await click('reflection-next');
+    expect(el('reflection-reward')).toBeNull();
+    expect(el('reflection-reward-paid')).not.toBeNull();
+    expect(store.game().goldEarned).toBe(50);
   });
 
   it('blocks Next on an unreadable amount and disables Back on the first step', async () => {
