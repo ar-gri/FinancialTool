@@ -367,6 +367,18 @@ describe('OverviewView', () => {
     expect(text('forecast-note')).toContain('0 € a day');
   });
 
+  it('draws the forecast chart with the actual and the expected line', async () => {
+    const { root } = await render(
+      withData((d) => {
+        setBudget(d, 100000000);
+      }),
+    );
+    const chart = root.querySelector('[data-testid=forecast-chart]');
+    expect(chart).not.toBeNull();
+    expect(chart!.querySelectorAll('path.line')).toHaveLength(2);
+    expect(chart!.querySelectorAll('[data-testid=line-chart-table] tbody tr')).toHaveLength(30);
+  });
+
   it('lists the category rows from most to least spent', async () => {
     const { root } = await render(seedData());
     const spent = [
@@ -489,7 +501,9 @@ describe('OverviewView', () => {
       }),
     );
     expect(text('forecast')).toContain('FORECAST LEFT');
-    expect(text('forecast-note')).toMatch(/a day for 4 more days, plus .+ recurring still due/);
+    expect(text('forecast-note')).toMatch(
+      /a day so far. The 4 remaining days .+, plus .+ recurring still due/,
+    );
     expect(root.querySelector('[data-testid=forecast-warning]')).toBeNull();
   });
 

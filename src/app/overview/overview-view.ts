@@ -2,12 +2,13 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { parseEuros } from '../budgets/parse-euros';
-import { forecastMonthEnd } from '../data/forecast';
+import { categoryForecastChart, forecastMonthEnd } from '../data/forecast';
 import { monthKeyOf, parseMonthKey } from '../data/month';
 import { daysInMonth } from '../data/recurrence';
 import { MoneyPipe } from '../data/money.pipe';
 import {
   budgetWarning,
+  isVariableCategory,
   OVER_RATIO,
   warningRatioOf,
   totalBudget,
@@ -28,6 +29,7 @@ import { AnimatedMoney } from '../ui/animated-money';
 import { EmptyState } from '../ui/empty-state';
 import { Field } from '../ui/field';
 import { Icon } from '../ui/icon';
+import { LineChart } from '../ui/line-chart';
 import { Skeleton } from '../ui/skeleton';
 import { Stat } from '../ui/stat';
 import { ComdirectSync } from '../comdirect/comdirect-sync';
@@ -52,6 +54,7 @@ import { PageHeader } from '../ui/page-header';
     MonthStrip,
     Skeleton,
     Icon,
+    LineChart,
     EmptyState,
     Field,
     MoneyPipe,
@@ -122,6 +125,44 @@ export class OverviewView {
       absCents: Math.abs(f.forecastCents),
     };
   });
+
+  /** Category the forecast chart shows; empty means all variable categories together. */
+  protected readonly chartCategoryId = signal('');
+  protected readonly variableCategories = computed(() =>
+    this.store.categories().filter(isVariableCategory),
+  );
+
+  /** Day numbers of the month shown, the x axis of the forecast chart. */
+  protected readonly chartLabels = computed(() => {
+    const { year, month } = parseMonthKey(this.month());
+    return Array.from({ length: daysInMonth(year, month) }, (_, i) => String(i + 1));
+  });
+
+  /** Cumulative variable spend against the expected pace; `null` when there is no forecast. */
+  protected readonly chart = computed(() => {
+    if (!this.forecast()) return null;
+    const now = new Date();
+    const today = `${this.month()}-${String(now.getDate()).padStart(2, '0')}`;
+    const { actual, expected } = categoryForecastChart(
+      this.store.transactions(),
+      this.store.categories(),
+      this.chartCategoryId() || null,
+      today,
+    );
+    return [
+      { id: 'actual', label: this.i18n.t('overview.chartActual'), values: actual },
+      {
+        id: 'expected',
+        label: this.i18n.t('overview.chartExpected'),
+        values: expected,
+        dashed: true,
+      },
+    ];
+  });
+
+  /** Chart axis and tooltip text for cents. */
+  protected readonly formatCents = (cents: number): string => this.moneyPipe.transform(cents);
+  private readonly moneyPipe = new MoneyPipe();
 
   /** Link to the expenses of the shown month that feed the forecast, so without fixed-cost categories. Pocket money counts as spent but is no transaction, so the list totals less than the spent amount when it is set. */
   protected readonly spentQuery = computed(() => {

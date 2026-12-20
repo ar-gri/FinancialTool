@@ -110,6 +110,14 @@ describe('renewing quests', () => {
       ]);
       expect(quest(d, WEEK_DAY, 'early-warning').lastDone).toBe(true);
     });
+    it('weighs a weekend-heavy week by its weekend days: spent on a Saturday stays on track', () => {
+      // Read on Sunday 2026-12-13: 15 weight units so far of 35 in the month, limit 310 €.
+      // 132 € projects to 308 € (weighted, positive); a plain per-day average would give 315 €.
+      const d = world([...frame, tx(day(12), { amountCents: 13100 })]);
+      expect(quest(d, WEEK_DAY, 'early-warning').lastDone).toBe(true);
+      const over = world([...frame, tx(day(12), { amountCents: 13400 })]);
+      expect(quest(over, WEEK_DAY, 'early-warning').lastDone).toBe(false);
+    });
     it('is unavailable without a variable limit or without bookings', () => {
       expect(quest(world(frame, [unlimited]), WEEK_DAY, 'early-warning').lastDone).toBe(false);
       expect(quest(world([]), WEEK_DAY, 'early-warning').lastDone).toBe(false);

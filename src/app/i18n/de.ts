@@ -722,7 +722,12 @@ export const de: Record<keyof typeof en, string> = {
   'overview.forecastLeft': 'PROGNOSE ÜBRIG',
   'overview.details': 'Details',
   'overview.forecastNote':
-    '{daily} pro Tag für noch {days} Tage, dazu {recurring} wiederkehrend noch fällig.',
+    '{daily} pro Tag bisher. Die {days} verbleibenden Tage werden mit diesem Tempo hochgerechnet, Wochenenden zählen mehr als Wochentage, dazu {recurring} wiederkehrend noch fällig.',
+  'overview.chartCategory': 'Kategorie im Diagramm',
+  'overview.chartAllVariable': 'Alle variablen Kosten',
+  'overview.chartActual': 'Bisher ausgegeben',
+  'overview.chartExpected': 'Erwartetes Tempo',
+  'overview.chartAria': 'Ausgaben pro Tag des Monats im Vergleich zum erwarteten Tempo',
   'overview.forecastWarning': 'Bei diesem Tempo liegst du am Monatsende {amount} über dem Budget.',
   'nav.transactions': 'Buchungen',
   'shell.help': 'Hilfe: Einstiegsguide',

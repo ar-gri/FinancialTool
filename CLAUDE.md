@@ -53,6 +53,7 @@ Write code so humans can read it easily: clean, simple, easy to understand.
 | `app-tag` | state pill: `tone` neutral/success/warning/danger, projected text; place it from the view's CSS | goals, recurring, budgets, wardrobe |
 | `app-file-picker` | "choose file" label + hidden native `input[type=file]`; inputs `accept`, `multiple`, `variant` primary/link, `testId`; projected label text; output `changed` (`File[]`, not emitted on cancel) | import, transfer, add-expense-dialog |
 | `app-page-header` | `<header>` of a page, card or section: `heading` (+ `level` 1-3, `headingTestId`), `subtitle`, slots `[headerLeading]`, default content, `[headerActions]`; the view lays out the host (set `display` on its class), heading look via `--page-header-*` properties | app shell, annual, budgets, goals, overview |
+| `app-line-chart` | line chart of up to two series over a shared x axis: inputs `series` (`{id,label,values,dashed?}`, `null` = gap), `labels`, `ariaLabel`, `valueFormat`; y axis from 0, legend, end labels, crosshair + tooltip by pointer and arrow keys, hidden data table; colours from `--chart-series-1/2`, `--chart-grid` in `styles.css` (light + dark) | overview forecast |
 | `app-sync-indicator` | sync status | 1 file |
 | `[appAnimatedMoney]` + `money` pipe (`data/`) | money display, see "Money display rule" below | pipe in every money template; animated on overview |
 | `formatEuros` (`budgets/parse-euros.ts`) | cents -> text for an **edit field** (inverse of `parseEuros`) | budgets, recurring, transactions, add-expense |

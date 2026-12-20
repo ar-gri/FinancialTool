@@ -1,0 +1,109 @@
+:host {
+  display: block;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 4px;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch line,
+.line {
+  stroke-width: 2px;
+}
+
+.plot {
+  position: relative;
+  border-radius: var(--radius-sm);
+  touch-action: pan-y;
+}
+
+.plot:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.legend-swatch {
+  width: 24px;
+  height: 6px;
+}
+
+.line {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* Recessive: the grid must never compete with the data. */
+.grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1px;
+}
+
+.crosshair {
+  stroke: var(--color-muted);
+  stroke-width: 1px;
+}
+
+.marker {
+  fill: var(--color-surface);
+  stroke-width: 2px;
+}
+
+/* Text uses the text colours, not the series colours, so it stays readable in both themes. */
+.axis-text {
+  fill: var(--color-muted);
+  font-size: 10px;
+}
+
+.end-label {
+  fill: var(--color-ink);
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(8px);
+}
+
+.tooltip.align-right {
+  transform: translateX(calc(-100% - 8px));
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
