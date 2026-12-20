@@ -99,6 +99,26 @@ export interface Deposit {
   categoryId?: string;
 }
 
+export type ReflectionStatus = 'done' | 'skipped';
+
+/** The month-end reflection of one month (Kakeibo); `id` is the month key, so there is one per month. */
+export interface Reflection {
+  id: MonthKey;
+  status: ReflectionStatus;
+  /** Money the user had that month, as entered in step 1. */
+  incomeCents?: Cents;
+  savingsGoalCents?: Cents;
+  /** Amount saved, as confirmed by the user. */
+  savedCents?: Cents;
+  /** Id of the transaction named the biggest unplanned expense. */
+  biggestExpenseId?: string;
+  /** Why a budget went over. */
+  overBudgetNote?: string;
+  /** The one goal for the following month. */
+  nextGoal?: string;
+  updatedAt: IsoDate;
+}
+
 /** `months` repeats every `everyMonths` months; `quarterly` is the same as every 3 months. */
 export type RecurrenceInterval = 'monthly' | 'quarterly' | 'yearly' | 'months';
 
@@ -298,6 +318,8 @@ export interface StoreData {
   pocketMoney?: PocketMoneyEntry[];
   /** Amounts spent from the pocket money; missing in files saved before they were tracked, which means none. */
   pocketSpends?: PocketMoneySpend[];
+  /** Month-end reflections; missing in files saved before the reflection, which means none. */
+  reflections?: Reflection[];
   /** Bank references of synced purchases the user deleted; the sync does not book them again. */
   dismissedBankRefs?: string[];
   /** Payee keys of proposed recurring costs the user dismissed; they are not proposed again. Synced between devices. */

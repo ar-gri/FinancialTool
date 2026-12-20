@@ -67,6 +67,11 @@ export class SyncService {
   readonly available = this.platform !== undefined;
   readonly settings = signal<SyncSettings>(EMPTY_SYNC_SETTINGS);
   readonly syncing = signal(false);
+  /**
+   * False until the first startup sync has finished or failed, so the UI does not act on data
+   * that another device may have changed. Always true where sync does not exist.
+   */
+  readonly startupDone = signal(!this.config);
   readonly lastSyncAt = signal<number | null>(null);
   /** Last sync per device, overwritten records and clock difference from the last syncs. */
   readonly report = signal<SyncReport>(EMPTY_REPORT);
@@ -114,7 +119,15 @@ export class SyncService {
   /** Reads the settings and, when sync is on, syncs once and again whenever the app returns. */
   async start(): Promise<void> {
     if (!this.config) return;
-    this.settings.set(await this.config.load());
+    try {
+      await this.startAndSync(this.config);
+    } finally {
+      this.startupDone.set(true);
+    }
+  }
+
+  private async startAndSync(config: SyncConfig): Promise<void> {
+    this.settings.set(await config.load());
     const local = this.doc.defaultView?.localStorage;
     if (local) {
       this.report.set(loadReport(local));

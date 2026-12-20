@@ -27,6 +27,7 @@ import {
   pocketSpentTotal,
 } from '../data/selectors';
 import { Store } from '../data/store';
+import { ReflectionFlow } from '../reflection/reflection-flow';
 import { HeaderEvents } from '../header-events';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
@@ -94,6 +95,12 @@ export class OverviewView {
 
   /** The month shown: the one picked in the header. */
   protected readonly month = this.store.selectedMonth;
+  private readonly reflection = inject(ReflectionFlow);
+
+  /** The goal from last month's reflection; it applies to the current month only. */
+  protected readonly nextGoal = computed(() =>
+    this.month() === this.reflection.currentMonth ? this.reflection.nextGoal() : null,
+  );
   protected readonly spends = computed(() =>
     categorySpend(this.store.categories(), this.store.transactions(), this.month()),
   );

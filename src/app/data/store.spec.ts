@@ -1531,3 +1531,38 @@ describe('Store income conflicts', () => {
     expect(store.deposits()[0].externalId).toBeUndefined();
   });
 });
+
+describe('Store reflections', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-02T12:00:00'));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('has none by default', () => {
+    const { store } = setup(withCategories());
+    expect(store.reflections()).toEqual([]);
+  });
+
+  it('replaces the reflection of a month instead of adding a second one', () => {
+    const { store } = setup(withCategories());
+    store.skipReflection('2026-11');
+    store.saveReflection({
+      id: '2026-11',
+      status: 'done',
+      nextGoal: 'Cook more',
+      updatedAt: '2026-12-02',
+    });
+    expect(store.reflections()).toEqual([
+      { id: '2026-11', status: 'done', nextGoal: 'Cook more', updatedAt: '2026-12-02' },
+    ]);
+  });
+
+  it('stores a skipped month with today as update date', () => {
+    const { store } = setup(withCategories());
+    store.skipReflection('2026-11');
+    expect(store.reflections()).toEqual([
+      { id: '2026-11', status: 'skipped', updatedAt: '2026-12-02' },
+    ]);
+  });
+});
