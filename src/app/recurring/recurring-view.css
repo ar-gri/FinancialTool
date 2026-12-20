@@ -67,21 +67,6 @@
   font-size: 13px;
 }
 
-.tag {
-  padding: 3px 10px;
-  border: 2px solid var(--color-positive);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-positive) 22%, var(--color-surface));
-  color: var(--color-ink);
-  font-size: 13px;
-  font-weight: 900;
-}
-
-.paused .tag {
-  border-color: var(--color-muted);
-  background: var(--color-surface-deep);
-}
-
 .amount {
   min-width: 80px;
   text-align: right;

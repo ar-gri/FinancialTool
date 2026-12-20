@@ -14,6 +14,10 @@ Every time UI is needed:
 4. Never hand-roll a button, field, dialog, card, progress bar, tab bar, toggle etc. in a feature template when a component exists or should exist.
 5. When you touch a template, migrate any raw equivalent in it to the component.
 
+**Enforced:** `npm run lint` (`scripts/check-raw-ui.mjs`, also run in CI) fails on a raw `<button>` (without `appButton`),
+`<input>`, `<select>`, `<textarea>` or `role="dialog"` outside `src/app/ui/`. Allowed exceptions live in the `ALLOWED`
+list of that script, each with a reason (lock screen; the three file inputs until `app-file-picker` exists).
+
 ## Code style (agents: follow this every time)
 
 Write code so humans can read it easily: clean, simple, easy to understand.
@@ -43,6 +47,9 @@ Write code so humans can read it easily: clean, simple, easy to understand.
 | `app-checkbox`, `app-radio`, `app-toggle` | label + real native `input` (checkbox / radio / `role="switch"` checkbox) with projected label text; inputs `checked`, `disabled`, `testId`, `ariaLabel`, `name`; output `changed` (new boolean, radio emits when selected); layout via `--choice-*` custom properties | 9 files: 10 checkbox, 4 radio, 5 toggle uses |
 | `ul[appList]` + `li[appListRow]` (`ui/list`, `ui/list-row`) | every `<ul>` list; attribute components, so the element stays a real `ul`/`li` and keeps `data-testid`/`aria-label`; list `variant` = plain/boxed/bulleted, gap via `--list-gap`; row `variant` = plain/card/divided, gap via `--row-gap`; row slots `rowLeading`, `rowContent`, `rowTrailing`, `rowActions` (`<ol>` in rules stays raw) | 13 files |
 | `app-notice` | inline banner: variant info/warning/error, layout toast/inline/sheet/plain, optional close button and spinner, `[noticeActions]` slot; not a dialog, owners wrap it in `app-dialog` when they need a modal | 5 files |
+| `app-stat` | label + value (projected) with optional router `link`, `negative` colour, `[statTrend]` slot; size via `--stat-value-size` | overview, annual |
+| `app-tabs` | tab row (`role=tablist`/`tab`), arrow keys/Home/End with roving tabindex; inputs `tabs` (`{id,label,testId}`), `selected` (two-way), `idPrefix`, `panelId`; the owner renders the `tabpanel`. The bottom nav stays `<nav>` links (page navigation, not ARIA tabs) | 1 file (budget-options-dialog) |
+| `app-tag` | state pill: `tone` neutral/success/warning/danger, projected text; place it from the view's CSS | goals, recurring, budgets, wardrobe |
 | `app-sync-indicator` | sync status | 1 file |
 | `[appAnimatedMoney]` + `money` pipe (`data/`) | money display | partly (9 templates use the pipe) |
 | `app-mochi` (`mascot/`) | mascot | 6 files |
@@ -57,14 +64,11 @@ Feature views (`app-*-view`, `app-root`, boss art) are pages, not library compon
 
 | New component | Replaces | Scale |
 |---|---|---|
-| `app-tabs` | `role="tab"` in budget-options-dialog, `.tab` links/buttons | 3 places |
-| `app-tag` / badge | `span.tag`, `.badge` (goals, recurring, celebration) | ~5 |
-| `app-stat` | `.stat` blocks (annual, overview) | ~3+ |
 | `app-stepper` (prev/next) | `.month-step`, `.year-step`, `.page-step` | 3 |
-| `app-file-picker` | `input[type=file].visually-hidden` | 3 |
+| `app-file-picker` | `input[type=file].visually-hidden` (import, add-expense, transfer; allow-listed in the lint script, remove the entries when migrated) | 3 |
 | `app-page-header` | `<header>` blocks, `.pocket-head` | 6 |
 
-Priority order: `app-tabs` → rest.
+Priority order: `app-tag` → rest.
 Migrate per component in small PRs; keep `data-testid` attributes so specs keep passing.
 
 _Counts come from a regex scan of `src/app` templates (inventory date 2026-12-19, `app-dialog` rows re-scanned after its migration). Re-scan before large migrations._

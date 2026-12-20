@@ -67,24 +67,28 @@
             </button></b
           >
           @if (card.category.paused) {
-            <span class="tag" data-testid="status-tag">{{ 'budgets.statusPaused' | t }}</span>
+            <app-tag data-testid="status-tag">{{ 'budgets.statusPaused' | t }}</app-tag>
           } @else {
             @switch (card.status.kind) {
               @case ('none') {
-                <span class="tag" data-testid="status-tag">{{ 'budgets.statusNone' | t }}</span>
+                <app-tag data-testid="status-tag">{{ 'budgets.statusNone' | t }}</app-tag>
               }
               @case ('ok') {
-                <span class="tag" data-testid="status-tag">{{ 'budgets.statusOk' | t }}</span>
+                <app-tag tone="success" data-testid="status-tag">{{
+                  'budgets.statusOk' | t
+                }}</app-tag>
               }
               @case ('warning') {
-                <span class="tag" data-testid="status-tag">{{ 'budgets.statusWarning' | t }}</span>
+                <app-tag tone="warning" data-testid="status-tag">{{
+                  'budgets.statusWarning' | t
+                }}</app-tag>
               }
               @case ('over') {
-                <span class="tag" data-testid="status-tag">{{
+                <app-tag tone="danger" data-testid="status-tag">{{
                   card.status.overCents > 0
                     ? ('budgets.statusOver' | t: { amount: (card.status.overCents | money) })
                     : ('budgets.statusReached' | t)
-                }}</span>
+                }}</app-tag>
               }
             }
           }

@@ -24,6 +24,7 @@ import { Card } from '../ui/card';
 import { ProgressBar } from '../ui/progress-bar';
 import { List } from '../ui/list';
 import { ListRow } from '../ui/list-row';
+import { Tag } from '../ui/tag';
 
 @Component({
   selector: 'app-budgets-view',
@@ -38,6 +39,7 @@ import { ListRow } from '../ui/list-row';
     MoneyPipe,
     OrphanKeywordsDialog,
     ProgressBar,
+    Tag,
     TPipe,
     List,
     ListRow,

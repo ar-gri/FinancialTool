@@ -1,0 +1,20 @@
+<ng-template #body>
+  <span class="label">{{ label() }}</span>
+  <b class="value" [class.negative]="negative()"><ng-content /></b>
+  <ng-content select="[statTrend]" />
+</ng-template>
+
+@if (link(); as path) {
+  <a
+    class="stat stat-link"
+    [routerLink]="path"
+    [queryParams]="queryParams()"
+    [attr.data-testid]="linkTestId()"
+  >
+    <ng-container *ngTemplateOutlet="body" />
+  </a>
+} @else {
+  <div class="stat">
+    <ng-container *ngTemplateOutlet="body" />
+  </div>
+}

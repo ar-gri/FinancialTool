@@ -60,7 +60,7 @@
               <span class="new-dot" data-testid="item-new" [attr.title]="'wardrobe.new' | t"></span>
             }
           </strong>
-          <span class="tag" data-testid="item-tag">{{ item.tag | t }}</span>
+          <app-tag data-testid="item-tag">{{ item.tag | t }}</app-tag>
         </span>
         <span class="muted">{{
           item.owned ? ('wardrobe.unlocked' | t) : ('item.' + item.id + '.hint' | t)

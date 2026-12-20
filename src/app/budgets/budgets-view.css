@@ -96,17 +96,6 @@
   white-space: nowrap;
 }
 
-.tag {
-  flex: none;
-  padding: 3px 10px;
-  border: 2px solid var(--status);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--status) 22%, var(--color-surface));
-  color: var(--color-ink);
-  font-size: 13px;
-  font-weight: 900;
-}
-
 .bar {
   --progress-fill: var(--status);
 }
