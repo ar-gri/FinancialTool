@@ -51,16 +51,17 @@
       [class.completed]="card.completed"
       [class.overdue]="card.overdue"
     >
-      <header class="row">
+      <app-page-header class="row">
         <strong class="goal-title" data-testid="goal-title">{{ card.goal.name }}</strong>
         @if (card.completed) {
           <app-tag tone="success" data-testid="goal-done">{{ 'goals.completed' | t }}</app-tag>
         } @else if (card.overdue) {
           <app-tag tone="danger" data-testid="goal-overdue">{{ 'goals.overdue' | t }}</app-tag>
         }
-        <span class="spacer"></span>
         <button
           appButton
+          headerActions
+          class="goal-delete"
           variant="ghost"
           data-testid="goal-delete"
           type="button"
@@ -69,7 +70,7 @@
         >
           {{ 'goals.delete' | t }}
         </button>
-      </header>
+      </app-page-header>
       <app-progress-bar
         bordered
         fillTestId="goal-fill"

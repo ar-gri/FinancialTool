@@ -219,9 +219,8 @@
 
     @if (pocketCents() > 0) {
       <section class="pocket" data-testid="pocket-card">
-        <header class="pocket-head">
-          <h2 class="pocket-title">{{ 'pocket.title' | t }}</h2>
-          <span class="pocket-left">
+        <app-page-header class="pocket-head" [heading]="'pocket.title' | t">
+          <span class="pocket-left" headerActions>
             <span class="label">{{
               (pocketLeftCents() < 0 ? 'overview.pocketOver' : 'overview.pocketLeft') | t
             }}</span>
@@ -229,7 +228,7 @@
               (pocketLeftCents() < 0 ? -pocketLeftCents() : pocketLeftCents()) | money
             }}</b>
           </span>
-        </header>
+        </app-page-header>
         <ul appList class="pocket-list">
           @for (p of pocketPeople(); track p.id) {
             <li appListRow class="pocket-person" data-testid="pocket-person">

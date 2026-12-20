@@ -1,0 +1,23 @@
+<header class="page-header">
+  <ng-content select="[headerLeading]" />
+  @if (heading()) {
+    <div class="titles">
+      @switch (level()) {
+        @case (1) {
+          <h1 class="heading" [attr.data-testid]="headingTestId()">{{ heading() }}</h1>
+        }
+        @case (3) {
+          <h3 class="heading" [attr.data-testid]="headingTestId()">{{ heading() }}</h3>
+        }
+        @default {
+          <h2 class="heading" [attr.data-testid]="headingTestId()">{{ heading() }}</h2>
+        }
+      }
+      @if (subtitle()) {
+        <p class="subtitle">{{ subtitle() }}</p>
+      }
+    </div>
+  }
+  <ng-content />
+  <ng-content select="[headerActions]" />
+</header>

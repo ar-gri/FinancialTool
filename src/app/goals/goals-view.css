@@ -42,6 +42,10 @@
   flex: 1;
 }
 
+.goal-delete {
+  margin-left: auto;
+}
+
 app-field {
   min-width: 0;
   flex: 1;

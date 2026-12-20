@@ -25,10 +25,12 @@ import { ProgressBar } from '../ui/progress-bar';
 import { List } from '../ui/list';
 import { ListRow } from '../ui/list-row';
 import { Tag } from '../ui/tag';
+import { PageHeader } from '../ui/page-header';
 
 @Component({
   selector: 'app-budgets-view',
   imports: [
+    PageHeader,
     Card,
     Button,
     Skeleton,

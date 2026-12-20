@@ -185,8 +185,7 @@
   (touchend)="onTouchEnd($event)"
   (touchcancel)="onTouchCancel()"
 >
-  <header class="main-header">
-    <h1 class="view-title">{{ viewTitle() }}</h1>
+  <app-page-header class="main-header" [heading]="viewTitle()" [level]="1">
     <div class="header-mascot" data-testid="header-mascot">
       <a
         class="header-mascot-link"
@@ -209,7 +208,7 @@
         {{ bubble().text }}
       </p>
     </div>
-    <div class="header-actions">
+    <div class="header-actions" headerActions>
       @if (showMonthSwitcher()) {
         <div class="header-month">
           <div class="month-switcher" data-testid="month-switcher">
@@ -281,7 +280,7 @@
         ＋ {{ 'shell.addExpense' | t }}
       </button>
     </div>
-  </header>
+  </app-page-header>
   <app-pull-refresh
     data-testid="pull-refresh"
     [state]="pullState()"
