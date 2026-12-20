@@ -1,6 +1,12 @@
 import { Category, RecurringItem, Transaction } from './model';
 import { detectRecurring } from './recurring-detect';
-import { forecastMonthEnd, upcomingRecurring } from './forecast';
+import {
+  actualSpendCurve,
+  expectedSpendCurve,
+  forecastMonthEnd,
+  upcomingRecurring,
+  upcomingRecurringDues,
+} from './forecast';
 
 function tx(
   id: string,
@@ -167,5 +173,71 @@ describe('forecast with a split transaction', () => {
     expect(f.spentCents).toBe(10000);
     expect(f.dailyAverageCents).toBe(400);
     expect(f.forecastCents).toBe(100000 - 10000 - 400 * 20);
+  });
+});
+
+describe('upcomingRecurringDues', () => {
+  it('lists each unbooked occurrence with its date', () => {
+    expect(upcomingRecurringDues([item({})], '2026-11-10')).toEqual([
+      { date: '2026-11-28', amountCents: 3000 },
+    ]);
+  });
+});
+
+describe('actualSpendCurve', () => {
+  it('accumulates the spend per day up to the last day', () => {
+    const curve = actualSpendCurve(
+      [tx('a', '2026-11-02', 600), tx('b', '2026-11-02', 400), tx('c', '2026-11-04', 50)],
+      '2026-11',
+      5,
+    );
+    expect(curve).toEqual([0, 1000, 1000, 1050, 1050]);
+  });
+
+  it('ignores other months and days after the last day', () => {
+    const curve = actualSpendCurve(
+      [tx('a', '2026-10-31', 999), tx('b', '2026-11-09', 500)],
+      '2026-11',
+      3,
+    );
+    expect(curve).toEqual([0, 0, 0]);
+  });
+
+  it('starts every day at the base amount', () => {
+    expect(actualSpendCurve([tx('a', '2026-11-02', 100)], '2026-11', 3, 5000)).toEqual([
+      5000, 5100, 5100,
+    ]);
+  });
+});
+
+describe('expectedSpendCurve', () => {
+  it('has one value per day and ends at the projected month total', () => {
+    const transactions = [tx('a', '2026-11-02', 6000), tx('b', '2026-11-08', 4000)];
+    const recurring = [item({})];
+    const curve = expectedSpendCurve(transactions, cats, recurring, '2026-11-10');
+    const projected = forecastMonthEnd(transactions, cats, recurring, 0, '2026-11-10');
+    expect(curve).toHaveLength(30);
+    expect(curve[29]).toBe(projected.projectedCents);
+  });
+
+  it('adds the recurring cost on its due day and the rest evenly', () => {
+    const curve = expectedSpendCurve([], cats, [item({ amountCents: 3000 })], '2026-11-10');
+    expect(curve[26]).toBe(0);
+    expect(curve[27]).toBe(3000);
+    expect(curve[29]).toBe(3000);
+  });
+
+  it('places booked recurring transactions on their booking day', () => {
+    const booked = tx('r', '2026-11-03', 5000, 'recurring');
+    const curve = expectedSpendCurve([booked], cats, [], '2026-11-10');
+    expect(curve[1]).toBe(0);
+    expect(curve[2]).toBe(5000);
+    expect(curve[29]).toBe(5000);
+  });
+
+  it('never decreases without negative amounts and includes the base amount', () => {
+    const curve = expectedSpendCurve([tx('a', '2026-11-02', 600)], cats, [], '2026-11-04', 1000);
+    expect(curve[0]).toBeGreaterThanOrEqual(1000);
+    for (let i = 1; i < curve.length; i++) expect(curve[i]).toBeGreaterThanOrEqual(curve[i - 1]);
   });
 });
