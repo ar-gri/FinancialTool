@@ -11,6 +11,19 @@ export function swipeDirection(dx: number, dy: number): -1 | 0 | 1 {
   return dx < 0 ? 1 : -1;
 }
 
+/** Finger travel in px after which a drag has picked its axis. */
+export const AXIS_LOCK_DISTANCE = 10;
+
+/**
+ * The axis a drag belongs to, decided once by its first clear movement: `x` for a mostly
+ * horizontal drag, `y` otherwise (scroll or pull), `null` while the finger has barely moved.
+ * The caller keeps the result, so a drag that began vertical never turns into a view swipe.
+ */
+export function lockAxis(dx: number, dy: number): 'x' | 'y' | null {
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < AXIS_LOCK_DISTANCE) return null;
+  return Math.abs(dx) >= Math.abs(dy) * 1.5 ? 'x' : 'y';
+}
+
 /**
  * Whether a touch starting on `target` may be a swipe: not inside a control, a horizontal scroller
  * or an element marked `data-no-swipe` (the donut owns the horizontal drag).

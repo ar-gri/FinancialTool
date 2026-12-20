@@ -38,6 +38,7 @@ import {
   sheetLiftOffset,
   startsSheetLift,
   DragSpeed,
+  lockAxis,
   swipeDirection,
   swipeNeighbour,
   TAB_PATHS,
@@ -209,6 +210,8 @@ export class App {
       ),
   );
   private swipeStart: { x: number; y: number } | null = null;
+  /** Axis the current drag locked to; a vertical drag never becomes a horizontal view swipe. */
+  private swipeAxis: 'x' | 'y' | null = null;
   private pullStart: { x: number; y: number } | null = null;
   /** The scroll container of the current pull candidate, to notice that it scrolled meanwhile. */
   private pullScroller: Element | null = null;
@@ -258,6 +261,7 @@ export class App {
       !!window.matchMedia?.('(max-width: 1023.98px)')?.matches;
     const eligible = phone && canStartSwipe(event.target, main);
     this.swipeStart = eligible && touch ? { x: touch.clientX, y: touch.clientY } : null;
+    this.swipeAxis = null;
     this.slideFrom.set(0);
     const canPull =
       phone &&
@@ -344,7 +348,13 @@ export class App {
     if (!start || !touch) return;
     const dx = touch.clientX - start.x;
     const dy = touch.clientY - start.y;
-    if (!this.dragging() && (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.5)) return;
+    this.swipeAxis ??= lockAxis(dx, dy);
+    if (this.swipeAxis === 'y') {
+      // Down then left must not move the view: the drag stays a scroll or pull until it ends.
+      this.swipeStart = null;
+      return;
+    }
+    if (this.swipeAxis !== 'x') return;
     this.dragging.set(true);
     const hasNeighbour = this.neighbour(dx < 0 ? 1 : -1) !== undefined;
     this.dragX.set(hasNeighbour ? dx : dx / 4);

@@ -9,6 +9,7 @@ import {
   sheetDragOffset,
   shouldCloseSheet,
   shouldOpenSheet,
+  lockAxis,
   swipeDirection,
   swipeNeighbour,
 } from './swipe';
@@ -22,6 +23,18 @@ describe('swipeDirection', () => {
   it('ignores short and mostly vertical gestures', () => {
     expect(swipeDirection(-30, 0)).toBe(0);
     expect(swipeDirection(-80, 80)).toBe(0);
+  });
+});
+
+describe('lockAxis', () => {
+  it('waits until the finger has travelled a little', () => {
+    expect(lockAxis(4, 6)).toBeNull();
+  });
+
+  it('locks to the first clear direction', () => {
+    expect(lockAxis(-40, 5)).toBe('x');
+    expect(lockAxis(3, 40)).toBe('y');
+    expect(lockAxis(-30, 30)).toBe('y');
   });
 });
 
