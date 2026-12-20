@@ -72,6 +72,15 @@ describe('SyncService', () => {
     expect(service.settings().enabled).toBe(false);
   });
 
+  it('reports the startup as done where sync does not exist, and after start() elsewhere', async () => {
+    expect(setup(null).service.startupDone()).toBe(true);
+    TestBed.resetTestingModule();
+    const { service } = setup();
+    expect(service.startupDone()).toBe(false);
+    await service.start();
+    expect(service.startupDone()).toBe(true);
+  });
+
   it('is off by default and does not sync on start', async () => {
     const { service } = setup();
     await service.start();

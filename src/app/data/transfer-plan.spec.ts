@@ -176,6 +176,23 @@ describe('planImport merge', () => {
     }
   });
 
+  it('adds reflections of months the device lacks and keeps its own of a month both have', () => {
+    const mine = {
+      id: '2026-10',
+      status: 'done' as const,
+      nextGoal: 'mine',
+      updatedAt: '2026-11-01',
+    };
+    const theirs = { ...mine, nextGoal: 'theirs' };
+    const other = { id: '2026-09', status: 'skipped' as const, updatedAt: '2026-10-01' };
+    const plan = planImport(
+      data({ reflections: [mine] }),
+      data({ reflections: [theirs, other] }),
+      'merge',
+    );
+    expect(plan.data.reflections).toEqual([mine, other]);
+  });
+
   it('changes nothing when the file holds nothing new', () => {
     const same = data({ categories: [cat('a', 'A')], transactions: [tx('t', 'a')] });
     const plan = planImport(same, same, 'merge');

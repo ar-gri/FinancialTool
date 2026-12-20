@@ -22,6 +22,8 @@ import { LockSettings } from './lock/lock-settings';
 import { AppLock } from './lock/app-lock';
 import { Onboarding } from './onboarding/onboarding';
 import { OnboardingGuide } from './onboarding/onboarding-guide';
+import { ReflectionDialog } from './reflection/reflection-dialog';
+import { ReflectionFlow } from './reflection/reflection-flow';
 import { ResetControl } from './reset/reset-control';
 import { AddExpenseDialog } from './transactions/add-expense-dialog';
 import { UpdateNotice } from './update/update-notice';
@@ -33,6 +35,8 @@ import {
   shouldCloseSheet,
   shouldOpenSheet,
   swipeDirection,
+  swipeNeighbour,
+  TAB_PATHS,
 } from './swipe';
 import { MonthPicker } from './ui/month-picker';
 import { PageHeader } from './ui/page-header';
@@ -63,11 +67,6 @@ import { Toggle } from './ui/toggle';
 /** How long the +N XP badge stays visible. */
 const GOLD_GAIN_MS = 1800;
 
-/** Entries with their own phone tab; every other entry sits behind More. */
-const TAB_PATHS = ['overview', 'budgets', 'transactions'];
-/** Swiping left on a view behind More leads here. */
-const MORE_SWIPE_TARGET = 'transactions';
-
 @Component({
   imports: [
     Toggle,
@@ -83,6 +82,7 @@ const MORE_SWIPE_TARGET = 'transactions';
     MonthPicker,
     PageHeader,
     OnboardingGuide,
+    ReflectionDialog,
     RouterLink,
     RouterLinkActive,
     ResetControl,
@@ -121,6 +121,7 @@ export class App {
   protected readonly languages: readonly Language[] = ['en', 'de'];
   protected readonly themeLabel = computed(() => this.i18n.t(`theme.${this.theme.preference()}`));
   protected readonly onboarding = inject(Onboarding);
+  protected readonly reflection = inject(ReflectionFlow);
   protected readonly lock = inject(AppLock);
   private readonly updater = inject(Updater);
   /** The lock screen or a running update: the app behind must not react to taps or focus. */
@@ -344,7 +345,7 @@ export class App {
     this.dragX.set(hasNeighbour ? dx : dx / 4);
   }
 
-  /** Switches between the phone tabs; a swipe left on a view behind More goes to Transactions. */
+  /** Switches between the phone tabs; a swipe right on a view behind More goes to Transactions. */
   protected onTouchEnd(event: TouchEvent): void {
     if (this.endPull()) {
       this.swipeStart = null;
@@ -381,11 +382,7 @@ export class App {
   }
 
   private neighbour(direction: -1 | 1): string | undefined {
-    const path = this.entry()?.path ?? '';
-    const index = TAB_PATHS.indexOf(path);
-    if (index < 0) return path && direction === 1 ? MORE_SWIPE_TARGET : undefined;
-    // Transactions ends the tab row: swiping left there leads nowhere, swiping right goes back.
-    return TAB_PATHS[index + direction];
+    return swipeNeighbour(this.entry()?.path ?? '', direction);
   }
 
   /** A short tick on every tap of an enabled control; a no-op on devices that cannot vibrate. */

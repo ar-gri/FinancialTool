@@ -65,6 +65,13 @@
     </div>
   </app-card>
 
+  @if (nextGoal(); as goal) {
+    <app-card class="goal-card" padding="roomy" data-testid="next-goal-card">
+      <span class="label">{{ 'reflection.goalCard' | t }}</span>
+      <b class="goal-text" data-testid="next-goal">{{ goal }}</b>
+    </app-card>
+  }
+
   @if (chart() || forecast()) {
     <app-card class="forecast-card" padding="roomy" data-testid="forecast-card">
       <app-page-header class="forecast-head" [heading]="'overview.forecastTitle' | t" [level]="2" />

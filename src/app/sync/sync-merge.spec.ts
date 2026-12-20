@@ -421,3 +421,30 @@ describe('mergeSync game state', () => {
     expect(mergeOf(b, file, 6000).changedLocal).toBe(false);
   });
 });
+
+describe('mergeSync reflections', () => {
+  it('carries a reflection to the other device', () => {
+    const reflection = {
+      id: '2026-11',
+      status: 'done' as const,
+      nextGoal: 'Save',
+      updatedAt: '2026-12-01',
+    };
+    const a = device({ ...data(), reflections: [reflection] });
+    const b = device(data());
+    const file = sync(a, null, 1000);
+    sync(b, file, 2000);
+    expect(b.data.reflections).toEqual([reflection]);
+  });
+
+  it('lets the newer of two finished reflections of the same month win on both devices', () => {
+    const base = { id: '2026-11', status: 'done' as const, updatedAt: '2026-12-01' };
+    const a = device({ ...data(), reflections: [{ ...base, nextGoal: 'from A' }] });
+    const b = device({ ...data(), reflections: [{ ...base, nextGoal: 'from B' }] });
+    const fileA = sync(a, null, 1000);
+    const fileB = sync(b, fileA, 2000);
+    sync(a, fileB, 3000);
+    expect(a.data.reflections).toHaveLength(1);
+    expect(b.data.reflections).toEqual(a.data.reflections);
+  });
+});

@@ -1,0 +1,203 @@
+@if (flow.visible()) {
+  <app-dialog
+    variant="adaptive"
+    labelledBy="reflection-title"
+    backdropTestid="reflection-backdrop"
+    [dismissOnBackdrop]="false"
+    (closed)="flow.later()"
+  >
+    <div class="body" data-testid="reflection-dialog">
+      <header class="head">
+        <b id="reflection-title" class="title">{{ 'reflection.title' | t }}</b>
+        <span class="month">{{ 'reflection.subtitle' | t: { month: monthLabel() } }}</span>
+      </header>
+
+      <app-progress-bar
+        [value]="step() + 1"
+        [max]="stepCount"
+        [label]="'reflection.progress' | t: { current: step() + 1, total: stepCount }"
+        fillTestId="reflection-progress-fill"
+      />
+
+      <h2 class="step-title" data-testid="reflection-step-title">{{ stepTitle() | t }}</h2>
+
+      @switch (step()) {
+        @case (0) {
+          <app-field
+            label="{{ 'reflection.income.label' | t }}"
+            testId="reflection-income-input"
+            inputmode="decimal"
+            autocomplete="off"
+            [invalid]="isInvalid(incomeText())"
+            [value]="incomeText()"
+            (valueChange)="incomeText.set($event)"
+          />
+          <app-field
+            label="{{ 'reflection.income.goal' | t }}"
+            testId="reflection-goal-input"
+            inputmode="decimal"
+            autocomplete="off"
+            [invalid]="isInvalid(goalText())"
+            [value]="goalText()"
+            (valueChange)="goalText.set($event)"
+          />
+        }
+        @case (1) {
+          <p class="hint">{{ 'reflection.saved.hint' | t }}</p>
+          <app-field
+            label="{{ 'reflection.saved.label' | t }}"
+            testId="reflection-saved-input"
+            inputmode="decimal"
+            autocomplete="off"
+            [invalid]="isInvalid(savedText())"
+            [value]="savedText()"
+            (valueChange)="savedText.set($event)"
+          />
+        }
+        @case (2) {
+          <app-card padding="roomy">
+            <p class="hint">{{ 'reflection.spent.total' | t: { month: monthLabel() } }}</p>
+            <b class="spent" data-testid="reflection-spent">{{ spentCents() | money }}</b>
+            <p class="hint">
+              {{ 'reflection.spent.income' | t: { amount: (incomeCents() | money) } }}
+            </p>
+          </app-card>
+        }
+        @case (3) {
+          @if (expenses().length === 0) {
+            <p class="hint" data-testid="reflection-no-expenses">
+              {{ 'reflection.biggest.empty' | t }}
+            </p>
+          } @else {
+            <p class="hint">{{ 'reflection.biggest.hint' | t }}</p>
+            <div class="choices" role="radiogroup" [attr.aria-labelledby]="'reflection-title'">
+              @for (expense of expenses(); track expense.id) {
+                <app-radio
+                  name="reflection-biggest"
+                  testId="reflection-biggest-option"
+                  [checked]="biggestId() === expense.id"
+                  (changed)="biggestId.set(expense.id)"
+                >
+                  {{ expenseName(expense) }} · {{ shortDate(expense.date) }} ·
+                  {{ expense.amountCents | money }}
+                </app-radio>
+              }
+              @if (missingChoice(); as missing) {
+                <app-radio
+                  name="reflection-biggest"
+                  testId="reflection-biggest-missing"
+                  [checked]="true"
+                  (changed)="biggestId.set(missing.id)"
+                >
+                  {{ missing.label }}
+                </app-radio>
+              }
+              <app-radio
+                name="reflection-biggest"
+                testId="reflection-biggest-none"
+                [checked]="biggestId() === null"
+                (changed)="biggestId.set(null)"
+              >
+                {{ 'reflection.biggest.none' | t }}
+              </app-radio>
+            </div>
+          }
+        }
+        @case (4) {
+          @if (overBudget().length === 0) {
+            <p class="hint" data-testid="reflection-no-over">{{ 'reflection.over.none' | t }}</p>
+          } @else {
+            <ul appList data-testid="reflection-over-list">
+              @for (spend of overBudget(); track spend.category.id) {
+                <li appListRow>
+                  <span rowContent>{{ spend.category.name }}</span>
+                  <app-tag rowTrailing tone="danger">{{
+                    'reflection.over.by'
+                      | t: { amount: (spend.spentCents - (spend.limitCents ?? 0) | money) }
+                  }}</app-tag>
+                </li>
+              }
+            </ul>
+            <app-field
+              type="textarea"
+              label="{{ 'reflection.over.note' | t }}"
+              testId="reflection-over-note"
+              [rows]="3"
+              [value]="overNote()"
+              (valueChange)="overNote.set($event)"
+            />
+          }
+        }
+        @case (5) {
+          <p class="hint">{{ 'reflection.next.hint' | t }}</p>
+          <div class="chips">
+            @for (key of suggestions; track key) {
+              <button
+                appButton
+                variant="chip"
+                type="button"
+                data-testid="reflection-suggestion"
+                [class.chosen]="nextGoal() === suggestionText(key)"
+                (click)="nextGoal.set(suggestionText(key))"
+              >
+                {{ key | t }}
+              </button>
+            }
+          </div>
+          <app-field
+            label="{{ 'reflection.next.label' | t }}"
+            testId="reflection-next-goal-input"
+            autocomplete="off"
+            [value]="nextGoal()"
+            (valueChange)="nextGoal.set($event)"
+          />
+        }
+      }
+
+      <footer class="actions">
+        <button
+          appButton
+          variant="ghost"
+          type="button"
+          data-testid="reflection-back"
+          [disabled]="step() === 0"
+          (click)="back()"
+        >
+          {{ 'reflection.back' | t }}
+        </button>
+        <button
+          appButton
+          variant="primary"
+          type="button"
+          data-testid="reflection-next"
+          [disabled]="!stepValid()"
+          (click)="next()"
+        >
+          {{ (isLast() ? 'reflection.done' : 'reflection.next') | t }}
+        </button>
+      </footer>
+      <div class="later-row">
+        <button
+          appButton
+          variant="link"
+          type="button"
+          data-testid="reflection-later"
+          (click)="flow.later()"
+        >
+          {{ 'reflection.later' | t }}
+        </button>
+        @if (flow.existing()?.status !== 'done') {
+          <button
+            appButton
+            variant="link"
+            type="button"
+            data-testid="reflection-skip"
+            (click)="flow.skip()"
+          >
+            {{ 'reflection.skip' | t }}
+          </button>
+        }
+      </div>
+    </div>
+  </app-dialog>
+}

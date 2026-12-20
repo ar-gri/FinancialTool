@@ -312,6 +312,20 @@ describe('App', () => {
       expect(guide(el)).toBeNull();
     });
 
+    it('opens the month reflection from the More menu', async () => {
+      const data = emptyData();
+      data.settings.onboardingDismissed = true;
+      localStorage.setItem('kakeibo', JSON.stringify(data));
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="reflection-dialog"]')).toBeNull();
+
+      click(el, 'reflection-open');
+      await fixture.whenStable();
+      expect(el.querySelector('[data-testid="reflection-dialog"]')).not.toBeNull();
+    });
+
     it('stays hidden when it was dismissed in an earlier session', async () => {
       const data = emptyData();
       data.settings.onboardingDismissed = true;
@@ -856,11 +870,26 @@ describe('App', () => {
       expect(await swipe('/budgets', 100, 300)).toBe('/overview');
     });
 
-    it('swipes left from every view behind More to Transactions, not right', async () => {
+    it('swipes right from every view behind More to Transactions, not left', async () => {
       for (const path of NAV_GROUPS.flatMap((group) => group.paths)) {
-        expect(await swipe(`/${path}`, 300, 100)).toBe('/transactions');
+        expect(await swipe(`/${path}`, 100, 300)).toBe('/transactions');
       }
-      expect(await swipe('/rules', 100, 300)).toBe('/rules');
+      expect(await swipe('/rules', 300, 100)).toBe('/rules');
+    });
+
+    it('slides the new view in from the left after that swipe', async () => {
+      const fixture = TestBed.createComponent(App);
+      const router = TestBed.inject(Router);
+      await router.navigateByUrl('/rules');
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      const main = el.querySelector('main')!;
+      vi.stubGlobal('matchMedia', () => ({ matches: true }));
+      touch(main, 'touchstart', 100);
+      touch(main, 'touchend', 300);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(el.querySelector('.view-slide')!.classList).toContain('slide-from-left');
     });
   });
 });

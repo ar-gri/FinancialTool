@@ -9,6 +9,7 @@ export const SYNC_COLLECTIONS = [
   'deposits',
   'pocketMoney',
   'pocketSpends',
+  'reflections',
 ] as const;
 export type SyncCollection = (typeof SYNC_COLLECTIONS)[number];
 
