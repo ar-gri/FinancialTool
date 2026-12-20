@@ -1,0 +1,18 @@
+<div class="tabs" role="tablist" [attr.aria-label]="ariaLabel()" (keydown)="onKey($event)">
+  @for (tab of tabs(); track tab.id) {
+    <button
+      appButton
+      role="tab"
+      class="tab"
+      [id]="tabId(tab.id)"
+      [attr.data-testid]="tab.testId ?? null"
+      [class.active]="selected() === tab.id"
+      [attr.aria-selected]="selected() === tab.id"
+      [attr.aria-controls]="panelId()"
+      [attr.tabindex]="selected() === tab.id ? 0 : -1"
+      (click)="selected.set(tab.id)"
+    >
+      {{ tab.label }}
+    </button>
+  }
+</div>

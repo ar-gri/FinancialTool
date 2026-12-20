@@ -102,38 +102,6 @@ app-toggle {
   flex: 1;
 }
 
-.tabs {
-  display: flex;
-  gap: 4px;
-  border-bottom: 2px solid var(--color-ink);
-}
-
-.tab {
-  flex: 1 1 0;
-  min-height: 44px;
-  margin-bottom: -2px;
-  border: 0;
-  border-bottom: 4px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-ink);
-  font: inherit;
-  font-weight: 700;
-  text-align: center;
-  opacity: 0.6;
-  cursor: pointer;
-}
-
-.tab.active {
-  border-bottom-color: var(--color-ink);
-  opacity: 1;
-}
-
-.tab:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: -2px;
-}
-
 .body {
   display: flex;
   flex: 1 1 0;

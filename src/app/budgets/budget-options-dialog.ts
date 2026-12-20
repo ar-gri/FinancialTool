@@ -23,6 +23,7 @@ import { Dialog } from '../ui/dialog';
 import { CategoryTab } from './category-tab';
 import { parseEuros } from './parse-euros';
 import { Button } from '../ui/button';
+import { Tabs, TabItem } from '../ui/tabs';
 import { Toggle } from '../ui/toggle';
 
 /** Lowest and highest warning share the user can pick, in percent. */
@@ -38,7 +39,7 @@ const WARNING_MAX = 99;
  */
 @Component({
   selector: 'app-budget-options-dialog',
-  imports: [Toggle, Field, Button, CategoryTab, Dialog, TPipe],
+  imports: [Tabs, Toggle, Field, Button, CategoryTab, Dialog, TPipe],
   styleUrl: './budget-options-dialog.css',
   templateUrl: './budget-options-dialog.html',
 })
@@ -54,6 +55,10 @@ export class BudgetOptionsDialog {
   readonly closed = output<void>();
 
   protected readonly tab = signal<'budget' | 'category'>('budget');
+  protected readonly tabs = computed<TabItem[]>(() => [
+    { id: 'budget', label: this.i18n.t('budgetOptions.tabBudget'), testId: 'tab-budget' },
+    { id: 'category', label: this.i18n.t('budgetOptions.tabCategory'), testId: 'tab-category' },
+  ]);
   protected readonly creating = computed(() => this.categoryId() === null);
   protected readonly showCategoryTab = computed(() => this.creating() || this.tab() === 'category');
 
@@ -113,24 +118,6 @@ export class BudgetOptionsDialog {
       if (!this.creating() && !this.category()) this.closed.emit();
     });
     afterNextRender(() => this.host.querySelector<HTMLElement>('input, button')?.focus());
-  }
-
-  /** Arrow keys, Home and End move between the tabs (roving tabindex). */
-  protected onTabKey(event: KeyboardEvent): void {
-    const order = ['budget', 'category'] as const;
-    const index = order.indexOf(this.tab());
-    const next =
-      event.key === 'ArrowRight' || event.key === 'ArrowLeft'
-        ? order[(index + 1) % order.length]
-        : event.key === 'Home'
-          ? order[0]
-          : event.key === 'End'
-            ? order[order.length - 1]
-            : null;
-    if (!next) return;
-    event.preventDefault();
-    this.tab.set(next);
-    this.host.querySelector<HTMLElement>(`#budget-options-tab-${next}`)?.focus();
   }
 
   protected euros(cents: number | null | undefined): string {

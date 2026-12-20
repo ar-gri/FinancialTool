@@ -12,38 +12,12 @@
     }}</b>
 
     @if (!creating()) {
-      <div class="tabs" role="tablist" (keydown)="onTabKey($event)">
-        <button
-          appButton
-          type="button"
-          role="tab"
-          class="tab"
-          id="budget-options-tab-budget"
-          data-testid="tab-budget"
-          [class.active]="tab() === 'budget'"
-          [attr.aria-selected]="tab() === 'budget'"
-          [attr.tabindex]="tab() === 'budget' ? 0 : -1"
-          aria-controls="budget-options-panel"
-          (click)="tab.set('budget')"
-        >
-          {{ 'budgetOptions.tabBudget' | t }}
-        </button>
-        <button
-          appButton
-          type="button"
-          role="tab"
-          class="tab"
-          id="budget-options-tab-category"
-          data-testid="tab-category"
-          [class.active]="tab() === 'category'"
-          [attr.aria-selected]="tab() === 'category'"
-          [attr.tabindex]="tab() === 'category' ? 0 : -1"
-          aria-controls="budget-options-panel"
-          (click)="tab.set('category')"
-        >
-          {{ 'budgetOptions.tabCategory' | t }}
-        </button>
-      </div>
+      <app-tabs
+        [tabs]="tabs()"
+        [(selected)]="tab"
+        idPrefix="budget-options-tab"
+        panelId="budget-options-panel"
+      />
     }
 
     <div
