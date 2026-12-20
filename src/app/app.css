@@ -529,9 +529,12 @@ app-mochi.hop {
     left: 0;
     z-index: 5;
     width: auto;
-    max-height: 70dvh;
+    /* Use the room above the tab bar (not a fixed 70 %) so every group fits on most phones; the rest scrolls inside the sheet. */
+    max-height: calc(100dvh - 64px - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 16px);
     overflow-y: auto;
     overscroll-behavior: contain;
+    /* The sheet owns vertical drags, so the long page behind (home) never takes the scroll. */
+    touch-action: pan-y;
     padding: 24px calc(env(safe-area-inset-right) + 14px) 16px
       calc(env(safe-area-inset-left) + 14px);
     border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
@@ -581,6 +584,12 @@ app-mochi.hop {
 
   .nav-tabs {
     display: none;
+  }
+
+  /* Groups keep their full height; a short sheet scrolls instead of squeezing them. */
+  .nav,
+  .nav-group {
+    flex: none;
   }
 
   .nav-group {

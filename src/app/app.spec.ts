@@ -771,6 +771,14 @@ describe('App', () => {
       expect(sheet.classList.contains('open')).toBe(true);
     });
 
+    it('shows every group in the sheet opened from the home page', async () => {
+      const { fixture, bar, sheet } = await setup();
+      touch(bar, 'touchstart', 600);
+      touch(bar, 'touchend', 520);
+      fixture.detectChanges();
+      expect(sheet.querySelectorAll('[data-testid="nav-group"]').length).toBe(3);
+    });
+
     it('leaves a tap alone', async () => {
       const { fixture, bar, sheet } = await setup();
       touch(bar, 'touchstart', 600);
