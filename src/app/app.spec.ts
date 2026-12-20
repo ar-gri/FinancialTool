@@ -820,6 +820,17 @@ describe('App', () => {
       expect(sheet.querySelectorAll('[data-testid="nav-group"]').length).toBe(3);
     });
 
+    it('does not open from a swipe that starts on the add expense button', async () => {
+      const { fixture, bar, sheet } = await setup();
+      const add = bar.querySelector<HTMLElement>('[data-testid="tab-add-expense"]')!;
+      touch(add, 'touchstart', 600, 0);
+      touch(add, 'touchmove', 560, 200);
+      touch(add, 'touchend', 500, 800);
+      fixture.detectChanges();
+      expect(sheet.classList.contains('open')).toBe(false);
+      expect(sheet.classList.contains('dragging')).toBe(false);
+    });
+
     it('leaves a tap alone', async () => {
       const { fixture, bar, sheet } = await setup();
       touch(bar, 'touchstart', 600);
