@@ -1,7 +1,11 @@
 import {
-  SHEET_CLOSE_DISTANCE,
+  SHEET_FLICK_SPEED,
+  SHEET_LIFT_SLOP,
+  SHEET_SETTLE_DISTANCE,
+  DragSpeed,
+  sheetLiftOffset,
+  startsSheetLift,
   canStartSwipe,
-  SHEET_OPEN_DISTANCE,
   sheetDragOffset,
   shouldCloseSheet,
   shouldOpenSheet,
@@ -60,27 +64,44 @@ describe('canStartSwipe on a modal backdrop', () => {
 });
 
 describe('sheet drag', () => {
-  it('only follows the finger downwards', () => {
+  it('follows the finger down when open and up when closed', () => {
     expect(sheetDragOffset(-20)).toBe(0);
     expect(sheetDragOffset(35)).toBe(35);
+    expect(sheetLiftOffset(20)).toBe(0);
+    expect(sheetLiftOffset(-35)).toBe(-35);
   });
 
-  it('closes only from the threshold on', () => {
-    expect(shouldCloseSheet(SHEET_CLOSE_DISTANCE - 1)).toBe(false);
-    expect(shouldCloseSheet(SHEET_CLOSE_DISTANCE)).toBe(true);
+  it('closes only from the distance on, or on a fast flick', () => {
+    expect(shouldCloseSheet(SHEET_SETTLE_DISTANCE - 1)).toBe(false);
+    expect(shouldCloseSheet(SHEET_SETTLE_DISTANCE)).toBe(true);
+    expect(shouldCloseSheet(10, SHEET_FLICK_SPEED)).toBe(true);
+    expect(shouldCloseSheet(10, SHEET_FLICK_SPEED - 0.1)).toBe(false);
+    expect(shouldCloseSheet(0, 2)).toBe(false);
+  });
+
+  it('opens with the same thresholds, upwards', () => {
+    expect(shouldOpenSheet(-(SHEET_SETTLE_DISTANCE - 1))).toBe(false);
+    expect(shouldOpenSheet(-SHEET_SETTLE_DISTANCE)).toBe(true);
+    expect(shouldOpenSheet(-10, -SHEET_FLICK_SPEED)).toBe(true);
+    expect(shouldOpenSheet(-10, SHEET_FLICK_SPEED)).toBe(false);
+    expect(shouldOpenSheet(30, -2)).toBe(false);
+  });
+
+  it('treats small or sideways moves on the tab bar as taps', () => {
+    expect(startsSheetLift(0, -SHEET_LIFT_SLOP + 1)).toBe(false);
+    expect(startsSheetLift(2, -SHEET_LIFT_SLOP)).toBe(true);
+    expect(startsSheetLift(0, 40)).toBe(false);
+    expect(startsSheetLift(100, -50)).toBe(false);
   });
 });
 
-describe('shouldOpenSheet', () => {
-  it('opens on a clear swipe up from the threshold on', () => {
-    expect(shouldOpenSheet(0, -SHEET_OPEN_DISTANCE + 1)).toBe(false);
-    expect(shouldOpenSheet(5, -SHEET_OPEN_DISTANCE)).toBe(true);
-  });
-
-  it('ignores taps, downward and sideways drags', () => {
-    expect(shouldOpenSheet(0, 0)).toBe(false);
-    expect(shouldOpenSheet(0, 80)).toBe(false);
-    expect(shouldOpenSheet(100, -50)).toBe(false);
+describe('DragSpeed', () => {
+  it('measures the last move and forgets a resting finger', () => {
+    const speed = new DragSpeed();
+    speed.start(100, 0);
+    speed.move(60, 40);
+    expect(speed.at(50)).toBeCloseTo(-1);
+    expect(speed.at(500)).toBe(0);
   });
 });
 

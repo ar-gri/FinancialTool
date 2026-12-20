@@ -746,10 +746,12 @@ describe('App', () => {
   });
 
   describe('swiping up on the tab bar', () => {
-    function touch(el: Element, type: string, y: number): void {
+    /** `time` in ms lets a test choose slow drags or quick flicks. */
+    function touch(el: Element, type: string, y: number, time = 0): void {
       const point = [{ clientX: 100, clientY: y }];
-      const event = new Event(type, { bubbles: true });
+      const event = new Event(type, { bubbles: true, cancelable: true });
       Object.assign(event, { touches: type === 'touchend' ? [] : point, changedTouches: point });
+      Object.defineProperty(event, 'timeStamp', { value: time });
       el.dispatchEvent(event);
     }
 
@@ -763,20 +765,47 @@ describe('App', () => {
       return { fixture, bar, sheet };
     }
 
-    it('opens the More sheet', async () => {
+    it('follows the finger while dragging, then opens in one swipe', async () => {
       const { fixture, bar, sheet } = await setup();
-      touch(bar, 'touchstart', 600);
-      touch(bar, 'touchend', 520);
+      touch(bar, 'touchstart', 600, 0);
+      touch(bar, 'touchmove', 560, 200);
+      fixture.detectChanges();
+      expect(sheet.classList.contains('dragging')).toBe(true);
+      expect(sheet.style.getPropertyValue('--sheet-lift')).toBe('-40px');
+      touch(bar, 'touchmove', 500, 400);
+      touch(bar, 'touchend', 500, 800);
       fixture.detectChanges();
       expect(sheet.classList.contains('open')).toBe(true);
+      expect(sheet.classList.contains('dragging')).toBe(false);
+    });
+
+    it('opens on a short, fast flick', async () => {
+      const { fixture, bar, sheet } = await setup();
+      touch(bar, 'touchstart', 600, 0);
+      touch(bar, 'touchmove', 570, 30);
+      touch(bar, 'touchend', 570, 40);
+      fixture.detectChanges();
+      expect(sheet.classList.contains('open')).toBe(true);
+    });
+
+    it('snaps back when dragged a short way slowly', async () => {
+      const { fixture, bar, sheet } = await setup();
+      touch(bar, 'touchstart', 600, 0);
+      touch(bar, 'touchmove', 560, 400);
+      touch(bar, 'touchend', 560, 900);
+      fixture.detectChanges();
+      expect(sheet.classList.contains('open')).toBe(false);
+      expect(sheet.classList.contains('dragging')).toBe(false);
     });
 
     it('leaves a tap alone', async () => {
       const { fixture, bar, sheet } = await setup();
       touch(bar, 'touchstart', 600);
-      touch(bar, 'touchend', 598);
+      touch(bar, 'touchmove', 598, 20);
+      touch(bar, 'touchend', 598, 40);
       fixture.detectChanges();
       expect(sheet.classList.contains('open')).toBe(false);
+      expect(sheet.classList.contains('dragging')).toBe(false);
     });
   });
 

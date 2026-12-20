@@ -548,9 +548,17 @@ app-mochi.hop {
     transition-delay: 0s;
   }
 
-  /* The sheet follows the finger without easing while it is dragged. */
+  /* The sheet follows the finger without easing while it is dragged; a lift from the tab bar shows the hidden sheet. */
   .sidebar.dragging {
     transition: none;
+    visibility: visible;
+  }
+
+  /* Closed and lifted by a finger: --sheet-lift is negative, so the sheet rises from below the screen. */
+  .sidebar.dragging:not(.open) {
+    transform: translateY(
+      max(0px, calc(100% + 64px + env(safe-area-inset-bottom) + var(--sheet-lift, 0px)))
+    );
   }
 
   @media (prefers-reduced-motion: reduce) {
