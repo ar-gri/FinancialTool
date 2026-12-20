@@ -196,7 +196,8 @@
     />
   } @else {
     <section class="breakdown">
-      <div class="donut-wrap">
+      <!-- data-no-swipe: dragging over the donut must not swipe the page -->
+      <div class="donut-wrap" data-no-swipe>
         <svg
           class="donut"
           [class.has-active]="activeSegment() !== null"
@@ -214,7 +215,9 @@
               role="button"
               tabindex="0"
               [attr.aria-pressed]="selectedId() === seg.id"
-              [attr.aria-label]="seg.name + ': ' + (seg.spentCents | money)"
+              [attr.aria-label]="
+                seg.name + ': ' + (seg.spentCents | money) + ', ' + seg.percent + '%'
+              "
               (click)="toggleSegment(seg.id)"
               (keydown.enter)="toggleSegment(seg.id)"
               (keydown.space)="toggleSegment(seg.id); $event.preventDefault()"
@@ -235,6 +238,8 @@
               class="donut-hit"
               aria-hidden="true"
               (click)="toggleSegment(seg.id)"
+              (pointerdown)="touchSegment($event, seg.id)"
+              (pointercancel)="hoverSegment(null)"
               (mouseenter)="hoverSegment(seg.id)"
               (mouseleave)="hoverSegment(null)"
               cx="21"
@@ -250,9 +255,28 @@
             <div class="donut-center-content" data-testid="donut-center">
               <span class="donut-center-name">{{ active.name }}</span>
               <b class="donut-center-amount">{{ active.spentCents | money }}</b>
+              <span class="donut-center-share" data-testid="donut-center-share"
+                >{{ active.percent }}%</span
+              >
             </div>
           }
         </div>
+        <table class="visually-hidden" data-testid="donut-table">
+          <caption>
+            {{
+              'overview.donutLabel' | t
+            }}
+          </caption>
+          <tbody>
+            @for (seg of segments(); track seg.id) {
+              <tr>
+                <th scope="row">{{ seg.name }}</th>
+                <td>{{ seg.spentCents | money }}</td>
+                <td>{{ seg.percent }}%</td>
+              </tr>
+            }
+          </tbody>
+        </table>
       </div>
 
       <ul appList class="rows">
@@ -261,6 +285,11 @@
             <a
               rowContent
               class="row"
+              [class.active]="isActive(row.category.id)"
+              (mouseenter)="hoverSegment(row.category.id)"
+              (mouseleave)="hoverSegment(null)"
+              (focus)="hoverSegment(row.category.id)"
+              (blur)="hoverSegment(null)"
               routerLink="/transactions"
               [queryParams]="categoryQuery(row.category.id)"
               data-testid="category-row"
@@ -285,7 +314,13 @@
           </li>
         }
         @if (pocketRow(); as pocket) {
-          <li class="row" data-testid="pocket-row">
+          <li
+            class="row"
+            [class.active]="isActive(pocket.id)"
+            (mouseenter)="hoverSegment(pocket.id)"
+            (mouseleave)="hoverSegment(null)"
+            data-testid="pocket-row"
+          >
             <span class="tile" [style.background]="pocket.color"
               ><app-icon [name]="pocket.icon"
             /></span>

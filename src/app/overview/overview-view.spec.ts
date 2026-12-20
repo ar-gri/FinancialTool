@@ -707,6 +707,38 @@ describe('OverviewView', () => {
     expect(root.querySelector('[data-testid=donut-center]')).toBeNull();
   });
 
+  it('shows the share in the donut center and links the legend row to the segment', async () => {
+    const { root, fixture } = await render(seedData());
+    const seg = root.querySelector('[data-testid=donut-segment]')!;
+    seg.dispatchEvent(new Event('mouseenter'));
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid=donut-center-share]')!.textContent).toMatch(/^\d+%$/);
+    expect(root.querySelectorAll('[data-testid=category-row].active').length).toBe(1);
+  });
+
+  it('highlights the donut segment when a legend row is hovered', async () => {
+    const { root, fixture } = await render(seedData());
+    const row = root.querySelector('[data-testid=category-row]')!;
+    row.dispatchEvent(new Event('mouseenter'));
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid=donut-center]')).not.toBeNull();
+  });
+
+  it('gives touch feedback on touch-down and offers a hidden data table', async () => {
+    const { root, fixture } = await render(seedData());
+    const hit = root.querySelector('.donut-hit')!;
+    hit.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid=donut-center]')).not.toBeNull();
+    const rows = root.querySelectorAll('[data-testid=donut-table] tbody tr');
+    expect(rows.length).toBe(root.querySelectorAll('[data-testid=donut-segment]').length);
+  });
+
+  it('keeps page swipes out of the donut', async () => {
+    const { root } = await render(seedData());
+    expect(root.querySelector('.donut-wrap')!.hasAttribute('data-no-swipe')).toBe(true);
+  });
+
   it('lists every category with icon, name, spent and percent of limit', async () => {
     const { root, store } = await render(
       withData((d) => {
