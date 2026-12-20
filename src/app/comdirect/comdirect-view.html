@@ -214,13 +214,13 @@
                 </button>
               </div>
             } @else {
-              <app-checkbox
+              <app-toggle
                 testId="background-toggle"
                 [checked]="!!background()"
                 (changed)="setBackground($event)"
               >
                 {{ 'comdirect.backgroundToggle' | t }}
-              </app-checkbox>
+              </app-toggle>
             }
           </section>
         }
