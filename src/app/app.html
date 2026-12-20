@@ -227,7 +227,7 @@
       }
       <div class="header-chips">
         @if (showMonthSwitcher() && !isCurrentMonth()) {
-          <!-- Replaces streak and level so the picker row never grows past one line. -->
+          <!-- Replaces streak and gold so the picker row never grows past one line. -->
           <button
             appButton
             type="button"
@@ -245,20 +245,15 @@
             }}</span></span
           >
           <a
-            class="chip level-chip"
-            [class.pulse]="xpGain() !== null"
-            routerLink="/quests"
-            data-testid="level-chip"
-            [attr.aria-label]="
-              'shell.levelOpen' | t: { level: store.game().level, xp: store.game().xp }
-            "
+            class="chip gold-chip"
+            [class.pulse]="goldGain() !== null"
+            routerLink="/wardrobe"
+            data-testid="gold-chip"
+            [attr.aria-label]="'shell.goldOpen' | t: { gold: gold() }"
           >
-            {{ 'shell.level' | t: { level: store.game().level, xp: store.game().xp } }}
-            <span class="xp-track" aria-hidden="true"
-              ><span class="xp-fill" data-testid="xp-fill" [style.width.%]="levelPercent()"></span
-            ></span>
-            @if (xpGain(); as gain) {
-              <span class="xp-gain" data-testid="xp-gain">+{{ gain }}</span>
+            {{ 'shell.gold' | t: { gold: gold() } }}
+            @if (goldGain(); as gain) {
+              <span class="gold-gain" data-testid="gold-gain">+{{ gain }}</span>
             }
           </a>
         }

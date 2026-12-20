@@ -3,7 +3,6 @@ import { StoreData } from './model';
 import { defaultCategories } from './seed';
 import { STORAGE } from './storage';
 import { emptyData, Store } from './store';
-import { XP_PER_EXPENSE } from '../game/xp';
 
 async function setup() {
   const stored: StoreData = {
@@ -35,15 +34,13 @@ async function setup() {
 }
 
 describe('Store game rewards', () => {
-  it('pays XP for a manual expense and none for a synced one', async () => {
+  it('gives no XP or gold for a manual or a synced expense', async () => {
     const { store, a } = await setup();
-    expect(store.game().xp).toBe(0);
     store.addTransaction({ amountCents: 500, categoryId: a, date: '2026-11-13', note: '' });
-    expect(store.game().xp).toBe(XP_PER_EXPENSE);
     store.importBankTransactions([
       { reference: 'r1', bookingDate: '2026-11-14', amountCents: -900, payee: 'Shop' },
     ]);
-    expect(store.game().xp).toBe(XP_PER_EXPENSE);
+    expect(store.game()).toMatchObject({ xp: 0, level: 1, goldEarned: 0 });
   });
 
   it('marks items the user categorized, and takes the mark back with the undo', async () => {

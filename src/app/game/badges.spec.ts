@@ -103,14 +103,6 @@ describe('badges', () => {
     expect(unlocked(data({ categories: [cat('Travel', 10000)] }))).toEqual(['trip-ready']);
   });
 
-  it('unlocks Level 10 at 1458 XP', () => {
-    const d = emptyData();
-    d.game.xp = 1457;
-    expect(unlocked(d)).toEqual([]);
-    d.game.xp = 1458;
-    expect(unlocked(d)).toEqual(['level-10']);
-  });
-
   it('keeps a stored badge unlocked', () => {
     const d = emptyData();
     d.game.badges = ['first-log'];

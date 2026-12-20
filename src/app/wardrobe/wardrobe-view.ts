@@ -3,26 +3,24 @@ import { EquipSlot } from '../data/model';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
 import { Store } from '../data/store';
-import { isoDay } from '../game/days';
-import { NOW } from '../game/game';
+import { goldBalance } from '../game/gold';
 import { WARDROBE_ITEMS, wearingSummary } from '../game/items';
 import { Mochi } from '../mascot/mochi';
 import { EmptyState } from '../ui/empty-state';
-import { ProgressBar } from '../ui/progress-bar';
 import { Tag } from '../ui/tag';
 import { Card } from '../ui/card';
 import { Button } from '../ui/button';
 
 @Component({
   selector: 'app-wardrobe-view',
-  imports: [Card, Button, EmptyState, Mochi, ProgressBar, Tag, TPipe],
+  imports: [Card, Button, EmptyState, Mochi, Tag, TPipe],
   styleUrl: './wardrobe-view.css',
   templateUrl: './wardrobe-view.html',
 })
 export class WardrobeView {
   protected readonly store = inject(Store);
-  private readonly now = inject(NOW);
   private readonly i18n = inject(I18n);
+  protected readonly gold = computed(() => goldBalance(this.store.game()));
   protected readonly hasItems = computed(() => this.store.game().ownedItems.length > 0);
 
   /** The locked item shown on Mochi as a goal, or null. */
@@ -41,8 +39,6 @@ export class WardrobeView {
   protected readonly items = computed(() => {
     const { ownedItems, newItems } = this.store.game();
     const equipped = this.equipped();
-    const data = this.store.data();
-    const today = isoDay(this.now());
     return WARDROBE_ITEMS.map((item) => {
       const owned = ownedItems.includes(item.id);
       const worn = owned && equipped[item.slot] === item.id;
@@ -52,13 +48,18 @@ export class WardrobeView {
         worn,
         isNew: owned && (this.fresh.has(item.id) || !!newItems?.includes(item.id)),
         previewing: this.previewId() === item.id,
-        progress: owned ? null : (item.progress?.(data, today) ?? null),
-        tag: worn ? 'wardrobe.tagWearing' : owned ? 'wardrobe.tagWear' : 'wardrobe.tagLocked',
+        tag: worn
+          ? 'wardrobe.tagWearing'
+          : owned
+            ? 'wardrobe.tagWear'
+            : item.price === undefined
+              ? 'wardrobe.tagLocked'
+              : 'wardrobe.tagPrice',
       };
     });
   });
 
-  /** The locked item being previewed with its progress, or null. */
+  /** The locked item being previewed, or null. */
   protected readonly preview = computed(
     () => this.items().find((i) => i.previewing && !i.owned) ?? null,
   );
@@ -71,8 +72,13 @@ export class WardrobeView {
     return (equipped[slot] as string | null | undefined) ?? null;
   }
 
-  protected progressPercent(p: { current: number; target: number }): number {
-    return Math.round((p.current / p.target) * 100);
+  /** Gold still missing for the previewed item; 0 when it is affordable. */
+  protected missingGold(price: number): number {
+    return Math.max(0, price - this.gold());
+  }
+
+  protected buy(id: string): void {
+    if (this.store.buyItem(id)) this.previewId.set(null);
   }
 
   protected onItem(item: { id: string; owned: boolean }): void {

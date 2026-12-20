@@ -1,4 +1,4 @@
-import { GameState, StoreData } from '../data/model';
+import { GameState } from '../data/model';
 import { emptyData, emptyGameState } from '../data/store';
 import { BOSS_REWARDS } from './boss';
 import { toggleEquipped, WARDROBE_ITEMS, wearingSummary } from './items';
@@ -68,69 +68,10 @@ describe('WARDROBE_ITEMS', () => {
     expect(new Set(WARDROBE_ITEMS.map((i) => i.id)).size).toBe(13);
   });
 
-  const rule = (id: string) => WARDROBE_ITEMS.find((i) => i.id === id)!.unlocked!;
-  const tx = (date: string) => ({
-    id: date,
-    amountCents: 100,
-    categoryId: 'rent',
-    date,
-    note: '',
-    source: 'manual' as const,
-  });
-  const withTx = (dates: string[], badges: string[] = []): StoreData => {
-    const data = emptyData();
-    return {
-      ...data,
-      transactions: dates.map(tx),
-      game: { ...data.game, badges },
-    };
-  };
-
-  it('unlocks the Christmas hoodie with an expense dated in December, in any year', () => {
-    expect(rule('xmas-hoodie')(withTx(['2026-11-30']), '2026-12-02')).toBe(false);
-    expect(rule('xmas-hoodie')(withTx(['2025-12-24']), '2026-12-02')).toBe(true);
-  });
-
-  it('unlocks the party hat with 25 imported items the user categorized', () => {
-    const mine = (n: number, flag = true) =>
-      Array.from({ length: n }, (_, i) => ({
-        ...tx(`2026-01-${i}`),
-        source: 'import' as const,
-        categorizedByUser: flag,
-      }));
-    const data = (transactions: ReturnType<typeof mine>) => ({ ...withTx([]), transactions });
-    expect(rule('partyhat')(data(mine(24)), '2026-12-02')).toBe(false);
-    expect(rule('partyhat')(data(mine(50, false)), '2026-12-02')).toBe(false);
-    expect(rule('partyhat')(data(mine(25)), '2026-12-02')).toBe(true);
-  });
-
-  it('unlocks the kasa and the sunglasses with a 7 and 14-day streak', () => {
-    const data = {
-      ...withTx(['2026-03-01', '2026-03-14']),
-      categories: [
-        { id: 'rent', name: 'Food', icon: 'x', color: '#fff', monthlyLimitCents: 300000 },
-      ],
-    };
-    expect(rule('kasa')(data, '2026-03-07')).toBe(false);
-    expect(rule('kasa')(data, '2026-03-08')).toBe(true);
-    expect(rule('sunglasses')(data, '2026-03-14')).toBe(false);
-    expect(rule('sunglasses')(data, '2026-03-15')).toBe(true);
-  });
-
-  it('unlocks the hachimaki at level 3 and the bow tie at level 10 (#74)', () => {
-    const atLevel = (level: number) => {
-      const data = withTx([]);
-      return { ...data, game: { ...data.game, level } };
-    };
-    expect(rule('hachimaki')(atLevel(2), '2026-12-02')).toBe(false);
-    expect(rule('hachimaki')(atLevel(3), '2026-12-02')).toBe(true);
-    expect(rule('hachimaki')(atLevel(5), '2026-12-02')).toBe(true);
-    expect(rule('bowtie')(atLevel(9), '2026-12-02')).toBe(false);
-    expect(rule('bowtie')(atLevel(10), '2026-12-02')).toBe(true);
-  });
-
-  it('unlocks the medal with the budget keeper badge', () => {
-    expect(rule('medal')(withTx([]), '2026-12-02')).toBe(false);
-    expect(rule('medal')(withTx([], ['budget-keeper']), '2026-12-02')).toBe(true);
+  it('gives every non-boss item a price and no boss reward a price', () => {
+    for (const item of WARDROBE_ITEMS) {
+      const isBossReward = BOSS_REWARDS.includes(item.id);
+      expect(item.price === undefined).toBe(isBossReward);
+    }
   });
 });

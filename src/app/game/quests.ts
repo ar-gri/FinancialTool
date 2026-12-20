@@ -29,7 +29,7 @@ export interface QuestDefinition {
   id: string;
   name: string;
   description: string;
-  rewardXp: number;
+  rewardGold: number;
   /** `once` quests are paid once, ever; the others are paid once per week or month. */
   period: QuestPeriodKind;
   /** Progress inside `period`; `once` quests get {@link ONCE_PERIOD} and ignore it. */
@@ -302,7 +302,7 @@ export const QUESTS: readonly QuestDefinition[] = [
     id: 'log-5-days',
     name: 'Five in a row',
     description: 'Stay within the daily pace on 5 days in a row.',
-    rewardXp: 50,
+    rewardGold: 50,
     period: 'once',
     progress: (data, today) => ({
       current: Math.min(5, longestStreak(keptDays(data, today))),
@@ -313,7 +313,7 @@ export const QUESTS: readonly QuestDefinition[] = [
     id: 'dining-limit',
     name: 'Dining under control',
     description: 'Stay under the Dining limit until the month ends.',
-    rewardXp: 100,
+    rewardGold: 100,
     period: 'once',
     progress: diningProgress,
   },
@@ -321,7 +321,7 @@ export const QUESTS: readonly QuestDefinition[] = [
     id: 'no-spend-weekend',
     name: 'No-spend weekend',
     description: 'Spend nothing on a whole Saturday and Sunday.',
-    rewardXp: 75,
+    rewardGold: 75,
     period: 'once',
     progress: noSpendWeekendProgress,
   },
@@ -329,7 +329,7 @@ export const QUESTS: readonly QuestDefinition[] = [
     id: 'calm-days',
     name: 'Two calm days',
     description: 'Have at least 2 days this week without variable spending.',
-    rewardXp: 40,
+    rewardGold: 40,
     period: 'weekly',
     progress: calmDaysProgress,
   },
@@ -337,7 +337,7 @@ export const QUESTS: readonly QuestDefinition[] = [
     id: 'early-warning',
     name: 'Early warning',
     description: 'End the week with a positive forecast for the month end.',
-    rewardXp: 50,
+    rewardGold: 50,
     period: 'weekly',
     progress: earlyWarningProgress,
   },
@@ -345,7 +345,7 @@ export const QUESTS: readonly QuestDefinition[] = [
     id: 'perfect-month',
     name: 'Perfect month',
     description: 'Keep every variable budget under its limit for the whole month.',
-    rewardXp: 120,
+    rewardGold: 120,
     period: 'monthly',
     progress: perfectMonthProgress,
   },
@@ -353,7 +353,7 @@ export const QUESTS: readonly QuestDefinition[] = [
     id: 'beat-last-month',
     name: 'Beat last month',
     description: 'Spend less from the variable budgets than in the previous month.',
-    rewardXp: 80,
+    rewardGold: 80,
     period: 'monthly',
     progress: beatLastMonthProgress,
   },
@@ -361,7 +361,7 @@ export const QUESTS: readonly QuestDefinition[] = [
     id: 'days-on-pace',
     name: '20 days on pace',
     description: 'Stay within the daily pace on at least 20 days of the month.',
-    rewardXp: 100,
+    rewardGold: 100,
     period: 'monthly',
     progress: daysOnPaceProgress,
   },
@@ -369,7 +369,7 @@ export const QUESTS: readonly QuestDefinition[] = [
     id: 'pocket-pro',
     name: 'Pocket money pro',
     description: "End the month with nobody's pocket money below zero.",
-    rewardXp: 80,
+    rewardGold: 80,
     period: 'monthly',
     progress: pocketProProgress,
   },
@@ -377,7 +377,7 @@ export const QUESTS: readonly QuestDefinition[] = [
     id: 'hat-trick',
     name: 'Hat trick',
     description: 'Defeat the monthly boss 3 months in a row.',
-    rewardXp: 200,
+    rewardGold: 200,
     period: 'once',
     progress: hatTrickProgress,
   },
@@ -385,7 +385,7 @@ export const QUESTS: readonly QuestDefinition[] = [
     id: 'comeback',
     name: 'Comeback',
     description: 'After a broken streak, stay within the daily pace on 3 days in a row again.',
-    rewardXp: 100,
+    rewardGold: 100,
     period: 'once',
     progress: comebackProgress,
   },

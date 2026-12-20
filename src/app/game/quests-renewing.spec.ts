@@ -363,7 +363,7 @@ describe('paying quests', () => {
     const first = reconcileGame(d, WEEK_DAY);
     expect(first.game.completedQuests).toContain('calm-days:2026-W50');
     expect(first.events).toContainEqual(
-      expect.objectContaining({ kind: 'quest', id: 'calm-days', rewardXp: 40 }),
+      expect.objectContaining({ kind: 'quest', id: 'calm-days', rewardGold: 40 }),
     );
     const again = reconcileGame({ ...d, game: first.game }, '2026-12-17');
     expect(again.events.filter((e) => e.kind === 'quest' && e.id === 'calm-days')).toEqual([]);

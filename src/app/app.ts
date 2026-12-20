@@ -10,7 +10,7 @@ import { Store } from './data/store';
 import { I18n } from './i18n/i18n';
 import { TPipe } from './i18n/t.pipe';
 import { Game } from './game/game';
-import { levelProgress } from './game/xp';
+import { goldBalance } from './game/gold';
 import { HeaderEvents } from './header-events';
 import { ThemeService } from './theme';
 import { CHEER_DURATION_MS, GameEvents } from './mascot/game-events';
@@ -61,7 +61,7 @@ import { Stepper } from './ui/stepper';
 import { Toggle } from './ui/toggle';
 
 /** How long the +N XP badge stays visible. */
-const XP_GAIN_MS = 1800;
+const GOLD_GAIN_MS = 1800;
 
 /** Entries with their own phone tab; every other entry sits behind More. */
 const TAB_PATHS = ['overview', 'budgets', 'transactions'];
@@ -167,15 +167,12 @@ export class App {
   protected readonly game = inject(Game);
   protected readonly headerEvents = inject(HeaderEvents);
 
-  /** Share of the current level already earned, for the bar in the level chip. */
-  protected readonly levelPercent = computed(() => {
-    const { into, span } = levelProgress(this.store.game().xp);
-    return Math.round((into / span) * 100);
-  });
-  /** XP of the latest gain while the +N badge shows, otherwise null. */
-  protected readonly xpGain = signal<number | null>(null);
-  private xpPrev: number | null = null;
-  private xpGainTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Gold the user can spend, shown in the header chip. */
+  protected readonly gold = computed(() => goldBalance(this.store.game()));
+  /** Gold of the latest gain while the +N badge shows, otherwise null. */
+  protected readonly goldGain = signal<number | null>(null);
+  private goldPrev: number | null = null;
+  private goldGainTimer: ReturnType<typeof setTimeout> | undefined;
 
   protected readonly isCurrentMonth = computed(
     () => this.store.selectedMonth() === monthKeyOf(new Date()),
@@ -507,13 +504,13 @@ export class App {
       this.moreOpen.set(false);
     });
     effect(() => {
-      const xp = this.store.game().xp;
-      const gained = this.xpPrev === null ? 0 : xp - this.xpPrev;
-      this.xpPrev = xp;
+      const earned = this.store.game().goldEarned;
+      const gained = this.goldPrev === null ? 0 : earned - this.goldPrev;
+      this.goldPrev = earned;
       if (gained <= 0) return;
-      clearTimeout(this.xpGainTimer);
-      this.xpGain.set(gained);
-      this.xpGainTimer = setTimeout(() => this.xpGain.set(null), XP_GAIN_MS);
+      clearTimeout(this.goldGainTimer);
+      this.goldGain.set(gained);
+      this.goldGainTimer = setTimeout(() => this.goldGain.set(null), GOLD_GAIN_MS);
     });
     effect(() => {
       const event = this.gameEvents.latest();
@@ -530,7 +527,7 @@ export class App {
     inject(DestroyRef).onDestroy(() => {
       clearTimeout(this.cheerTimer);
       clearTimeout(this.hopTimer);
-      clearTimeout(this.xpGainTimer);
+      clearTimeout(this.goldGainTimer);
     });
   }
 }

@@ -383,7 +383,6 @@ export class AddExpenseDialog {
           file.type,
         );
       }
-      const xpBefore = this.store.game().xp;
       const id = this.store.addTransaction({
         amountCents,
         categoryId,
@@ -394,10 +393,7 @@ export class AddExpenseDialog {
       if (id) {
         successHaptic();
         playSound('saved');
-        this.gameEvents.emit('expense-added', undefined, {
-          xp: this.store.game().xp - xpBefore,
-          categoryId,
-        });
+        this.gameEvents.emit('expense-added', undefined, { categoryId });
         this.dialog.hide();
       }
     } catch (err) {

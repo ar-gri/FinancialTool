@@ -529,9 +529,9 @@ describe('App', () => {
       for (let i = 0; i < 10; i++) q(fixture, 'month-prev')!.click();
       await fixture.whenStable();
       expect(q(fixture, 'month-label')!.textContent).toBe('January 2026');
-      // The button takes the place of streak and level, so the row stays one line.
+      // The button takes the place of streak and gold, so the row stays one line.
       expect(q(fixture, 'streak-chip')).toBeNull();
-      expect(q(fixture, 'level-chip')).toBeNull();
+      expect(q(fixture, 'gold-chip')).toBeNull();
 
       q(fixture, 'month-today')!.click();
       await fixture.whenStable();
@@ -570,7 +570,7 @@ describe('App', () => {
     const q = (fixture: { nativeElement: unknown }, id: string) =>
       (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
 
-    it('shows streak and level from the game state, also on views without the switcher', async () => {
+    it('shows streak and the gold balance, also on views without the switcher', async () => {
       const fixture = await render();
       const store = TestBed.inject(Store);
       const days = Array.from(
@@ -580,27 +580,28 @@ describe('App', () => {
       store.update((d) => ({
         ...d,
         transactions: days.map((date) => ({ ...tx, id: date, date })),
-        game: { ...d.game, xp: 1240 },
+        game: { ...d.game, goldEarned: 1240, boughtItems: ['hachimaki'] },
       }));
       await TestBed.inject(Router).navigateByUrl('/annual');
       await fixture.whenStable();
       expect(q(fixture, 'streak-chip').textContent).toContain('12 days');
-      // A streak quest or badge may add XP on top of the 1240 set above, so compare with the state.
-      const { level, xp } = store.data().game;
-      expect(xp).toBeGreaterThanOrEqual(1240);
-      expect(level).toBeGreaterThanOrEqual(9);
-      expect(q(fixture, 'level-chip').textContent).toContain(`Lv ${level} · ${xp} XP`);
+      // Streak quests and milestones may add gold on top, so compare with the state.
+      const { goldEarned } = store.data().game;
+      expect(goldEarned).toBeGreaterThanOrEqual(1240);
+      expect(q(fixture, 'gold-chip').textContent).toContain(`${goldEarned - 150} gold`);
     });
 
-    it('links the level chip to quests, shows a progress bar and a +N badge on XP gain', async () => {
+    it('links the gold chip to the wardrobe and shows a +N badge on a gold gain', async () => {
       const fixture = await render();
-      const chip = q(fixture, 'level-chip');
-      expect(chip.getAttribute('href')).toMatch(/\/quests$/);
-      expect(q(fixture, 'xp-fill')).toBeTruthy();
-      expect(fixture.nativeElement.querySelector('[data-testid="xp-gain"]')).toBeNull();
-      TestBed.inject(Store).update((d) => ({ ...d, game: { ...d.game, xp: d.game.xp + 10 } }));
+      const chip = q(fixture, 'gold-chip');
+      expect(chip.getAttribute('href')).toMatch(/\/wardrobe$/);
+      expect(fixture.nativeElement.querySelector('[data-testid="gold-gain"]')).toBeNull();
+      TestBed.inject(Store).update((d) => ({
+        ...d,
+        game: { ...d.game, goldEarned: d.game.goldEarned + 10 },
+      }));
       await fixture.whenStable();
-      expect(q(fixture, 'xp-gain').textContent).toContain('+10');
+      expect(q(fixture, 'gold-gain').textContent).toContain('+10');
     });
 
     it('uses the singular for a one-day streak', async () => {

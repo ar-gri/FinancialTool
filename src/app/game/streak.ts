@@ -80,6 +80,14 @@ export function currentStreak(days: ReadonlySet<IsoDate>, today: IsoDate): numbe
   return count;
 }
 
+/** The first day of the streak `currentStreak` counts, or `null` when there is none. */
+export function currentStreakStart(days: ReadonlySet<IsoDate>, today: IsoDate): IsoDate | null {
+  const count = currentStreak(days, today);
+  if (count === 0) return null;
+  const last = days.has(today) ? today : addDays(today, -1);
+  return addDays(last, -(count - 1));
+}
+
 /** The longest run of consecutive days in `days`. */
 export function longestStreak(days: ReadonlySet<IsoDate>): number {
   let longest = 0;

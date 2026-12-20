@@ -132,6 +132,10 @@ export function seedData(): StoreData {
     game: {
       xp: 1240,
       level: 9,
+      goldEarned: 620,
+      boughtItems: [],
+      goldBase: 620,
+      goldPaid: {},
       streakDays: 12,
       completedQuests: [],
       badges: [],

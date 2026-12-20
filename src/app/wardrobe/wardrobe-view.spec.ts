@@ -41,12 +41,13 @@ async function render(
 }
 
 describe('WardrobeView', () => {
-  it('shows all thirteen items with name and Locked tag when nothing is owned', async () => {
+  it('shows all thirteen items with name and Boss only tag for boss items when nothing is owned', async () => {
     const { root, item, tag, summary } = await render([]);
     expect(root.querySelectorAll('.item').length).toBe(13);
     expect(item('crown').textContent).toContain('Gold crown');
     expect(item('crown').textContent).toContain('Defeat the boss of January, May or September');
-    expect(tag('crown')).toBe('Locked');
+    expect(tag('crown')).toBe('Boss only');
+    expect(tag('hachimaki')).toBe('150 gold');
     expect(summary()).toBe('Wearing nothing');
     expect(root.querySelector('[data-testid=wardrobe-empty]')).not.toBeNull();
   });
@@ -64,7 +65,7 @@ describe('WardrobeView', () => {
     });
     expect(tag('hachimaki')).toBe('Wearing');
     expect(tag('glasses')).toBe('Wear');
-    expect(tag('scarf')).toBe('Locked');
+    expect(tag('scarf')).toBe('250 gold');
   });
 
   it('wears the Christmas hoodie in the body slot and draws the dachshund', async () => {
@@ -112,14 +113,40 @@ describe('WardrobeView', () => {
     expect(root.querySelector('app-mochi .crown-edge')).toBeNull();
   });
 
-  it('shows the progress toward a locked item', async () => {
-    const { fixture, root, item } = await render([]);
-    item('glasses').click();
+  it('shows the gold balance and a disabled buy button while gold is missing', async () => {
+    const { fixture, root, store, item } = await render([]);
+    store.update((d) => ({ ...d, game: { ...d.game, goldEarned: 100 } }));
     await fixture.whenStable();
-    expect(root.querySelector('[data-testid="item-progress"]')?.textContent).toContain(
-      '0 of 3 quests done',
+    expect(root.querySelector('[data-testid="wardrobe-gold"]')?.textContent).toContain('100');
+    item('hachimaki').click();
+    await fixture.whenStable();
+    const buy = root.querySelector<HTMLButtonElement>('[data-testid="item-buy"]')!;
+    expect(buy.textContent).toContain('Buy for 150 gold');
+    expect(buy.disabled).toBe(true);
+    expect(root.querySelector('[data-testid="item-missing"]')?.textContent).toContain('50 more');
+  });
+
+  it('buys the previewed item with gold and then lets the user wear it', async () => {
+    const { fixture, root, store, item, tag } = await render([]);
+    store.update((d) => ({ ...d, game: { ...d.game, goldEarned: 200 } }));
+    item('hachimaki').click();
+    await fixture.whenStable();
+    root.querySelector<HTMLButtonElement>('[data-testid="item-buy"]')!.click();
+    await fixture.whenStable();
+    expect(store.game().ownedItems).toEqual(['hachimaki']);
+    expect(root.querySelector('[data-testid="wardrobe-gold"]')?.textContent).toContain('50');
+    expect(tag('hachimaki')).toBe('Wear');
+    expect(root.querySelector('[data-testid="item-preview"]')).toBeNull();
+  });
+
+  it('offers no buy button for a boss item', async () => {
+    const { fixture, root, item } = await render([]);
+    item('crown').click();
+    await fixture.whenStable();
+    expect(root.querySelector('[data-testid="item-buy"]')).toBeNull();
+    expect(root.querySelector('[data-testid="item-preview"]')?.textContent).toContain(
+      'cannot be bought',
     );
-    expect(root.querySelector('[role="progressbar"]')).toBeTruthy();
   });
 
   it('marks new items with a dot and clears it once they are worn', async () => {
@@ -211,7 +238,7 @@ describe('WardrobeView in German', () => {
     TestBed.inject(I18n).setLanguage('de');
     fixture.detectChanges();
     expect(tag('hachimaki')).toBe('Getragen');
-    expect(tag('crown')).toBe('Gesperrt');
+    expect(tag('crown')).toBe('Nur vom Boss');
     expect(item('crown').textContent).toContain('Goldkrone');
     expect(item('crown').textContent).toContain('Besiege den Boss im Januar, Mai oder September');
     expect(summary()).toBe('Trägt Hachimaki, Runde Brille');
@@ -223,7 +250,7 @@ describe('WardrobeView in German', () => {
     fixture.detectChanges();
     const empty = root.querySelector('[data-testid=wardrobe-empty]')!;
     expect(empty.textContent).toContain('Mein Schrank ist leer!');
-    expect(empty.querySelector('a')!.textContent).toContain('Zum Bosskampf');
+    expect(empty.querySelector('a')!.textContent).toContain('Zu den Quests');
     expect(root.querySelector('h2.label')?.textContent).toBe('GEGENSTÄNDE');
   });
 });

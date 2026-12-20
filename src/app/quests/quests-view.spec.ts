@@ -72,7 +72,7 @@ describe('QuestsView', () => {
     expect(root.querySelectorAll('.day').length).toBe(7);
     expect(root.querySelectorAll('.day.kept').length).toBe(0);
     expect(root.querySelectorAll('[role=progressbar]').length).toBe(11);
-    expect(root.querySelectorAll('.badge.locked').length).toBe(6);
+    expect(root.querySelectorAll('.badge.locked').length).toBe(5);
   });
 
   it('groups quests into weekly, monthly and long-term and shows the time left', async () => {
@@ -103,7 +103,7 @@ describe('QuestsView', () => {
     expect(quest.textContent).toContain('3 / 5');
     expect(quest.querySelector<HTMLElement>('.fill')!.style.width).toBe('60%');
     expect(q('badge-first-log').classList).not.toContain('locked');
-    expect(root.querySelectorAll('.badge.locked').length).toBe(5);
+    expect(root.querySelectorAll('.badge.locked').length).toBe(4);
   });
 });
 
