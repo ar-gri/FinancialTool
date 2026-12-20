@@ -27,7 +27,7 @@ import {
   pocketSpentTotal,
 } from '../data/selectors';
 import { Store } from '../data/store';
-import { previousMonth } from '../reflection/reflection-prefill';
+import { ReflectionFlow } from '../reflection/reflection-flow';
 import { HeaderEvents } from '../header-events';
 import { I18n } from '../i18n/i18n';
 import { TPipe } from '../i18n/t.pipe';
@@ -95,13 +95,12 @@ export class OverviewView {
 
   /** The month shown: the one picked in the header. */
   protected readonly month = this.store.selectedMonth;
+  private readonly reflection = inject(ReflectionFlow);
 
-  /** The goal the user set in last month's reflection, shown through the current month. */
-  protected readonly nextGoal = computed(() => {
-    const lastMonth = previousMonth(new Date());
-    const reflection = this.store.reflections().find((r) => r.id === lastMonth);
-    return reflection?.status === 'done' ? (reflection.nextGoal ?? null) : null;
-  });
+  /** The goal from last month's reflection; it applies to the current month only. */
+  protected readonly nextGoal = computed(() =>
+    this.month() === this.reflection.currentMonth ? this.reflection.nextGoal() : null,
+  );
   protected readonly spends = computed(() =>
     categorySpend(this.store.categories(), this.store.transactions(), this.month()),
   );

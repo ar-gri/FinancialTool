@@ -1051,6 +1051,15 @@ describe('OverviewView reflection goal', () => {
     expect(text('next-goal')).toBe('Cook more');
   });
 
+  it('hides the goal while another month than the current one is shown', async () => {
+    const { store, fixture, text } = await render(
+      withData((d) => (d.reflections = [reflection('2026-11', 'done', 'Cook more')])),
+    );
+    store.selectMonth('2026-10');
+    await fixture.whenStable();
+    expect(text('next-goal')).toBeUndefined();
+  });
+
   it('shows nothing without a goal, for a skipped month or for an older month', async () => {
     for (const reflections of [
       [],
