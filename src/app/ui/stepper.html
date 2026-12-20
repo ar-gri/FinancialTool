@@ -1,0 +1,51 @@
+<button
+  appButton
+  [variant]="prevText() ? null : 'step'"
+  [class.pill]="!!prevText()"
+  [attr.aria-label]="prevLabel()"
+  [attr.data-testid]="prevTestId()"
+  [disabled]="prevDisabled()"
+  (click)="prev.emit()"
+>
+  @if (prevText(); as text) {
+    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+      <path
+        d="M7.5 2L3.5 6l4 4"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+    {{ text }}
+  } @else {
+    ‹
+  }
+</button>
+<ng-content />
+<button
+  appButton
+  [variant]="nextText() ? null : 'step'"
+  [class.pill]="!!nextText()"
+  [attr.aria-label]="nextLabel()"
+  [attr.data-testid]="nextTestId()"
+  [disabled]="nextDisabled()"
+  (click)="next.emit()"
+>
+  @if (nextText(); as text) {
+    {{ text }}
+    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+      <path
+        d="M4.5 2l4 4-4 4"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  } @else {
+    ›
+  }
+</button>

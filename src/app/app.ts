@@ -57,6 +57,7 @@ import { UndoSnackbar } from './ui/undo-snackbar';
 import { QUICK_ADD, type ShortcutTarget } from './platform/quick-add';
 import { BackNavigation } from './platform/back-navigation';
 import { Button } from './ui/button';
+import { Stepper } from './ui/stepper';
 import { Toggle } from './ui/toggle';
 
 /** How long the +N XP badge stays visible. */
@@ -70,6 +71,7 @@ const TAB_PATHS = ['overview', 'budgets', 'transactions'];
     Toggle,
     Field,
     Button,
+    Stepper,
     Icon,
     AddExpenseDialog,
     ExpenseMoment,

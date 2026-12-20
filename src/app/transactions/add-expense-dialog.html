@@ -123,7 +123,7 @@
             {{ 'expense.noCategory' | t }}
           </button>
         }
-        @for (c of store.categories(); track c.id) {
+        @for (c of otherCategories(); track c.id) {
           <button
             appButton
             variant="chip"
