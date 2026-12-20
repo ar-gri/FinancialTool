@@ -3,8 +3,15 @@
   inset: 0;
   z-index: 100;
   display: flex;
-  align-items: center;
+  /* "safe" keeps the top of the panel reachable when the window shrinks under the prompt. */
+  align-items: safe center;
   justify-content: center;
+  /* Scroll the cover itself, so a shrunken window never cuts the panel off. */
+  overflow-y: auto;
+  /* Fixed zoom: the WebView must not rescale text while the biometric prompt is open. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
   padding: 16px;
   background: var(--color-bg);
   color: var(--color-ink);
@@ -14,8 +21,7 @@
   box-sizing: border-box;
   width: 420px;
   max-width: 100%;
-  max-height: 100%;
-  overflow-y: auto;
+  flex-shrink: 0;
   padding: 24px;
   border: var(--border-card);
   border-radius: 24px;
