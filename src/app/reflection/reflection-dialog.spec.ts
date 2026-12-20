@@ -80,7 +80,7 @@ describe('ReflectionDialog', () => {
     expect(el('reflection-dialog')).toBeNull();
   });
 
-  it('walks all six steps and stores the answers on Done', async () => {
+  it('walks all eight steps and stores the answers on Done', async () => {
     const { store, el, click, type } = await render();
     await type('reflection-goal-input', '300');
     await click('reflection-next');
@@ -89,11 +89,22 @@ describe('ReflectionDialog', () => {
     await click('reflection-next');
     expect(el('reflection-spent')!.textContent).toContain('170');
     await click('reflection-next');
+    await type('reflection-guess-input', '120');
+    expect(el<HTMLButtonElement>('reflection-next')!.disabled).toBe(true);
+    await click('reflection-quiz-reveal');
+    const row = el('reflection-quiz-row')!.textContent!;
+    expect(row).toContain('170');
+    expect(row).toContain('120');
+    expect(row).toContain('50');
+    expect(row).toContain('too low');
+    await click('reflection-next');
     el<HTMLInputElement>('reflection-biggest-option')!.click();
     await click('reflection-next');
     expect(el('reflection-over-list')!.textContent).toContain('Dining');
     expect(el('reflection-over-list')!.textContent).toContain('70');
     await type('reflection-over-note', 'Birthday');
+    await click('reflection-next');
+    el<HTMLInputElement>('reflection-mood-option')!.click();
     await click('reflection-next');
     await click('reflection-suggestion');
     expect(el('reflection-next')!.textContent).toContain('Done');
@@ -109,6 +120,8 @@ describe('ReflectionDialog', () => {
         biggestExpenseId: 'big',
         overBudgetNote: 'Birthday',
         nextGoal: 'Cook at home more often',
+        guesses: { food: 12000 },
+        mood: 1,
         updatedAt: '2026-12-02',
       },
     ]);
@@ -156,9 +169,60 @@ describe('ReflectionDialog', () => {
     await click('reflection-next');
     await click('reflection-next');
     await click('reflection-next');
+    await click('reflection-quiz-reveal');
+    await click('reflection-next');
     expect(el('reflection-biggest-missing')!.parentElement!.textContent).toContain(
       'no longer exists',
     );
     expect(el('reflection-skip')).toBeNull();
+  });
+
+  it('lets Next pass the quiz step when nothing was spent and shows a hint', async () => {
+    const data = stored();
+    data.transactions = [];
+    const { el, click } = await render(data);
+    await click('reflection-next');
+    await click('reflection-next');
+    await click('reflection-next');
+    expect(el('reflection-quiz-empty')).not.toBeNull();
+    expect(el<HTMLButtonElement>('reflection-next')!.disabled).toBe(false);
+  });
+
+  it('skips a category without a guess and marks it as such in the reveal', async () => {
+    const { store, el, click } = await render();
+    for (let i = 0; i < 3; i++) await click('reflection-next');
+    await click('reflection-quiz-reveal');
+    expect(el('reflection-quiz-row')!.textContent).toContain('No guess');
+    for (let i = 0; i < 5; i++) await click('reflection-next');
+    expect(store.reflections()[0].guesses).toBeUndefined();
+    expect(store.reflections()[0].mood).toBeUndefined();
+  });
+
+  it('prefills guesses and mood of a finished reflection when it is reopened', async () => {
+    const data = stored();
+    data.reflections = [
+      {
+        id: '2026-11',
+        status: 'done',
+        guesses: { food: 12000 },
+        mood: 4,
+        updatedAt: '2026-12-01',
+      },
+    ];
+    const { fixture, el, click } = await render(data);
+    TestBed.inject(ReflectionFlow).open();
+    await fixture.whenStable();
+    for (let i = 0; i < 3; i++) await click('reflection-next');
+    expect(el<HTMLInputElement>('reflection-guess-input')!.value).toBe('120');
+    await click('reflection-quiz-reveal');
+    for (let i = 0; i < 3; i++) await click('reflection-next');
+    const options = fixture.nativeElement.querySelectorAll('[data-testid=reflection-mood-option]');
+    expect([...options].map((o) => (o as HTMLInputElement).checked)).toEqual([
+      false,
+      false,
+      false,
+      true,
+      false,
+    ]);
   });
 });

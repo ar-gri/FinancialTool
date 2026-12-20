@@ -1,8 +1,14 @@
 import { Cents, Category, MonthKey, ReflectionMood, Transaction } from '../data/model';
+import { TextKey } from '../i18n/en';
 import { CategorySpend, categorySpend } from '../data/selectors';
 
 /** The mood choices, worst first; the number is what the reflection stores. */
 export const MOODS: readonly ReflectionMood[] = [1, 2, 3, 4, 5];
+
+/** The text key naming a mood, e.g. "Great" for 5. */
+export function moodKey(mood: ReflectionMood): TextKey {
+  return `reflection.mood.${mood}`;
+}
 
 /** A guess counts as a hit when it is within this share of the real amount. */
 const HIT_TOLERANCE = 0.1;

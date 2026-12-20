@@ -70,3 +70,8 @@ app-progress-bar {
   justify-content: center;
   gap: 16px;
 }
+
+[rowContent] {
+  display: flex;
+  flex-direction: column;
+}
