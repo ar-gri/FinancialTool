@@ -371,80 +371,51 @@
   </app-card>
 
   <nav class="pager" data-testid="pager" [attr.aria-label]="'transactions.pagerAria' | t">
-    <button
-      appButton
-      type="button"
-      class="page-step"
-      data-testid="page-prev"
-      [disabled]="page() === 1"
-      (click)="goTo(page() - 1)"
+    <app-stepper
+      [prevText]="'transactions.prev' | t"
+      [nextText]="'transactions.next' | t"
+      prevTestId="page-prev"
+      nextTestId="page-next"
+      [prevDisabled]="page() === 1"
+      [nextDisabled]="page() === pageCount()"
+      (prev)="goTo(page() - 1)"
+      (next)="goTo(page() + 1)"
     >
-      <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-        <path
-          d="M7.5 2L3.5 6l4 4"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
-      {{ 'transactions.prev' | t }}
-    </button>
-    <span class="muted page-info" data-testid="page-info">
-      {{ 'transactions.pageLabel' | t }}
-      <span class="page-picker">
-        <button
-          appButton
-          type="button"
-          class="page-current"
-          data-testid="page-current"
-          [attr.aria-label]="'transactions.pagePick' | t"
-          [attr.aria-expanded]="pickerOpen()"
-          (click)="pickerOpen.set(!pickerOpen())"
-        >
-          {{ page() }} <span aria-hidden="true">▾</span>
-        </button>
-        @if (pickerOpen()) {
-          <ul appList class="page-list" data-testid="page-list">
-            @for (n of pageNumbers(); track n) {
-              <li appListRow [class.current]="n === page()">
-                <button
-                  appButton
-                  type="button"
-                  [attr.data-testid]="'page-option-' + n"
-                  [attr.aria-current]="n === page() ? 'page' : null"
-                  (click)="pick(n)"
-                >
-                  {{ n }}
-                </button>
-              </li>
-            }
-          </ul>
-        }
+      <span class="muted page-info" data-testid="page-info">
+        {{ 'transactions.pageLabel' | t }}
+        <span class="page-picker">
+          <button
+            appButton
+            type="button"
+            class="page-current"
+            data-testid="page-current"
+            [attr.aria-label]="'transactions.pagePick' | t"
+            [attr.aria-expanded]="pickerOpen()"
+            (click)="pickerOpen.set(!pickerOpen())"
+          >
+            {{ page() }} <span aria-hidden="true">▾</span>
+          </button>
+          @if (pickerOpen()) {
+            <ul appList class="page-list" data-testid="page-list">
+              @for (n of pageNumbers(); track n) {
+                <li appListRow [class.current]="n === page()">
+                  <button
+                    appButton
+                    type="button"
+                    [attr.data-testid]="'page-option-' + n"
+                    [attr.aria-current]="n === page() ? 'page' : null"
+                    (click)="pick(n)"
+                  >
+                    {{ n }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </span>
+        {{ 'transactions.pageOf' | t: { pages: pageCount() } }}
       </span>
-      {{ 'transactions.pageOf' | t: { pages: pageCount() } }}
-    </span>
-    <button
-      appButton
-      type="button"
-      class="page-step"
-      data-testid="page-next"
-      [disabled]="page() === pageCount()"
-      (click)="goTo(page() + 1)"
-    >
-      {{ 'transactions.next' | t }}
-      <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-        <path
-          d="M4.5 2l4 4-4 4"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
-    </button>
+    </app-stepper>
   </nav>
 
   @if (pendingDelete(); as p) {

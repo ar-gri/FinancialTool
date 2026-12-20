@@ -212,27 +212,16 @@
       @if (showMonthSwitcher()) {
         <div class="header-month">
           <div class="month-switcher" data-testid="month-switcher">
-            <button
-              appButton
-              type="button"
-              class="month-step"
-              data-testid="month-prev"
-              [attr.aria-label]="'shell.prevMonth' | t"
-              (click)="store.stepMonth(-1)"
+            <app-stepper
+              [prevLabel]="'shell.prevMonth' | t"
+              [nextLabel]="'shell.nextMonth' | t"
+              prevTestId="month-prev"
+              nextTestId="month-next"
+              (prev)="store.stepMonth(-1)"
+              (next)="store.stepMonth(1)"
             >
-              ‹
-            </button>
-            <app-month-picker />
-            <button
-              appButton
-              type="button"
-              class="month-step"
-              data-testid="month-next"
-              [attr.aria-label]="'shell.nextMonth' | t"
-              (click)="store.stepMonth(1)"
-            >
-              ›
-            </button>
+              <app-month-picker />
+            </app-stepper>
           </div>
           @if (!isCurrentMonth()) {
             <button

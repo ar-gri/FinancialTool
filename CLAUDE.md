@@ -49,6 +49,7 @@ Write code so humans can read it easily: clean, simple, easy to understand.
 | `app-notice` | inline banner: variant info/warning/error, layout toast/inline/sheet/plain, optional close button and spinner, `[noticeActions]` slot; not a dialog, owners wrap it in `app-dialog` when they need a modal | 5 files |
 | `app-stat` | label + value (projected) with optional router `link`, `negative` colour, `[statTrend]` slot; size via `--stat-value-size` | overview, annual |
 | `app-tabs` | tab row (`role=tablist`/`tab`), arrow keys/Home/End with roving tabindex; inputs `tabs` (`{id,label,testId}`), `selected` (two-way), `idPrefix`, `panelId`; the owner renders the `tabpanel`. The bottom nav stays `<nav>` links (page navigation, not ARIA tabs) | 1 file (budget-options-dialog) |
+| `app-stepper` | prev/next buttons around projected content (month, year, page); `prevLabel`/`nextLabel` (aria), `prevText`/`nextText` (pill look with text), `prevDisabled`/`nextDisabled`, `prevTestId`/`nextTestId`; outputs `prev`/`next`; host is `display: contents` | app header, month-picker, transactions pager |
 | `app-tag` | state pill: `tone` neutral/success/warning/danger, projected text; place it from the view's CSS | goals, recurring, budgets, wardrobe |
 | `app-file-picker` | "choose file" label + hidden native `input[type=file]`; inputs `accept`, `multiple`, `variant` primary/link, `testId`; projected label text; output `changed` (`File[]`, not emitted on cancel) | import, transfer, add-expense-dialog |
 | `app-page-header` | `<header>` of a page, card or section: `heading` (+ `level` 1-3, `headingTestId`), `subtitle`, slots `[headerLeading]`, default content, `[headerActions]`; the view lays out the host (set `display` on its class), heading look via `--page-header-*` properties | app shell, annual, budgets, goals, overview |
@@ -72,9 +73,7 @@ Feature views (`app-*-view`, `app-root`, boss art) are pages, not library compon
 
 ## Components still to create (found by template scan, counts = raw usages)
 
-| New component | Replaces | Scale |
-|---|---|---|
-| `app-stepper` (prev/next) | `.month-step`, `.year-step`, `.page-step` | 3 |
+None left: every component from the scan exists.
 
 Priority order: `app-tag` → rest.
 Migrate per component in small PRs; keep `data-testid` attributes so specs keep passing.
