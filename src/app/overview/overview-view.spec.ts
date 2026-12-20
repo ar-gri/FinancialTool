@@ -911,6 +911,20 @@ describe('OverviewView derived budget', () => {
       expect(root.querySelector('[data-testid=chart-no-forecast]')).not.toBeNull();
     });
 
+    it('ignores a stored forecast that does not have one value per day', async () => {
+      const { store, fixture, root } = await render(
+        withData((d) => {
+          d.forecasts = { '2026-09': [100, 200] };
+          d.transactions = [
+            { ...d.transactions[0], id: 'sep', date: '2026-09-02', amountCents: 4000 },
+          ];
+        }),
+      );
+      store.stepMonth(-2);
+      fixture.detectChanges();
+      expect(lines(root)).toEqual(['actual']);
+    });
+
     it('hides the forecast card for a past month without spend or forecast', async () => {
       const { store, fixture, root } = await render(withData(() => {}));
       store.stepMonth(-5);

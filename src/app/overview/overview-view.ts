@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { parseEuros } from '../budgets/parse-euros';
 import { actualSpendCurve, expectedSpendCurve, forecastMonthEnd } from '../data/forecast';
@@ -153,11 +153,11 @@ export class OverviewView {
   /**
    * The forecast of a month is stored while it is current, so a past month can still show it. The
    * curve does not depend on what is stored, so writing it back cannot retrigger this effect, and
-   * the store skips a write when nothing changed.
+   * the store skips a write when nothing changed. The store is read untracked so the effect only follows the curve.
    */
   private readonly saveCurrentForecast = effect(() => {
     const curve = this.currentMonthCurve();
-    if (curve) this.store.saveForecast(monthKeyOf(new Date()), curve);
+    if (curve) untracked(() => this.store.saveForecast(monthKeyOf(new Date()), curve));
   });
 
   /** Expected against actual spend per day of the shown month; `null` when there is nothing to draw. */
@@ -165,7 +165,9 @@ export class OverviewView {
     const month = this.month();
     const days = this.daysInShownMonth();
     const isCurrent = month === monthKeyOf(new Date());
-    const expected = isCurrent ? this.currentMonthCurve() : (this.store.forecasts()[month] ?? null);
+    const stored = isCurrent ? this.currentMonthCurve() : (this.store.forecasts()[month] ?? null);
+    // A curve of another length (for example from a damaged file) cannot be drawn against this month's days.
+    const expected = stored?.length === days ? stored : null;
     const lastDay = isCurrent ? new Date().getDate() : days;
     const actual = actualSpendCurve(this.store.transactions(), month, lastDay, this.pocketCents());
     if (!expected && !actual.some((cents) => cents > 0)) return null;

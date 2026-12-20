@@ -110,6 +110,16 @@ describe('LineChart', () => {
     expect(el.querySelector('[data-testid=chart-tooltip]')).toBeNull();
   });
 
+  it('announces the active point in a polite live region', async () => {
+    const { fixture, el, plot } = await render();
+    const live = el.querySelector('[data-testid=chart-live]')!;
+    expect(live.getAttribute('aria-live')).toBe('polite');
+    plot.dispatchEvent(new FocusEvent('focus'));
+    key(plot, 'Home');
+    await fixture.whenStable();
+    expect(live.textContent).toBe('1: Expected 10 €, Actual 12 €');
+  });
+
   it('shows a dash for a series without a value at the active x', async () => {
     const { fixture, el, plot } = await render();
     plot.dispatchEvent(new FocusEvent('focus'));

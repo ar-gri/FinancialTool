@@ -291,7 +291,7 @@ export interface StoreData {
   /**
    * Expected cumulative spend in cents per day of a month (index 0 = day 1), by month key, so past
    * months still show forecast against actual. Written while the month is current; missing in
-   * files saved before the forecast chart, which means none.
+   * files saved before the forecast chart, which means none. Device-local for now: it is not part of the sync.
    */
   forecasts?: Record<MonthKey, Cents[]>;
 }

@@ -152,6 +152,12 @@ export class LineChart {
     }));
   });
 
+  /** Spoken by the live region as the keyboard moves the readout, since the tooltip itself is not announced. */
+  protected readonly announcement = computed(() => {
+    const r = this.readout();
+    return r ? `${r.label}: ${r.rows.map((row) => `${row.label} ${row.text}`).join(', ')}` : '';
+  });
+
   protected onPointer(event: Event): void {
     const { clientX } = event as PointerEvent;
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect();

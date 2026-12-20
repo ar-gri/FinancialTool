@@ -164,6 +164,18 @@ describe('planImport merge', () => {
     expect(planImport(data({}), incoming, 'replace').data.forecasts).toEqual({ '2026-10': [5, 6] });
   });
 
+  it('drops forecast months that are not lists of finite numbers, on merge and replace', () => {
+    const broken = {
+      '2026-10': [1, 2],
+      '2026-09': 'oops',
+      '2026-08': [1, null],
+    } as unknown as Record<string, number[]>;
+    const incoming = data({ forecasts: broken });
+    for (const mode of ['merge', 'replace'] as const) {
+      expect(planImport(data({}), incoming, mode).data.forecasts).toEqual({ '2026-10': [1, 2] });
+    }
+  });
+
   it('changes nothing when the file holds nothing new', () => {
     const same = data({ categories: [cat('a', 'A')], transactions: [tx('t', 'a')] });
     const plan = planImport(same, same, 'merge');
