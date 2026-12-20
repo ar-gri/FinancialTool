@@ -1,3 +1,4 @@
+import { formatEuros } from '../budgets/parse-euros';
 import {
   afterNextRender,
   Component,
@@ -144,7 +145,7 @@ export class AddExpenseDialog {
     const last = this.lastTransaction();
     if (!last || !this.store.categories().some((c) => c.id === last.categoryId)) return;
     this.kind.set('expense');
-    this.amount.set((last.amountCents / 100).toFixed(2).replace('.', ','));
+    this.amount.set(formatEuros(last.amountCents, 'always'));
     this.categoryId.set(last.categoryId);
     this.note.set(last.note.slice(0, NOTE_MAX_LENGTH));
   }
@@ -316,7 +317,7 @@ export class AddExpenseDialog {
     const found = parseReceipt(lines);
     const next: { amount?: string; date?: string; note?: string } = {};
     if (found.amountCents !== undefined && this.amount() === '') {
-      next.amount = (found.amountCents / 100).toFixed(2).replace('.', ',');
+      next.amount = formatEuros(found.amountCents, 'always');
       this.amount.set(next.amount);
     }
     if (

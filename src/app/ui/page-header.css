@@ -1,0 +1,28 @@
+/* The view lays the host out; this element must not add a box between host and children. */
+.page-header {
+  display: contents;
+}
+
+.titles {
+  min-width: var(--page-header-min-width, 0);
+  grid-row: var(--page-header-grid-row, auto);
+  grid-column: var(--page-header-grid-column, auto);
+  overflow: hidden;
+}
+
+.heading {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: var(--page-header-white-space, normal);
+  font-size: var(--page-header-size, inherit);
+  font-weight: var(--page-header-weight, inherit);
+  letter-spacing: var(--page-header-spacing, normal);
+  text-align: var(--page-header-align, start);
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}

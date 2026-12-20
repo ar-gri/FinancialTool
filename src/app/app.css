@@ -251,13 +251,10 @@ app-mochi.hop {
   align-items: center;
   height: 72px;
   padding: 0 32px;
-}
-
-.view-title {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 900;
-  white-space: nowrap;
+  /* The title itself lives in app-page-header and is styled through these properties. */
+  --page-header-size: 26px;
+  --page-header-weight: 900;
+  --page-header-white-space: nowrap;
 }
 
 .header-actions {
@@ -445,14 +442,9 @@ app-mochi.hop {
     background: var(--color-bg, Canvas);
     padding: calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 16px) 6px
       calc(env(safe-area-inset-left) + 16px);
-  }
-
-  .view-title {
-    grid-row: 1;
-    grid-column: 1;
-    overflow: hidden;
-    font-size: 20px;
-    text-overflow: ellipsis;
+    --page-header-size: 20px;
+    --page-header-grid-row: 1;
+    --page-header-grid-column: 1;
   }
 
   /* Row 2 wraps: when the month group and the chips do not fit side by side, the chips drop to their own line. */
