@@ -54,9 +54,9 @@
       <header class="row">
         <strong class="goal-title" data-testid="goal-title">{{ card.goal.name }}</strong>
         @if (card.completed) {
-          <span class="tag" data-testid="goal-done">{{ 'goals.completed' | t }}</span>
+          <app-tag tone="success" data-testid="goal-done">{{ 'goals.completed' | t }}</app-tag>
         } @else if (card.overdue) {
-          <span class="tag" data-testid="goal-overdue">{{ 'goals.overdue' | t }}</span>
+          <app-tag tone="danger" data-testid="goal-overdue">{{ 'goals.overdue' | t }}</app-tag>
         }
         <span class="spacer"></span>
         <button
