@@ -15,6 +15,8 @@ import { parseMt940 } from './mt940';
 import { applyRules, offerFor, RuleOffer } from './rules';
 import { ParsedRow, StatementError } from './statement';
 import { Button } from '../ui/button';
+import { List } from '../ui/list';
+import { ListRow } from '../ui/list-row';
 
 interface ErrorText {
   key: string;
@@ -28,7 +30,17 @@ function errorText(err: unknown): ErrorText | null {
 
 @Component({
   selector: 'app-import-view',
-  imports: [Field, Button, MoneyPipe, TPipe, RouterLink, RuleOfferBanner, RuleApplyBanner],
+  imports: [
+    Field,
+    Button,
+    MoneyPipe,
+    TPipe,
+    RouterLink,
+    RuleOfferBanner,
+    RuleApplyBanner,
+    List,
+    ListRow,
+  ],
   styleUrl: './import-view.css',
   templateUrl: './import-view.html',
 })

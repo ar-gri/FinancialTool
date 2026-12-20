@@ -20,10 +20,12 @@ import { Icon } from '../ui/icon';
 import { Skeleton } from '../ui/skeleton';
 import { Stat } from '../ui/stat';
 import { Button } from '../ui/button';
+import { List } from '../ui/list';
+import { ListRow } from '../ui/list-row';
 
 @Component({
   selector: 'app-annual-view',
-  imports: [Card, Field, Button, Skeleton, Icon, EmptyState, MoneyPipe, Stat, TPipe],
+  imports: [Card, Field, Button, Skeleton, Icon, EmptyState, MoneyPipe, Stat, TPipe, List, ListRow],
   styleUrl: './annual-view.css',
   templateUrl: './annual-view.html',
 })

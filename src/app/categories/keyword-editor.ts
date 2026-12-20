@@ -3,11 +3,13 @@ import { Store } from '../data/store';
 import { TPipe } from '../i18n/t.pipe';
 import { Button } from '../ui/button';
 import { Field } from '../ui/field';
+import { List } from '../ui/list';
+import { ListRow } from '../ui/list-row';
 
 /** Shows the keywords of one category and lets the user add, edit and remove them. */
 @Component({
   selector: 'app-keyword-editor',
-  imports: [Field, Button, TPipe],
+  imports: [Field, Button, TPipe, List, ListRow],
   styleUrl: './keyword-editor.css',
   templateUrl: './keyword-editor.html',
 })

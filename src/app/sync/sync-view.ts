@@ -7,6 +7,8 @@ import { Field } from '../ui/field';
 import { SyncProblem, SyncService } from './sync-service';
 import { Button } from '../ui/button';
 import { Toggle } from '../ui/toggle';
+import { List } from '../ui/list';
+import { ListRow } from '../ui/list-row';
 
 const PROBLEM_KEYS: Record<SyncProblem, TextKey> = {
   'wrong-passphrase': 'sync.problemPassphrase',
@@ -37,7 +39,7 @@ const KIND_KEYS: Record<string, TextKey> = {
 /** Switches the device sync on and holds the data it needs: Google client, passphrase, login. */
 @Component({
   selector: 'app-sync-view',
-  imports: [Toggle, Card, Field, Button, TPipe, DatePipe],
+  imports: [Toggle, Card, Field, Button, TPipe, DatePipe, List, ListRow],
   styleUrl: './sync-view.css',
   templateUrl: './sync-view.html',
 })

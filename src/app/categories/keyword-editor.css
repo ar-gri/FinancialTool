@@ -5,17 +5,17 @@
 }
 
 .keywords {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  --list-gap: 6px;
   max-height: 220px;
   margin: 0 0 10px;
-  padding: 0;
   overflow: auto;
-  list-style: none;
 }
 
-.keyword,
+.keyword {
+  --row-gap: 6px;
+  align-items: stretch;
+}
+
 .keyword-add {
   display: flex;
   gap: 6px;

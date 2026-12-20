@@ -1,0 +1,37 @@
+li[appListRow] {
+  display: flex;
+  align-items: center;
+  gap: var(--row-gap, 12px);
+}
+
+li[appListRow][data-variant='card'] {
+  padding: 14px 18px;
+  border: var(--border-card);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+li[appListRow][data-variant='divided'] {
+  padding: 10px 16px;
+  border-bottom: var(--border-divider);
+}
+
+li[appListRow][data-variant='divided']:last-child {
+  border-bottom: 0;
+}
+
+li[appListRow] > [rowLeading],
+li[appListRow] > [rowTrailing] {
+  flex: none;
+}
+
+li[appListRow] > [rowContent] {
+  flex: 1;
+  min-width: 0;
+}
+
+li[appListRow] > [rowActions] {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}

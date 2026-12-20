@@ -9,21 +9,15 @@ app-dialog {
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  --list-gap: 8px;
   max-height: 260px;
   margin: 12px 0;
   padding: 0 4px 0 0;
   overflow: auto;
-  list-style: none;
 }
 
 .row {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 12px;
 }
 
 .word {

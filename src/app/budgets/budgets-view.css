@@ -197,18 +197,7 @@
 }
 
 .pocket-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pocket-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  --list-gap: 8px;
 }
 
 .pocket-name {

@@ -290,9 +290,9 @@
           </section>
         }
         @if (recentDeposits().length > 0) {
-          <ul class="deposits" data-testid="deposits">
+          <ul appList variant="bulleted" class="deposits" data-testid="deposits">
             @for (d of recentDeposits(); track d.id) {
-              <li>{{ d.date }} · {{ d.payee }} · {{ d.amountCents | money: 'auto' }}</li>
+              <li appListRow>{{ d.date }} · {{ d.payee }} · {{ d.amountCents | money: 'auto' }}</li>
             }
           </ul>
         }

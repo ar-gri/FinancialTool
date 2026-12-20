@@ -83,9 +83,9 @@
         (action)="headerEvents.requestAddExpense()"
       />
     } @else {
-      <ul class="rows">
+      <ul appList>
         @for (row of categoryRows(); track row.key) {
-          <li class="row" data-testid="category-row">
+          <li appListRow class="row" data-testid="category-row">
             <span class="tile" [style.background]="row.color"><app-icon [name]="row.icon" /></span>
             <b class="row-name">{{ row.name }}</b>
             <span class="row-share" data-testid="row-share">{{ row.percent }}%</span>
@@ -141,9 +141,9 @@
     @if (comparisonRows().length === 0) {
       <p class="empty" data-testid="compare-empty">{{ 'annual.compareEmpty' | t }}</p>
     } @else {
-      <ul class="rows">
+      <ul appList>
         @for (row of comparisonRows(); track row.key) {
-          <li class="compare-row" data-testid="compare-row">
+          <li appListRow class="compare-row" data-testid="compare-row">
             <span class="tile" [style.background]="row.color"><app-icon [name]="row.icon" /></span>
             <b class="row-name">{{ row.name }}</b>
             <span class="row-spent">{{ row.spentCents | money }}</span>

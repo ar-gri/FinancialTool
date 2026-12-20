@@ -163,9 +163,9 @@
     @if (pocketEntries().length === 0) {
       <p class="pocket-empty" data-testid="pocket-empty">{{ 'pocket.empty' | t }}</p>
     }
-    <ul class="pocket-list">
+    <ul appList class="pocket-list">
       @for (entry of pocketEntries(); track entry.id) {
-        <li class="pocket-row" data-testid="pocket-entry">
+        <li appListRow class="pocket-row" data-testid="pocket-entry">
           <b class="pocket-name" data-testid="pocket-name">{{ entry.name }}</b>
           @if (editingPocketId() === entry.id) {
             <app-field

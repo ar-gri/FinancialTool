@@ -406,9 +406,9 @@
           {{ page() }} <span aria-hidden="true">▾</span>
         </button>
         @if (pickerOpen()) {
-          <ul class="page-list" data-testid="page-list">
+          <ul appList class="page-list" data-testid="page-list">
             @for (n of pageNumbers(); track n) {
-              <li [class.current]="n === page()">
+              <li appListRow [class.current]="n === page()">
                 <button
                   appButton
                   type="button"

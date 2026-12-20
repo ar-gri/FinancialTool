@@ -37,6 +37,8 @@ import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Field } from '../ui/field';
 import { Checkbox } from '../ui/checkbox';
+import { List } from '../ui/list';
+import { ListRow } from '../ui/list-row';
 
 /** Rows per table page. */
 export const PAGE_SIZE = 20;
@@ -90,6 +92,8 @@ function filterFromQuery(
     TPipe,
     RuleOfferBanner,
     RuleApplyBanner,
+    List,
+    ListRow,
   ],
   styleUrl: './transactions-view.css',
   templateUrl: './transactions-view.html',

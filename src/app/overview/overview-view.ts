@@ -39,6 +39,8 @@ import { Button } from '../ui/button';
 const POCKET_MONEY = { id: 'pocket-money', icon: 'coin', color: '#c9b8e8' };
 
 import { ProgressBar } from '../ui/progress-bar';
+import { List } from '../ui/list';
+import { ListRow } from '../ui/list-row';
 
 @Component({
   selector: 'app-overview-view',
@@ -56,6 +58,8 @@ import { ProgressBar } from '../ui/progress-bar';
     Stat,
     TPipe,
     AnimatedMoney,
+    List,
+    ListRow,
   ],
   styleUrl: './overview-view.css',
   templateUrl: './overview-view.html',

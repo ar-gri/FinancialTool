@@ -147,17 +147,12 @@
 }
 
 .sample {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  --list-gap: 6px;
   font-size: 13px;
 }
 
 .sample li {
-  display: flex;
+  align-items: normal;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 2px 12px;
