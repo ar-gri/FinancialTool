@@ -92,7 +92,7 @@
 @media (max-width: 1023.98px) {
   :host {
     overflow: hidden;
-    padding: 0 16px 16px;
+    padding: 0 16px 28px;
   }
 
   .list {
