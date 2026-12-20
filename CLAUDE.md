@@ -14,6 +14,10 @@ Every time UI is needed:
 4. Never hand-roll a button, field, dialog, card, progress bar, tab bar, toggle etc. in a feature template when a component exists or should exist.
 5. When you touch a template, migrate any raw equivalent in it to the component.
 
+**Enforced:** `npm run lint` (`scripts/check-raw-ui.mjs`, also run in CI) fails on a raw `<button>` (without `appButton`),
+`<input>`, `<select>`, `<textarea>` or `role="dialog"` outside `src/app/ui/`. Allowed exceptions live in the `ALLOWED`
+list of that script, each with a reason (lock screen; the three file inputs until `app-file-picker` exists).
+
 ## Code style (agents: follow this every time)
 
 Write code so humans can read it easily: clean, simple, easy to understand.
@@ -61,7 +65,7 @@ Feature views (`app-*-view`, `app-root`, boss art) are pages, not library compon
 | `app-stat` | `.stat` blocks (annual, overview) | ~3+ |
 | `app-list` / `app-list-row` | `ul.rows`, `.list`, `.pocket-list` | 13 `<ul>`, 13 files |
 | `app-stepper` (prev/next) | `.month-step`, `.year-step`, `.page-step` | 3 |
-| `app-file-picker` | `input[type=file].visually-hidden` | 3 |
+| `app-file-picker` | `input[type=file].visually-hidden` (import, add-expense, transfer; allow-listed in the lint script, remove the entries when migrated) | 3 |
 | `app-page-header` | `<header>` blocks, `.pocket-head` | 6 |
 
 Priority order: `app-tabs` → rest.
