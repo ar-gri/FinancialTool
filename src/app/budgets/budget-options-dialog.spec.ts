@@ -144,7 +144,8 @@ describe('BudgetOptionsDialog', () => {
       expect(el('tab-budget').getAttribute('aria-selected')).toBe('true');
       expect(el('tab-category').getAttribute('aria-selected')).toBe('false');
       expect(el('limit-input')).not.toBeNull();
-      expect(el('category-tab').parentElement!.hidden).toBe(true);
+      // Not built until the tab is first shown, so the dialog opens fast.
+      expect(el('category-tab')).toBeNull();
     });
 
     it('moves between tabs with the arrow keys and keeps one tab in the tab order', async () => {

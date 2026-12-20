@@ -26,12 +26,15 @@
       [attr.role]="creating() ? null : 'tabpanel'"
       [attr.aria-labelledby]="creating() ? null : 'budget-options-tab-' + tab()"
     >
-      <!-- Hidden instead of removed, so an unsaved draft survives a tab switch. -->
-      <app-category-tab
-        [hidden]="!showCategoryTab()"
-        [categoryId]="categoryId()"
-        (created)="closed.emit()"
-      />
+      <!-- Built on the first visit only (opening stays fast), then hidden instead of removed,
+           so an unsaved draft survives a tab switch. -->
+      @if (categoryTabBuilt()) {
+        <app-category-tab
+          [hidden]="!showCategoryTab()"
+          [categoryId]="categoryId()"
+          (created)="closed.emit()"
+        />
+      }
       @if (!showCategoryTab() && category(); as c) {
         <app-field
           [label]="'budgets.limit' | t"
