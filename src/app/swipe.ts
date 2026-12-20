@@ -29,25 +29,71 @@ export function canStartSwipe(target: EventTarget | null, boundary: Element): bo
   return true;
 }
 
-/** Downward travel in px after which releasing the More sheet closes it. */
-export const SHEET_CLOSE_DISTANCE = 80;
+/** Travel in px after which releasing the More sheet settles it (open or closed), in either direction. */
+export const SHEET_SETTLE_DISTANCE = 80;
 
-/** How far the sheet follows a finger: it only moves down, never above its resting place. */
+/** Speed in px/ms above which a quick flick settles the sheet even over a short distance. */
+export const SHEET_FLICK_SPEED = 0.5;
+
+/** A release this long after the last move counts as a held finger, not a flick. */
+const FLICK_MAX_IDLE_MS = 100;
+
+/** Finger speed of a drag, measured on the last move so a flick at the end is recognised. */
+export class DragSpeed {
+  private y = 0;
+  private time = 0;
+  private current = 0;
+
+  start(y: number, time: number): void {
+    this.y = y;
+    this.time = time;
+    this.current = 0;
+  }
+
+  move(y: number, time: number): void {
+    const dt = time - this.time;
+    if (dt > 0) this.current = (y - this.y) / dt;
+    this.y = y;
+    this.time = time;
+  }
+
+  /** Signed px/ms (positive = downwards) at release time `time`; zero if the finger rested. */
+  at(time: number): number {
+    return time - this.time > FLICK_MAX_IDLE_MS ? 0 : this.current;
+  }
+}
+
+/** How far the open sheet follows a finger: it only moves down, never above its resting place. */
 export function sheetDragOffset(dy: number): number {
   return Math.max(0, dy);
 }
 
-/** Whether releasing the sheet after dragging it `dy` px down closes it (otherwise it snaps back). */
-export function shouldCloseSheet(dy: number): boolean {
-  return dy >= SHEET_CLOSE_DISTANCE;
+/** How far the closed sheet follows a finger that drags up from the tab bar (a negative offset). */
+export function sheetLiftOffset(dy: number): number {
+  return Math.min(0, dy);
 }
 
-/** Upward travel in px on the tab bar that opens the More sheet. */
-export const SHEET_OPEN_DISTANCE = 40;
+/** Whether travel of `distance` px in the settling direction at `speed` px/ms (same direction) settles the sheet. */
+function settles(distance: number, speed: number): boolean {
+  return distance >= SHEET_SETTLE_DISTANCE || (distance > 0 && speed >= SHEET_FLICK_SPEED);
+}
 
-/** Whether a gesture of `dx`/`dy` px on the tab bar is a clear swipe up (not a tap or a sideways drag). */
-export function shouldOpenSheet(dx: number, dy: number): boolean {
-  return -dy >= SHEET_OPEN_DISTANCE && -dy >= Math.abs(dx) * 1.5;
+/** Whether releasing the open sheet after dragging it `dy` px down (at `speed` px/ms) closes it. */
+export function shouldCloseSheet(dy: number, speed = 0): boolean {
+  return settles(dy, speed);
+}
+
+/** Whether releasing after dragging up `-dy` px (at `speed` px/ms, negative = up) opens the sheet. */
+export function shouldOpenSheet(dy: number, speed = 0): boolean {
+  return settles(-dy, -speed);
+}
+
+/** Upward travel in px before a drag on the tab bar counts as a swipe rather than a tap. */
+export const SHEET_LIFT_SLOP = 8;
+
+/** Whether a drag of `dx`/`dy` px on the tab bar is a vertical swipe up (not a tap or a sideways drag). */
+export function startsSheetLift(dx: number, dy: number): boolean {
+  return -dy >= SHEET_LIFT_SLOP && -dy >= Math.abs(dx) * 1.5;
 }
 
 /** Entries with their own phone tab, in swipe order; every other entry sits behind More. */

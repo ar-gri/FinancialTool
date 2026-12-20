@@ -9,7 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { sheetDragOffset, shouldCloseSheet } from '../swipe';
+import { DragSpeed, sheetDragOffset, shouldCloseSheet } from '../swipe';
 
 /** Everything the Tab key can land on inside the panel. */
 const FOCUSABLE =
@@ -66,6 +66,7 @@ export class Dialog {
   protected readonly drag = signal(0);
   protected readonly dragging = signal(false);
   private dragStartY: number | null = null;
+  private readonly dragSpeed = new DragSpeed();
   private readonly previousFocus = document.activeElement as HTMLElement | null;
 
   constructor() {
@@ -112,6 +113,7 @@ export class Dialog {
     // A scrolled panel keeps the gesture for scrolling.
     const canDrag = event.touches.length === 1 && !this.isScrolled(event.target);
     this.dragStartY = canDrag ? event.touches[0].clientY : null;
+    if (canDrag) this.dragSpeed.start(event.touches[0].clientY, event.timeStamp);
     this.drag.set(0);
   }
 
@@ -122,12 +124,14 @@ export class Dialog {
       this.resetDrag();
       return;
     }
+    this.dragSpeed.move(event.touches[0].clientY, event.timeStamp);
     this.dragging.set(true);
     this.drag.set(sheetDragOffset(dy));
   }
 
-  protected onTouchEnd(): void {
-    const close = this.dragging() && shouldCloseSheet(this.drag());
+  protected onTouchEnd(event?: TouchEvent): void {
+    const speed = this.dragSpeed.at(event?.timeStamp ?? 0);
+    const close = this.dragging() && shouldCloseSheet(this.drag(), speed);
     this.resetDrag();
     if (close) this.closed.emit();
   }

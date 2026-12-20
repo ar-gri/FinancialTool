@@ -35,6 +35,9 @@ import {
   sheetDragOffset,
   shouldCloseSheet,
   shouldOpenSheet,
+  sheetLiftOffset,
+  startsSheetLift,
+  DragSpeed,
   swipeDirection,
   swipeNeighbour,
   TAB_PATHS,
@@ -411,12 +414,14 @@ export class App {
   protected readonly sheetDrag = signal(0);
   protected readonly sheetDragging = signal(false);
   private sheetStartY: number | null = null;
+  private readonly sheetSpeed = new DragSpeed();
 
   protected onSheetTouchStart(event: TouchEvent): void {
     const sheet = event.currentTarget as HTMLElement;
     // Content that is scrolled down keeps the gesture for scrolling.
     const canDrag = event.touches.length === 1 && this.moreOpen() && sheet.scrollTop <= 0;
     this.sheetStartY = canDrag ? event.touches[0].clientY : null;
+    if (canDrag) this.sheetSpeed.start(event.touches[0].clientY, event.timeStamp);
     this.sheetDrag.set(0);
   }
 
@@ -431,40 +436,66 @@ export class App {
       this.sheetDrag.set(0);
       return;
     }
+    this.sheetSpeed.move(event.touches[0].clientY, event.timeStamp);
     this.sheetDragging.set(true);
     this.sheetDrag.set(sheetDragOffset(dy));
   }
 
-  protected onSheetTouchEnd(): void {
-    const close = this.sheetDragging() && shouldCloseSheet(this.sheetDrag());
+  protected onSheetTouchEnd(event?: TouchEvent): void {
+    const speed = this.sheetSpeed.at(event?.timeStamp ?? 0);
+    const close = this.sheetDragging() && shouldCloseSheet(this.sheetDrag(), speed);
     this.sheetStartY = null;
     this.sheetDragging.set(false);
     this.sheetDrag.set(0);
     if (close) this.closeMore();
   }
 
+  /** Pixels (negative = up) the closed More sheet is lifted while a finger drags it up from the tab bar. */
+  protected readonly sheetLift = signal(0);
+  protected readonly sheetLifting = signal(false);
   private tabBarStart: { x: number; y: number } | null = null;
+  private readonly tabBarSpeed = new DragSpeed();
 
   protected onTabBarTouchStart(event: TouchEvent): void {
     const touch = event.touches[0];
-    this.tabBarStart =
-      event.touches.length === 1 && touch ? { x: touch.clientX, y: touch.clientY } : null;
+    const single = event.touches.length === 1 && !!touch && !this.moreOpen();
+    this.tabBarStart = single ? { x: touch.clientX, y: touch.clientY } : null;
+    if (single) this.tabBarSpeed.start(touch.clientY, event.timeStamp);
+  }
+
+  /** Once the finger clearly goes up, the sheet slides out with it (the bar has `touch-action: none`, so the page stays still). */
+  protected onTabBarTouchMove(event: TouchEvent): void {
+    const start = this.tabBarStart;
+    const touch = event.touches[0];
+    if (!start || !touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (!this.sheetLifting() && !startsSheetLift(dx, dy)) return;
+    this.tabBarSpeed.move(touch.clientY, event.timeStamp);
+    this.settingsOpen.set(false);
+    this.sheetLifting.set(true);
+    this.sheetLift.set(sheetLiftOffset(dy));
   }
 
   protected onTabBarTouchCancel(): void {
-    this.tabBarStart = null;
+    this.resetLift();
   }
 
-  /** A swipe up on the tab bar opens the More sheet; taps and other gestures fall through to the tabs. */
+  /** Releasing opens the sheet when it was dragged far or flicked; otherwise it slides back. Taps fall through to the tabs. */
   protected onTabBarTouchEnd(event: TouchEvent): void {
-    const start = this.tabBarStart;
+    const lifted = this.sheetLifting();
+    const open = lifted && shouldOpenSheet(this.sheetLift(), this.tabBarSpeed.at(event.timeStamp));
+    this.resetLift();
+    if (!lifted) return;
+    // A drag is not a tap on the tab under the finger.
+    event.preventDefault();
+    if (open) this.moreOpen.set(true);
+  }
+
+  private resetLift(): void {
     this.tabBarStart = null;
-    const touch = event.changedTouches[0];
-    if (!start || !touch || this.moreOpen()) return;
-    if (shouldOpenSheet(touch.clientX - start.x, touch.clientY - start.y)) {
-      this.settingsOpen.set(false);
-      this.moreOpen.set(true);
-    }
+    this.sheetLifting.set(false);
+    this.sheetLift.set(0);
   }
 
   protected closeMore(): void {
