@@ -523,10 +523,14 @@ describe('App', () => {
       await TestBed.inject(Router).navigateByUrl('/overview');
       await fixture.whenStable();
       expect(q(fixture, 'month-today')).toBeNull();
+      expect(q(fixture, 'streak-chip')).not.toBeNull();
 
       for (let i = 0; i < 10; i++) q(fixture, 'month-prev')!.click();
       await fixture.whenStable();
       expect(q(fixture, 'month-label')!.textContent).toBe('January 2026');
+      // The button takes the place of streak and level, so the row stays one line.
+      expect(q(fixture, 'streak-chip')).toBeNull();
+      expect(q(fixture, 'level-chip')).toBeNull();
 
       q(fixture, 'month-today')!.click();
       await fixture.whenStable();
