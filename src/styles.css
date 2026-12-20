@@ -32,6 +32,11 @@
   --cat-lemon: #f7e08a;
   --cat-mint: #a8e0c8;
 
+  /* Chart series: validated as a pair for colour-blind separation; the dashed line is the second cue. */
+  --chart-series-1: #d8386a;
+  --chart-series-2: #2f6fa8;
+  --chart-grid: #ecd5dd;
+
   /* Borders */
   --border-card: 2px solid var(--color-ink);
   --border-divider: 1px dashed #f0cdd7;
@@ -68,6 +73,10 @@
   --color-over: #ff7d9f;
 
   --border-divider: 1px dashed #5a3a4c;
+
+  --chart-series-1: #ee6a90;
+  --chart-series-2: #4a9cea;
+  --chart-grid: #54394a;
 }
 
 html,
