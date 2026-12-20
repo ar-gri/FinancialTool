@@ -620,8 +620,22 @@ describe('AddExpenseDialog in German', () => {
       const cat = store.categories()[3];
       store.addTransaction({ amountCents: 100, categoryId: cat.id, date: '2026-11-20', note: '' });
       await open();
-      const chosen = q('expense-dialog')!.querySelector('[data-testid=chip][aria-checked=true]');
+      const chosen = q('expense-dialog')!.querySelector(
+        '[data-testid=frequent-chip][aria-pressed=true]',
+      );
       expect(chosen?.textContent?.trim()).toBe(cat.name);
+    });
+
+    it('shows every category exactly once, even with frequent chips', async () => {
+      const { root, open, store } = await render();
+      const used = store.categories()[1];
+      store.addTransaction({ amountCents: 100, categoryId: used.id, date: '2026-11-20', note: '' });
+      await open();
+      const shown = [
+        ...root.querySelectorAll('[data-testid=frequent-chip], [data-testid=chip]'),
+      ].map((c) => c.textContent!.trim());
+      expect(shown.length).toBe(store.categories().length);
+      expect(new Set(shown).size).toBe(shown.length);
     });
 
     it('sets yesterday and back to today', async () => {

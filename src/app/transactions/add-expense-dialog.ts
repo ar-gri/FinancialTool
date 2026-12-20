@@ -134,6 +134,11 @@ export class AddExpenseDialog {
       : ranked;
     return ordered.slice(0, FREQUENT_COUNT);
   });
+  /** The full list without the frequent chips, so no category is shown twice. */
+  protected readonly otherCategories = computed(() => {
+    const frequent = new Set(this.frequentCategories().map((c) => c.id));
+    return this.store.categories().filter((c) => !frequent.has(c.id));
+  });
   protected readonly yesterday = computed(() => {
     const d = new Date();
     d.setDate(d.getDate() - 1);
