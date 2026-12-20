@@ -16,7 +16,8 @@ export function swipeDirection(dx: number, dy: number): -1 | 0 | 1 {
  */
 export function canStartSwipe(target: EventTarget | null, boundary: Element): boolean {
   for (let el = target as Element | null; el && el !== boundary; el = el.parentElement) {
-    if (el.matches('input, textarea, select, [contenteditable], [role="dialog"]')) return false;
+    if (el.matches('input, textarea, select, [contenteditable], [role="dialog"], [data-no-swipe]'))
+      return false;
     if (el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX.match(/auto|scroll/)) {
       return false;
     }

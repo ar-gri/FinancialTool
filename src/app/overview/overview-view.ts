@@ -282,6 +282,7 @@ export class OverviewView {
           color: p.color,
           spentCents: p.spentCents,
           share,
+          percent: Math.round(share),
           offset,
         };
         offset += share;
@@ -305,6 +306,16 @@ export class OverviewView {
 
   protected hoverSegment(id: string | null): void {
     this.hoveredId.set(id);
+  }
+
+  /** A finger gives feedback on touch-down, before the click that selects the segment. */
+  protected touchSegment(event: PointerEvent, id: string): void {
+    if (event.pointerType === 'touch') this.hoveredId.set(id);
+  }
+
+  /** The legend row of the segment that is shown in the donut center. */
+  protected isActive(id: string): boolean {
+    return this.activeSegment()?.id === id;
   }
 
   /** Clicking the selected segment again clears the selection. */
