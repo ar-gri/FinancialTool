@@ -15,27 +15,16 @@
   <app-dialog [modal]="false" [label]="'shell.pickMonth' | t" testid="month-picker">
     <div class="popover">
       <div class="year-row">
-        <button
-          appButton
-          variant="step"
-          type="button"
-          data-testid="picker-year-prev"
-          [attr.aria-label]="'shell.prevYear' | t"
-          (click)="stepYear(-1)"
+        <app-stepper
+          [prevLabel]="'shell.prevYear' | t"
+          [nextLabel]="'shell.nextYear' | t"
+          prevTestId="picker-year-prev"
+          nextTestId="picker-year-next"
+          (prev)="stepYear(-1)"
+          (next)="stepYear(1)"
         >
-          ‹
-        </button>
-        <span class="year" data-testid="picker-year">{{ year() }}</span>
-        <button
-          appButton
-          variant="step"
-          type="button"
-          data-testid="picker-year-next"
-          [attr.aria-label]="'shell.nextYear' | t"
-          (click)="stepYear(1)"
-        >
-          ›
-        </button>
+          <span class="year" data-testid="picker-year">{{ year() }}</span>
+        </app-stepper>
       </div>
       <div class="grid">
         @for (m of months(); track m.key) {

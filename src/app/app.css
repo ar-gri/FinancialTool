@@ -285,22 +285,6 @@ app-mochi.hop {
   font-weight: 700;
 }
 
-.month-step {
-  width: 30px;
-  height: 30px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: inherit;
-  font-size: 20px;
-  cursor: pointer;
-}
-
-.month-step:hover {
-  background: var(--color-active-bg);
-  color: var(--color-on-active);
-}
-
 .month-today {
   padding: 8px 12px;
   border: var(--border-card);
@@ -531,11 +515,6 @@ app-mochi.hop {
     flex: 1 1 auto;
     justify-content: space-between;
     min-width: 0;
-  }
-
-  .month-step {
-    width: 44px;
-    height: 44px;
   }
 
   .month-today {

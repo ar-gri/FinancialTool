@@ -34,6 +34,7 @@ import { Icon } from '../ui/icon';
 import { Skeleton } from '../ui/skeleton';
 import { Undo } from '../ui/undo';
 import { Button } from '../ui/button';
+import { Stepper } from '../ui/stepper';
 import { Card } from '../ui/card';
 import { Field } from '../ui/field';
 import { Checkbox } from '../ui/checkbox';
@@ -83,6 +84,7 @@ function filterFromQuery(
     Card,
     Field,
     Button,
+    Stepper,
     ConfirmDialog,
     Skeleton,
     DatePicker,

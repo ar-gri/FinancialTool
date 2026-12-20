@@ -49,6 +49,7 @@ Write code so humans can read it easily: clean, simple, easy to understand.
 | `app-notice` | inline banner: variant info/warning/error, layout toast/inline/sheet/plain, optional close button and spinner, `[noticeActions]` slot; not a dialog, owners wrap it in `app-dialog` when they need a modal | 5 files |
 | `app-stat` | label + value (projected) with optional router `link`, `negative` colour, `[statTrend]` slot; size via `--stat-value-size` | overview, annual |
 | `app-tabs` | tab row (`role=tablist`/`tab`), arrow keys/Home/End with roving tabindex; inputs `tabs` (`{id,label,testId}`), `selected` (two-way), `idPrefix`, `panelId`; the owner renders the `tabpanel`. The bottom nav stays `<nav>` links (page navigation, not ARIA tabs) | 1 file (budget-options-dialog) |
+| `app-stepper` | prev/next buttons around projected content (month, year, page); `prevLabel`/`nextLabel` (aria), `prevText`/`nextText` (pill look with text), `prevDisabled`/`nextDisabled`, `prevTestId`/`nextTestId`; outputs `prev`/`next`; host is `display: contents` | app header, month-picker, transactions pager |
 | `app-tag` | state pill: `tone` neutral/success/warning/danger, projected text; place it from the view's CSS | goals, recurring, budgets, wardrobe |
 | `app-sync-indicator` | sync status | 1 file |
 | `[appAnimatedMoney]` + `money` pipe (`data/`) | money display | partly (9 templates use the pipe) |
@@ -64,7 +65,6 @@ Feature views (`app-*-view`, `app-root`, boss art) are pages, not library compon
 
 | New component | Replaces | Scale |
 |---|---|---|
-| `app-stepper` (prev/next) | `.month-step`, `.year-step`, `.page-step` | 3 |
 | `app-file-picker` | `input[type=file].visually-hidden` (import, add-expense, transfer; allow-listed in the lint script, remove the entries when migrated) | 3 |
 | `app-page-header` | `<header>` blocks, `.pocket-head` | 6 |
 
