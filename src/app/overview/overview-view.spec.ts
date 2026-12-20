@@ -379,6 +379,21 @@ describe('OverviewView', () => {
     expect(chart!.querySelectorAll('[data-testid=line-chart-table] tbody tr')).toHaveLength(30);
   });
 
+  it('chooses the chart category by buttons for up to 10 variable categories', async () => {
+    const { root, fixture } = await render(
+      withData((d) => {
+        setBudget(d, 100000000);
+      }),
+    );
+    expect(root.querySelector('[data-testid=forecast-chart-category]')).toBeNull();
+    const all = root.querySelector('[data-testid=forecast-chart-all]')!;
+    expect(all.getAttribute('aria-pressed')).toBe('true');
+    const button = root.querySelector<HTMLElement>('[data-testid=forecast-chart-category-button]')!;
+    button.click();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('lists the category rows from most to least spent', async () => {
     const { root } = await render(seedData());
     const spent = [

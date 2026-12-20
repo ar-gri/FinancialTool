@@ -291,6 +291,12 @@ a.row:focus-visible .row-name {
   margin-top: 8px;
 }
 
+.chart-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .forecast-chart[hidden] {
   display: none;
 }

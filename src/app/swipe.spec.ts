@@ -32,10 +32,15 @@ describe('canStartSwipe', () => {
     Object.defineProperty(scroller, 'scrollWidth', { value: 500 });
     Object.defineProperty(scroller, 'clientWidth', { value: 50 });
     const plain = document.createElement('p');
-    main.append(input, scroller, plain);
+    const chart = document.createElement('div');
+    chart.setAttribute('data-no-swipe', '');
+    const chartChild = document.createElement('span');
+    chart.append(chartChild);
+    main.append(input, scroller, plain, chart);
     document.body.append(main);
     expect(canStartSwipe(input, main)).toBe(false);
     expect(canStartSwipe(inner, main)).toBe(false);
+    expect(canStartSwipe(chartChild, main)).toBe(false);
     expect(canStartSwipe(plain, main)).toBe(true);
     main.remove();
   });

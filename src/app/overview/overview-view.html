@@ -119,17 +119,49 @@
             }}
           </p>
           <div class="forecast-chart" [hidden]="!sections.forecastOpen()">
-            <app-field
-              type="select"
-              [label]="'overview.chartCategory' | t"
-              testId="forecast-chart-category"
-              [(value)]="chartCategoryId"
-            >
-              <option value="">{{ 'overview.chartAllVariable' | t }}</option>
-              @for (category of variableCategories(); track category.id) {
-                <option [value]="category.id">{{ category.name }}</option>
-              }
-            </app-field>
+            @if (variableCategories().length <= MAX_CATEGORY_BUTTONS) {
+              <div
+                class="chart-choice"
+                role="group"
+                data-testid="forecast-chart-choice"
+                [attr.aria-label]="'overview.chartCategory' | t"
+              >
+                <button
+                  appButton
+                  variant="chip"
+                  [class.chosen]="chartCategoryId() === ''"
+                  [attr.aria-pressed]="chartCategoryId() === ''"
+                  data-testid="forecast-chart-all"
+                  (click)="chartCategoryId.set('')"
+                >
+                  {{ 'overview.chartAllVariable' | t }}
+                </button>
+                @for (category of variableCategories(); track category.id) {
+                  <button
+                    appButton
+                    variant="chip"
+                    [class.chosen]="chartCategoryId() === category.id"
+                    [attr.aria-pressed]="chartCategoryId() === category.id"
+                    data-testid="forecast-chart-category-button"
+                    (click)="chartCategoryId.set(category.id)"
+                  >
+                    {{ category.name }}
+                  </button>
+                }
+              </div>
+            } @else {
+              <app-field
+                type="select"
+                [label]="'overview.chartCategory' | t"
+                testId="forecast-chart-category"
+                [(value)]="chartCategoryId"
+              >
+                <option value="">{{ 'overview.chartAllVariable' | t }}</option>
+                @for (category of variableCategories(); track category.id) {
+                  <option [value]="category.id">{{ category.name }}</option>
+                }
+              </app-field>
+            }
             @if (categoryChart(); as series) {
               <app-line-chart
                 data-testid="forecast-chart"
