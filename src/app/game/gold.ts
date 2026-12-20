@@ -68,6 +68,15 @@ export function migrateGame(empty: GameState, data: StoreData, today: IsoDate): 
   game.goldBase = saved?.goldBase ?? saved?.goldEarned ?? Math.floor(game.xp * GOLD_PER_XP);
   game.goldEarned = saved?.goldEarned ?? game.goldBase;
   if (saved?.goldPaid) return game;
+  // #74 handed these out by level; items are bought now, so an old save keeps what its level earned.
+  const byLevel = [
+    ['hachimaki', 3],
+    ['bowtie', 10],
+  ] as const;
+  const earned = byLevel.filter(
+    ([id, level]) => game.level >= level && !game.ownedItems.includes(id),
+  );
+  game.ownedItems = [...game.ownedItems, ...earned.map(([id]) => id)];
   const transfers = data.savingsTransfers ?? [];
   const finishedGoals = (data.goals ?? []).filter((g) => isCompleted(g, savedCents(g, transfers)));
   const keys = [

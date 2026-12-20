@@ -265,6 +265,7 @@ export class Store {
   readonly goals = computed(() => this.state().goals ?? []);
   readonly dismissedRecurring = computed(() => this.state().dismissedRecurring ?? []);
   readonly pocketMoney = computed(() => this.state().pocketMoney ?? []);
+  readonly forecasts = computed(() => this.state().forecasts ?? {});
   readonly pocketSpends = computed(() => this.state().pocketSpends ?? []);
   readonly deposits = computed(() => this.state().deposits ?? []);
   /** `undefined` until the user decided; the comdirect view asks after the first sign-in. */
@@ -1515,6 +1516,13 @@ export class Store {
   dismissRecurringProposal(key: string): void {
     if (this.state().dismissedRecurring?.includes(key)) return;
     this.update((d) => ({ ...d, dismissedRecurring: [...(d.dismissedRecurring ?? []), key] }));
+  }
+
+  /** Stores the expected spend curve of a month. Does nothing when it is already stored, so it is safe to call on every change. */
+  saveForecast(month: MonthKey, curve: Cents[]): void {
+    const stored = this.state().forecasts?.[month];
+    if (stored && stored.length === curve.length && stored.every((c, i) => c === curve[i])) return;
+    this.update((d) => ({ ...d, forecasts: { ...d.forecasts, [month]: curve } }));
   }
 
   deleteRecurring(id: string): boolean {

@@ -1,7 +1,7 @@
 @if (loading()) {
   <app-skeleton kind="overview" [label]="'loading.label' | t" />
 } @else {
-  <section class="summary" data-testid="summary">
+  <app-card class="budget-card" padding="roomy" data-testid="summary">
     @if (balanceCents() !== null || bankAvailable()) {
       <div class="balance" data-testid="balance-card">
         <div class="balance-main">
@@ -27,6 +27,7 @@
       </div>
     }
     <app-stat
+      class="spent"
       [label]="'overview.spent' | t"
       link="/transactions"
       [queryParams]="spentQuery()"
@@ -34,73 +35,122 @@
     >
       <span data-testid="spent" appAnimatedMoney [cents]="spentCents()"></span>
     </app-stat>
-    <app-stat [label]="'overview.budget' | t" link="/budgets" linkTestId="budget-link">
-      <span data-testid="budget" appAnimatedMoney [cents]="budgetCents()" better="up"></span>
-    </app-stat>
-    <app-stat
-      [label]="(remainingCents() < 0 ? 'overview.overBudget' : 'overview.remaining') | t"
-      [negative]="remainingCents() < 0"
-    >
-      <span
-        data-testid="remaining"
-        appAnimatedMoney
-        [cents]="remainingCents() < 0 ? -remainingCents() : remainingCents()"
-        [signed]="remainingCents()"
-        better="up"
-      ></span>
-    </app-stat>
-    <app-progress-bar class="bar" data-category="total" [value]="budgetFill()" />
-    @if (forecast(); as f) {
-      <div class="forecast" data-testid="forecast">
-        <span class="label">{{
-          (f.negative ? 'overview.forecastOver' : 'overview.forecastLeft') | t
-        }}</span>
-        <b class="value" [class.negative]="f.negative" data-testid="forecast-value">{{
-          f.absCents | money
-        }}</b>
-        <button
-          appButton
-          type="button"
-          class="collapse-toggle"
-          data-testid="forecast-toggle"
-          aria-controls="forecast-details"
-          [attr.aria-expanded]="sections.forecastOpen()"
-          (click)="sections.forecastOpen.set(!sections.forecastOpen())"
-        >
-          {{ 'overview.details' | t }}
-          <span class="chevron" aria-hidden="true"></span>
-        </button>
-        <p
-          class="forecast-note"
-          id="forecast-details"
-          data-testid="forecast-note"
-          [hidden]="!sections.forecastOpen()"
-        >
-          {{
-            'overview.forecastNote'
-              | t
-                : {
-                    daily: (f.dailyAverageCents | money),
-                    days: f.remainingDays,
-                    recurring: (f.upcomingRecurringCents | money),
-                  }
-          }}
-        </p>
-      </div>
-    }
+    <app-progress-bar
+      class="bar"
+      data-category="total"
+      [tone]="remainingCents() < 0 ? 'over' : 'accent'"
+      [value]="budgetFill()"
+    />
+    <div class="budget-line">
+      <a class="budget-of" routerLink="/budgets" data-testid="budget-link">
+        {{ 'overview.budgetOf' | t }}
+        <span data-testid="budget" appAnimatedMoney [cents]="budgetCents()" better="up"></span>
+        {{ 'overview.budgetWord' | t }}
+      </a>
+      <b class="budget-left" data-testid="budget-left" [class.negative]="remainingCents() < 0">
+        <span
+          data-testid="remaining"
+          appAnimatedMoney
+          [cents]="remainingCents() < 0 ? -remainingCents() : remainingCents()"
+          [signed]="remainingCents()"
+          better="up"
+        ></span>
+        {{ (remainingCents() < 0 ? 'overview.over' : 'overview.left') | t }}
+      </b>
+    </div>
     <div role="status">
-      @if (forecast(); as f) {
-        @if (f.negative) {
-          <p class="warning over" data-testid="forecast-warning">
-            {{ 'overview.forecastWarning' | t: { amount: (f.absCents | money) } }}
-          </p>
-        }
-      }
       @if (warning(); as w) {
         <p class="warning" [class.over]="w.over" data-testid="warning">{{ w.text }}</p>
       }
     </div>
-  </section>
+  </app-card>
+
+  @if (chart() || forecast()) {
+    <app-card class="forecast-card" padding="roomy" data-testid="forecast-card">
+      <app-page-header class="forecast-head" [heading]="'overview.forecastTitle' | t" [level]="2" />
+      @if (chart(); as c) {
+        <app-line-chart
+          data-testid="forecast-month-chart"
+          [ariaLabel]="'overview.chartLabel' | t"
+          [series]="c.series"
+          [labels]="c.xLabels"
+          [valueFormat]="formatMoney"
+        />
+        @if (!c.hasForecast) {
+          <p class="forecast-note" data-testid="chart-no-forecast">
+            {{ 'overview.chartNoForecast' | t }}
+          </p>
+        }
+      }
+      @if (forecast(); as f) {
+        <div class="forecast" data-testid="forecast">
+          <span class="label">{{
+            (f.negative ? 'overview.forecastOver' : 'overview.forecastLeft') | t
+          }}</span>
+          <b class="value" [class.negative]="f.negative" data-testid="forecast-value">{{
+            f.absCents | money
+          }}</b>
+          <button
+            appButton
+            type="button"
+            class="collapse-toggle"
+            data-testid="forecast-toggle"
+            aria-controls="forecast-details"
+            [attr.aria-expanded]="sections.forecastOpen()"
+            (click)="sections.forecastOpen.set(!sections.forecastOpen())"
+          >
+            {{ 'overview.details' | t }}
+            <span class="chevron" aria-hidden="true"></span>
+          </button>
+          <p
+            class="forecast-note"
+            id="forecast-details"
+            data-testid="forecast-note"
+            [hidden]="!sections.forecastOpen()"
+          >
+            {{
+              'overview.forecastNote'
+                | t
+                  : {
+                      daily: (f.dailyAverageCents | money),
+                      days: f.remainingDays,
+                      recurring: (f.upcomingRecurringCents | money),
+                    }
+            }}
+          </p>
+          <div class="forecast-chart" [hidden]="!sections.forecastOpen()">
+            <app-field
+              type="select"
+              [label]="'overview.chartCategory' | t"
+              testId="forecast-chart-category"
+              [(value)]="chartCategoryId"
+            >
+              <option value="">{{ 'overview.chartAllVariable' | t }}</option>
+              @for (category of variableCategories(); track category.id) {
+                <option [value]="category.id">{{ category.name }}</option>
+              }
+            </app-field>
+            @if (categoryChart(); as series) {
+              <app-line-chart
+                data-testid="forecast-chart"
+                [series]="series"
+                [labels]="chartLabels()"
+                [ariaLabel]="'overview.chartAria' | t"
+                [valueFormat]="formatMoney"
+              />
+            }
+          </div>
+        </div>
+        <div role="status">
+          @if (f.negative) {
+            <p class="warning over" data-testid="forecast-warning">
+              {{ 'overview.forecastWarning' | t: { amount: (f.absCents | money) } }}
+            </p>
+          }
+        </div>
+      }
+    </app-card>
+  }
 
   <app-month-strip />
 

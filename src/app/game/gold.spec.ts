@@ -27,6 +27,15 @@ function legacySave(): StoreData {
 }
 
 describe('migrateGame', () => {
+  it('keeps the level items (#74) an old save reached by level', () => {
+    const data = legacySave();
+    const at = (level: number) =>
+      migrateGame(emptyGameState(), { ...data, game: { ...data.game, level } }, '2026-03-15');
+    expect(at(2).ownedItems).toEqual([]);
+    expect(at(3).ownedItems).toEqual(['hachimaki']);
+    expect(at(10).ownedItems).toEqual(['hachimaki', 'bowtie']);
+  });
+
   it('starts an old save with half its XP as gold, kept apart in goldBase', () => {
     const game = migrateGame(emptyGameState(), legacySave(), '2026-03-15');
     expect(game).toMatchObject({ goldBase: 500, goldEarned: 500, boughtItems: [] });

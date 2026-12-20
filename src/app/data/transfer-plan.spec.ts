@@ -150,6 +150,32 @@ describe('planImport merge', () => {
     ]);
   });
 
+  it('adds forecast months the device lacks and keeps its own curve of a month both have', () => {
+    const current = data({ forecasts: { '2026-11': [1, 2] } });
+    const incoming = data({ forecasts: { '2026-10': [5, 6], '2026-11': [9, 9] } });
+    expect(planImport(current, incoming, 'merge').data.forecasts).toEqual({
+      '2026-10': [5, 6],
+      '2026-11': [1, 2],
+    });
+  });
+
+  it('takes the forecasts of the file whole on replace', () => {
+    const incoming = data({ forecasts: { '2026-10': [5, 6] } });
+    expect(planImport(data({}), incoming, 'replace').data.forecasts).toEqual({ '2026-10': [5, 6] });
+  });
+
+  it('drops forecast months that are not lists of finite numbers, on merge and replace', () => {
+    const broken = {
+      '2026-10': [1, 2],
+      '2026-09': 'oops',
+      '2026-08': [1, null],
+    } as unknown as Record<string, number[]>;
+    const incoming = data({ forecasts: broken });
+    for (const mode of ['merge', 'replace'] as const) {
+      expect(planImport(data({}), incoming, mode).data.forecasts).toEqual({ '2026-10': [1, 2] });
+    }
+  });
+
   it('changes nothing when the file holds nothing new', () => {
     const same = data({ categories: [cat('a', 'A')], transactions: [tx('t', 'a')] });
     const plan = planImport(same, same, 'merge');
