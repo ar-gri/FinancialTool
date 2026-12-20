@@ -117,6 +117,18 @@ describe('WARDROBE_ITEMS', () => {
     expect(rule('sunglasses')(data, '2026-03-15')).toBe(true);
   });
 
+  it('unlocks the hachimaki at level 3 and the bow tie at level 10 (#74)', () => {
+    const atLevel = (level: number) => {
+      const data = withTx([]);
+      return { ...data, game: { ...data.game, level } };
+    };
+    expect(rule('hachimaki')(atLevel(2), '2026-12-02')).toBe(false);
+    expect(rule('hachimaki')(atLevel(3), '2026-12-02')).toBe(true);
+    expect(rule('hachimaki')(atLevel(5), '2026-12-02')).toBe(true);
+    expect(rule('bowtie')(atLevel(9), '2026-12-02')).toBe(false);
+    expect(rule('bowtie')(atLevel(10), '2026-12-02')).toBe(true);
+  });
+
   it('unlocks the medal with the budget keeper badge', () => {
     expect(rule('medal')(withTx([]), '2026-12-02')).toBe(false);
     expect(rule('medal')(withTx([], ['budget-keeper']), '2026-12-02')).toBe(true);
