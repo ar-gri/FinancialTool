@@ -193,6 +193,10 @@ function planMerge(current: StoreData, incoming: StoreData): ImportPlan {
       ...new Set([...(current.dismissedRecurring ?? []), ...incoming.dismissedRecurring]),
     ];
   }
+  if (incoming.reflections?.length) {
+    // The device keeps its own reflection of a month; only months it lacks are taken from the file.
+    data.reflections = mergeList(current.reflections ?? [], incoming.reflections).merged;
+  }
   if (incoming.forecasts) {
     // The device keeps its own curve of a month; only months it lacks are taken from the file.
     data.forecasts = { ...incoming.forecasts, ...current.forecasts };

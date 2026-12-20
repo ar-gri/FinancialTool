@@ -31,6 +31,7 @@ const KIND_KEYS: Record<string, TextKey> = {
   deposits: 'sync.kind.deposits',
   pocketMoney: 'sync.kind.pocketMoney',
   pocketSpends: 'sync.kind.pocketSpends',
+  reflections: 'sync.kind.reflections',
   settings: 'sync.kind.settings',
   game: 'sync.kind.game',
   categoryKeywords: 'sync.kind.categoryKeywords',

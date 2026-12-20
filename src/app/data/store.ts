@@ -10,6 +10,7 @@ import {
   MonthKey,
   PocketMoneyEntry,
   PocketMoneySpend,
+  Reflection,
   RecurringItem,
   STORE_VERSION,
   SavingsTransfer,
@@ -267,6 +268,7 @@ export class Store {
   readonly pocketMoney = computed(() => this.state().pocketMoney ?? []);
   readonly forecasts = computed(() => this.state().forecasts ?? {});
   readonly pocketSpends = computed(() => this.state().pocketSpends ?? []);
+  readonly reflections = computed(() => this.state().reflections ?? []);
   readonly deposits = computed(() => this.state().deposits ?? []);
   /** `undefined` until the user decided; the comdirect view asks after the first sign-in. */
   readonly comdirectBackground = computed(() => this.state().settings.comdirectBackground);
@@ -1022,6 +1024,19 @@ export class Store {
     if (pocketId !== undefined) spend.pocketId = pocketId;
     this.update((d) => ({ ...d, pocketSpends: [...(d.pocketSpends ?? []), spend] }));
     return id;
+  }
+
+  /** Stores a month's reflection, replacing the one it already has. */
+  saveReflection(reflection: Reflection): void {
+    this.update((d) => ({
+      ...d,
+      reflections: [...(d.reflections ?? []).filter((r) => r.id !== reflection.id), reflection],
+    }));
+  }
+
+  /** Marks a month's reflection as skipped, so it is not offered again. */
+  skipReflection(month: MonthKey): void {
+    this.saveReflection({ id: month, status: 'skipped', updatedAt: isoDay(new Date()) });
   }
 
   /** Deletes a pocket money spend. Returns false for an unknown id. */

@@ -1015,6 +1015,7 @@ export const de: Record<keyof typeof en, string> = {
   'sync.kind.deposits': 'Einzahlung',
   'sync.kind.pocketMoney': 'Taschengeld',
   'sync.kind.pocketSpends': 'Taschengeld-Ausgabe',
+  'sync.kind.reflections': 'Rückblick',
   'sync.kind.settings': 'Einstellungen',
   'sync.kind.game': 'Spielfortschritt',
   'sync.kind.categoryKeywords': 'Kategorie-Stichwörter',

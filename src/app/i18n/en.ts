@@ -989,6 +989,7 @@ export const en = {
   'sync.kind.deposits': 'Deposit',
   'sync.kind.pocketMoney': 'Pocket money',
   'sync.kind.pocketSpends': 'Pocket money spending',
+  'sync.kind.reflections': 'Reflection',
   'sync.kind.settings': 'Settings',
   'sync.kind.game': 'Game progress',
   'sync.kind.categoryKeywords': 'Category keywords',
