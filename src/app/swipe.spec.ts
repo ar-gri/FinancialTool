@@ -6,6 +6,7 @@ import {
   shouldCloseSheet,
   shouldOpenSheet,
   swipeDirection,
+  swipeNeighbour,
 } from './swipe';
 
 describe('swipeDirection', () => {
@@ -68,5 +69,22 @@ describe('shouldOpenSheet', () => {
     expect(shouldOpenSheet(0, 0)).toBe(false);
     expect(shouldOpenSheet(0, 80)).toBe(false);
     expect(shouldOpenSheet(100, -50)).toBe(false);
+  });
+});
+
+describe('swipeNeighbour', () => {
+  it('orders the tabs and stops at both ends', () => {
+    expect(swipeNeighbour('overview', 1)).toBe('budgets');
+    expect(swipeNeighbour('overview', -1)).toBeUndefined();
+    expect(swipeNeighbour('budgets', -1)).toBe('overview');
+    expect(swipeNeighbour('transactions', -1)).toBe('budgets');
+    expect(swipeNeighbour('transactions', 1)).toBeUndefined();
+  });
+
+  it('puts every view behind More after Transactions', () => {
+    for (const path of ['rules', 'goals', 'recurring']) {
+      expect(swipeNeighbour(path, -1)).toBe('transactions');
+      expect(swipeNeighbour(path, 1)).toBeUndefined();
+    }
   });
 });
