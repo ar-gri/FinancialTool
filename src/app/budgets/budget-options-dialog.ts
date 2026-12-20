@@ -61,6 +61,14 @@ export class BudgetOptionsDialog {
   ]);
   protected readonly creating = computed(() => this.categoryId() === null);
   protected readonly showCategoryTab = computed(() => this.creating() || this.tab() === 'category');
+  /**
+   * The category tab holds dozens of colour and icon buttons plus the keyword editor. Building them
+   * while the dialog opens stalls the first frames, so the tab is only built once it is shown.
+   */
+  private readonly categoryTabVisited = signal(false);
+  protected readonly categoryTabBuilt = computed(
+    () => this.showCategoryTab() || this.categoryTabVisited(),
+  );
 
   protected readonly category = computed(
     () => this.store.categories().find((c) => c.id === this.categoryId()) ?? null,
@@ -116,6 +124,9 @@ export class BudgetOptionsDialog {
     // The category can disappear while the dialog is open (deleted, or a sync replaced the data).
     effect(() => {
       if (!this.creating() && !this.category()) this.closed.emit();
+    });
+    effect(() => {
+      if (this.showCategoryTab()) this.categoryTabVisited.set(true);
     });
     afterNextRender(() => this.host.querySelector<HTMLElement>('input, button')?.focus());
   }
