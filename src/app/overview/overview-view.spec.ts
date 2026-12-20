@@ -476,6 +476,26 @@ describe('OverviewView', () => {
       );
     });
 
+    it('does not scroll when a person is collapsed', async () => {
+      const { root, fixture } = await render(
+        withData((d) => {
+          d.pocketMoney = pocket;
+          d.pocketSpends = [];
+        }),
+      );
+      // jsdom has no scrollBy, so install a stub for this test.
+      const scrollBy = vi.fn();
+      Element.prototype.scrollBy = scrollBy;
+      click(root, 'pocket-person-toggle');
+      fixture.detectChanges();
+      scrollBy.mockClear();
+      click(root, 'pocket-person-toggle');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(scrollBy).not.toHaveBeenCalled();
+      delete (Element.prototype as Partial<Element>).scrollBy;
+    });
+
     it('toggles when the amount inside the row is tapped, not only the name', async () => {
       const { root, fixture } = await render(
         withData((d) => {
