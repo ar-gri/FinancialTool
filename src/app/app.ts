@@ -33,6 +33,8 @@ import {
   shouldCloseSheet,
   shouldOpenSheet,
   swipeDirection,
+  swipeNeighbour,
+  TAB_PATHS,
 } from './swipe';
 import { MonthPicker } from './ui/month-picker';
 import { PageHeader } from './ui/page-header';
@@ -62,11 +64,6 @@ import { Toggle } from './ui/toggle';
 
 /** How long the +N XP badge stays visible. */
 const GOLD_GAIN_MS = 1800;
-
-/** Entries with their own phone tab; every other entry sits behind More. */
-const TAB_PATHS = ['overview', 'budgets', 'transactions'];
-/** Swiping left on a view behind More leads here. */
-const MORE_SWIPE_TARGET = 'transactions';
 
 @Component({
   imports: [
@@ -344,7 +341,7 @@ export class App {
     this.dragX.set(hasNeighbour ? dx : dx / 4);
   }
 
-  /** Switches between the phone tabs; a swipe left on a view behind More goes to Transactions. */
+  /** Switches between the phone tabs; a swipe right on a view behind More goes to Transactions. */
   protected onTouchEnd(event: TouchEvent): void {
     if (this.endPull()) {
       this.swipeStart = null;
@@ -381,11 +378,7 @@ export class App {
   }
 
   private neighbour(direction: -1 | 1): string | undefined {
-    const path = this.entry()?.path ?? '';
-    const index = TAB_PATHS.indexOf(path);
-    if (index < 0) return path && direction === 1 ? MORE_SWIPE_TARGET : undefined;
-    // Transactions ends the tab row: swiping left there leads nowhere, swiping right goes back.
-    return TAB_PATHS[index + direction];
+    return swipeNeighbour(this.entry()?.path ?? '', direction);
   }
 
   /** A short tick on every tap of an enabled control; a no-op on devices that cannot vibrate. */

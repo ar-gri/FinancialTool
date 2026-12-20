@@ -49,3 +49,19 @@ export const SHEET_OPEN_DISTANCE = 40;
 export function shouldOpenSheet(dx: number, dy: number): boolean {
   return -dy >= SHEET_OPEN_DISTANCE && -dy >= Math.abs(dx) * 1.5;
 }
+
+/** Entries with their own phone tab, in swipe order; every other entry sits behind More. */
+export const TAB_PATHS = ['overview', 'budgets', 'transactions'];
+
+/**
+ * The single swipe order: Overview, Budgets, Transactions, then every view behind More.
+ * The More views come after Transactions, so a swipe right (`-1`) on any of them goes to
+ * Transactions, and the slide animation follows the same direction. Returns the path
+ * the swipe leads to, or `undefined` at the ends.
+ */
+export function swipeNeighbour(path: string, direction: -1 | 1): string | undefined {
+  if (!path) return undefined;
+  const index = TAB_PATHS.indexOf(path);
+  if (index < 0) return direction === -1 ? TAB_PATHS[TAB_PATHS.length - 1] : undefined;
+  return TAB_PATHS[index + direction];
+}
