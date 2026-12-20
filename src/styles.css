@@ -22,6 +22,10 @@
   --color-warning: #d98f1f;
   --color-over: #c4284f;
 
+  /* Chart series, validated as a pair against --color-surface (CVD, lightness, 3:1 contrast) */
+  --chart-series-1: #d8386a;
+  --chart-series-2: #2f7fb0;
+
   /* Category colors */
   --cat-cherry: #ee7a9b;
   --cat-apricot: #f6b26b;
@@ -66,6 +70,9 @@
   --color-positive: #8fd0a0;
   --color-warning: #f0b84a;
   --color-over: #ff7d9f;
+
+  --chart-series-1: #ee5f87;
+  --chart-series-2: #4a9fd8;
 
   --border-divider: 1px dashed #5a3a4c;
 }

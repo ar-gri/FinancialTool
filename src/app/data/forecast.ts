@@ -129,6 +129,7 @@ export function expectedSpendCurve(
 
   const variableTotal = projected - recurringCurve[days - 1];
   return recurringCurve.map(
-    (recurringCents, i) => baseCents + recurringCents + Math.round((variableTotal * (i + 1)) / days),
+    (recurringCents, i) =>
+      baseCents + recurringCents + Math.round((variableTotal * (i + 1)) / days),
   );
 }
