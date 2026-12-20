@@ -20,10 +20,15 @@ app-dialog {
   justify-content: center;
   gap: 8px;
   margin: 16px 0 8px;
+  /* Lets the row shrink with the sheet instead of pushing it wider than the phone. */
+  min-width: 0;
 }
 
 .amount {
+  /* 8ch is the roomy size; on a 320px phone the row shrinks it so nothing overflows. */
   width: 8ch;
+  min-width: 0;
+  flex: 0 1 auto;
   font-size: 60px;
   font-weight: 900;
   letter-spacing: -0.02em;
@@ -174,6 +179,7 @@ app-dialog {
   }
 
   .currency {
+    flex: none;
     font-size: 48px;
   }
 

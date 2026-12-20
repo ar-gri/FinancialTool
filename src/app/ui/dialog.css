@@ -39,6 +39,8 @@
   height: var(--dialog-height, auto);
   max-height: calc(100dvh - 32px);
   overflow: auto;
+  /* Wide content scrolls inside the panel at most; it must never widen the page behind. */
+  overflow-x: hidden;
   padding: var(--dialog-padding, 24px);
   border: var(--border-card);
   border-color: var(--dialog-border-color, var(--color-ink));
