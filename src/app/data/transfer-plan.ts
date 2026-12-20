@@ -44,8 +44,18 @@ type Keyed = { id: string; externalId?: string };
  * keeps its own copy of everything it already has (same id, same bank reference, or a category
  * with the same name), also its game progress and settings. `replace` takes the file's data whole.
  */
-export function planImport(current: StoreData, incoming: StoreData, mode: ImportMode): ImportPlan {
+export function planImport(current: StoreData, raw: StoreData, mode: ImportMode): ImportPlan {
+  const incoming = withValidForecasts(raw);
   return mode === 'replace' ? planReplace(current, incoming) : planMerge(current, incoming);
+}
+
+/** Drops forecast months whose curve is not a list of finite numbers; a file can hold anything. */
+function withValidForecasts(data: StoreData): StoreData {
+  if (!data.forecasts) return data;
+  const valid = Object.entries(data.forecasts).filter(
+    ([, curve]) => Array.isArray(curve) && curve.every((c) => Number.isFinite(c)),
+  );
+  return { ...data, forecasts: Object.fromEntries(valid) };
 }
 
 const list = <K extends PreviewKind>(data: StoreData, kind: K): Keyed[] =>
@@ -182,6 +192,10 @@ function planMerge(current: StoreData, incoming: StoreData): ImportPlan {
     data.dismissedRecurring = [
       ...new Set([...(current.dismissedRecurring ?? []), ...incoming.dismissedRecurring]),
     ];
+  }
+  if (incoming.forecasts) {
+    // The device keeps its own curve of a month; only months it lacks are taken from the file.
+    data.forecasts = { ...incoming.forecasts, ...current.forecasts };
   }
 
   const row = (kind: PreviewKind, added: number, skipped: number): PreviewRow => ({
