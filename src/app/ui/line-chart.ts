@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 export interface ChartSeries {
   id: string;
@@ -39,9 +39,9 @@ interface DrawnSeries {
 
 /**
  * A line chart of up to two series over a shared x axis (for example days of a month). One y axis
- * starting at 0, a recessive grid, a legend plus a value label at the end of each line, and a
- * crosshair with tooltip that follows the pointer or the arrow keys. A visually hidden table holds
- * the same numbers for screen readers. The drawing lives in this component, so feature views never
+ * starting at 0, a recessive grid, a legend plus a value label at the end of each line. It has no
+ * hover or touch interaction, so the page can swipe over it. A visually hidden table holds the
+ * numbers for screen readers. The drawing lives in this component, so feature views never
  * hand-roll SVG.
  */
 @Component({
@@ -55,7 +55,7 @@ export class LineChart {
   /** One label per point on the x axis, for example the day numbers. */
   readonly labels = input.required<readonly string[]>();
   readonly ariaLabel = input.required<string>();
-  /** Turns a value into text for the axis, the end labels, the tooltip and the table. */
+  /** Turns a value into text for the axis, the end labels and the table. */
   readonly valueFormat = input<(value: number) => string>((value) => String(value));
 
   protected readonly width = WIDTH;
@@ -63,8 +63,6 @@ export class LineChart {
   protected readonly plotLeft = PAD.left;
   protected readonly plotRight = WIDTH - PAD.right;
   protected readonly plotBottom = HEIGHT - PAD.bottom;
-  /** Index of the point under the pointer or the keyboard cursor. */
-  protected readonly active = signal<number | null>(null);
 
   private readonly maxValue = computed(() => {
     const values = this.series().flatMap((s) => s.values.filter((v): v is number => v !== null));
@@ -110,62 +108,8 @@ export class LineChart {
     return lines;
   });
 
-  protected readonly crosshair = computed(() => {
-    const index = this.active();
-    if (index === null) return null;
-    const x = this.xOf(index);
-    return {
-      x,
-      label: this.labels()[index],
-      rows: this.series().map((s, seriesIndex) => {
-        const value = s.values[index] ?? null;
-        return {
-          seriesIndex,
-          label: s.label,
-          text: value === null ? '–' : this.valueFormat()(value),
-          y: value === null ? null : this.yOf(value),
-        };
-      }),
-      leftPercent: (x / WIDTH) * 100,
-      alignRight: x > WIDTH / 2,
-    };
-  });
-
   protected formatCell(value: number | null | undefined): string {
     return value == null ? '' : this.valueFormat()(value);
-  }
-
-  protected onPointer(event: PointerEvent): void {
-    const box = (event.currentTarget as Element).getBoundingClientRect();
-    if (box.width === 0) return;
-    const x = ((event.clientX - box.left) / box.width) * WIDTH;
-    this.moveTo(Math.round(((x - PAD.left) / this.plotWidth()) * (this.labels().length - 1)));
-  }
-
-  protected onKey(event: KeyboardEvent): void {
-    const last = this.labels().length - 1;
-    const current = this.active();
-    const moves: Record<string, number | undefined> = {
-      ArrowRight: current === null ? 0 : current + 1,
-      ArrowLeft: current === null ? last : current - 1,
-      Home: 0,
-      End: last,
-    };
-    const target = moves[event.key];
-    if (target === undefined) {
-      if (event.key === 'Escape') this.active.set(null);
-      return;
-    }
-    event.preventDefault();
-    this.moveTo(target);
-  }
-
-  protected clear(): void {
-    this.active.set(null);
-  }
-
-  private moveTo(index: number): void {
-    this.active.set(Math.min(Math.max(index, 0), this.labels().length - 1));
   }
 
   private plotWidth(): number {
