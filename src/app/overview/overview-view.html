@@ -365,7 +365,7 @@
                   data-testid="pocket-person-toggle"
                   [attr.aria-controls]="'pocket-details-' + p.id"
                   [attr.aria-expanded]="sections.isPocketOpen(p.id)"
-                  (click)="sections.togglePocket(p.id)"
+                  (click)="togglePocket(p.id, $any($event.currentTarget), details)"
                 >
                   <span class="pocket-person-name" data-testid="pocket-person-name">{{
                     p.name
@@ -380,6 +380,7 @@
                 </button>
               </h3>
               <div
+                #details
                 class="pocket-details"
                 data-testid="pocket-person-details"
                 [id]="'pocket-details-' + p.id"

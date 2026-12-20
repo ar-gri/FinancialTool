@@ -1,5 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  inject,
+  Injector,
+  signal,
+  untracked,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { parseEuros } from '../budgets/parse-euros';
 import {
@@ -41,6 +50,7 @@ import { Skeleton } from '../ui/skeleton';
 import { Stat } from '../ui/stat';
 import { ComdirectSync } from '../comdirect/comdirect-sync';
 import { HomeSections } from './home-sections';
+import { revealDetails } from './reveal-details';
 import { MonthStrip } from './month-strip';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
@@ -89,6 +99,15 @@ export class OverviewView {
   private readonly comdirect = inject(ComdirectSync);
   protected readonly headerEvents = inject(HeaderEvents);
   protected readonly sections = inject(HomeSections);
+  private readonly injector = inject(Injector);
+
+  /** Opens or closes one person's details; opening scrolls them into view once they are rendered. */
+  protected togglePocket(id: string, toggle: HTMLElement, details: HTMLElement): void {
+    const opening = !this.sections.isPocketOpen(id);
+    this.sections.togglePocket(id);
+    if (!opening) return;
+    afterNextRender(() => revealDetails(toggle, details), { injector: this.injector });
+  }
 
   /** Current balance of the comdirect checking accounts; `null` until a sync delivered one. Not tied to the month shown. */
   protected readonly balanceCents = this.comdirect.balanceCents;
