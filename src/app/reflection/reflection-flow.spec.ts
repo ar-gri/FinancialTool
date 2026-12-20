@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { STORAGE, StorageBridge } from '../data/storage';
 import { StoreData } from '../data/model';
 import { emptyData, Store } from '../data/store';
+import { signal } from '@angular/core';
+import { SyncService } from '../sync/sync-service';
 import { ReflectionFlow } from './reflection-flow';
 
 const expense = (date: string) => ({
@@ -13,12 +15,17 @@ const expense = (date: string) => ({
   source: 'manual' as const,
 });
 
-async function setup(stored: StoreData) {
+async function setup(stored: StoreData, startupDone = signal(true)) {
   const bridge: StorageBridge = {
     load: () => Promise.resolve(stored),
     save: () => Promise.resolve(),
   };
-  TestBed.configureTestingModule({ providers: [{ provide: STORAGE, useValue: bridge }] });
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: STORAGE, useValue: bridge },
+      { provide: SyncService, useValue: { startupDone } },
+    ],
+  });
   const store = TestBed.inject(Store);
   await store.init();
   return { store, flow: TestBed.inject(ReflectionFlow) };
@@ -90,5 +97,32 @@ describe('ReflectionFlow', () => {
     expect(flow.visible()).toBe(true);
     expect(flow.existing()?.status).toBe('done');
     expect(store.reflections().length).toBe(1);
+  });
+
+  it('keeps finished answers when Skip is called on a done month', async () => {
+    const { flow, store } = await setup({ ...emptyData(), transactions: [expense('2026-11-30')] });
+    flow.finish({ nextGoal: 'Cook more' });
+    flow.open();
+    flow.skip();
+    expect(store.reflections()[0]).toMatchObject({ status: 'done', nextGoal: 'Cook more' });
+  });
+
+  it('waits for the startup sync before opening by itself', async () => {
+    const startupDone = signal(false);
+    const { flow } = await setup(
+      { ...emptyData(), transactions: [expense('2026-11-30')] },
+      startupDone,
+    );
+    expect(flow.visible()).toBe(false);
+    startupDone.set(true);
+    expect(flow.visible()).toBe(true);
+  });
+
+  it('exposes the goal of a done reflection and the current month', async () => {
+    const { flow } = await setup(emptyData());
+    expect(flow.currentMonth).toBe('2026-12');
+    expect(flow.nextGoal()).toBeNull();
+    flow.finish({ nextGoal: 'Cook more' });
+    expect(flow.nextGoal()).toBe('Cook more');
   });
 });

@@ -1,7 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { MonthKey, Reflection } from '../data/model';
 import { isoDay } from '../game/days';
+import { monthKeyOf } from '../data/month';
 import { Store } from '../data/store';
+import { SyncService } from '../sync/sync-service';
 import { hasActivity, previousMonth } from './reflection-prefill';
 
 /**
@@ -12,6 +14,7 @@ import { hasActivity, previousMonth } from './reflection-prefill';
 @Injectable({ providedIn: 'root' })
 export class ReflectionFlow {
   private readonly store = inject(Store);
+  private readonly sync = inject(SyncService);
   private readonly manualOpen = signal(false);
   /** The month the user chose "Later" for; kept in memory only, so the next app start asks again. */
   private readonly laterMonth = signal<MonthKey | null>(null);
@@ -21,13 +24,26 @@ export class ReflectionFlow {
   /** The month just ended, which the reflection looks back on. */
   readonly month: MonthKey = previousMonth(this.today);
 
+  /** The month the app is in now, which the goal of the reflection applies to. */
+  readonly currentMonth: MonthKey = monthKeyOf(this.today);
+
   /** The reflection already stored for `month`, which a manual reopen shows again. */
   readonly existing = computed(() => this.store.reflections().find((r) => r.id === this.month));
 
-  /** True when the reflection should open by itself. */
+  /** The goal from the finished reflection of the month just ended; `null` when there is none. */
+  readonly nextGoal = computed(() => {
+    const reflection = this.existing();
+    return reflection?.status === 'done' ? (reflection.nextGoal ?? null) : null;
+  });
+
+  /**
+   * True when the reflection should open by itself. It waits for the startup sync, because another
+   * device may already have done this month; a failed sync does not block it.
+   */
   private readonly due = computed(
     () =>
       !this.store.loading() &&
+      this.sync.startupDone() &&
       this.existing() === undefined &&
       this.laterMonth() !== this.month &&
       hasActivity(this.store.transactions(), this.store.deposits(), this.month),
@@ -44,7 +60,9 @@ export class ReflectionFlow {
     this.manualOpen.set(false);
   }
 
+  /** Skipping never replaces finished answers, which the More menu can reopen. */
   skip(): void {
+    if (this.existing()?.status === 'done') return;
     this.store.skipReflection(this.month);
     this.manualOpen.set(false);
   }
