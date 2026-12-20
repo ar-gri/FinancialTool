@@ -267,14 +267,6 @@ export class TransactionsView {
     this.requestedPage.set(1);
   }
 
-  protected readonly expanded = signal<ReadonlySet<string>>(new Set());
-
-  protected toggleExpanded(id: string): void {
-    const next = new Set(this.expanded());
-    if (!next.delete(id)) next.add(id);
-    this.expanded.set(next);
-  }
-
   protected toggle(id: string): void {
     this.selection.update((set) => {
       const next = new Set(set);
@@ -465,21 +457,17 @@ export class TransactionsView {
     this.splitting.set(null);
   }
 
-  private isPhone(): boolean {
-    return window.matchMedia?.('(max-width: 1023.98px)')?.matches ?? false;
-  }
-
-  /** The row whose detail view is open; phones open it by tapping a card. */
+  /** The row whose detail view (category, split, full text) is open. */
   protected readonly detailId = signal<string | null>(null);
   protected readonly detailRow = computed(() => {
     const id = this.detailId();
     return id ? (this.rows().find((t) => t.id === id) ?? null) : null;
   });
 
-  /** A tap on a card opens its detail view, unless it hit a control of its own. */
+  /** A tap anywhere on a row opens its detail view, unless it hit a control of its own. */
   protected onRowClick(event: Event, id: string): void {
     const target = event.target as Element | null;
-    if (!this.isPhone() || target?.closest('button, input, select, textarea, a')) return;
+    if (target?.closest('button, input, select, textarea, a')) return;
     this.openDetail(id);
   }
 
