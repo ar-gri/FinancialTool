@@ -1,4 +1,5 @@
 import {
+  SHEET_FLICK_MIN_DISTANCE,
   SHEET_FLICK_SPEED,
   SHEET_LIFT_SLOP,
   SHEET_SETTLE_DISTANCE,
@@ -74,16 +75,21 @@ describe('sheet drag', () => {
   it('closes only from the distance on, or on a fast flick', () => {
     expect(shouldCloseSheet(SHEET_SETTLE_DISTANCE - 1)).toBe(false);
     expect(shouldCloseSheet(SHEET_SETTLE_DISTANCE)).toBe(true);
-    expect(shouldCloseSheet(10, SHEET_FLICK_SPEED)).toBe(true);
-    expect(shouldCloseSheet(10, SHEET_FLICK_SPEED - 0.1)).toBe(false);
+    expect(shouldCloseSheet(SHEET_FLICK_MIN_DISTANCE, SHEET_FLICK_SPEED)).toBe(true);
+    expect(shouldCloseSheet(SHEET_FLICK_MIN_DISTANCE, SHEET_FLICK_SPEED - 0.1)).toBe(false);
     expect(shouldCloseSheet(0, 2)).toBe(false);
+  });
+
+  it('keeps a fast but tiny finger jitter a tap', () => {
+    expect(shouldCloseSheet(SHEET_FLICK_MIN_DISTANCE - 1, 5)).toBe(false);
+    expect(shouldOpenSheet(-(SHEET_FLICK_MIN_DISTANCE - 1), -5)).toBe(false);
   });
 
   it('opens with the same thresholds, upwards', () => {
     expect(shouldOpenSheet(-(SHEET_SETTLE_DISTANCE - 1))).toBe(false);
     expect(shouldOpenSheet(-SHEET_SETTLE_DISTANCE)).toBe(true);
-    expect(shouldOpenSheet(-10, -SHEET_FLICK_SPEED)).toBe(true);
-    expect(shouldOpenSheet(-10, SHEET_FLICK_SPEED)).toBe(false);
+    expect(shouldOpenSheet(-SHEET_FLICK_MIN_DISTANCE, -SHEET_FLICK_SPEED)).toBe(true);
+    expect(shouldOpenSheet(-SHEET_FLICK_MIN_DISTANCE, SHEET_FLICK_SPEED)).toBe(false);
     expect(shouldOpenSheet(30, -2)).toBe(false);
   });
 
