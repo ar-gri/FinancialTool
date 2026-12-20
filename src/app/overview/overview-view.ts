@@ -1,8 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { parseEuros } from '../budgets/parse-euros';
-import { forecastMonthEnd } from '../data/forecast';
+import { actualSpendCurve, expectedSpendCurve, forecastMonthEnd } from '../data/forecast';
 import { monthKeyOf, parseMonthKey } from '../data/month';
 import { daysInMonth } from '../data/recurrence';
 import { MoneyPipe } from '../data/money.pipe';
@@ -34,6 +34,8 @@ import { ComdirectSync } from '../comdirect/comdirect-sync';
 import { HomeSections } from './home-sections';
 import { MonthStrip } from './month-strip';
 import { Button } from '../ui/button';
+import { Card } from '../ui/card';
+import { LineChart, LineChartSeries } from '../ui/line-chart';
 
 /** Look of the pocket money row and donut segment; it is not a user category. */
 const POCKET_MONEY = { id: 'pocket-money', icon: 'coin', color: '#c9b8e8' };
@@ -48,6 +50,8 @@ import { PageHeader } from '../ui/page-header';
   imports: [
     PageHeader,
     Button,
+    Card,
+    LineChart,
     NgTemplateOutlet,
     MonthStrip,
     Skeleton,
@@ -120,6 +124,70 @@ export class OverviewView {
       ...f,
       negative: f.forecastCents < 0,
       absCents: Math.abs(f.forecastCents),
+    };
+  });
+
+  private readonly money = new MoneyPipe();
+  protected readonly formatMoney = (cents: number) => this.money.transform(cents);
+
+  private readonly daysInShownMonth = computed(() => {
+    const { year, month } = parseMonthKey(this.month());
+    return daysInMonth(year, month);
+  });
+
+  /** Expected cumulative spend per day of the calendar month we are in now; `null` while there is nothing to project. */
+  private readonly currentMonthCurve = computed(() => {
+    const now = new Date();
+    if (this.loading()) return null;
+    const today = `${monthKeyOf(now)}-${String(now.getDate()).padStart(2, '0')}`;
+    const curve = expectedSpendCurve(
+      this.store.transactions(),
+      this.store.categories(),
+      this.store.recurring(),
+      today,
+      this.pocketCents(),
+    );
+    return curve[curve.length - 1] > 0 ? curve : null;
+  });
+
+  /**
+   * The forecast of a month is stored while it is current, so a past month can still show it. The
+   * curve does not depend on what is stored, so writing it back cannot retrigger this effect, and
+   * the store skips a write when nothing changed.
+   */
+  private readonly saveCurrentForecast = effect(() => {
+    const curve = this.currentMonthCurve();
+    if (curve) this.store.saveForecast(monthKeyOf(new Date()), curve);
+  });
+
+  /** Expected against actual spend per day of the shown month; `null` when there is nothing to draw. */
+  protected readonly chart = computed(() => {
+    const month = this.month();
+    const days = this.daysInShownMonth();
+    const isCurrent = month === monthKeyOf(new Date());
+    const expected = isCurrent ? this.currentMonthCurve() : (this.store.forecasts()[month] ?? null);
+    const lastDay = isCurrent ? new Date().getDate() : days;
+    const actual = actualSpendCurve(this.store.transactions(), month, lastDay, this.pocketCents());
+    if (!expected && !actual.some((cents) => cents > 0)) return null;
+    const series: LineChartSeries[] = [];
+    if (expected) {
+      series.push({
+        id: 'expected',
+        label: this.i18n.t('overview.chartExpected'),
+        values: expected,
+        dashed: true,
+      });
+    }
+    series.push({
+      id: 'actual',
+      label: this.i18n.t('overview.chartActual'),
+      // Days still to come have no actual spend yet, so the line stops at today.
+      values: [...actual, ...Array<null>(days - lastDay).fill(null)],
+    });
+    return {
+      series,
+      hasForecast: expected !== null,
+      xLabels: Array.from({ length: days }, (_, i) => String(i + 1)),
     };
   });
 

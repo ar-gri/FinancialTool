@@ -399,8 +399,26 @@ describe('OverviewView', () => {
         setBudget(d, 1000);
       }),
     );
-    expect(root.textContent).toContain('OVER BUDGET');
+    expect(text('budget-left')).toMatch(/over budget$/);
     expect(text('remaining')).not.toContain('-');
+    expect(root.querySelector('.bar')!.getAttribute('data-tone')).toBe('over');
+  });
+
+  it('says how much of the budget is left under the progress bar', async () => {
+    const { root, text } = await render(withData((d) => setBudget(d, 100000000)));
+    expect(text('budget-link')).toBe('of 1.000.000 € budget');
+    expect(text('budget-left')).toMatch(/left$/);
+    expect(root.querySelector('.bar')!.getAttribute('data-tone')).toBe('accent');
+  });
+
+  it('shows the balance and the budget in one card and the forecast in another', async () => {
+    const { root } = await render(withData((d) => setBudget(d, 200000)));
+    const cards = root.querySelectorAll(':scope > app-card');
+    expect(cards).toHaveLength(2);
+    expect(cards[0].querySelector('[data-testid=spent]')).not.toBeNull();
+    expect(cards[0].querySelector('[data-testid=forecast]')).toBeNull();
+    expect(cards[1].querySelector('[data-testid=forecast]')).not.toBeNull();
+    expect(cards[1].querySelector('app-line-chart')).not.toBeNull();
   });
 
   describe('collapsible blocks', () => {
@@ -716,7 +734,7 @@ describe('OverviewView in German', () => {
     );
     TestBed.inject(I18n).setLanguage('de');
     fixture.detectChanges();
-    expect(root.querySelector('.label')?.textContent).toBe('AUSGEGEBEN');
+    expect(root.querySelector('.label')?.textContent).toBe('Bisher ausgegeben');
   });
 
   it('shows pocket money spends with a German short date', async () => {
@@ -813,6 +831,92 @@ describe('OverviewView derived budget', () => {
     fixture.detectChanges();
     expect(root.querySelector('[data-testid=forecast]')).toBeNull();
     expect(root.querySelector('[data-testid=spent]')?.textContent).toContain('40');
+  });
+
+  describe('forecast chart', () => {
+    const lines = (root: HTMLElement) =>
+      [...root.querySelectorAll('[data-testid=chart-line]')].map((l) =>
+        l.getAttribute('data-series'),
+      );
+    const rows = (root: HTMLElement) =>
+      [...root.querySelectorAll('[data-testid=chart-table] tbody tr')].map((r) =>
+        [...r.children].map((c) => c.textContent!.replace(/\s+/g, ' ').trim()),
+      );
+
+    it('draws the expected and the actual spend for every day of the month', async () => {
+      const { root } = await render(withData((d) => setBudget(d, 200000)));
+      expect(lines(root)).toEqual(['expected', 'actual']);
+      expect(rows(root)).toHaveLength(30);
+    });
+
+    it('stops the actual curve at today', async () => {
+      const { root } = await render(withData((d) => setBudget(d, 200000)));
+      const table = rows(root);
+      expect(table[25][2]).not.toBe('–');
+      expect(table[26][2]).toBe('–');
+      expect(table[29][1]).not.toBe('–');
+    });
+
+    it('stores the forecast of the current month once', async () => {
+      const { store, fixture } = await render(withData((d) => setBudget(d, 200000)));
+      const stored = store.forecasts()['2026-11'];
+      expect(stored).toHaveLength(30);
+      const data = store.data();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(store.data()).toBe(data);
+    });
+
+    it('stores an updated forecast when a transaction is added', async () => {
+      const { store, fixture } = await render(withData((d) => setBudget(d, 200000)));
+      const before = store.forecasts()['2026-11'];
+      store.addTransaction({
+        amountCents: 50000,
+        categoryId: store.categories()[0].id,
+        date: '2026-11-26',
+        note: 'Big one',
+      });
+      await fixture.whenStable();
+      expect(store.forecasts()['2026-11'][29]).toBeGreaterThan(before[29]);
+    });
+
+    it('shows the stored forecast next to the actual spend of a past month', async () => {
+      const { store, fixture, root } = await render(
+        withData((d) => {
+          setBudget(d, 100000);
+          d.forecasts = { '2026-09': Array.from({ length: 30 }, (_, i) => (i + 1) * 100) };
+          d.transactions = [
+            { ...d.transactions[0], id: 'sep', date: '2026-09-02', amountCents: 4000 },
+          ];
+        }),
+      );
+      store.stepMonth(-2);
+      fixture.detectChanges();
+      expect(lines(root)).toEqual(['expected', 'actual']);
+      expect(rows(root)[29]).toEqual(['30', '30 €', '40 €']);
+      expect(root.querySelector('[data-testid=chart-no-forecast]')).toBeNull();
+    });
+
+    it('shows only the actual spend of a past month without a stored forecast', async () => {
+      const { store, fixture, root } = await render(
+        withData((d) => {
+          d.transactions = [
+            { ...d.transactions[0], id: 'sep', date: '2026-09-02', amountCents: 4000 },
+          ];
+        }),
+      );
+      store.stepMonth(-2);
+      fixture.detectChanges();
+      expect(lines(root)).toEqual(['actual']);
+      expect(root.querySelector('[data-testid=chart-no-forecast]')).not.toBeNull();
+    });
+
+    it('hides the forecast card for a past month without spend or forecast', async () => {
+      const { store, fixture, root } = await render(withData(() => {}));
+      store.stepMonth(-5);
+      fixture.detectChanges();
+      expect(root.querySelector('[data-testid=forecast-card]')).toBeNull();
+    });
   });
 
   it('links spent to the expenses of the month and budget to the budget view', async () => {
