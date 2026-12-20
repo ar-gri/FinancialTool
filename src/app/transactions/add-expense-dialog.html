@@ -1,6 +1,7 @@
 @if (dialog.isOpen()) {
   <app-dialog
     variant="adaptive"
+    [swipeToClose]="true"
     labelledBy="expense-title"
     backdropTestid="backdrop"
     (closed)="close()"
