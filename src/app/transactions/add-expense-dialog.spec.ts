@@ -206,6 +206,31 @@ describe('AddExpenseDialog', () => {
       expect(dialog.isOpen()).toBe(false);
     });
 
+    it('closes when the sheet is swiped down, but not when the form is scrolled', async () => {
+      const { q, open, dialog, fixture } = await render();
+      const touch = (target: HTMLElement, type: string, clientY: number) => {
+        const event = new Event(type, { bubbles: true });
+        Object.assign(event, { touches: type === 'touchend' ? [] : [{ clientY }] });
+        target.dispatchEvent(event);
+      };
+      await open();
+      const form = q('expense-dialog')!;
+      // A scrolled form keeps the gesture for scrolling.
+      Object.defineProperty(form, 'scrollTop', { value: 30, configurable: true });
+      touch(form, 'touchstart', 100);
+      touch(form, 'touchmove', 260);
+      touch(form, 'touchend', 260);
+      await fixture.whenStable();
+      expect(dialog.isOpen()).toBe(true);
+
+      Object.defineProperty(form, 'scrollTop', { value: 0, configurable: true });
+      touch(form, 'touchstart', 100);
+      touch(form, 'touchmove', 260);
+      touch(form, 'touchend', 260);
+      await fixture.whenStable();
+      expect(dialog.isOpen()).toBe(false);
+    });
+
     it('closes on Escape without saving, and ignores Escape while closed', async () => {
       const { q, type, open, dialog, fixture, store } = await render();
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
