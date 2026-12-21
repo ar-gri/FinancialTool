@@ -202,7 +202,19 @@ app-dialog {
 }
 
 .quick-dates {
-  flex-wrap: wrap;
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* The date is the main thing in this card, so its text is big and the shortcuts stay small. */
+.date-field app-date-picker {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.quick-dates .app-button--chip {
+  min-height: 0;
+  padding: 3px 10px;
+  font-size: 12px;
 }
