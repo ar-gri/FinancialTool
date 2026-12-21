@@ -16,6 +16,7 @@ import {
   pocketSpentBy,
   pocketSpentTotal,
   rolloverCents,
+  sortBudgetCards,
   sortBySpent,
   spendStatus,
   totalBudget,
@@ -85,6 +86,56 @@ describe('selectors', () => {
     expect(sortBySpent(spends).map((s) => s.category.id)).toEqual(['rent', 'food']);
     const empty = categorySpend([food, rent], transactions, '2025-01');
     expect(sortBySpent(empty).map((s) => s.category.id)).toEqual(['food', 'rent']);
+  });
+
+  describe('sortBudgetCards', () => {
+    const card = (
+      name: string,
+      variable: boolean,
+      usedRatio: number | null,
+      spentCents = 0,
+      paused = false,
+    ) => ({
+      category: { ...food, id: name, name, variable, paused },
+      spentCents,
+      limitCents: null,
+      rolloverCents: 0,
+      usedRatio,
+    });
+    const order = (cards: ReturnType<typeof card>[]) =>
+      sortBudgetCards(cards).map((c) => c.category.id);
+
+    it('puts variable budgets first, most used up first', () => {
+      expect(order([card('a', true, 0.2), card('b', true, 0.9), card('c', true, 0.5)])).toEqual([
+        'b',
+        'c',
+        'a',
+      ]);
+    });
+
+    it('lists fixed budgets after variable ones, least used up first', () => {
+      expect(order([card('f1', false, 0.9), card('v', true, 0.1), card('f2', false, 0.3)])).toEqual(
+        ['v', 'f2', 'f1'],
+      );
+    });
+
+    it('puts budgets without a limit and paused ones last in their group', () => {
+      expect(
+        order([
+          card('none', true, null),
+          card('paused', true, 0.95, 0, true),
+          card('ok', true, 0.1),
+          card('fixedNone', false, null),
+          card('fixedOk', false, 0.8),
+        ]),
+      ).toEqual(['ok', 'none', 'paused', 'fixedOk', 'fixedNone']);
+    });
+
+    it('breaks ties by higher spend, then name', () => {
+      expect(
+        order([card('b', true, 0.5, 100), card('c', true, 0.5, 300), card('a', true, 0.5, 100)]),
+      ).toEqual(['c', 'a', 'b']);
+    });
   });
 
   it('derives budget limits from categories that have one', () => {

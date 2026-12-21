@@ -49,13 +49,13 @@ describe('BudgetsView', () => {
     expect(groceries.querySelector<HTMLElement>('[data-testid=bar-fill]')!.style.width).toBe('82%');
   });
 
-  it('orders the cards from most to least spent', async () => {
+  it('lists variable budgets before fixed ones', async () => {
     const { root } = await render(seedData());
-    const spent = [...root.querySelectorAll('[data-testid=budget-spent]')].map((e) =>
-      Number(e.textContent!.replace(/[^\d,]/g, '').replace(',', '.')),
+    const variable = [...root.querySelectorAll('[data-testid=cost-type]')].map(
+      (e) => e.getAttribute('data-variable') === 'true',
     );
-    expect(spent.length).toBeGreaterThan(1);
-    expect(spent).toEqual([...spent].sort((a, b) => b - a));
+    expect(variable.length).toBeGreaterThan(1);
+    expect(variable).toEqual([...variable].sort((a, b) => Number(b) - Number(a)));
   });
 
   it('shows the status tag and sets the status on the card', async () => {

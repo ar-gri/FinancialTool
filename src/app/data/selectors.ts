@@ -139,6 +139,24 @@ export function sortBySpent<T extends { spentCents: Cents }>(spends: readonly T[
 const FIXED_DEFAULT_NAMES = new Set(['rent', 'miete', 'subscriptions', 'abos']);
 
 /**
+ * Budget card order: variable budgets first, most used up first, then fixed budgets, least used
+ * up first. In each group, budgets without a limit or paused ones come last. Ties fall back to
+ * the higher spend, then the category name.
+ */
+export function sortBudgetCards<T extends CategorySpend>(spends: readonly T[]): T[] {
+  const rank = (s: T) => (isVariableCategory(s.category) ? 0 : 1);
+  const unranked = (s: T) => s.usedRatio === null || !!s.category.paused;
+  return [...spends].sort((a, b) => {
+    if (rank(a) !== rank(b)) return rank(a) - rank(b);
+    if (unranked(a) !== unranked(b)) return unranked(a) ? 1 : -1;
+    const ratioA = unranked(a) ? 0 : a.usedRatio!;
+    const ratioB = unranked(b) ? 0 : b.usedRatio!;
+    if (ratioA !== ratioB) return rank(a) === 0 ? ratioB - ratioA : ratioA - ratioB;
+    return b.spentCents - a.spentCents || a.category.name.localeCompare(b.category.name);
+  });
+}
+
+/**
  * Whether a category's spend counts toward the forecast. An explicit choice wins; categories saved
  * before the choice existed are fixed when they carry the default name Rent or Subscriptions.
  */
