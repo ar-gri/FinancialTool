@@ -8,7 +8,7 @@ import {
   isVariableCategory,
   limitInMonth,
   pocketMoneyTotal,
-  sortBySpent,
+  sortBudgetCards,
   spendStatus,
   totalBudget,
 } from '../data/selectors';
@@ -55,7 +55,7 @@ export class BudgetsView {
 
   protected readonly month = this.store.selectedMonth;
   protected readonly cards = computed(() =>
-    sortBySpent(
+    sortBudgetCards(
       categorySpend(this.store.categories(), this.store.transactions(), this.month()),
     ).map((c) => ({
       ...c,
