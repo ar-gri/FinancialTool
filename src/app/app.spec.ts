@@ -1070,13 +1070,23 @@ describe('App pull-to-refresh', () => {
     expect(el.querySelector('[data-testid="pull-label"]')?.textContent).toContain('Up to date');
   });
 
-  it('stops the page from scrolling while the pull follows the finger', async () => {
-    const { fixture, main } = await setup('/overview', 2);
-    touch(main, 'touchstart', 100, 0);
-    touch(main, 'touchmove', 100, 60);
+  it('keeps the page still when a pull turns back up in the same motion', async () => {
+    const { main } = await setup('/overview', 2);
+    touch(main, 'touchstart', 100, 100);
+    touch(main, 'touchmove', 100, 200);
+    const up = new Event('touchmove', { bubbles: true, cancelable: true });
+    Object.assign(up, { touches: [{ clientX: 100, clientY: 60 }] });
+    main.dispatchEvent(up);
+    expect(up.defaultPrevented).toBe(true);
+  });
+
+  it('locks the view scroll while pulling, so the browser cannot push it up', async () => {
+    const { main, fixture } = await setup('/overview', 2);
+    touch(main, 'touchstart', 100, 100);
+    touch(main, 'touchmove', 100, 200);
     fixture.detectChanges();
     expect(main.classList.contains('pulling')).toBe(true);
-    touch(main, 'touchend', 100, 20);
+    touch(main, 'touchend', 100, 60);
     fixture.detectChanges();
     expect(main.classList.contains('pulling')).toBe(false);
   });

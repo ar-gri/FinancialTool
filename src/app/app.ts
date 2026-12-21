@@ -299,6 +299,8 @@ export class App {
       this.swipeStart = null;
       this.pullState.set('pulling');
     }
+    // Belt and braces next to the `.pulling` overflow lock: the pulled view stays at its top.
+    if (this.pullScroller) this.pullScroller.scrollTop = 0;
     const offset = pullOffset(dy);
     this.pullHeight.set(offset);
     this.pullState.set(offset >= PULL_THRESHOLD ? 'ready' : 'pulling');
@@ -344,7 +346,11 @@ export class App {
   protected onTouchMove(event: TouchEvent): void {
     const start = this.swipeStart;
     const touch = event.touches[0];
-    if (touch && this.onPullMove(touch)) return;
+    if (touch && this.onPullMove(touch)) {
+      // Pull then up in one motion: without this the browser also scrolls the page under the strip.
+      if (event.cancelable) event.preventDefault();
+      return;
+    }
     if (!start || !touch) return;
     const dx = touch.clientX - start.x;
     const dy = touch.clientY - start.y;

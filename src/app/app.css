@@ -387,8 +387,7 @@ app-mochi.hop {
     touch-action: pan-y;
   }
 
-  /* While the pull strip follows the finger, the page must not scroll too: dragging back up
-     in the same motion would otherwise move the whole view up. */
+  /* While the pull strip is out the view must not scroll: the browser may refuse to cancel the touchmove once it started a scroll, so "pull, then up" would push the whole view. */
   .main.pulling {
     overflow-y: hidden;
   }
