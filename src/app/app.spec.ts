@@ -1080,6 +1080,17 @@ describe('App pull-to-refresh', () => {
     expect(up.defaultPrevented).toBe(true);
   });
 
+  it('locks the view scroll while pulling, so the browser cannot push it up', async () => {
+    const { main, fixture } = await setup('/overview', 2);
+    touch(main, 'touchstart', 100, 100);
+    touch(main, 'touchmove', 100, 200);
+    fixture.detectChanges();
+    expect(main.classList.contains('pulling')).toBe(true);
+    touch(main, 'touchend', 100, 60);
+    fixture.detectChanges();
+    expect(main.classList.contains('pulling')).toBe(false);
+  });
+
   it('does not sync on a short pull, on other views, or when the view is scrolled', async () => {
     const short = await setup('/overview');
     touch(short.main, 'touchstart', 100, 0);

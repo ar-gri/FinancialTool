@@ -299,6 +299,8 @@ export class App {
       this.swipeStart = null;
       this.pullState.set('pulling');
     }
+    // Belt and braces next to the `.pulling` overflow lock: the pulled view stays at its top.
+    if (this.pullScroller) this.pullScroller.scrollTop = 0;
     const offset = pullOffset(dy);
     this.pullHeight.set(offset);
     this.pullState.set(offset >= PULL_THRESHOLD ? 'ready' : 'pulling');
