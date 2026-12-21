@@ -73,7 +73,7 @@ import { Toggle } from './ui/toggle';
 const GOLD_GAIN_MS = 1800;
 
 /** How long a new view's blocks fade up: the longest delay (0.16 s) plus the animation (0.35 s), with margin. */
-export const VIEW_ENTER_MS = 600;
+export const VIEW_ENTER_MS = 700;
 
 @Component({
   imports: [

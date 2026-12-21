@@ -184,8 +184,9 @@ button:not(:disabled) {
   }
 
   /* A new view fades up, its blocks one after the other. Only while it enters (`.entering`):
-     a dialog added later would otherwise fade up too and sit trapped under the header and tab bar. */
-  .view-slide.entering > router-outlet + * > * {
+     a dialog added later would otherwise fade up too and sit trapped under the header and tab bar.
+     A block holding an open dialog skips it, for a dialog opened while the view still enters. */
+  .view-slide.entering > router-outlet + * > :not(:has(.backdrop)) {
     animation: view-enter 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
 
