@@ -1,7 +1,7 @@
 import { NAV_GROUPS } from './nav';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { App } from './app';
+import { App, VIEW_ENTER_MS } from './app';
 import { appConfig } from './app.config';
 import { Transaction } from './data/model';
 import { parseMonthKey } from './data/month';
@@ -171,6 +171,25 @@ describe('App', () => {
     const active = (fixture.nativeElement as HTMLElement).querySelectorAll('.nav-link.active');
     expect(active.length).toBe(1);
     expect(active[0].textContent).toContain('Budgets');
+  });
+
+  // The fade-up gives blocks a transform; a dialog opened later must not get it, or it sits
+  // trapped under the header and tab bar and opens in two steps.
+  it('marks the view as entering only for the fade-up after a navigation', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    const slide = () => (fixture.nativeElement as HTMLElement).querySelector('.view-slide')!;
+    await router.navigateByUrl('/budgets');
+    await fixture.whenStable();
+    expect(slide().classList).toContain('entering');
+
+    await new Promise((resolve) => setTimeout(resolve, VIEW_ENTER_MS + 20));
+    fixture.detectChanges();
+    expect(slide().classList).not.toContain('entering');
+
+    await router.navigateByUrl('/annual');
+    await fixture.whenStable();
+    expect(slide().classList).toContain('entering');
   });
 
   it('shows the title of the active route in the header', async () => {

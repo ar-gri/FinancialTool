@@ -183,24 +183,25 @@ button:not(:disabled) {
     }
   }
 
-  /* A new view fades up, its blocks one after the other. */
-  .view-slide > router-outlet + * > * {
+  /* A new view fades up, its blocks one after the other. Only while it enters (`.entering`):
+     a dialog added later would otherwise fade up too and sit trapped under the header and tab bar. */
+  .view-slide.entering > router-outlet + * > * {
     animation: view-enter 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
 
-  .view-slide > router-outlet + * > :nth-child(2) {
+  .view-slide.entering > router-outlet + * > :nth-child(2) {
     animation-delay: 0.04s;
   }
 
-  .view-slide > router-outlet + * > :nth-child(3) {
+  .view-slide.entering > router-outlet + * > :nth-child(3) {
     animation-delay: 0.08s;
   }
 
-  .view-slide > router-outlet + * > :nth-child(4) {
+  .view-slide.entering > router-outlet + * > :nth-child(4) {
     animation-delay: 0.12s;
   }
 
-  .view-slide > router-outlet + * > :nth-child(n + 5) {
+  .view-slide.entering > router-outlet + * > :nth-child(n + 5) {
     animation-delay: 0.16s;
   }
 
