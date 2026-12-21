@@ -1070,6 +1070,17 @@ describe('App pull-to-refresh', () => {
     expect(el.querySelector('[data-testid="pull-label"]')?.textContent).toContain('Up to date');
   });
 
+  it('stops the page from scrolling while the pull follows the finger', async () => {
+    const { fixture, main } = await setup('/overview', 2);
+    touch(main, 'touchstart', 100, 0);
+    touch(main, 'touchmove', 100, 60);
+    fixture.detectChanges();
+    expect(main.classList.contains('pulling')).toBe(true);
+    touch(main, 'touchend', 100, 20);
+    fixture.detectChanges();
+    expect(main.classList.contains('pulling')).toBe(false);
+  });
+
   it('does not sync on a short pull, on other views, or when the view is scrolled', async () => {
     const short = await setup('/overview');
     touch(short.main, 'touchstart', 100, 0);

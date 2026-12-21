@@ -387,6 +387,12 @@ app-mochi.hop {
     touch-action: pan-y;
   }
 
+  /* While the pull strip follows the finger, the page must not scroll too: dragging back up
+     in the same motion would otherwise move the whole view up. */
+  .main.pulling {
+    overflow-y: hidden;
+  }
+
   /* Two compact rows, sticky inside the scrolling .main: title + Mochi on top, month switcher + chips below. */
   .main-header {
     position: sticky;
