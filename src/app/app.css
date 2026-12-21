@@ -387,6 +387,11 @@ app-mochi.hop {
     touch-action: pan-y;
   }
 
+  /* While the pull strip is out the view must not scroll: the browser may refuse to cancel the touchmove once it started a scroll, so "pull, then up" would push the whole view. */
+  .main.pulling {
+    overflow-y: hidden;
+  }
+
   /* Two compact rows, sticky inside the scrolling .main: title + Mochi on top, month switcher + chips below. */
   .main-header {
     position: sticky;
