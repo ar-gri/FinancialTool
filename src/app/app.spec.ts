@@ -1070,6 +1070,16 @@ describe('App pull-to-refresh', () => {
     expect(el.querySelector('[data-testid="pull-label"]')?.textContent).toContain('Up to date');
   });
 
+  it('keeps the page still when a pull turns back up in the same motion', async () => {
+    const { main } = await setup('/overview', 2);
+    touch(main, 'touchstart', 100, 100);
+    touch(main, 'touchmove', 100, 200);
+    const up = new Event('touchmove', { bubbles: true, cancelable: true });
+    Object.assign(up, { touches: [{ clientX: 100, clientY: 60 }] });
+    main.dispatchEvent(up);
+    expect(up.defaultPrevented).toBe(true);
+  });
+
   it('does not sync on a short pull, on other views, or when the view is scrolled', async () => {
     const short = await setup('/overview');
     touch(short.main, 'touchstart', 100, 0);

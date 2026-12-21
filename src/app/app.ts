@@ -344,7 +344,11 @@ export class App {
   protected onTouchMove(event: TouchEvent): void {
     const start = this.swipeStart;
     const touch = event.touches[0];
-    if (touch && this.onPullMove(touch)) return;
+    if (touch && this.onPullMove(touch)) {
+      // Pull then up in one motion: without this the browser also scrolls the page under the strip.
+      if (event.cancelable) event.preventDefault();
+      return;
+    }
     if (!start || !touch) return;
     const dx = touch.clientX - start.x;
     const dy = touch.clientY - start.y;
