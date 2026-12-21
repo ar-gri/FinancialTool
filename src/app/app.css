@@ -163,6 +163,12 @@
   display: contents;
 }
 
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .danger-zone {
   display: contents;
 }
@@ -629,7 +635,7 @@ app-mochi.hop {
   .settings-group {
     display: none;
     flex-direction: column;
-    gap: 6px;
+    gap: 14px;
   }
 
   .sidebar.settings-open .settings-group {
@@ -642,7 +648,9 @@ app-mochi.hop {
   }
 
   .danger-zone {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
     margin-top: 14px;
     padding-top: 14px;
     border-top: 2px solid currentColor;

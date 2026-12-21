@@ -140,8 +140,17 @@ describe('App', () => {
     await fixture.whenStable();
     TestBed.inject(I18n).setLanguage('de');
     await fixture.whenStable();
-    const headings = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.nav-heading')];
+    const el = fixture.nativeElement as HTMLElement;
+    const headings = [...el.querySelectorAll('[data-testid="nav-group"] .nav-heading')];
     expect(headings.map((h) => h.textContent?.trim())).toEqual(['Geld', 'Bank', 'Spiel']);
+    const sections = [...el.querySelectorAll('[data-testid="settings-group"] .nav-heading')];
+    expect(sections.map((h) => h.textContent?.trim())).toEqual([
+      'Darstellung & Sprache',
+      'Rückmeldung',
+      'Sicherheit',
+      'Hilfe & Rückblick',
+      'Gefahrenbereich',
+    ]);
     localStorage.removeItem('kakeibo');
   });
 

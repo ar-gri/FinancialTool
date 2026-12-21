@@ -112,6 +112,69 @@
       {{ 'shell.settingsBack' | t }}
     </button>
 
+    <section class="settings-section" data-testid="settings-section">
+      <h2 class="nav-heading">{{ 'settings.section.look' | t }}</h2>
+    <button
+      appButton
+      type="button"
+      class="theme-toggle"
+      data-testid="theme-toggle"
+      (click)="theme.cycle()"
+      [attr.aria-label]="'shell.themeAria' | t: { label: themeLabel() }"
+    >
+      <span class="nav-icon"><app-icon [name]="themeIcon()" /></span>
+      {{ 'shell.themeLabel' | t: { label: themeLabel() } }}
+    </button>
+
+
+    <app-field
+      class="language-select"
+      type="select"
+      variant="bare"
+      testId="language-select"
+      [ariaLabel]="'shell.language' | t"
+      (change)="selectLanguage($event)"
+    >
+      @for (language of languages; track language) {
+        <option [value]="language" [selected]="language === i18n.language()">
+          {{ 'language.' + language | t }}
+        </option>
+      }
+    </app-field>
+
+    </section>
+
+    <section class="settings-section" data-testid="settings-section">
+      <h2 class="nav-heading">{{ 'settings.section.feedback' | t }}</h2>
+    <app-toggle
+      class="theme-toggle"
+      testId="haptics-toggle"
+      [checked]="hapticsOn()"
+      (changed)="toggleHaptics()"
+    >
+      <span class="nav-icon"><app-icon name="phone" /></span>
+      {{ (hapticsOn() ? 'shell.hapticsOn' : 'shell.hapticsOff') | t }}
+    </app-toggle>
+
+    <app-toggle
+      class="theme-toggle"
+      testId="sound-toggle"
+      [checked]="soundOn()"
+      (changed)="toggleSound()"
+    >
+      <span class="nav-icon"><app-icon name="phone" /></span>
+      {{ (soundOn() ? 'shell.soundOn' : 'shell.soundOff') | t }}
+    </app-toggle>
+
+    </section>
+
+    <section class="settings-section" data-testid="settings-section">
+      <h2 class="nav-heading">{{ 'settings.section.security' | t }}</h2>
+      <app-lock-settings />
+    </section>
+
+    <section class="settings-section" data-testid="settings-section">
+      <h2 class="nav-heading">{{ 'settings.section.guide' | t }}</h2>
     <button
       appButton
       type="button"
@@ -122,6 +185,7 @@
       <span class="nav-icon"><app-icon name="help" /></span>
       {{ 'shell.help' | t }}
     </button>
+
 
     <button
       appButton
@@ -145,56 +209,10 @@
       {{ 'reflection.history.open' | t }}
     </button>
 
-    <button
-      appButton
-      type="button"
-      class="theme-toggle"
-      data-testid="theme-toggle"
-      (click)="theme.cycle()"
-      [attr.aria-label]="'shell.themeAria' | t: { label: themeLabel() }"
-    >
-      <span class="nav-icon"><app-icon [name]="themeIcon()" /></span>
-      {{ 'shell.themeLabel' | t: { label: themeLabel() } }}
-    </button>
-
-    <app-toggle
-      class="theme-toggle"
-      testId="haptics-toggle"
-      [checked]="hapticsOn()"
-      (changed)="toggleHaptics()"
-    >
-      <span class="nav-icon"><app-icon name="phone" /></span>
-      {{ (hapticsOn() ? 'shell.hapticsOn' : 'shell.hapticsOff') | t }}
-    </app-toggle>
-
-    <app-toggle
-      class="theme-toggle"
-      testId="sound-toggle"
-      [checked]="soundOn()"
-      (changed)="toggleSound()"
-    >
-      <span class="nav-icon"><app-icon name="phone" /></span>
-      {{ (soundOn() ? 'shell.soundOn' : 'shell.soundOff') | t }}
-    </app-toggle>
-
-    <app-field
-      class="language-select"
-      type="select"
-      variant="bare"
-      testId="language-select"
-      [ariaLabel]="'shell.language' | t"
-      (change)="selectLanguage($event)"
-    >
-      @for (language of languages; track language) {
-        <option [value]="language" [selected]="language === i18n.language()">
-          {{ 'language.' + language | t }}
-        </option>
-      }
-    </app-field>
-
-    <app-lock-settings />
+    </section>
 
     <div class="danger-zone" data-testid="danger-zone">
+      <h2 class="nav-heading">{{ 'settings.section.danger' | t }}</h2>
       <app-reset-control />
     </div>
   </div>
