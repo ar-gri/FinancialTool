@@ -268,22 +268,24 @@
             </div>
           }
         </div>
-        <table class="visually-hidden" data-testid="donut-table">
-          <caption>
-            {{
-              'overview.donutLabel' | t
-            }}
-          </caption>
-          <tbody>
-            @for (seg of segments(); track seg.id) {
-              <tr>
-                <th scope="row">{{ seg.name }}</th>
-                <td>{{ seg.spentCents | money }}</td>
-                <td>{{ seg.percent }}%</td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <div class="visually-hidden">
+          <table data-testid="donut-table">
+            <caption>
+              {{
+                'overview.donutLabel' | t
+              }}
+            </caption>
+            <tbody>
+              @for (seg of segments(); track seg.id) {
+                <tr>
+                  <th scope="row">{{ seg.name }}</th>
+                  <td>{{ seg.spentCents | money }}</td>
+                  <td>{{ seg.percent }}%</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <ul appList class="rows">
