@@ -5,7 +5,8 @@
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
-  border: 0;
+  /* Same dashed look as the other rows of the settings sheet. */
+  border: 2px dashed currentColor;
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--color-on-sidebar);
