@@ -337,6 +337,16 @@ a.row:focus-visible .row-name {
   gap: 6px;
 }
 
+/* The shared chip forces dark ink for pastel category fills, but these chips have no fill,
+   so the chosen one gets a solid accent fill. accent-dark + on-accent is >= 4.5:1 in light and dark.
+   Bold weight and the border make it distinct without relying on colour alone. */
+.chart-choice .app-button--chip.chosen {
+  border-color: var(--color-ink);
+  background: var(--color-accent-dark);
+  color: var(--color-on-accent);
+  font-weight: 900;
+}
+
 .forecast-chart[hidden] {
   display: none;
 }
