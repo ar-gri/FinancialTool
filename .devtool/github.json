@@ -1,0 +1,83 @@
+{
+  "project": {
+    "id": "PVT_kwHOBx4j1s4Bvsp3",
+    "number": 9,
+    "title": "FinancialTool backlog",
+    "url": "https://github.com/users/ar-gri/projects/9"
+  },
+  "status": {
+    "fieldId": "PVTSSF_lAHOBx4j1s4Bvsp3zhtr3Uc",
+    "name": "Status",
+    "options": {
+      "backlog": "122b7d0f",
+      "todo": "440abd26",
+      "in-progress": "8195c86c",
+      "in-review": "e5e812f5",
+      "done": "30808906"
+    },
+    "reverse": {
+      "30808906": "done",
+      "122b7d0f": "backlog",
+      "440abd26": "todo",
+      "8195c86c": "in-progress",
+      "e5e812f5": "in-review"
+    }
+  },
+  "priority": {
+    "fieldId": "PVTSSF_lAHOBx4j1s4Bvsp3zhtr3Ww",
+    "name": "Priority",
+    "options": {
+      "high": "31f7914b",
+      "medium": "546e0dae",
+      "low": "92f2bc29"
+    },
+    "reverse": {
+      "31f7914b": "high",
+      "546e0dae": "medium",
+      "92f2bc29": "low"
+    }
+  },
+  "synced": {
+    "149": {
+      "local": "1c271ba4347272",
+      "remote": "1c271ba4347272"
+    },
+    "268": {
+      "local": "bced9fd4fb468",
+      "remote": "bced9fd4fb468"
+    },
+    "269": {
+      "local": "d9bcdf69ddd2e",
+      "remote": "d9bcdf69ddd2e"
+    },
+    "272": {
+      "local": "8aca0b7e18cc4",
+      "remote": "8aca0b7e18cc4"
+    },
+    "274": {
+      "local": "da736919fd59d",
+      "remote": "da736919fd59d"
+    },
+    "276": {
+      "local": "9c7fc0932e898",
+      "remote": "9c7fc0932e898"
+    },
+    "278": {
+      "local": "1dc2124239c6c9",
+      "remote": "1dc2124239c6c9"
+    },
+    "279": {
+      "local": "bb846daa123a9",
+      "remote": "bb846daa123a9"
+    },
+    "282": {
+      "local": "1541a3ce874418",
+      "remote": "1541a3ce874418"
+    },
+    "283": {
+      "local": "19f2008102c50e",
+      "remote": "19f2008102c50e"
+    }
+  },
+  "mode": "project"
+}
