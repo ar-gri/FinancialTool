@@ -16,6 +16,7 @@ import { monthKeyOf, parseMonthKey } from '../data/month';
 import { isVariableCategory, limitInMonth } from '../data/selectors';
 import { I18n } from '../i18n/i18n';
 import { Store } from '../data/store';
+import { canStartSwipe, swipeDirection } from '../swipe';
 import { TPipe } from '../i18n/t.pipe';
 import { Dialog } from '../ui/dialog';
 import { CategoryTab } from './category-tab';
@@ -125,6 +126,36 @@ export class BudgetOptionsDialog {
     effect(() => {
       if (this.showCategoryTab()) this.categoryTabVisited.set(true);
     });
+  }
+
+  /** Where the finger went down on the tab panel; `null` when this touch cannot be a swipe. */
+  private swipeStart: { x: number; y: number } | null = null;
+
+  protected onSwipeStart(event: TouchEvent): void {
+    const touch = event.touches[0];
+    // The panel is the boundary, so the dialog's own role does not veto the swipe (the app shell
+    // relies on that role to ignore everything inside a dialog).
+    const eligible =
+      !this.creating() &&
+      event.touches.length === 1 &&
+      canStartSwipe(event.target, event.currentTarget as Element);
+    this.swipeStart = eligible && touch ? { x: touch.clientX, y: touch.clientY } : null;
+  }
+
+  protected onSwipeCancel(): void {
+    this.swipeStart = null;
+  }
+
+  protected onSwipeEnd(event: TouchEvent): void {
+    const start = this.swipeStart;
+    const touch = event.changedTouches[0];
+    this.swipeStart = null;
+    if (!start || !touch) return;
+    // A swipe to the left (+1) leads to the next tab, to the right (-1) to the previous one.
+    const direction = swipeDirection(touch.clientX - start.x, touch.clientY - start.y);
+    const order = this.tabs().map((t) => t.id);
+    const next = order[order.indexOf(this.tab()) + direction];
+    if (direction !== 0 && next) this.tab.set(next as 'budget' | 'category');
   }
 
   protected euros(cents: number | null | undefined): string {

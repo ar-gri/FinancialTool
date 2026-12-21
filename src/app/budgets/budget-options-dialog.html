@@ -23,6 +23,9 @@
     <div
       class="body"
       id="budget-options-panel"
+      (touchstart)="onSwipeStart($event)"
+      (touchend)="onSwipeEnd($event)"
+      (touchcancel)="onSwipeCancel()"
       [attr.role]="creating() ? null : 'tabpanel'"
       [attr.aria-labelledby]="creating() ? null : 'budget-options-tab-' + tab()"
     >

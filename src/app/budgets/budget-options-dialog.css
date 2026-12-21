@@ -109,6 +109,8 @@ app-toggle {
   gap: 14px;
   min-height: 0;
   overflow-y: auto;
+  /* The browser keeps vertical scrolling; a sideways swipe switches the tab. */
+  touch-action: pan-y;
 }
 
 .body > * {

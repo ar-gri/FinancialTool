@@ -148,6 +148,65 @@ describe('BudgetOptionsDialog', () => {
       expect(el('category-tab')).toBeNull();
     });
 
+    describe('swipe', () => {
+      function swipe(target: Element, from: [number, number], to: [number, number]): void {
+        const fire = (type: string, [x, y]: [number, number]) => {
+          const event = new Event(type, { bubbles: true, cancelable: true });
+          const point = [{ clientX: x, clientY: y }];
+          Object.assign(event, {
+            touches: type === 'touchend' ? [] : point,
+            changedTouches: point,
+          });
+          target.dispatchEvent(event);
+        };
+        fire('touchstart', from);
+        fire('touchmove', to);
+        fire('touchend', to);
+      }
+      const selected = (el: (id: string) => HTMLElement) =>
+        el('tab-category').getAttribute('aria-selected') === 'true' ? 'category' : 'budget';
+
+      it('switches to the category tab on a swipe left and back on a swipe right', async () => {
+        const { el, fixture, root } = await open();
+        const panel = root.querySelector('#budget-options-panel')!;
+        swipe(panel, [250, 100], [100, 105]);
+        fixture.detectChanges();
+        expect(selected(el)).toBe('category');
+        swipe(panel, [100, 100], [250, 95]);
+        fixture.detectChanges();
+        expect(selected(el)).toBe('budget');
+      });
+
+      it('does nothing past the first tab', async () => {
+        const { el, fixture, root } = await open();
+        swipe(root.querySelector('#budget-options-panel')!, [100, 100], [250, 100]);
+        fixture.detectChanges();
+        expect(selected(el)).toBe('budget');
+      });
+
+      it('ignores a mostly vertical drag', async () => {
+        const { el, fixture, root } = await open();
+        swipe(root.querySelector('#budget-options-panel')!, [250, 100], [150, 300]);
+        fixture.detectChanges();
+        expect(selected(el)).toBe('budget');
+      });
+
+      it('ignores a swipe that starts in a text input', async () => {
+        const { el, fixture } = await open();
+        swipe(el('limit-input'), [250, 100], [100, 100]);
+        fixture.detectChanges();
+        expect(selected(el)).toBe('budget');
+      });
+
+      it('does not switch tabs while creating', async () => {
+        const { el, fixture, root } = await open(null);
+        swipe(root.querySelector('#budget-options-panel')!, [250, 100], [100, 100]);
+        fixture.detectChanges();
+        expect(el('category-tab')).not.toBeNull();
+        expect(root.querySelector('[role=tab]')).toBeNull();
+      });
+    });
+
     it('moves between tabs with the arrow keys and keeps one tab in the tab order', async () => {
       const { el, fixture } = await open();
       expect(el('tab-budget').tabIndex).toBe(0);
