@@ -324,9 +324,10 @@
     [class.dragging]="dragging()"
     [class.slide-from-right]="slideFrom() === 1"
     [class.slide-from-left]="slideFrom() === -1"
+    [class.entering]="viewEntering()"
     [style.transform]="dragX() ? 'translateX(' + dragX() + 'px)' : null"
   >
-    <router-outlet />
+    <router-outlet (activate)="onViewActivate()" />
   </div>
 </main>
 

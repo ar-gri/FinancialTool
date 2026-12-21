@@ -72,6 +72,9 @@ import { Toggle } from './ui/toggle';
 /** How long the +N XP badge stays visible. */
 const GOLD_GAIN_MS = 1800;
 
+/** How long a new view's blocks fade up: the longest delay (0.16 s) plus the animation (0.35 s), with margin. */
+export const VIEW_ENTER_MS = 700;
+
 @Component({
   imports: [
     Toggle,
@@ -250,6 +253,19 @@ export class App {
   protected readonly dragging = signal(false);
   /** Side the new view slides in from after a swipe: `1` from the right, `-1` from the left. */
   protected readonly slideFrom = signal<-1 | 0 | 1>(0);
+  /**
+   * True only while a new view fades up. The fade-up gives each block a transform and opacity,
+   * which traps a `position: fixed` dialog opened later in that block (under the header and tab
+   * bar, sized to the block). So blocks added after the view appeared must not get it.
+   */
+  protected readonly viewEntering = signal(false);
+  private viewEnterTimer: ReturnType<typeof setTimeout> | undefined;
+
+  protected onViewActivate(): void {
+    this.viewEntering.set(true);
+    clearTimeout(this.viewEnterTimer);
+    this.viewEnterTimer = setTimeout(() => this.viewEntering.set(false), VIEW_ENTER_MS);
+  }
 
   protected onTouchStart(event: TouchEvent): void {
     const touch = event.touches[0];
@@ -475,7 +491,9 @@ export class App {
   protected onTabBarTouchStart(event: TouchEvent): void {
     const touch = event.touches[0];
     // The add button pokes out above the bar: a slightly upward tap on it must not open the sheet.
-    const onAddButton = (event.target as Element | null)?.closest('[data-testid="tab-add-expense"]');
+    const onAddButton = (event.target as Element | null)?.closest(
+      '[data-testid="tab-add-expense"]',
+    );
     const single = event.touches.length === 1 && !!touch && !this.moreOpen() && !onAddButton;
     this.tabBarStart = single ? { x: touch.clientX, y: touch.clientY } : null;
     if (single) this.tabBarSpeed.start(touch.clientY, event.timeStamp);
@@ -575,6 +593,7 @@ export class App {
       clearTimeout(this.cheerTimer);
       clearTimeout(this.hopTimer);
       clearTimeout(this.goldGainTimer);
+      clearTimeout(this.viewEnterTimer);
     });
   }
 }
