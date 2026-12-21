@@ -288,7 +288,7 @@
 
       <ul appList class="rows">
         @for (row of rows(); track row.category.id) {
-          <li appListRow>
+          <li appListRow variant="divided">
             <a
               rowContent
               class="row"
@@ -322,6 +322,8 @@
         }
         @if (pocketRow(); as pocket) {
           <li
+            appListRow
+            variant="divided"
             class="row"
             [class.active]="isActive(pocket.id)"
             (mouseenter)="hoverSegment(pocket.id)"
