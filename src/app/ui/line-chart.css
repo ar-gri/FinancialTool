@@ -1,5 +1,7 @@
 :host {
   display: block;
+  /* Keeps the hidden table anchored inside the chart, so scroll containers around it clip it. */
+  position: relative;
 }
 
 .legend {

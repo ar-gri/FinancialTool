@@ -51,6 +51,16 @@ describe('LineChart', () => {
     expect(rows[1].textContent).toContain('30 EUR');
   });
 
+  // A table ignores width/height/overflow, so hiding the table itself left it full size and
+  // stretched the page: the overview could be dragged and overlays looked zoomed (#110).
+  it('hides the table through a block wrapper, not on the table itself', () => {
+    const { el } = render();
+    const table = el.querySelector('[data-testid="line-chart-table"]')!;
+    expect(table.classList.contains('visually-hidden')).toBe(false);
+    expect(table.parentElement!.tagName).toBe('DIV');
+    expect(table.parentElement!.classList.contains('visually-hidden')).toBe(true);
+  });
+
   it('starts the y axis at zero', () => {
     const { el } = render();
     expect(el.querySelector('text.axis-text')!.textContent!.trim()).toBe('0 EUR');
